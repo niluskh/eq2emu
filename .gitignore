@@ -1,0 +1,16 @@
+# C++ object files
+*.o
+*.obj
+
+# Server build outputs
+/source/LoginServer/.obj/
+/source/LoginServer/login
+/source/WorldServer/build/
+/source/WorldServer/eq2world
+/source/WorldServer/eq2world_debug
+
+# IntelliJ IDEA project files
+.idea/
+*.iml
+*.ipr
+*.iws
