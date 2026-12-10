@@ -1,0 +1,130 @@
+# Migrate EQ2Emu to CMake
+
+## Objective
+
+Introduce a modern, maintainable CMake build system for the existing EQ2Emu project, replacing the need to manually build and configure the individual Makefile-based projects during development.
+
+The entire repository should be possible to open in CLion as a single CMake project, with both LoginServer and WorldServer available as independent build, run and debug targets.
+
+## Project structure
+
+Use a hierarchical CMake structure with a root `CMakeLists.txt` and separate files for logical build components.
+
+The intended structure is:
+
+```text
+eq2emu/
+├── CMakeLists.txt
+├── CMakePresets.json
+├── cmake/
+├── source/
+│   ├── common/
+│   │   └── CMakeLists.txt
+│   ├── LoginServer/
+│   │   └── CMakeLists.txt
+│   └── WorldServer/
+│       └── CMakeLists.txt
+└── server/
+```
+
+The root CMake file should coordinate the project, define project-wide configuration and manage shared dependencies.
+
+Individual components should define their own sources, dependencies and component-specific build configuration.
+
+Avoid introducing unnecessary CMake files for subdirectories that do not represent independent build components.
+
+## Build requirements
+
+- Analyze the existing Makefiles and installation scripts before implementing the CMake configuration.
+- Preserve existing source files, compiler definitions, compiler options and linking requirements.
+- Preserve the existing C++ standard.
+- Support both Debug and Release configurations.
+- Support independent compilation of LoginServer and WorldServer.
+- Preserve the existing executable names where practical.
+- Support out-of-source builds.
+- Prefer Ninja as the build tool, without unnecessarily restricting other CMake generators.
+- Provide CMake presets for convenient and reproducible development builds.
+- Ensure that debugging symbols are available in Debug builds.
+
+## Dependency management
+
+Replace hardcoded absolute dependency paths with portable CMake dependency discovery.
+
+Prefer modern CMake mechanisms such as:
+
+- `find_package()`
+- `pkg_check_modules()`
+- Imported library targets
+- Target-specific include directories and linking configuration
+
+Dependencies that cannot be discovered through standard mechanisms should have configurable locations.
+
+Do not introduce a new external package manager or unnecessarily change existing dependency versions as part of this migration.
+
+The current development environment has fmt and Recast Navigation checked out alongside the EQ2Emu repository.
+
+```text
+~/everquest/
+├── eq2emu/
+├── fmt/
+└── recastnavigation/
+```
+
+The build configuration must not depend on this specific absolute directory structure.
+
+## Shared code
+
+Investigate how the code under `source/common` is compiled and used by LoginServer and WorldServer.
+
+Where appropriate, represent shared code as one or more CMake library targets.
+
+Before introducing a shared compiled library, verify whether LoginServer and WorldServer currently compile common sources with different compiler definitions or configuration.
+
+Preserve these differences where necessary. Do not introduce behavioral changes simply to achieve a cleaner build structure.
+
+## CLion integration
+
+Opening the repository root in CLion should automatically load the CMake project and expose both server executables as build and run targets.
+
+Both executables must be possible to run and debug independently.
+
+The runtime working directory should remain compatible with the existing `server/` directory, which contains configuration files, maps, scripts and other runtime resources.
+
+Avoid committing machine-specific IDE configuration.
+
+## Constraints
+
+This task is a build system migration, not an architectural refactoring.
+
+- Do not modify gameplay logic.
+- Do not reorganize existing C++ source files unnecessarily.
+- Do not modernize unrelated C++ implementations.
+- Do not change database schemas or runtime configuration formats.
+- Do not introduce unnecessary dependencies or abstractions.
+- Retain the existing Makefiles and installation scripts for backward compatibility.
+- Do not overwrite existing local runtime configuration or database content.
+
+## Validation
+
+The migration is considered complete when:
+
+- CMake configuration succeeds on the current Linux development environment.
+- LoginServer compiles successfully.
+- WorldServer compiles successfully.
+- Both Debug and Release builds succeed.
+- Both executables can be launched using the existing runtime configuration.
+- The existing Makefile-based build remains available.
+- The entire project can be opened and developed in CLion without manually configuring individual Makefile projects.
+
+## Documentation
+
+Provide concise documentation describing:
+
+- Required system dependencies.
+- External dependency configuration.
+- How to configure and build the project.
+- Available CMake presets and targets.
+- How to run and debug both servers in CLion.
+- Any differences between the original Makefile build and the new CMake build.
+
+After completing the migration, summarize the changes, validation results and any remaining limitations or compatibility concerns.

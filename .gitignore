@@ -2,6 +2,11 @@
 *.o
 *.obj
 
+# Out-of-source CMake builds
+/build/
+/cmake-build-*/
+/CMakeUserPresets.json
+
 # Server build outputs
 /source/LoginServer/.obj/
 /source/LoginServer/login
@@ -11,6 +16,9 @@
 
 # IntelliJ IDEA project files
 .idea/
+.run/
 *.iml
 *.ipr
 *.iws
+
+/database/
