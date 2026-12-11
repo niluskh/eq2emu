@@ -23,7 +23,7 @@
 
 using namespace std;
 void test();
-int64 Crypto::RSADecrypt(uchar* text, int16 size){
+int64 Crypto::RSADecrypt(const uchar* text, int16 size){
 	int64 ret = 0;
 	uchar* buffer = new uchar[8];
 	for(int i=7;i>=0;i--)

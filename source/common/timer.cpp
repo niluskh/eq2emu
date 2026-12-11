@@ -133,7 +133,7 @@ void Timer::SetTimer(int32 set_timer_time) {
     }
 }
 
-int32 Timer::GetElapsedTime(){
+int32 Timer::GetElapsedTime() const {
 	if (enabled) {
 	    return current_time - start_time;
     }
@@ -142,7 +142,7 @@ int32 Timer::GetElapsedTime(){
 	}
 }
 
-int32 Timer::GetRemainingTime() {
+int32 Timer::GetRemainingTime() const {
     if (enabled) {
 	    if (current_time-start_time > timer_time)
 			return 0;

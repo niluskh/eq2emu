@@ -380,7 +380,7 @@ public:
 	bool CastWhileMezzed();
 	bool CastWhileStifled();
 	bool CastWhileFeared();
-	bool GetStayLocked() { return stay_locked; }
+	bool GetStayLocked() const { return stay_locked; }
 	void StayLocked(bool val) { stay_locked = val; }
 
 	vector<SpellDisplayEffect*> effects;

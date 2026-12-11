@@ -122,17 +122,17 @@ public:
 
 	char*			PopLine();
 	ServerPacket*	PopPacket(); // OutQueuePop()
-	inline int32	GetrIP()			{ return rIP; }
-	inline int16	GetrPort()			{ return rPort; }
+	inline int32	GetrIP() const			{ return rIP; }
+	inline int16	GetrPort() const			{ return rPort; }
 	virtual int8	GetState();
 	eTCPMode		GetMode()			{ return TCPMode; }
 	inline bool		Connected()		{ return (GetState() == TCPS_Connected); }
 	inline bool		ConnectReady()	{ return (bool) (GetState() == TCPS_Ready && ConnectionType == Outgoing); }
 	void			Free();		// Inform TCPServer that this connection object is no longer referanced
 
-	inline int32	GetID()			{ return id; }
-	inline bool		IsRelayServer() { return RelayServer; }
-	inline int32	GetRemoteID()	{ return RemoteID; }
+	inline int32	GetID() const			{ return id; }
+	inline bool		IsRelayServer() const { return RelayServer; }
+	inline int32	GetRemoteID() const	{ return RemoteID; }
 	inline TCPConnection* GetRelayLink()	{ return RelayLink; }
 
 	bool			GetEcho();
@@ -141,7 +141,7 @@ protected:
 	friend class TCPServer;
 	virtual bool	Process();
 	void			SetState(int8 iState);
-	inline bool		IsFree() { return pFree; }
+	inline bool		IsFree() const { return pFree; }
 	bool			CheckNetActive();
 
 #ifdef WIN32
@@ -231,7 +231,7 @@ public:
 	bool	Open(int16 iPort = 0, char* errbuf = 0);			// opens the port
 	void	Close();						// closes the port
 	bool	IsOpen();
-	inline int16	GetPort()		{ return pPort; }
+	inline int16	GetPort() const		{ return pPort; }
 
 	TCPConnection* NewQueuePop();
 

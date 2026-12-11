@@ -38,10 +38,10 @@ public:
 	void			SetPrefix(int8 prefix) {this->prefix = prefix;}
 	void			SetSaveNeeded(bool save_needed) {this->save_needed = save_needed;}
 
-	sint32			GetID() {return id;}
+	sint32			GetID() const {return id;}
 	const char*		GetName() {return name;}
-	int8			GetPrefix() {return prefix;}
-	bool			GetSaveNeeded() {return save_needed;}
+	int8			GetPrefix() const {return prefix;}
+	bool			GetSaveNeeded() const {return save_needed;}
 	
 private:
 	sint32	id;

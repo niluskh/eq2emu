@@ -1289,7 +1289,7 @@ public:
 	uchar* orig_packet;
 
 	void	SetAppearanceType(int8 type) { AppearanceType = type; }
-	int8	GetAppearanceType() { return AppearanceType; }
+	int8	GetAppearanceType() const { return AppearanceType; }
 private:
 	int8 AppearanceType; // 0 for normal equip, 1 for appearance
 };

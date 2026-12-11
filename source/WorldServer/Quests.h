@@ -99,7 +99,7 @@ public:
 
 	void			SetTaskGroup(string val) { task_group = val; }
 
-	bool			IsSelfOnlyUpdate() { return self_only_flag; }
+	bool			IsSelfOnlyUpdate() const { return self_only_flag; }
 private:
 	bool				updated;
 	int32				id;
@@ -178,8 +178,8 @@ public:
 	void				SetQuestID(int32 in_id);
 	int8				GetPrereqLevel();
 	int8				GetPrereqTSLevel();
-	int8                GetPrereqMaxLevel() {return prereq_max_level;}
-	int8                GetPrereqMaxTSLevel() {return prereq_max_tslevel;}
+	int8                GetPrereqMaxLevel() const {return prereq_max_level;}
+	int8                GetPrereqMaxTSLevel() const {return prereq_max_tslevel;}
 	vector<QuestFactionPrereq>*	GetPrereqFactions();
 	vector<int8>*		GetPrereqRaces();
 	vector<int16>*		GetPrereqModelTypes();
@@ -203,16 +203,16 @@ public:
 	void				SetTaskGroupDescription(int32 step, string desc, bool display_bullets);
 
 	void				SetStatusTmpReward(int32 status) { tmp_reward_status = status; }
-	int64				GetStatusTmpReward() { return tmp_reward_status; }
+	int64				GetStatusTmpReward() const { return tmp_reward_status; }
 
 	void				SetCoinTmpReward(int64 coins) { tmp_reward_coins = coins; }
-	int64				GetCoinTmpReward() { return tmp_reward_coins; }
+	int64				GetCoinTmpReward() const { return tmp_reward_coins; }
 	int64				GetCoinsReward();
 	int64               GetCoinsRewardMax();
 	int64               GetGeneratedCoin();
     void                SetGeneratedCoin(int64 coin);
 	int8				GetLevel();
-	int8                GetEncounterLevel() { return enc_level; }
+	int8                GetEncounterLevel() const { return enc_level; }
 	const char*			GetName();
 	const char*			GetDescription();
 	const char*			GetType();
@@ -240,33 +240,33 @@ public:
 	Player*				GetPlayer();
 	void				SetPlayer(Player* in_player);
 	bool				GetCompleted();
-	bool				HasSentLastUpdate() { return has_sent_last_update; }
+	bool				HasSentLastUpdate() const { return has_sent_last_update; }
 	void				SetSentLastUpdate(bool val) { has_sent_last_update = val; }
 	void				SetCompletedDescription(string desc);
 	const char*			GetCompletedDescription();
 	int32				GetExpReward();
-	int32               GetTSExpReward() { return reward_tsexp; }
+	int32               GetTSExpReward() const { return reward_tsexp; }
 	bool				GetDeleted();
 	void				SetDeleted(bool val);
 	bool				GetUpdateRequired();
 	void				SetUpdateRequired(bool val);
 	void				SetTurnedIn(bool val);
 	bool				GetTurnedIn();
-	bool				GetSaveNeeded(){ return needs_save; }
+	bool				GetSaveNeeded() const { return needs_save; }
 	void				SetSaveNeeded(bool val){ needs_save = val; }
 
 	void				SetFeatherColor(int8 val) { m_featherColor = val; }
-	int8				GetFeatherColor() { return m_featherColor; }
+	int8				GetFeatherColor() const { return m_featherColor; }
 
 	void				SetRepeatable(bool val) { m_repeatable = val; }
-	bool				IsRepeatable() { return m_repeatable; }
+	bool				IsRepeatable() const { return m_repeatable; }
 	
 	void				SetTracked(bool val) { m_tracked = val; }
-	bool				GetTracked() { return m_tracked; }
+	bool				GetTracked() const { return m_tracked; }
 	bool				IsTracked() { return m_tracked && !m_hidden; }
 	void                SetCompletedFlag(bool val);
-	bool                GetCompletedFlag() {return completed_flag;}
-	bool                GetYellowName() {return yellow_name;}
+	bool                GetCompletedFlag() const {return completed_flag;}
+	bool                GetYellowName() const {return yellow_name;}
 	void                SetYellowName(bool val) {yellow_name = val;}
 	bool                CheckCategoryYellow();
 
@@ -276,11 +276,11 @@ public:
 
 	///<summary>Gets the custom lua flags</summary>
 	///<returns>The current flags (int32)</returns>
-	int32				GetQuestFlags() { return m_questFlags; }
+	int32				GetQuestFlags() const { return m_questFlags; }
 
 	///<summary>Checks to see if the quest is hidden</summary>
 	///<returns>True if the quest is hidden</returns>
-	bool				IsHidden() { return m_hidden; }
+	bool				IsHidden() const { return m_hidden; }
 
 	///<summary>Sets the quest hidden flag</summary>
 	///<param name='val'>Value to set the hidden flag to</param>
@@ -291,11 +291,11 @@ public:
 	void				SetStatusEarned(int32 status_) { m_status = status_; SetSaveNeeded(true); }
 
 	///<summary>Gets the quest status earned</summary>
-	int32				GetStatusEarned() { return m_status; }
+	int32				GetStatusEarned() const { return m_status; }
 
 	///<summary>Gets the step timer</summary>
 	///<returns>Unix timestamp (int32)</returns>
-	int32				GetStepTimer() { return m_timestamp; }
+	int32				GetStepTimer() const { return m_timestamp; }
 
 	///<summary>Sets the step timer</summary>
 	///<param name='duration'>How long to set the timer for, in seconds</param>
@@ -306,7 +306,7 @@ public:
 	void				SetTimerStep(int32 step) { m_timerStep = step; }
 
 	///<summary>Gets the step that the timer is for</summary>
-	int32				GetTimerStep() { return m_timerStep; }
+	int32				GetTimerStep() const { return m_timerStep; }
 
 	///<summary>Adds a lua call back function for when the step fails</summary>
 	///<param name='step'>The step to add the call back for</param>
@@ -323,12 +323,12 @@ public:
 	///<returns>True if able to remove the quest</returns>
 	bool				RemoveQuestStep(int32 step, Client* client);
 
-	int16				GetCompleteCount() { return m_completeCount; }
+	int16				GetCompleteCount() const { return m_completeCount; }
 	void				SetCompleteCount(int16 val) { m_completeCount = val; }
 	void				IncrementCompleteCount() { m_completeCount += 1; }
 
 	void				SetQuestTemporaryState(bool tempState, std::string customDescription = string(""));
-	bool				GetQuestTemporaryState() { return quest_state_temporary; }
+	bool				GetQuestTemporaryState() const { return quest_state_temporary; }
 	std::string			GetQuestTemporaryDescription() { return quest_temporary_description; }
 	
 	void				SetQuestShareableFlag(int32 flag) { quest_shareable_flag = flag; }
@@ -339,12 +339,12 @@ public:
 	void				SetStatusToEarnMin(int32 value_) { status_to_earn_min = value_; }
 	void				SetStatusToEarnMax(int32 value_) { status_to_earn_max = value_; }
 	
-	int32				GetStatusToEarnMin() { return status_to_earn_min; }
-	int32				GetStatusToEarnMax() { return status_to_earn_max; }
+	int32				GetStatusToEarnMin() const { return status_to_earn_min; }
+	int32				GetStatusToEarnMax() const { return status_to_earn_max; }
 	
-	int32				GetQuestShareableFlag() { return quest_shareable_flag; }
-	bool				CanDeleteQuest() { return can_delete_quest; }
-	bool				GetHideReward() { return hide_reward; }
+	int32				GetQuestShareableFlag() const { return quest_shareable_flag; }
+	bool				CanDeleteQuest() const { return can_delete_quest; }
+	bool				GetHideReward() const { return hide_reward; }
 	
 	bool				CanShareQuestCriteria(Client* quest_sharer, bool display_client_msg = true);
 	Mutex				MQuestSteps;

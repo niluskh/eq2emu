@@ -86,21 +86,21 @@ public:
 	void SetFuelComponentQuantity(int8 qty) { fuel_comp_qty = qty; }
 	void SetPrimaryComponentQuantity(int8 qty) { primary_comp_qty = qty; }
 
-	int32 GetID() {return id;}
-	int32 GetSoeID() { return soe_id; }
-	int32 GetBookID() {return book_id;}
+	int32 GetID() const {return id;}
+	int32 GetSoeID() const { return soe_id; }
+	int32 GetBookID() const {return book_id;}
 	const char * GetName() {return name;}
 	const char* GetDescription() { return description; }
 	const char * GetBookName() {return book_name;}
 	const char * GetBook() {return book;}
 	const char * GetDevice() {return device;}
-	int8 GetLevel() {return level;}
-	int8 GetTier() {return tier;}
-	int16 GetIcon() {return icon;}
-	int32 GetSkill() {return skill;}
-	int32 GetTechnique() {return technique;}
-	int32 GetKnowledge() {return knowledge;}
-	int32 GetClasses() {return classes;}
+	int8 GetLevel() const {return level;}
+	int8 GetTier() const {return tier;}
+	int16 GetIcon() const {return icon;}
+	int32 GetSkill() const {return skill;}
+	int32 GetTechnique() const {return technique;}
+	int32 GetKnowledge() const {return knowledge;}
+	int32 GetClasses() const {return classes;}
 	//class_id = classes.GetTSBaseClass(spawn->GetTradeskillClass())  bit-match on class ids 1-13
 	//secondary_class_id = classes.GetSecondaryTSBaseClass(spawn->GetTradeskillClass()) bit-match on class ids 1-13
 	//tertiary_class_id = spawn->GetTradeskillClass() (direct match)
@@ -111,27 +111,27 @@ public:
 	*/
 	return item->generic_info.tradeskill_classes < 4 || (1 << class_id) & item->generic_info.tradeskill_classes;
 	}
-	int8 GetDevice_Sub_Type() {return device_sub_type;}
-	int8 GetUnknown1() {return unknown1;}
-	int32 GetUnknown2() {return unknown2;}
-	int32 GetUnknown3() {return unknown3;}
-	int32 GetUnknown4() {return unknown4;}
+	int8 GetDevice_Sub_Type() const {return device_sub_type;}
+	int8 GetUnknown1() const {return unknown1;}
+	int32 GetUnknown2() const {return unknown2;}
+	int32 GetUnknown3() const {return unknown3;}
+	int32 GetUnknown4() const {return unknown4;}
 
-	int32 GetProductID() { return product_item_id; }
+	int32 GetProductID() const { return product_item_id; }
 	const char* GetProductTitle() { return product_name; }
-	int8 GetProductQuantity() { return product_qty; }
+	int8 GetProductQuantity() const { return product_qty; }
 	const char* GetPrimaryBuildComponentTitle() { return primary_build_comp_title; }
 	const char*	GetBuild1ComponentTitle() { return build1_comp_title; }
 	const char* GetBuild2ComponentTitle() { return build2_comp_title; }
 	const char* GetBuild3ComponentTitle() { return build3_comp_title; }
 	const char* GetBuild4ComponentTitle() { return build4_comp_title; }
 	const char* GetFuelComponentTitle() { return fuel_comp_title; }
-	int16 GetBuild1ComponentQuantity() { return build1_comp_qty; }
-	int16 GetBuild2ComponentQuantity() { return build2_comp_qty; }
-	int16 GetBuild3ComponentQuantity() { return build3_comp_qty; }
-	int16 GetBuild4ComponentQuantity() { return build4_comp_qty; }
-	int16 GetFuelComponentQuantity() { return fuel_comp_qty; }
-	int16 GetPrimaryComponentQuantity() { return primary_comp_qty; }
+	int16 GetBuild1ComponentQuantity() const { return build1_comp_qty; }
+	int16 GetBuild2ComponentQuantity() const { return build2_comp_qty; }
+	int16 GetBuild3ComponentQuantity() const { return build3_comp_qty; }
+	int16 GetBuild4ComponentQuantity() const { return build4_comp_qty; }
+	int16 GetFuelComponentQuantity() const { return fuel_comp_qty; }
+	int16 GetPrimaryComponentQuantity() const { return primary_comp_qty; }
 
 	///<summary>Add a build component to this recipe</summary>
 	///<param name="itemID">Item id of the component</param>
@@ -144,7 +144,7 @@ public:
 	// int8 = stage, RecipeProducts = products/byproducts for this stage
 	map<int8, RecipeProducts*> products;
 
-	int8 GetHighestStage() { return highestStage; }
+	int8 GetHighestStage() const { return highestStage; }
 	void SetHighestStage(int8 val) { highestStage = val; }
 	
 	int8 GetTotalBuildComponents();

@@ -53,7 +53,7 @@ int print_stacktrace();
 
 bool alpha_check(unsigned char val);
 
-void dump_message_column(unsigned char *buffer, unsigned long length, string leader="", FILE *to = stdout);
+void dump_message_column(const unsigned char *buffer, unsigned long length, string leader="", FILE *to = stdout);
 string string_from_time(string pattern, time_t now=0);
 string timestamp(time_t now=0);
 string long2ip(unsigned long ip);

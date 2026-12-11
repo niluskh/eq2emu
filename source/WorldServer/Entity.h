@@ -1443,7 +1443,7 @@ public:
 	void	SetDeity(int8 new_deity){
 			deity = new_deity;
 	}
-	int8	GetDeity(){ return deity; }
+	int8	GetDeity() const { return deity; }
 	EquipmentItemList* GetEquipmentList();
 	EquipmentItemList* GetAppearanceEquipmentList();
 
@@ -1717,9 +1717,9 @@ public:
 	void SetEmoteVoice(int16 val, bool setUpdateFlags = true) { 
 		SetInfo(&features.emote_voice, val, setUpdateFlags); 
 	}
-	int16 GetCombatVoice(){ return features.combat_voice; }
-	int16 GetEmoteVoice(){ return features.emote_voice; }
-	int16 GetMount(){ return features.mount_model_type; }
+	int16 GetCombatVoice() const { return features.combat_voice; }
+	int16 GetEmoteVoice() const { return features.emote_voice; }
+	int16 GetMount() const { return features.mount_model_type; }
 	void SetMountSaddleColor(EQ2_Color* color){
 		SetInfo(&features.mount_saddle_color, *color);
 	}
@@ -1838,13 +1838,13 @@ public:
 
 	void	SetOwner(Entity* owner) { if (owner) { this->owner = owner->GetID(); } else { owner = 0; } }
 	Entity*	GetOwner();
-	int8	GetPetType() { return m_petType; }
+	int8	GetPetType() const { return m_petType; }
 	void	SetPetType(int8 val) { m_petType = val; }
 	void	SetPetSpellID(int32 val) { m_petSpellID = val; }
-	int32	GetPetSpellID() { return m_petSpellID; }
+	int32	GetPetSpellID() const { return m_petSpellID; }
 	void	SetPetSpellTier(int8 val) { m_petSpellTier = val; }
-	int8	GetPetSpellTier() { return m_petSpellTier; }
-	bool IsDismissing() { return m_petDismissing; }
+	int8	GetPetSpellTier() const { return m_petSpellTier; }
+	bool IsDismissing() const { return m_petDismissing; }
 	void SetDismissing(bool val) { m_petDismissing = val; }
 
 	/// <summary>Creates a loot chest to drop in the world</summary>
@@ -1981,10 +1981,10 @@ public:
 
 	Mutex	MCommandMutex;
 
-	bool HasSeeInvisSpell() { return hasSeeInvisSpell; }
+	bool HasSeeInvisSpell() const { return hasSeeInvisSpell; }
 	void SetSeeInvisSpell(bool val) { hasSeeInvisSpell = val; }
 
-	bool HasSeeHideSpell() { return hasSeeHideSpell; }
+	bool HasSeeHideSpell() const { return hasSeeHideSpell; }
 	void SetSeeHideSpell(bool val) { hasSeeHideSpell = val; }
 
 	void SetInfoStruct(InfoStruct* struct_) { info_struct.SetInfoStruct(struct_); }

@@ -43,16 +43,16 @@ public:
 	void Disable();
 	void Start(int32 set_timer_time=0, bool ChangeResetTimer = true);
 	void SetTimer(int32 set_timer_time=0);
-	int32 GetRemainingTime();
-	int32 GetElapsedTime();
-	inline const int32& GetTimerTime()		{ return timer_time; }
-	inline const int32& GetSetAtTrigger()	{ return set_at_trigger; }
+	int32 GetRemainingTime() const;
+	int32 GetElapsedTime() const;
+	inline const int32& GetTimerTime() const		{ return timer_time; }
+	inline const int32& GetSetAtTrigger() const	{ return set_at_trigger; }
 	void Trigger();
 	void SetAtTrigger(int32 set_at_trigger, bool iEnableIfDisabled = false);
 
-	inline bool Enabled() { return enabled; }
-	inline int32 GetStartTime() { return(start_time); }
-	inline int32 GetDuration() { return(timer_time); }
+	inline bool Enabled() const { return enabled; }
+	inline int32 GetStartTime() const { return(start_time); }
+	inline int32 GetDuration() const { return(timer_time); }
 
 	static const int32& SetCurrentTime();
 	static const int32& GetCurrentTime2();

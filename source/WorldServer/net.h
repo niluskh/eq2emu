@@ -85,10 +85,10 @@ public:
 	inline char* GetWorldPassword()		{ return worldpassword; }
 	inline char* GetWorldAddress()			{ return worldaddress; }
 	inline char* GetInternalWorldAddress()	{ return internalworldaddress; }
-	inline int16 GetWorldPort()				{ return worldport; }
-	inline int8 GetDefaultStatus()			{ return DEFAULTSTATUS; }
+	inline int16 GetWorldPort() const				{ return worldport; }
+	inline int8 GetDefaultStatus() const			{ return DEFAULTSTATUS; }
 	std::string GetWebWorldAddress()		{ return web_worldaddress; }
-	inline int16 GetWebWorldPort()			{ return web_worldport; }
+	inline int16 GetWebWorldPort() const			{ return web_worldport; }
 	std::string GetWebCertFile()		{ return web_certfile; }
 	std::string GetWebKeyFile()		{ return web_keyfile; }
 	std::string GetWebKeyPassword()		{ return web_keypassword; }
@@ -101,7 +101,7 @@ public:
     std::multimap<std::string, int16> copied_map(web_peers);
     return copied_map;
 	}
-	int16 GetPeerPriority() { return web_peerpriority; }
+	int16 GetPeerPriority() const { return web_peerpriority; }
 	bool world_locked;
 	std::atomic<bool> is_primary;
 private:
@@ -134,12 +134,12 @@ class ZoneAuthRequest
 public:
 	ZoneAuthRequest(int32 account_id, char* name, int32 access_key);
 	~ZoneAuthRequest( );
-	int32	GetAccountID() { return accountid; }
+	int32	GetAccountID() const { return accountid; }
 	const char*	GetCharacterName() { return character_name.c_str(); }
-	int32	GetAccessKey() { return accesskey; }
-	int32	GetTimeStamp() { return timestamp; }
+	int32	GetAccessKey() const { return accesskey; }
+	int32	GetTimeStamp() const { return timestamp; }
 	void	setFirstLogin(bool value) { firstlogin = value; }
-	bool	isFirstLogin() { return firstlogin; }
+	bool	isFirstLogin() const { return firstlogin; }
 private:
 	int32 accountid;
 	string character_name;

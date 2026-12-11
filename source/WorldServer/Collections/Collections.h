@@ -40,18 +40,18 @@ public:
 	bool NeedsItem(Item *item);
 	struct CollectionItem * GetCollectionItemByItemID(int32 item_id);
 
-	int32 GetID() {return id;}
+	int32 GetID() const {return id;}
 	const char * GetName() {return name;}
 	const char * GetCategory() {return category;}
-	int8 GetLevel() {return level;}
+	int8 GetLevel() const {return level;}
 	bool GetIsReadyToTurnIn();
-	bool GetCompleted() {return completed;}
-	bool GetSaveNeeded() {return save_needed;}
+	bool GetCompleted() const {return completed;}
+	bool GetSaveNeeded() const {return save_needed;}
 	vector<struct CollectionItem *> * GetCollectionItems() {return &collection_items;}
 	vector<struct CollectionRewardItem *> * GetRewardItems() {return &reward_items;}
 	vector<struct CollectionRewardItem *> * GetSelectableRewardItems() {return &selectable_reward_items;}
-	int64 GetRewardCoin() {return reward_coin;}
-	int64 GetRewardXP() {return reward_xp;}
+	int64 GetRewardCoin() const {return reward_coin;}
+	int64 GetRewardXP() const {return reward_xp;}
 
 private:
 	int32 id;

@@ -378,9 +378,9 @@ public:
 	float GetBindZoneY();
 	float GetBindZoneZ();
 	float GetBindZoneHeading();
-	float GetBoatX() { return boat_x_offset; }
-	float GetBoatY() { return boat_y_offset; }
-	float GetBoatZ() { return boat_z_offset; }
+	float GetBoatX() const { return boat_x_offset; }
+	float GetBoatY() const { return boat_y_offset; }
+	float GetBoatZ() const { return boat_z_offset; }
 	int32 GetBoatSpawn();
 	void SetBoatX(float x) { boat_x_offset = x; }
 	void SetBoatY(float y) { boat_y_offset = y; }
@@ -647,9 +647,9 @@ public:
 	uchar*	SetTempInfoPacketForXOR(int16 size);
 	uchar*	SetTempVisPacketForXOR(int16 size);
 	uchar*	SetTempPosPacketForXOR(int16 size);
-	int32	GetTempInfoXorSize() { return info_xor_size; }
-	int32	GetTempVisXorSize() { return vis_xor_size; }
-	int32	GetTempPosXorSize() { return pos_xor_size; }
+	int32	GetTempInfoXorSize() const { return info_xor_size; }
+	int32	GetTempVisXorSize() const { return vis_xor_size; }
+	int32	GetTempPosXorSize() const { return pos_xor_size; }
 	bool	CheckPlayerInfo();
 	void	CalculateLocation();
 	void	SetSpawnDeleteTime(int32 id, int32 time);
@@ -915,8 +915,8 @@ public:
 	void                SetBoatSpawn(Spawn* boat) { if (info) info->SetBoatSpawn(boat); }
 	Mutex*              GetGroupBuffMutex();
 	void                SetPendingDeletion(bool val) { pending_deletion = val; }
-	bool                GetPendingDeletion() { return pending_deletion; }
-	float               GetPosPacketSpeed() { return pos_packet_speed; }
+	bool                GetPendingDeletion() const { return pending_deletion; }
+	float               GetPosPacketSpeed() const { return pos_packet_speed; }
 	bool                ControlFlagsChanged();
 	void                SetPlayerControlFlag(int8 param, int8 param_value, bool is_active);
 	void                SendControlFlagUpdates(Client* client);
@@ -928,7 +928,7 @@ public:
 	void RemoveAllPassives();
 
 	/// <summary>Gets the current recipie ID</summary>
-	int32 GetCurrentRecipe() { return current_recipe; }
+	int32 GetCurrentRecipe() const { return current_recipe; }
 
 	/// <summary>Sets the current recipie ID</summary>
 	/// <param name="val">Id of the new recipe</param>
@@ -1018,7 +1018,7 @@ public:
 	mutable std::shared_mutex spawn_aggro_range_mutex;
 
 	void SetTempMount(int32 id) { tmp_mount_model = id; }
-	int32 GetTempMount() { return tmp_mount_model; }
+	int32 GetTempMount() const { return tmp_mount_model; }
 
 	void SetTempMountColor(EQ2_Color* color) { tmp_mount_color = *color; }
 	EQ2_Color GetTempMountColor() { return tmp_mount_color; }
@@ -1032,7 +1032,7 @@ public:
 	void UpdateLUAHistory(int32 event_id, int32 value, int32 value2);
 	LUAHistory* GetLUAHistory(int32 event_id);
 
-	bool HasGMVision() { return gm_vision; }
+	bool HasGMVision() const { return gm_vision; }
 	void SetGMVision(bool val) { gm_vision = val; }
 
 	void StopCombat(int8 type=0) { 
@@ -1066,7 +1066,7 @@ public:
 	Entity* custNPCTarget;
 	// bot index, spawn id
 	map<int32, int32> SpawnedBots;
-	bool StopSaveSpellEffects() { return stop_save_spell_effects; }
+	bool StopSaveSpellEffects() const { return stop_save_spell_effects; }
 
 	void MentorTarget();
 	void SetMentorStats(int32 effective_level, int32 target_char_id = 0, bool update_stats = true);
@@ -1092,11 +1092,11 @@ public:
 	void ClearGMVisualFilters();
 	int GetPVPAlignment();
 	
-	int32	GetCurrentLanguage() { return current_language_id; }
+	int32	GetCurrentLanguage() const { return current_language_id; }
 	void	SetCurrentLanguage(int32 language_id) { current_language_id = language_id; }
 	
 	void	SetActiveReward(bool val) { active_reward = val; }
-	bool	IsActiveReward() { return active_reward; }
+	bool	IsActiveReward() const { return active_reward; }
 	
 	
 	bool	IsSpawnInRangeList(int32 spawn_id);
@@ -1112,7 +1112,7 @@ public:
 	int64	GetActiveDrinkUniqueID() { return active_drink_unique_id; }
 	
 	void	SetHouseVaultSlots(int8 allowed_slots) { house_vault_slots = allowed_slots; }
-	int8	GetHouseVaultSlots() { return house_vault_slots; }
+	int8	GetHouseVaultSlots() const { return house_vault_slots; }
 	
 	Mutex MPlayerQuests;
 	float   pos_packet_speed;

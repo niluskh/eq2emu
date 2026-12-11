@@ -276,8 +276,8 @@ public:
 
 	void SetValue(const char *value) {strncpy(this->value, value, sizeof(this->value));}
 
-	int32 GetCategory() {return category;}
-	int32 GetType() {return type;}
+	int32 GetCategory() const {return category;}
+	int32 GetType() const {return type;}
 	const char * GetValue() {return value;}
 	const char * GetCombined() {return combined;}
 
@@ -312,7 +312,7 @@ public:
 	void SetID(int32 id) {this->id = id;}
 	void SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
 
-	int32 GetID() {return id;}
+	int32 GetID() const {return id;}
 	const char *GetName() {return name;}
 
 	void AddRule(Rule *rule);

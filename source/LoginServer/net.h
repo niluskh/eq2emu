@@ -89,23 +89,23 @@ public:
 	int32 numclients;
 	int32 numservers;
 
-	int16	GetPort()	{ return port; }
+	int16	GetPort() const	{ return port; }
 	void	SetPort(int16 in_port) { port = in_port; }
 	eServerMode	GetLoginMode()	{ return LoginMode; }
 
 	bool	ReadLoginConfig();
 	char*	GetMasterAddress()	{ return masteraddress; }
-	int16	GetUplinkPort()		{ if (uplinkport != 0) return uplinkport; else return port; }
+	int16	GetUplinkPort() const		{ if (uplinkport != 0) return uplinkport; else return port; }
 	char*	GetUplinkAccount()	{ return uplinkaccount; }
 	char*	GetUplinkPassword()	{ return uplinkpassword; }
 
-	bool	IsAllowingAccountCreation() { return allowAccountCreation; }
-	int32	GetExpansionFlag() { return expansionFlag; }
-	int8	GetCitiesFlag() { return citiesFlag; }
-	int32	GetDefaultSubscriptionLevel() { return defaultSubscriptionLevel; }
-	int32	GetEnabledRaces() { return enabledRaces; }
+	bool	IsAllowingAccountCreation() const { return allowAccountCreation; }
+	int32	GetExpansionFlag() const { return expansionFlag; }
+	int8	GetCitiesFlag() const { return citiesFlag; }
+	int32	GetDefaultSubscriptionLevel() const { return defaultSubscriptionLevel; }
+	int32	GetEnabledRaces() const { return enabledRaces; }
 	std::string GetWebLoginAddress()		{ return web_loginaddress; }
-	inline int16 GetWebLoginPort()			{ return web_loginport; }
+	inline int16 GetWebLoginPort() const			{ return web_loginport; }
 	std::string GetWebCertFile()			{ return web_certfile; }
 	std::string GetWebKeyFile()			{ return web_keyfile; }
 	std::string GetWebKeyPassword()		{ return web_keypassword; }

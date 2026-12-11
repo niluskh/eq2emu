@@ -60,10 +60,10 @@ public:
 	void	SetOpenY(float val);
 	float	GetCloseY();
 	void	SetCloseY(float val);
-	float GetOpenX(){return open_x;}
-	float GetOpenZ(){return open_z;}
-	float GetCloseX(){return close_x;}
-	float GetCloseZ(){return close_z;}
+	float GetOpenX() const {return open_x;}
+	float GetOpenZ() const {return open_z;}
+	float GetCloseX() const {return close_x;}
+	float GetCloseZ() const {return close_z;}
 	void SetOpenX(float x){open_x = x;}
 	void SetOpenZ(float z){open_z = z;}
 	void SetCloseX(float x){close_x = x;}
@@ -83,10 +83,10 @@ public:
 	int16	GetOpenDuration();
 	void	ProcessUse(Spawn* caller=nullptr);
 	void	SetHouseID(int32 val) { m_houseID = val; }
-	int32	GetHouseID() { return m_houseID; }
+	int32	GetHouseID() const { return m_houseID; }
 
 	void	SetMultiFloorLift(bool val) { multi_floor_lift = val; }
-	bool	GetMultiFloorLift() { return multi_floor_lift; }
+	bool	GetMultiFloorLift() const { return multi_floor_lift; }
 
 	static	string GetWidgetTypeNameByTypeID(int8 type)
 	{

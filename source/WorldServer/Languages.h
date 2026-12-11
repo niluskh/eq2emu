@@ -35,9 +35,9 @@ public:
 	void		SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
 	void		SetSaveNeeded(bool save_needed) {this->save_needed = save_needed;}
 
-	int32		GetID() {return id;}
+	int32		GetID() const {return id;}
 	const char*	GetName() {return name;}
-	bool		GetSaveNeeded() {return save_needed;}
+	bool		GetSaveNeeded() const {return save_needed;}
 
 private:
 	int32	id;

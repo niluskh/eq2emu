@@ -41,9 +41,9 @@ public:
 		min_client = inVer;
 	}
 
-	int32 GetID() { return id; }
+	int32 GetID() const { return id; }
 	const char* GetName() { return name.c_str(); }
-	int16 GetMinClientVersion() { return min_client; }
+	int16 GetMinClientVersion() const { return min_client; }
 	string GetNameString() { return name; }
 
 private:

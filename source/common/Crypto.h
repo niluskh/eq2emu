@@ -30,10 +30,10 @@ public:
 	~Crypto(){ safe_delete(client); safe_delete(server); }
 	Crypto() { rc4_key = 0; encrypted = false; client = 0; server = 0; };
 
-	static int64 RSADecrypt(uchar* text, int16 size);
+	static int64 RSADecrypt(const uchar* text, int16 size);
 	void RC4Encrypt(uchar* text, int32 size);
 	void RC4Decrypt(uchar* text, int32 size);
-	int64 getRC4Key() { return rc4_key; }
+	int64 getRC4Key() const { return rc4_key; }
 	void setRC4Key(int64 key) { 
 		rc4_key = key;
 		if(key > 0){
@@ -50,7 +50,7 @@ public:
 			safe_delete(server);
 		}
 	}
-	bool isEncrypted(){ return encrypted; }
+	bool isEncrypted() const { return encrypted; }
 	void setEncrypted(bool in_val){ encrypted = in_val; }
 
 

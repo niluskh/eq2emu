@@ -788,9 +788,9 @@ public:
 	void SetPrivateQuestSpawn(bool val) {req_quests_private = val;}
 	void SetQuestsRequiredOverride(int16 val) {req_quests_override = val;}
 	void SetQuestsRequiredContinuedAccess(bool val) {req_quests_continued_access = val;}
-	bool GetPrivateQuestSpawn() {return req_quests_private;}
-	int16 GetQuestsRequiredOverride() {return req_quests_override;}
-	bool GetQuestsRequiredContinuedAccess() {return req_quests_continued_access;}
+	bool GetPrivateQuestSpawn() const {return req_quests_private;}
+	int16 GetQuestsRequiredOverride() const {return req_quests_override;}
+	bool GetQuestsRequiredContinuedAccess() const {return req_quests_continued_access;}
 
 	bool Alive(){ return is_alive; }
 	void SetAlive(bool val) { is_alive = val; }
@@ -904,8 +904,8 @@ public:
 	virtual bool IsSign(){ return false; }
 	virtual bool IsBot() { return false; }
 
-	bool			HasInfoChanged(){ return info_changed; }
-	bool			HasPositionChanged(){ return position_changed; }	
+	bool			HasInfoChanged() const { return info_changed; }
+	bool			HasPositionChanged() const { return position_changed; }
 	bool			HasTarget(){ return target ? true : false; }
 
 	int32			GetRespawnTime();
@@ -914,9 +914,9 @@ public:
 	void			SetRespawnOffsetLow(sint32 time);
 	sint32			GetRespawnOffsetHigh();
 	void			SetRespawnOffsetHigh(sint32 time);
-	bool			DuplicatedSpawn() { return duplicated_spawn; }
+	bool			DuplicatedSpawn() const { return duplicated_spawn; }
 	void			SetDuplicateSpawn(bool val) { duplicated_spawn = val; }
-	int32			GetExpireTime() { return expire_time; }
+	int32			GetExpireTime() const { return expire_time; }
 	void			SetExpireTime(int32 new_expire_time) { expire_time = new_expire_time; }
 	int32			GetExpireOffsetTime();
 	void			SetExpireOffsetTime(int32 time);
@@ -926,11 +926,11 @@ public:
 	void			SetSpawnEntryID(int32 id);
 	int32			GetSpawnLocationPlacementID();
 	void			SetSpawnLocationPlacementID(int32 id);
-	float			GetXOffset() { return x_offset; }
+	float			GetXOffset() const { return x_offset; }
 	void			SetXOffset(float new_x_offset) { x_offset = new_x_offset; }
-	float			GetYOffset() { return y_offset; }
+	float			GetYOffset() const { return y_offset; }
 	void			SetYOffset(float new_y_offset) { y_offset = new_y_offset; }
-	float			GetZOffset() { return z_offset; }
+	float			GetZOffset() const { return z_offset; }
 	void			SetZOffset(float new_z_offset) { z_offset = new_z_offset; }
 
 	bool HasTrapTriggered() {
@@ -1093,7 +1093,7 @@ public:
 	}
 	void	SetSpawnScript(string name, bool db_set = false);
 	const char*	GetSpawnScript();
-	bool GetSpawnScriptSetDB() { return spawn_script_setdb; }
+	bool GetSpawnScriptSetDB() const { return spawn_script_setdb; }
 
 	vector<Spawn*>* GetSpawnGroup();
 	bool	HasSpawnGroup();
@@ -1113,9 +1113,9 @@ public:
 	void	SetRunningTo(Spawn* spawn){ running_to = spawn->GetID(); }
 	Spawn*	GetRunningTo();
 	void	SetTempVisualState(int val, bool update = true) { SetInfo(&tmp_visual_state, val, update); }
-	int  	GetTempVisualState(){ return tmp_visual_state; }
+	int  	GetTempVisualState() const { return tmp_visual_state; }
 	void	SetTempActionState(int val, bool update = true) { SetInfo(&tmp_action_state, val, update); }
-	int  	GetTempActionState(){ return tmp_action_state; }
+	int  	GetTempActionState() const { return tmp_action_state; }
 	void	AddAllowAccessSpawn(Spawn* spawn){ allowed_access[spawn->GetID()] = 1; }
 	void	RemoveSpawnAccess(Spawn* spawn);
 	bool	IsPrivateSpawn(){ return allowed_access.size() > 0 ;}
@@ -1128,7 +1128,7 @@ public:
 	void	SetMerchantType(int8 val);
 	int8	GetMerchantType();
 	void	SetCollector(bool is_it) { is_collector = is_it; }
-	bool	IsCollector() { return is_collector; }
+	bool	IsCollector() const { return is_collector; }
 	void	SetMerchantLevelRange(int32 minLvl = 0, int32 maxLvl = 0);
 	bool	IsClientInMerchantLevelRange(Client* ent, bool sendMessageIfDenied = true);
 	int32	GetMerchantMinLevel();
@@ -1169,9 +1169,9 @@ public:
 
 	void    CopySpawnAppearance(Spawn* spawn);
 
-	bool	MovementInterrupted(){ return movement_interrupted; }
+	bool	MovementInterrupted() const { return movement_interrupted; }
 	void	MovementInterrupted(bool val) { movement_interrupted = val; }
-	bool	NeedsToResumeMovement(){ return attack_resume_needed; }
+	bool	NeedsToResumeMovement() const { return attack_resume_needed; }
 	void	NeedsToResumeMovement(bool val) { attack_resume_needed = val; }
 	bool	HasMovementLoop(){ return movement_loop.size() > 0; }
 	bool	HasMovementLocations() { 
@@ -1189,7 +1189,7 @@ public:
 	void	SetInvulnerable(bool val);
 	bool	GetInvulnerable();
 	void	SetScaredByStrongPlayers(bool val) { scared_by_strong_players = val; }
-	bool	IsScaredByStrongPlayers() { return scared_by_strong_players; }
+	bool	IsScaredByStrongPlayers() const { return scared_by_strong_players; }
 	std::atomic<bool>	changed;
 	std::atomic<bool>	position_changed;
 	std::atomic<bool> 	info_changed;
@@ -1218,7 +1218,7 @@ public:
 	int32	trigger_widget_id;
 	
 	std::atomic<bool> following;
-	bool	IsPet() { return is_pet; }
+	bool	IsPet() const { return is_pet; }
 	void	SetPet(bool val) { is_pet = val; }
 	Mutex m_requiredQuests;
 	Mutex m_requiredHistory;
@@ -1250,16 +1250,16 @@ public:
 	void SetIllusionModel(int16 val, bool setUpdateFlags = true) {
 		SetInfo(&m_illusionModel, val, setUpdateFlags);
 	}
-	int16 GetIllusionModel() { return m_illusionModel; }
+	int16 GetIllusionModel() const { return m_illusionModel; }
 
 	CellInfo Cell_Info;
 
 
-	int32 GetSpawnAnim() { return m_spawnAnim; }
+	int32 GetSpawnAnim() const { return m_spawnAnim; }
 	void SetSpawnAnim(int32 value) { m_spawnAnim = value; }
-	int32 GetAddedToWorldTimestamp() { return m_addedToWorldTimestamp; }
+	int32 GetAddedToWorldTimestamp() const { return m_addedToWorldTimestamp; }
 	void SetAddedToWorldTimestamp(int32 value) { m_addedToWorldTimestamp = value; }
-	int16 GetSpawnAnimLeeway() { return m_spawnAnimLeeway; }
+	int16 GetSpawnAnimLeeway() const { return m_spawnAnimLeeway; }
 	void SetSpawnAnimLeeway(int16 value) { m_spawnAnimLeeway = value; }
 
 	float FindDestGroundZ(glm::vec3 dest, float z_offset);
@@ -1330,11 +1330,11 @@ public:
 		house_character_id = charid;
 	}
 
-	int32	GetPickupItemID() { return pickup_item_id; }
-	int32	GetPickupUniqueItemID() { return pickup_unique_item_id; }
-	int32	GetHouseCharacterID() { return house_character_id; }
+	int32	GetPickupItemID() const { return pickup_item_id; }
+	int32	GetPickupUniqueItemID() const { return pickup_unique_item_id; }
+	int32	GetHouseCharacterID() const { return house_character_id; }
 
-	bool	IsSoundsDisabled() { return disable_sounds; }
+	bool	IsSoundsDisabled() const { return disable_sounds; }
 	void	SetSoundsDisabled(bool val) { disable_sounds = val; }
 
 	RegionMap* GetRegionMap() { return region_map; }
@@ -1359,10 +1359,10 @@ public:
 	virtual void StopMovement();
 	virtual bool PauseMovement(int32 period_of_time_ms);
 	virtual bool IsPauseMovementTimerActive();
-	bool IsTransportSpawn() { return is_transport_spawn; }
+	bool IsTransportSpawn() const { return is_transport_spawn; }
 	void SetTransportSpawn(bool val) { is_transport_spawn = val; }
 	
-	sint64 GetRailID() { return rail_id; }
+	sint64 GetRailID() const { return rail_id; }
 	void SetRailID(sint64 val) { rail_id = val; }
 	void AddRailPassenger(int32 char_id);
 	void RemoveRailPassenger(int32 char_id);
@@ -1371,12 +1371,12 @@ public:
 	void SetAppearancePosition(float x, float y, float z);
 
 	void SetOmittedByDBFlag(bool val) { is_omitted_by_db_flag = val; }
-	bool IsOmittedByDBFlag() { return is_omitted_by_db_flag; }
+	bool IsOmittedByDBFlag() const { return is_omitted_by_db_flag; }
 
-	int32 GetLootTier() { return loot_tier; }
+	int32 GetLootTier() const { return loot_tier; }
 	void SetLootTier(int32 tier) { loot_tier = tier; }
 	
-	int32 GetLootDropType() { return loot_drop_type; }
+	int32 GetLootDropType() const { return loot_drop_type; }
 	void SetLootDropType(int32 type) { loot_drop_type = type; }
 
 	void SetDeletedSpawn(bool val) { deleted_spawn = val; }
@@ -1394,14 +1394,14 @@ public:
 	
 	void OverrideLootMethod(GroupLootMethod newMethod) { loot_method = newMethod; }
 	void SetLootMethod(GroupLootMethod method, int8 item_rarity = 0, int32 group_id = 0);
-	int32 GetLootGroupID() { return loot_group_id; }
+	int32 GetLootGroupID() const { return loot_group_id; }
 	GroupLootMethod GetLootMethod() { return loot_method; }
-	int8 GetLootRarity() { return loot_rarity; }
+	int8 GetLootRarity() const { return loot_rarity; }
 	int32 GetLootTimeRemaining() { return loot_timer.GetRemainingTime(); }
 	bool IsLootTimerRunning() { return loot_timer.Enabled(); }
 	bool CheckLootTimer() { return loot_timer.Check(); }
 	void DisableLootTimer() { return loot_timer.Disable(); }
-	int32 GetLooterSpawnID() { return looter_spawn_id; }
+	int32 GetLooterSpawnID() const { return looter_spawn_id; }
 	void SetLooterSpawnID(int32 id) { looter_spawn_id = id; }
 	bool AddNeedGreedItemRequest(int32 item_id, int32 spawn_id, bool need_item);
 	bool AddLottoItemRequest(int32 item_id, int32 spawn_id);
@@ -1415,9 +1415,9 @@ public:
 	void GetSpawnNeedGreedEntries(int32 item_id, bool need_item, std::map<int32, int32>* out_entries);
 	
 	bool HasLootWindowCompleted();
-	bool IsLootWindowComplete() { return is_loot_complete; }
+	bool IsLootWindowComplete() const { return is_loot_complete; }
 	void SetLootDispensed() { is_loot_dispensed = true; }
-	bool IsLootDispensed() { return is_loot_dispensed; }
+	bool IsLootDispensed() const { return is_loot_dispensed; }
 	std::map<int32, bool>* GetLootWindowList() { return &loot_complete; }
 	void StartLootTimer(Spawn* looter);
 	void CloseLoot(Spawn* sender);

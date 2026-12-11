@@ -380,19 +380,19 @@ public:
 	void SendMessageToGuild(int8 event_type, const char* message, ...);
 	void SendGuildChatMessage(const char* message, ...);
 	void SetSaveNeeded(bool val) {save_needed = val;}
-	bool GetSaveNeeded() {return save_needed;}
+	bool GetSaveNeeded() const {return save_needed;}
 	void SetMemberSaveNeeded(bool val) {member_save_needed = val;}
-	bool GetMemberSaveNeeded() {return member_save_needed;}
+	bool GetMemberSaveNeeded() const {return member_save_needed;}
 	void SetEventsSaveNeeded(bool val) {events_save_needed = val;}
-	bool GetEventsSaveNeeded() {return events_save_needed;}
+	bool GetEventsSaveNeeded() const {return events_save_needed;}
 	void SetRanksSaveNeeded(bool val) {ranks_save_needed = val;}
-	bool GetRanksSaveNeeded() {return ranks_save_needed;}
+	bool GetRanksSaveNeeded() const {return ranks_save_needed;}
 	void SetEventFiltersSaveNeeded(bool val) {event_filters_save_needed = val;}
-	bool GetEventFiltersSaveNeeded() {return event_filters_save_needed;}
+	bool GetEventFiltersSaveNeeded() const {return event_filters_save_needed;}
 	void SetPointsHistorySaveNeeded(bool val) {points_history_save_needed = val;}
-	bool GetPointsHistorySaveNeeded() {return points_history_save_needed;}
+	bool GetPointsHistorySaveNeeded() const {return points_history_save_needed;}
 	void SetRecruitingSaveNeeded(bool val) {recruiting_save_needed = val;}
-	bool GetRecruitingSaveNeeded() {return recruiting_save_needed;}
+	bool GetRecruitingSaveNeeded() const {return recruiting_save_needed;}
 	map<int32, GuildMember*>* GetGuildMembers() {return &members;}
 	Mutex * GetGuildMembersMutex() {return &mMembers;}
 	deque<GuildEvent*>* GetGuildEvents() {return &guild_events;}

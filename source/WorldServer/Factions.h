@@ -55,7 +55,7 @@ public:
 			return global_faction_list[faction_id]->default_value;
 		return 0;
 	}
-	Faction* GetFaction(char* name){
+	Faction* GetFaction(const char* name){
 		return faction_name_list[name];
 	}
 	Faction* GetFaction(int32 id){

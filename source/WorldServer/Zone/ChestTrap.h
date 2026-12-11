@@ -44,12 +44,12 @@ public:
 		s_ChestTrapInfo.spell_tier = parent->GetSpellTier();
 	}
 
-	int32	GetDBID() { return s_ChestTrapInfo.id; }
-	sint32	GetApplicableZoneID() { return s_ChestTrapInfo.applicable_zone_id; }
-	int32	GetMinChestDifficulty() { return s_ChestTrapInfo.min_chest_difficulty; }
-	int32	GetMaxChestDifficulty() { return s_ChestTrapInfo.max_chest_difficulty; }
-	int32	GetSpellID() { return s_ChestTrapInfo.spell_id; }
-	int32	GetSpellTier() { return s_ChestTrapInfo.spell_tier; }
+	int32	GetDBID() const { return s_ChestTrapInfo.id; }
+	sint32	GetApplicableZoneID() const { return s_ChestTrapInfo.applicable_zone_id; }
+	int32	GetMinChestDifficulty() const { return s_ChestTrapInfo.min_chest_difficulty; }
+	int32	GetMaxChestDifficulty() const { return s_ChestTrapInfo.max_chest_difficulty; }
+	int32	GetSpellID() const { return s_ChestTrapInfo.spell_id; }
+	int32	GetSpellTier() const { return s_ChestTrapInfo.spell_tier; }
 
 	ChestTrapInfo* GetChestTrapInfo() { return &s_ChestTrapInfo; }
 private:

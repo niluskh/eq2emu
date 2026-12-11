@@ -526,32 +526,32 @@ public:
 	}
 	
 	void			SetUnderWorld(float under){ underworld = under; }
-	float			GetUnderWorld(){ return underworld; }
+	float			GetUnderWorld() const { return underworld; }
 	
-	inline int32	GetZoneID()		{ return zoneID; }
+	inline int32	GetZoneID() const		{ return zoneID; }
 	void			SetZoneID(int32 new_id){ zoneID = new_id; }
 	
-	inline bool		IsCityZone()	{ return cityzone; }
-	inline bool		AlwaysLoaded()	{ return always_loaded; }
-	inline bool		DuplicatedZone()	{ return duplicated_zone; }
-	inline int32	DuplicatedID()	{ return duplicated_id; }
+	inline bool		IsCityZone() const	{ return cityzone; }
+	inline bool		AlwaysLoaded() const	{ return always_loaded; }
+	inline bool		DuplicatedZone() const	{ return duplicated_zone; }
+	inline int32	DuplicatedID() const	{ return duplicated_id; }
 	void			SetCityZone(bool val) { cityzone = val; }
 	void			SetAlwaysLoaded(bool val) { always_loaded = val; }
 	void			SetDuplicatedZone(bool val) { duplicated_zone = val; }
 	void			SetDuplicatedID(int32 id) { duplicated_id = id; }
 	int32			NumPlayers()	{ return pNumPlayers; }
 	void			SetMinimumStatus(sint16 minStatus) { minimumStatus = minStatus; }
-	sint16			GetMinimumStatus() { return minimumStatus; }
+	sint16			GetMinimumStatus() const { return minimumStatus; }
 	void			SetMinimumLevel(int16 minLevel) { minimumLevel = minLevel; }
 	void			SetMaximumLevel(int16 maxLevel) { maximumLevel = maxLevel; }
 	void			SetMinimumVersion(int16 minVersion) { minimumVersion = minVersion; }
-	int16			GetMinimumLevel() { return minimumLevel; }
-	int16			GetMaximumLevel() { return maximumLevel; }
-	int16			GetMinimumVersion() { return minimumVersion; }
+	int16			GetMinimumLevel() const { return minimumLevel; }
+	int16			GetMaximumLevel() const { return maximumLevel; }
+	int16			GetMinimumVersion() const { return minimumVersion; }
 	inline bool		GetZoneLockState() { return locked; }						// JA: /zone lock|unlock
 	void			SetZoneLockState(bool lock_state) { locked = lock_state; }	// JA: /zone lock|unlock
-	int32			GetInstanceID() { return instanceID; }
-	bool			IsInstanceZone() { return isInstance; }
+	int32			GetInstanceID() const { return instanceID; }
+	bool			IsInstanceZone() const { return isInstance; }
 	void			SetInstanceID(int32 newInstanceID) { instanceID = newInstanceID; }
 	void SetShutdownTimer(int val){ 
 		shutdownTimer.SetTimer(val*1000);
@@ -569,74 +569,74 @@ public:
 	
 	void			SetInstanceType(int16 type) { InstanceType = (Instance_Type)type; if(type>0)isInstance=true; else isInstance=false; }
 	Instance_Type	GetInstanceType() { return InstanceType; }
-	float			GetSafeX(){ return safe_x; }
-	float			GetSafeY(){ return safe_y; }
-	float			GetSafeZ(){ return safe_z; }
-	float			GetSafeHeading() { return safe_heading; }
+	float			GetSafeX() const { return safe_x; }
+	float			GetSafeY() const { return safe_y; }
+	float			GetSafeZ() const { return safe_z; }
+	float			GetSafeHeading() const { return safe_heading; }
 	void			SetSafeX(float val){ safe_x = val; }
 	void			SetSafeY(float val){ safe_y = val; }
 	void			SetSafeZ(float val){ safe_z = val; }
 	void			SetSafeHeading(float val) { safe_heading = val; }
-	float			GetXPModifier() { return xp_mod; }
+	float			GetXPModifier() const { return xp_mod; }
 	void			SetXPModifier(float val) { xp_mod = val; }
 	void			SetZoneMOTD(string z_motd) { zone_motd = z_motd; }
 	string			GetZoneMOTD() { return zone_motd; }
 	bool			isZoneShuttingDown ( ) { return zoneShuttingDown; }
 	void			Shutdown(){ zoneShuttingDown = true; }
 	int32			GetClientCount(){ return clients.size(); }
-	int32			GetDefaultLockoutTime() { return def_lockout_time; }
-	int32			GetDefaultReenterTime() { return def_reenter_time; }
-	int32			GetDefaultResetTime() { return def_reset_time; }
-	int8			GetForceGroupZoneOption() { return group_zone_option; }
+	int32			GetDefaultLockoutTime() const { return def_lockout_time; }
+	int32			GetDefaultReenterTime() const { return def_reenter_time; }
+	int32			GetDefaultResetTime() const { return def_reset_time; }
+	int8			GetForceGroupZoneOption() const { return group_zone_option; }
 	void			SetDefaultLockoutTime(int32 val) { def_lockout_time = val; }
 	void			SetDefaultReenterTime(int32 val) { def_reenter_time = val; }
 	void			SetDefaultResetTime(int32 val) { def_reset_time = val; }
 	void			SetForceGroupZoneOption(int8 val) { group_zone_option = val; }
 	SpellProcess*	GetSpellProcess() {return spellProcess;}
-	bool			FinishedDepop(){ return finished_depop; }
+	bool			FinishedDepop() const { return finished_depop; }
 
 	/// <summary>Returns the Tradeskill Manager for this zone</summary>
 	TradeskillMgr*	GetTradeskillMgr() { return tradeskillMgr; }
 	
 
 	// had to add these to access weather from Commands
-	bool	isWeatherEnabled() { return weather_enabled; }
+	bool	isWeatherEnabled() const { return weather_enabled; }
 	void	SetWeatherEnabled(bool val) { weather_enabled = val; }
-	bool	isWeatherAllowed() { return weather_allowed; }
+	bool	isWeatherAllowed() const { return weather_allowed; }
 	void	SetWeatherAllowed(bool val) { weather_allowed = val; }
-	int8	GetWeatherType() { return weather_type; }
+	int8	GetWeatherType() const { return weather_type; }
 	void	SetWeatherType(int8 val) { weather_type = val; }
-	int32	GetWeatherFrequency() { return weather_frequency; }
+	int32	GetWeatherFrequency() const { return weather_frequency; }
 	void	SetWeatherFrequency(int32 val) { weather_frequency = val; }
-	float	GetWeatherMinSeverity() { return weather_min_severity; }
+	float	GetWeatherMinSeverity() const { return weather_min_severity; }
 	void	SetWeatherMinSeverity(float val) { weather_min_severity = val; }
-	float	GetWeatherMaxSeverity() { return weather_max_severity; }
+	float	GetWeatherMaxSeverity() const { return weather_max_severity; }
 	void	SetWeatherMaxSeverity(float val) { weather_max_severity = val; }
-	float	GetWeatherChangeAmount() { return weather_change_amount; }
+	float	GetWeatherChangeAmount() const { return weather_change_amount; }
 	void	SetWeatherChangeAmount(float val) { weather_change_amount = val; }
-	float	GetWeatherDynamicOffset() { return weather_dynamic_offset; }
+	float	GetWeatherDynamicOffset() const { return weather_dynamic_offset; }
 	void	SetWeatherDynamicOffset(float val) { weather_dynamic_offset = val; }
-	int8	GetWeatherChance() { return weather_change_chance; }
+	int8	GetWeatherChance() const { return weather_change_chance; }
 	void	SetWeatherChance(int8 val) { weather_change_chance = val; }
-	float	GetCurrentWeather() { return weather_current_severity; }
+	float	GetCurrentWeather() const { return weather_current_severity; }
 	void	SetCurrentWeather(float val) { weather_current_severity = val; }
-	int8	GetWeatherPattern() { return weather_pattern; }
+	int8	GetWeatherPattern() const { return weather_pattern; }
 	void	SetWeatherPattern(int8 val) { weather_pattern = val; }
 	void	SetWeatherLastChangedTime(int32 val) { weather_last_changed_time = val; }
 
-	int32	GetExpansionFlag() { return expansion_flag; }
+	int32	GetExpansionFlag() const { return expansion_flag; }
 	void	SetExpansionFlag(int32 val) { expansion_flag = val; }
 
-	int32	GetHolidayFlag() { return holiday_flag; }
+	int32	GetHolidayFlag() const { return holiday_flag; }
 	void	SetHolidayFlag(int32 val) { holiday_flag = val; }
 
-	int32	GetCanBind() { return can_bind; }
+	int32	GetCanBind() const { return can_bind; }
 	void	SetCanBind(int32 val) { can_bind = val; }
 
-	bool	GetCanGate() { return can_gate; }
+	bool	GetCanGate() const { return can_gate; }
 	void	SetCanGate(int32 val) { can_gate = val; }
 
-	bool	GetCanEvac() { return can_evac; }
+	bool	GetCanEvac() const { return can_evac; }
 	void	SetCanEvac(int32 val) { can_evac = val; }
 
 	void	RemoveClientImmediately(Client* client);
@@ -705,7 +705,7 @@ public:
 	Spawn* GetSpawnFromUniqueItemID(int32 unique_id);
 	void SendHouseItems(Client* client);
 
-	int32 GetWatchdogTime() { return watchdogTimestamp; }
+	int32 GetWatchdogTime() const { return watchdogTimestamp; }
 	void SetWatchdogTime(int32 time) { watchdogTimestamp = time; }
 	void CancelThreads();
 

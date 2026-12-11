@@ -72,7 +72,7 @@ public:
 	void HandleUse(Client* client, string type);
 	
 	void SetRandomizeHeading(bool val) { randomize_heading = val; }
-	bool GetRandomizeHeading() { return randomize_heading; }
+	bool GetRandomizeHeading() const { return randomize_heading; }
 private:
 	int8	number_harvests;
 	int8	num_attempts_per_harvest;

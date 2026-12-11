@@ -546,7 +546,7 @@ public:
 	Mutex*			GetQuestMutex(Quest* quest);
 
 	void			SetLuaSystemReloading(bool val) { lua_system_reloading = val; }
-	bool			IsLuaSystemReloading() { return lua_system_reloading; }
+	bool			IsLuaSystemReloading() const { return lua_system_reloading; }
 	
 	void			AddPendingSpellDelete(LuaSpell* spell);
 
