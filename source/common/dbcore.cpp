@@ -80,18 +80,18 @@ bool DBcore::ReadDBINI(char* host, char* user, char* passwd, char* database, uns
 	bool on_database_section = false;
 	FILE* f;
 
-	if ((f = fopen(DB_INI_FILE, "r")) == NULL) {
+	if ((f = fopen(DB_INI_FILE, "r")) == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "DBCore", "Unable to open '%s' for reading", DB_INI_FILE);
 		return false;
 	}
 
 	//read each line
-	while (fgets(line, sizeof(line), f) != NULL) {
+	while (fgets(line, sizeof(line), f) != nullptr) {
 
 		//remove any new line or carriage return
-		while ((key = strstr(line, "\n")) != NULL)
+		while ((key = strstr(line, "\n")) != nullptr)
 			*key = '\0';
-		while ((key = strstr(line, "\r")) != NULL)
+		while ((key = strstr(line, "\r")) != nullptr)
 			*key = '\0';
 
 		//ignore blank lines and commented lines
@@ -100,16 +100,16 @@ bool DBcore::ReadDBINI(char* host, char* user, char* passwd, char* database, uns
 
 		key = strtok(line, "=");
 
-		if (key == NULL)
+		if (key == nullptr)
 			continue;
 
 		//don't do anything until we find the [Database] section
 		if (!on_database_section && strncasecmp(key, "[Database]", 10) == 0)
 			on_database_section = true;
 		else {
-			val = strtok(NULL, "=");
+			val = strtok(nullptr, "=");
 
-			if (val == NULL)
+			if (val == nullptr)
 			{
 				if (strcasecmp(key, "password") == 0) {
 					strcpy(passwd, "");

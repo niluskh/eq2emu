@@ -69,7 +69,7 @@ Client::Client(EQStream* ieqnc) {
 	request_num = 0;
 	login_account = 0;
 	createRequest = 0;
-	playWaitTimer = NULL;
+	playWaitTimer = nullptr;
 	start = false;	
 	update_position = 0;
 	update_packets = 0;
@@ -124,7 +124,7 @@ bool Client::Process() {
 		worldresponse_timer->Disable();
 		}*/
 		
-		if(playWaitTimer != NULL && playWaitTimer->Check ( ) )
+		if(playWaitTimer != nullptr && playWaitTimer->Check ( ) )
 		{
 			SendPlayFailed(PLAY_ERROR_SERVER_TIMEOUT);
 			safe_delete(playWaitTimer);
@@ -376,7 +376,7 @@ bool Client::Process() {
 						response->setDataByName("response", 1);
 						GetLoginAccount()->removeCharacter((char*)name.data.c_str(), GetVersion());
 						LWorld* world_server = world_list.FindByID(server_id);
-						if(world_server != NULL)
+						if(world_server != nullptr)
 							world_server->SendDeleteCharacter ( char_id , acct_id );
 					}
 					else

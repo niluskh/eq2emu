@@ -379,49 +379,49 @@ public:
 class LUAConversationOptionWrapper : public LUAUserData{
 public:
 	LUAConversationOptionWrapper();
-	bool IsConversationOption();
+	bool IsConversationOption() override;
 };
 
 class LUAOptionWindowWrapper : public LUAUserData {
 public:
 	LUAOptionWindowWrapper();
-	bool IsOptionWindow();
+	bool IsOptionWindow() override;
 };
 
 class LUASpawnWrapper : public LUAUserData{
 public:
 	LUASpawnWrapper();
-	bool IsSpawn();
+	bool IsSpawn() override;
 };
 
 class LUAZoneWrapper : public LUAUserData{
 public:
 	LUAZoneWrapper();
-	bool IsZone();
+	bool IsZone() override;
 };
 
 class LUAQuestWrapper : public LUAUserData{
 public:
 	LUAQuestWrapper();
-	bool IsQuest();
+	bool IsQuest() override;
 };
 
 class LUAItemWrapper : public LUAUserData{
 public:
 	LUAItemWrapper();
-	bool IsItem();
+	bool IsItem() override;
 };
 
 class LUASkillWrapper: public LUAUserData {
 public:
 	LUASkillWrapper();
-	bool IsSkill();
+	bool IsSkill() override;
 };
 
 class LUASpellWrapper : public LUAUserData {
 public:
 	LUASpellWrapper();
-	bool IsSpell();
+	bool IsSpell() override;
 };
 
 class LuaInterface {

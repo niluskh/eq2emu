@@ -81,7 +81,7 @@ bool OpcodeManager::LoadOpcodesMap(map<string, uint16>* eq, OpcodeSetStrategy *s
 }
 bool OpcodeManager::LoadOpcodesFile(const char *filename, OpcodeSetStrategy *s) {
 	FILE *opf = fopen(filename, "r");
-	if(opf == NULL) {
+	if(opf == nullptr) {
 		LogWrite(OPCODE__ERROR, 0, "Opcode", "Unable to open opcodes file '%s'. Thats bad.", filename);
 		return(false);
 	}
@@ -95,7 +95,7 @@ bool OpcodeManager::LoadOpcodesFile(const char *filename, OpcodeSetStrategy *s) 
 	while(!feof(opf)) {
 		lineno++;
 		line[0] = '\0';	//for blank line at end of file
-		if(fgets(line, sizeof(line), opf) == NULL)
+		if(fgets(line, sizeof(line), opf) == nullptr)
 			break;
 		
 		//ignore any line that dosent start with OP_
@@ -159,9 +159,8 @@ EmuOpcode OpcodeManager::NameSearch(const char *name) {
 }
 
 RegularOpcodeManager::RegularOpcodeManager()
-: MutableOpcodeManager()
 {
-	emu_to_eq = NULL;
+	emu_to_eq = nullptr;
 	eq_to_emu = NULL;
 	EQOpcodeCount = 0;
 	EmuOpcodeCount = 0;
@@ -289,9 +288,7 @@ void RegularOpcodeManager::NormalMemStrategy::Set(EmuOpcode emu_op, uint16 eq_op
 	it->eq_to_emu[eq_op] = emu_op;
 }
 
-NullOpcodeManager::NullOpcodeManager()
-: MutableOpcodeManager() {
-}
+NullOpcodeManager::NullOpcodeManager() = default;
 
 bool NullOpcodeManager::LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes) {
 	return(true);
@@ -313,9 +310,7 @@ EmuOpcode NullOpcodeManager::EQToEmu(const uint16 eq_op) {
 	return(OP_Unknown);
 }
 
-EmptyOpcodeManager::EmptyOpcodeManager()
-: MutableOpcodeManager() {
-}
+EmptyOpcodeManager::EmptyOpcodeManager() = default;
 
 	
 bool EmptyOpcodeManager::LoadOpcodes(const char *filename) {

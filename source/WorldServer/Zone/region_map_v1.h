@@ -48,22 +48,22 @@ class RegionMapV1 : public RegionMap
 {
 public:
 	RegionMapV1();
-	~RegionMapV1();
+	~RegionMapV1() override;
 	
-	virtual WaterRegionType ReturnRegionType(const glm::vec3& location, int32 grid_id=0) const;
-	virtual bool InWater(const glm::vec3& location, int32 grid_id=0) const;
-	virtual bool InLava(const glm::vec3& location, int32 grid_id=0) const;
-	virtual bool InLiquid(const glm::vec3& location) const;
-	virtual bool InPvP(const glm::vec3& location) const;
-	virtual bool InZoneLine(const glm::vec3& location) const;
+	WaterRegionType ReturnRegionType(const glm::vec3& location, int32 grid_id=0) const override;
+	bool InWater(const glm::vec3& location, int32 grid_id=0) const override;
+	bool InLava(const glm::vec3& location, int32 grid_id=0) const override;
+	bool InLiquid(const glm::vec3& location) const override;
+	bool InPvP(const glm::vec3& location) const override;
+	bool InZoneLine(const glm::vec3& location) const override;
 
-	virtual void IdentifyRegionsInGrid(Client* client, const glm::vec3& location) const;
-	virtual void MapRegionsNearSpawn(Spawn* spawn, Client* client=0) const;
-	virtual void UpdateRegionsNearSpawn(Spawn* spawn, Client* client=0) const;
-	virtual void TicRegionsNearSpawn(Spawn* spawn, Client* client=0) const;
+	void IdentifyRegionsInGrid(Client* client, const glm::vec3& location) const override;
+	void MapRegionsNearSpawn(Spawn* spawn, Client* client=0) const override;
+	void UpdateRegionsNearSpawn(Spawn* spawn, Client* client=0) const override;
+	void TicRegionsNearSpawn(Spawn* spawn, Client* client=0) const override;
 	
-	virtual void InsertRegionNode(ZoneServer* zone, int32 version, std::string regionName, std::string envName, uint32 gridID, uint32 triggerWidgetID, float dist = 0.0f);
-	virtual void RemoveRegionNode(std::string regionName);
+	void InsertRegionNode(ZoneServer* zone, int32 version, std::string regionName, std::string envName, uint32 gridID, uint32 triggerWidgetID, float dist = 0.0f) override;
+	void RemoveRegionNode(std::string regionName) override;
 protected:
 	virtual bool Load(FILE *fp, std::string inZoneLowerName, int32 regionVersion);
 

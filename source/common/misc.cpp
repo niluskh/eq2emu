@@ -54,7 +54,7 @@ int print_stacktrace()
   if (n != 0)
     {
       char **names = backtrace_symbols (ba, n);
-      if (names != NULL)
+      if (names != nullptr)
         {
           int i;
           cerr <<  "called from " << (char*)names[0] << endl;

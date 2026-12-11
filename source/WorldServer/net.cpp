@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
 	#endif
 	
 	LogWrite(WORLD__DEBUG, 0, "World", "Randomizing World...");
-	srand(time(NULL));
+	srand(time(nullptr));
 
 	net.ReadLoginINI(argc, argv);
 	
@@ -262,15 +262,15 @@ int main(int argc, char** argv) {
 		//_beginthread(AchievmentLoad, 0, &world);
 #else
 		pthread_t thread;
-		pthread_create(&thread, NULL, ItemLoad, &world);
+		pthread_create(&thread, nullptr, ItemLoad, &world);
 		pthread_detach(thread);
 		pthread_t thread2;
-		pthread_create(&thread2, NULL, SpellLoad, &world);
+		pthread_create(&thread2, nullptr, SpellLoad, &world);
 		pthread_detach(thread2);
 		//devn00b
 		#ifdef DISCORD
 		pthread_t thread3;
-		pthread_create(&thread3, NULL, StartDiscord, &world);
+		pthread_create(&thread3, nullptr, StartDiscord, &world);
 		pthread_detach(thread3);
 		#endif
 #endif
@@ -380,7 +380,7 @@ int main(int argc, char** argv) {
 			_beginthread(StartPeerPoll, 0, NULL);
 		#else
 			pthread_t thread;
-			pthread_create(&thread, NULL, &StartPeerPoll, NULL);
+			pthread_create(&thread, nullptr, &StartPeerPoll, nullptr);
 			pthread_detach(thread);
 		#endif
 	}
@@ -409,7 +409,7 @@ int main(int argc, char** argv) {
 		_beginthread(EQ2ConsoleListener, 0, NULL);
 #else
 		/*pthread_t thread;
-		pthread_create(&thread, NULL, &EQ2ConsoleListener, NULL);
+		pthread_create(&thread, nullptr, &EQ2ConsoleListener, nullptr);
 		pthread_detach(thread);*/
 #endif
 		//
@@ -490,7 +490,7 @@ int main(int argc, char** argv) {
 						_beginthread(AutoInitLoginServer, 0, NULL);
 #else
 						pthread_t thread;
-						pthread_create(&thread, NULL, &AutoInitLoginServer, NULL);
+						pthread_create(&thread, nullptr, &AutoInitLoginServer, nullptr);
 						pthread_detach(thread);
 #endif
 					}
@@ -657,7 +657,7 @@ ThreadReturnType EQ2ConsoleListener(void* tmp)
 	{
 		// Read in single line from "stdin"
 		memset( cmd, 0, sizeof( cmd ) ); 
-		if( fgets( cmd, 300, stdin ) == NULL )
+		if( fgets( cmd, 300, stdin ) == nullptr )
 			continue;
 
 		if( !RunLoops )

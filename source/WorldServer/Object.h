@@ -25,7 +25,7 @@
 class Object : public Spawn{
 public:
 	Object();
-	virtual ~Object();
+	~Object() override;
 	void SetClickable(bool click){
 		clickable = click;
 	}
@@ -33,11 +33,11 @@ public:
 		zone_name = zone;
 	}
 	Object*	Copy();
-	bool IsObject(){ return true; }
+	bool IsObject() override{ return true; }
 	void	HandleUse(Client* client, string command);
 	bool clickable;
 	char* zone_name;
-	EQ2Packet* serialize(Player* player, int16 version);
+	EQ2Packet* serialize(Player* player, int16 version) override;
 
 	void SetDeviceID(int8 val) { m_deviceID = val; }
 	int8 GetDeviceID() const { return m_deviceID; }

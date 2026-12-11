@@ -261,7 +261,7 @@ Client::~Client() {
 		}
 		catch (...) {}
 	}
-	eqs = NULL;
+	eqs = nullptr;
 
 	//safe_delete(autobootup_timeout);
 
@@ -840,7 +840,7 @@ void Client::SendCharInfo() {
 		}
 	}
 
-	if (firstlogin && (app = chat.GetWorldChannelList(this)) != NULL)
+	if (firstlogin && (app = chat.GetWorldChannelList(this)) != nullptr)
 		QueuePacket(app);
 
 	safe_delete(items);
@@ -4087,7 +4087,7 @@ void ClientList::CheckPlayersInvisStatus(Client* owner) {
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
-		if (client == owner || client->GetPlayer() == NULL)
+		if (client == owner || client->GetPlayer() == nullptr)
 			continue;
 
 		if (client->GetPlayer()->CheckChangeInvisHistory((Entity*)owner->GetPlayer()))
@@ -4820,7 +4820,7 @@ bool Client::IdentifyInstance(ZoneChangeDetails* zone_details, int32 zoneID) {
 }
 
 bool Client::TryZoneInstance(int32 zoneID, bool zone_coords_valid) {
-	ZoneServer* instance_zone = NULL;
+	ZoneServer* instance_zone = nullptr;
 	int8 instanceType = 0;
 
 	bool foundZone = false;
@@ -5375,7 +5375,7 @@ void Client::Save() {
 }
 
 void Client::UpdateCharacterInstances() {
-	if (GetPlayer() != NULL)
+	if (GetPlayer() != nullptr)
 		GetPlayer()->GetCharacterInstances()->ProcessInstanceTimers(GetPlayer());
 
 	/*if ( GetPlayer() != NULL )
@@ -6515,7 +6515,7 @@ void Client::CastGroupOrSelf(Entity* source, uint32 spellID, uint32 spellTier, f
 {
 	Spell* spell = master_spell_list.GetSpell(spellID, spellTier);
 	SpellProcess* spellProcess = GetCurrentZone()->GetSpellProcess();
-	if (source == NULL)
+	if (source == nullptr)
 		source = (Entity*)GetPlayer();
 	if (spell)
 	{

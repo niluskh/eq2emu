@@ -52,9 +52,7 @@ Sign::Sign(){
 	language = 0;
 }
 
-Sign::~Sign(){
-
-}
+Sign::~Sign() = default;
 
 int32 Sign::GetWidgetID(){
 	return widget_id;

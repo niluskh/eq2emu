@@ -5538,7 +5538,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				if(sep && sep->arg[0] && sep->IsNumber(0))
 					animID = atoi(sep->arg[0]);
 
-				VisualState* vs = NULL;
+				VisualState* vs = nullptr;
 				if(animID == 0)
 				{
 					vs = visual_states.FindVisualState(sep->arg[0]);
@@ -5549,7 +5549,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				sprintf(msg,"Animation Test ID: %i",animID);
 				command_packet->setMediumStringByName ( "emote_msg" , msg );
 
-				if(vs != NULL)
+				if(vs != nullptr)
 					command_packet->setDataByName ( "anim_type", vs->GetID ( ) );
 				else
 					command_packet->setDataByName ( "anim_type", animID );
@@ -5576,7 +5576,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						client->Message(CHANNEL_COLOR_RED, "You can't kick yourself!");
 						break;
 					}
-					else if(kickClient != NULL)
+					else if(kickClient != nullptr)
 					{
 						sint16 maxStatus = database.GetHighestCharacterAdminStatus(kickClient->GetAccountID());
 
@@ -5600,7 +5600,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}
 		case COMMAND_LOCK:
 			{
-				if( sep != NULL && sep->arg[0] != NULL && sep->IsNumber(0)){
+				if( sep != nullptr && sep->arg[0] != nullptr && sep->IsNumber(0)){
 					int worldLocked = atoi(sep->arg[0]);
 					net.world_locked = worldLocked;
 					if ( worldLocked )
@@ -5627,7 +5627,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						client->Message(CHANNEL_COLOR_RED, "You can't ban yourself!");
 						break;
 					}
-					else if(kickClient != NULL)
+					else if(kickClient != nullptr)
 					{
 						sint16 maxStatus = database.GetHighestCharacterAdminStatus(kickClient->GetAccountID());
 
@@ -5673,7 +5673,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			if(sep && sep->arg[0][0] && sep->arg[0][1] && sep->IsNumber(1)){
 				Client* itemToClient = zone_list.GetClientByCharName(sep->arg[0]);
 
-				if ( itemToClient == NULL )
+				if ( itemToClient == nullptr )
 					client->Message(CHANNEL_COLOR_YELLOW,"Could not find %s.",sep->arg[0]);
 				else
 				{
@@ -9210,7 +9210,7 @@ void Commands::Command_Skills(Client* client, Seperator* sep, int handler)
 */ 
 void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 {
-	if (sep == NULL || sep->arg[0] == NULL) 
+	if (sep == nullptr || sep->arg[0] == nullptr)
 	{
 		client->Message(CHANNEL_COLOR_YELLOW, "Examples:\n/spawn template save Test - saves a template of the targetted spawn as the name Test\n/spawn template list - shows a list of current templates\n/spawn template spawn [id|name] creates a new spawn based on template [id|name] at your current location.");
 		return;
@@ -10189,9 +10189,9 @@ void Commands::Command_TryOn(Client* client, Seperator* sep)
 }
 
 void Commands::Command_JoinChannel(Client * client, Seperator *sep) {
-	const char *channel_name, *password = NULL;
+	const char *channel_name, *password = nullptr;
 
-	if (sep == NULL || !sep->IsSet(0)) {
+	if (sep == nullptr || !sep->IsSet(0)) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Usage: /joinchannel <channel name> [password]");
 		return;
 	}
@@ -10211,7 +10211,7 @@ void Commands::Command_JoinChannel(Client * client, Seperator *sep) {
 	}
 
 	if (chat.HasPassword(channel_name)) {
-		if (password == NULL) {
+		if (password == nullptr) {
 			client->Message(CHANNEL_NARRATIVE, "Unable to join '%s': That channel is password protected.", channel_name);
 			return;
 		}
@@ -10231,7 +10231,7 @@ void Commands::Command_JoinChannelFromLoad(Client * client, Seperator *sep) {
 }
 
 void Commands::Command_TellChannel(Client *client, Seperator *sep) {
-	if (sep == NULL || !sep->IsSet(0) || !sep->IsSet(1)) {
+	if (sep == nullptr || !sep->IsSet(0) || !sep->IsSet(1)) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Usage: /tellchannel <channel name> <message>");
 		PrintSep(sep, "tellchannel");
 		return;
@@ -11369,7 +11369,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 void Commands::Command_LeaveChannel(Client *client, Seperator *sep) {
 	const char *channel_name;
 
-	if (sep == NULL || !sep->IsSet(0)) {
+	if (sep == nullptr || !sep->IsSet(0)) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Usage: /leavechat <channel name>");
 		PrintSep(sep);
 		return;
@@ -11484,7 +11484,7 @@ void Commands::Command_WeaponStats(Client* client)
 void Commands::Command_WhoChannel(Client *client, Seperator *sep) {
 	const char *channel_name;
 
-	if (sep == NULL || !sep->IsSet(0)) {
+	if (sep == nullptr || !sep->IsSet(0)) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Usage: /chatwho <channel name>");
 		return;
 	}
@@ -11608,7 +11608,7 @@ void Commands::Command_ZoneSet(Client* client, Seperator* sep)
 }
 
 void Commands::Command_Rain(Client* client, Seperator* sep) {
-	if (sep == NULL || !sep->IsSet(0) || !sep->IsNumber(0)) {
+	if (sep == nullptr || !sep->IsSet(0) || !sep->IsNumber(0)) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Usage: /rain <float>");
 		return;
 	}
@@ -11619,7 +11619,7 @@ void Commands::Command_Rain(Client* client, Seperator* sep) {
 }
 
 void Commands::Command_Wind(Client* client, Seperator* sep) {
-	if (sep == NULL || !sep->IsSet(0) || !sep->IsNumber(0)) {
+	if (sep == nullptr || !sep->IsSet(0) || !sep->IsNumber(0)) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Usage: /wind <float>");
 		return;
 	}

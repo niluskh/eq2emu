@@ -42,7 +42,7 @@ bool ChatChannel::JoinChannel(Client *client) {
 	Client *to_client;
 
 	//send the player join packet to the joining client
-	if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", client->GetVersion())) == NULL) {
+	if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", client->GetVersion())) == nullptr) {
 		LogWrite(CHAT__ERROR, 0, "Chat", "Could not find packet 'WS_ChatChannelUpdate' when client %s was trying to join channel %s", client->GetPlayer()->GetName(), name);
 		return false;
 	}
@@ -58,10 +58,10 @@ bool ChatChannel::JoinChannel(Client *client) {
 		if (client->GetCharacterID() == *itr)
 			continue;
 
-		if ((to_client = zone_list.GetClientByCharID(*itr)) == NULL)
+		if ((to_client = zone_list.GetClientByCharID(*itr)) == nullptr)
 			continue;
 
-		if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", to_client->GetVersion())) == NULL)
+		if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", to_client->GetVersion())) == nullptr)
 			continue;
 
 		packet_struct->setDataByName("action", CHAT_CHANNEL_OTHER_JOIN);
@@ -90,7 +90,7 @@ bool ChatChannel::LeaveChannel(Client *client) {
 
 	if (ret) {
 		//send the packet to the leaving client
-		if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", client->GetVersion())) == NULL)
+		if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", client->GetVersion())) == nullptr)
 			return false;
 
 		packet_struct->setDataByName("action", CHAT_CHANNEL_LEAVE);
@@ -101,12 +101,12 @@ bool ChatChannel::LeaveChannel(Client *client) {
 
 		//send the leave packet to all other clients in the channel
 		for (itr = clients.begin(); itr != clients.end(); itr++) {
-			if ((to_client = zone_list.GetClientByCharID(*itr)) == NULL)
+			if ((to_client = zone_list.GetClientByCharID(*itr)) == nullptr)
 				continue;
 			if (to_client == client) // don't need to send to self.
 				continue;
 
-			if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", to_client->GetVersion())) == NULL)
+			if ((packet_struct = configReader.getStruct("WS_ChatChannelUpdate", to_client->GetVersion())) == nullptr)
 				continue;
 
 			packet_struct->setDataByName("action", CHAT_CHANNEL_OTHER_LEAVE);
@@ -126,9 +126,9 @@ bool ChatChannel::TellChannel(std::string charName, int8 charLanguage, const cha
 	Client *to_client;
 
 	for (itr = clients.begin(); itr != clients.end(); itr++) {
-		if ((to_client = zone_list.GetClientByCharID(*itr)) == NULL)
+		if ((to_client = zone_list.GetClientByCharID(*itr)) == nullptr)
 			continue;
-		if ((packet_struct = configReader.getStruct("WS_HearChat", to_client->GetVersion())) == NULL)
+		if ((packet_struct = configReader.getStruct("WS_HearChat", to_client->GetVersion())) == nullptr)
 			continue;
 
 		packet_struct->setDataByName("unknown", 0);
@@ -206,14 +206,14 @@ bool ChatChannel::SendChannelUserList(Client *client) {
 	Client *to_client;
 	int8 i = 0;
 
-	if ((packet_struct = configReader.getStruct("WS_WhoChannelQueryReply", client->GetVersion())) == NULL)
+	if ((packet_struct = configReader.getStruct("WS_WhoChannelQueryReply", client->GetVersion())) == nullptr)
 		return false;
 
 	packet_struct->setDataByName("channel_name", name);
 	packet_struct->setDataByName("unknown", 0);
 	packet_struct->setArrayLengthByName("num_players", clients.size());
 	for (itr = clients.begin(); itr != clients.end(); itr++) {
-		if ((to_client = zone_list.GetClientByCharID(*itr)) != NULL)
+		if ((to_client = zone_list.GetClientByCharID(*itr)) != nullptr)
 			packet_struct->setArrayDataByName("player_name", client->GetPlayer()->GetName(), i++);
 		else
 			packet_struct->setArrayDataByName("player_name", "<Unknown>", i++);

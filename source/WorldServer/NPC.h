@@ -103,22 +103,22 @@ class NPC : public Entity {
 public:
 	NPC();
 	NPC(NPC* old_npc);
-	virtual ~NPC();
+	~NPC() override;
 	void	Initialize();
-	EQ2Packet* serialize(Player* player, int16 version);
+	EQ2Packet* serialize(Player* player, int16 version) override;
 	void	SetAppearanceID(int32 id){ appearance_id = id; }
 	int32	GetAppearanceID() const { return appearance_id; }
-	bool	IsNPC(){ return true; }
+	bool	IsNPC() override{ return true; }
 	void	StartRunback(bool reset_hp_on_runback = false);
-	void	InCombat(bool val);
+	void	InCombat(bool val) override;
 	bool	HandleUse(Client* client, string type);
 	void	SetRandomize(int32 value) {appearance.randomize = value;}
 	void	AddRandomize(sint32 value) {appearance.randomize += value;}
 	int32	GetRandomize() {return appearance.randomize;}
 	bool	CheckSameAppearance(string name, int16 id);
 	void	Randomize(NPC* npc, int32 flags);
-	Skill*	GetSkillByName(const char* name, bool check_update = false);
-	Skill*	GetSkillByID(int32 id, bool check_update = false);
+	Skill*	GetSkillByName(const char* name, bool check_update = false) override;
+	Skill*	GetSkillByID(int32 id, bool check_update = false) override;
 	int8	GetAttackType();
 	void	SetAIStrategy(int8 strategy);
 	int8	GetAIStrategy();
@@ -147,17 +147,17 @@ public:
 	void	Runback(float distance=0.0f, bool stopFollowing = true);
 	void	ClearRunback();
 	
-	virtual bool PauseMovement(int32 period_of_time_ms);
-	virtual bool IsPauseMovementTimerActive();
+	bool PauseMovement(int32 period_of_time_ms) override;
+	bool IsPauseMovementTimerActive() override;
 	
-	void	AddSkillBonus(int32 spell_id, int32 skill_id, float value);
-	virtual void RemoveSkillBonus(int32 spell_id);
-	virtual void SetZone(ZoneServer* zone, int32 version=0);
+	void	AddSkillBonus(int32 spell_id, int32 skill_id, float value) override;
+	void RemoveSkillBonus(int32 spell_id) override;
+	void SetZone(ZoneServer* zone, int32 version=0) override;
 
 	void	SetMaxPetLevel(int8 val) { m_petMaxLevel = val; }
 	int8	GetMaxPetLevel() const { return m_petMaxLevel; }
 
-	void ProcessCombat();
+	void ProcessCombat() override;
 
 	/// <summary>Sets the brain this NPC should use</summary>
 	/// <param name="brain">The brain this npc should use</param>

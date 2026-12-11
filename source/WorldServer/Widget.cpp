@@ -66,9 +66,7 @@ Widget::Widget(){
 	MMovementLoop.SetName("Widget::MMovementLoop");
 	last_movement_update = Timer::GetCurrentTime2();
 }
-Widget::~Widget(){
-
-}
+Widget::~Widget() = default;
 
 int32 Widget::GetWidgetID(){
 	return widget_id;

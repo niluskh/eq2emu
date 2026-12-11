@@ -8,11 +8,11 @@ struct TradeItemInfo;
 class Bot : public NPC {
 public:
 	Bot();
-	~Bot();
+	~Bot() override;
 
 	int32 BotID;	// DB id
 	int32 BotIndex;	// Bot id with its owner (player)
-	bool IsBot() { return true; }
+	bool IsBot() override { return true; }
 
 	void GiveItem(int32 item_id);
 	void GiveItem(Item* item);
@@ -38,7 +38,7 @@ public:
 	void SetRecast(Spell* spell, int32 time);
 	bool ShouldMelee();
 
-	Spell* GetNextBuffSpell(Spawn* target = 0) { return GetBuffSpell(); }
+	Spell* GetNextBuffSpell(Spawn* target = 0) override { return GetBuffSpell(); }
 	Spell* GetHealSpell();
 	Spell* GetRezSpell();
 

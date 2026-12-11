@@ -15,10 +15,10 @@ class PathfinderWaypoint : public IPathfinder
 {
 public:
 	PathfinderWaypoint(const std::string &path);
-	virtual ~PathfinderWaypoint();
+	~PathfinderWaypoint() override;
 
-	virtual IPath FindRoute(const glm::vec3 &start, const glm::vec3 &end, bool &partial, bool &stuck, int flags = PathingNotDisabled);
-	virtual glm::vec3 GetRandomLocation(const glm::vec3 &start);
+	IPath FindRoute(const glm::vec3 &start, const glm::vec3 &end, bool &partial, bool &stuck, int flags = PathingNotDisabled) override;
+	glm::vec3 GetRandomLocation(const glm::vec3 &start) override;
 
 private:
 	void Load(const std::string &filename);

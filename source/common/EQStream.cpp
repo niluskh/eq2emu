@@ -75,7 +75,7 @@ void EQStream::init(bool resetSession) {
 	MaxLen=0;
 	NextInSeq=0;
 	NextOutSeq=0;
-	CombinedAppPacket=NULL;
+	CombinedAppPacket=nullptr;
 
 	MAcks.lock();
 	MaxAckReceived = -1;
@@ -86,12 +86,12 @@ void EQStream::init(bool resetSession) {
 	LastSeqSent=-1;
 	MaxSends=5;
 	LastPacket=Timer::GetCurrentTime2();
-	oversize_buffer=NULL;
+	oversize_buffer=nullptr;
 	oversize_length=0;
 	oversize_offset=0;
-	Factory = NULL;
+	Factory = nullptr;
 
-	rogue_buffer=NULL;
+	rogue_buffer=nullptr;
 	roguebuf_offset=0;
 	roguebuf_size=0;
 
@@ -177,7 +177,7 @@ EQProtocolPacket* EQStream::ProcessEncryptedData(uchar* data, int32 size, int16 
 }
 
 EQProtocolPacket* EQStream::ProcessEncryptedPacket(EQProtocolPacket *p){
-	EQProtocolPacket* ret = NULL;
+	EQProtocolPacket* ret = nullptr;
 	if(p->opcode == OP_Packet && p->size > 2)
 		ret = ProcessEncryptedData(p->pBuffer+2, p->size-2, p->opcode);
 	else
@@ -572,7 +572,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 								}
 							}
 							delete[] oversize_buffer;
-							oversize_buffer=NULL;
+							oversize_buffer=nullptr;
 							oversize_offset=0;
 						}
 					} else if (!oversize_buffer) {
@@ -1327,7 +1327,7 @@ void EQStream::Write(int eq_fd)
 
 	MCombinedAppPacket.lock();
 	EQApplicationPacket *CombPack=CombinedAppPacket;
-	CombinedAppPacket=NULL;
+	CombinedAppPacket=nullptr;
 	MCombinedAppPacket.unlock();
 
 	if (CombPack) {
@@ -1350,7 +1350,7 @@ void EQStream::Write(int eq_fd)
 	//	LastSeqSent=maxack;
 
 	// Place to hold the base packet t combine into
-	EQProtocolPacket *p=NULL;
+	EQProtocolPacket *p=nullptr;
 	std::deque<EQProtocolPacket*>::iterator sitr;
 
 	// Find the next sequenced packet to send from the "queue"
@@ -1545,7 +1545,7 @@ EQProtocolPacket *EQStream::Read(int eq_fd, sockaddr_in *from)
 int socklen;
 int length=0;
 unsigned char buffer[2048];
-EQProtocolPacket *p=NULL;
+EQProtocolPacket *p=nullptr;
 
 	socklen=sizeof(sockaddr);
 #ifdef WIN32
@@ -1584,7 +1584,7 @@ void EQStream::SendSessionRequest()
 	EQProtocolPacket *out=new EQProtocolPacket(OP_SessionRequest,NULL,sizeof(SessionRequest));
 	SessionRequest *Request=(SessionRequest *)out->pBuffer;
 	memset(Request,0,sizeof(SessionRequest));
-	Request->Session=htonl(time(NULL));
+	Request->Session=htonl(time(nullptr));
 	Request->MaxLength=htonl(512);
 
 	NonSequencedPush(out);
@@ -1616,7 +1616,7 @@ void EQStream::InboundQueuePush(EQApplicationPacket *p)
 
 EQApplicationPacket *EQStream::PopPacket()
 {
-EQApplicationPacket *p=NULL;
+EQApplicationPacket *p=nullptr;
 
 	MInboundQueue.lock();
 	if (InboundQueue.size()) {
@@ -1666,7 +1666,7 @@ bool flag;
 
 	if (!flag) {
 		MCombinedAppPacket.lock();
-		flag=(CombinedAppPacket!=NULL);
+		flag=(CombinedAppPacket!=nullptr);
 		MCombinedAppPacket.unlock();
 	}
 
@@ -1849,8 +1849,8 @@ void EQStream::ProcessQueue()
 		return;
 	}
 
-	EQProtocolPacket* qp = NULL;
-	while ((qp = RemoveQueue(NextInSeq)) != NULL) {
+	EQProtocolPacket* qp = nullptr;
+	while ((qp = RemoveQueue(NextInSeq)) != nullptr) {
 		//_log(NET__DEBUG, _L "Processing Queued Packet: Seq=%d" __L, NextInSeq);
 		ProcessPacket(qp);
 		delete qp;
@@ -1861,7 +1861,7 @@ void EQStream::ProcessQueue()
 EQProtocolPacket* EQStream::RemoveQueue(uint16 seq)
 {
 	map<unsigned short, EQProtocolPacket*>::iterator itr;
-	EQProtocolPacket* qp = NULL;
+	EQProtocolPacket* qp = nullptr;
 	if ((itr = OutOfOrderpackets.find(seq)) != OutOfOrderpackets.end()) {
 		qp = itr->second;
 		OutOfOrderpackets.erase(itr);

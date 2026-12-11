@@ -80,7 +80,7 @@ protected:
 
 	EQPacket(const uint16 op, const unsigned char *buf, const uint32 len);
 	EQPacket(const EQPacket &p) { version = 0; }
-	EQPacket() { opcode=0; pBuffer=NULL; size=0; version = 0; setTimeInfo(0, 0); }
+	EQPacket() { opcode=0; pBuffer=nullptr; size=0; version = 0; setTimeInfo(0, 0); }
 
 };
 
@@ -172,10 +172,10 @@ public:
 		catch( bad_alloc &ba )
 		{
 			cout << ba.what() << endl;
-			if( NULL != it )
+			if( nullptr != it )
 				delete it;
 		}
-		return NULL;
+		return nullptr;
 	}
 	
 	void SetOpcodeSize(uint8 s) { app_opcode_size=s; }

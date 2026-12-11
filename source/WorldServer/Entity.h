@@ -1422,7 +1422,7 @@ struct ThreatTransfer {
 class Entity : public Spawn{
 public:
 	Entity();
-	virtual ~Entity();
+	~Entity() override;
 
 	void DeleteSpellEffects(bool removeClient = false);
 	void RemoveSpells(bool unfriendlyOnly = false);
@@ -1447,7 +1447,7 @@ public:
 	EquipmentItemList* GetEquipmentList();
 	EquipmentItemList* GetAppearanceEquipmentList();
 
-	bool 	IsEntity(){ return true; }
+	bool 	IsEntity() override{ return true; }
 	float 	CalculateSkillStatChance(char* skill, int16 item_stat, float max_cap = 0.0f, float modifier = 0.0f, bool add_to_skill = false);
 	float 	CalculateSkillWithBonus(char* skillName, int16 item_stat, bool chance_skill_increase);
 	float 	GetRuleSkillMaxBonus();
@@ -1582,7 +1582,7 @@ public:
 	float           CalculateAttackSpeedMod();
 	virtual void	ProcessCombat();
 
-	bool	EngagedInCombat();
+	bool	EngagedInCombat() override;
 	virtual void	InCombat(bool val);
 	void			RefreshRegen(bool override_ = false);
 	
@@ -1893,9 +1893,9 @@ public:
 	/// <summary>Clears the entire proc list</summary>
 	void ClearProcs();
 
-	float GetSpeed();
+	float GetSpeed() override;
 	float GetAirSpeed();
-	float GetBaseSpeed() { return base_speed; }
+	float GetBaseSpeed() override { return base_speed; }
 	void SetSpeed(float val, bool override_ = false) { if ((base_speed == 0.0f && val > 0.0f) || override_) base_speed = val;  speed = val; }
 	void SetSpeedMultiplier(float val) { speed_multiplier = val; }
 

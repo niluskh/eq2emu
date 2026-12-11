@@ -459,7 +459,7 @@ void WorldDatabase::LoadVisualStates()
 	while(result2 && (row2 = mysql_fetch_row(result2)))
 	{
 		EmoteVersionRange* range = 0;
-		if ((range = visual_states.FindEmoteRange(string(row2[0]))) == NULL)
+		if ((range = visual_states.FindEmoteRange(string(row2[0]))) == nullptr)
 		{
 			range = new EmoteVersionRange(row2[0]);
 			visual_states.InsertEmoteRange(range, atoul(row2[1]));
@@ -477,7 +477,7 @@ void WorldDatabase::LoadVisualStates()
 	while(result3 && (row3 = mysql_fetch_row(result3)))
 	{
 		EmoteVersionRange* range = 0;
-		if ((range = visual_states.FindSpellVisualRange(string(row3[0]))) == NULL)
+		if ((range = visual_states.FindSpellVisualRange(string(row3[0]))) == nullptr)
 		{
 			range = new EmoteVersionRange(row3[0]);
 			visual_states.InsertSpellVisualRange(range, atoul(row3[1]));
@@ -1398,7 +1398,7 @@ void WorldDatabase::LoadWidgets(ZoneServer* zone, bool isInstanceType){
 		widget->SetSize(atoi(row[3]));
 		widget->appearance.show_command_icon = atoi(row[4]);
 
-		if (row[5] == NULL)
+		if (row[5] == nullptr)
 			widget->SetWidgetID(0xFFFFFFFF);
 		else
 			widget->SetWidgetID(atoul(row[5]));
@@ -1831,7 +1831,7 @@ bool WorldDatabase::loadCharacter(const char* ch_name, int32 account_id, Client*
 	query.escaped_name = getEscapeString(ch_name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, current_zone_id, x, y, z, heading, admin_status, race, model_type, class, deity, level, gender, tradeskill_class, tradeskill_level, wing_type, hair_type, chest_type, legs_type, soga_wing_type, soga_hair_type, soga_chest_type, soga_legs_type, 0xFFFFFFFF - crc32(name), facial_hair_type, soga_facial_hair_type, instance_id, group_id, last_saved, DATEDIFF(curdate(), created_date) as accage, alignment, first_world_login, zone_duplicating_id, grid_id FROM characters where name='%s' and account_id=%i AND deleted = 0", query.escaped_name, account_id);
 	// no character found
-	if ( result == NULL ) {
+	if ( result == nullptr ) {
 		LogWrite(PLAYER__ERROR, 0, "Player", "Error loading character for '%s'", ch_name);
 		return false;
 	}
@@ -1942,7 +1942,7 @@ std::string WorldDatabase::loadCharacterFromLogin(ZoneChangeDetails* details, in
 		MYSQL_ROW row;
 		MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT name, current_zone_id, instance_id FROM characters where id=%u and account_id=%u AND deleted = 0", char_id, account_id);
 	// no character found
-	if ( result == NULL ) {
+	if ( result == nullptr ) {
 		LogWrite(PLAYER__ERROR, 0, "Player", "Error loading character from login for char id '%u'", char_id);
 		return name;
 	}
@@ -2168,7 +2168,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		client->GetCharacterID());
 
 	// no character found
-	if (result == NULL) {
+	if (result == nullptr) {
 		LogWrite(PLAYER__ERROR, 0, "Player", "Error loading character properties for '%s'",
 		         client->GetPlayer()->GetName());
 		return false;
@@ -2388,7 +2388,7 @@ sint16 WorldDatabase::GetHighestCharacterAdminStatus(int32 account_id){
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result);
-		if ( row[0] != NULL )
+		if ( row[0] != nullptr )
 			return atoi(row[0]); // Return characters status
 		else
 			return 0;
@@ -2403,7 +2403,7 @@ sint16 WorldDatabase::GetLowestCharacterAdminStatus(int32 account_id){
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result);
-		if ( row[0] != NULL )
+		if ( row[0] != nullptr )
 			return atoi(row[0]); // Return characters status
 		else
 			return 0;
@@ -3173,12 +3173,12 @@ void WorldDatabase::LoadZoneInfo(ZoneInfo* zone_info) {
 		zone_info->max_level = atoi(row[9]);
 		zone_info->instance_type = (atoi(row[10]) == 0) ? 0 : atoi(row[10]) - 1;
 		zone_info->shutdown_timer = atoul(row[11]);
-		row[12] == NULL ? strncpy(zone_info->zone_motd, "", sizeof(zone_info->zone_motd)) : strncpy(zone_info->zone_motd, row[12], sizeof(zone_info->zone_motd));
+		row[12] == nullptr ? strncpy(zone_info->zone_motd, "", sizeof(zone_info->zone_motd)) : strncpy(zone_info->zone_motd, row[12], sizeof(zone_info->zone_motd));
 		zone_info->default_reenter_time = atoi(row[13]);
 		zone_info->default_reset_time = atoi(row[14]);
 		zone_info->default_lockout_time = atoi(row[15]);
 		zone_info->force_group_to_zone = atoi(row[16]);
-		row[17] == NULL ? strncpy(zone_info->lua_script, "", sizeof(zone_info->lua_script)) : strncpy(zone_info->lua_script, row[17], sizeof(zone_info->lua_script));
+		row[17] == nullptr ? strncpy(zone_info->lua_script, "", sizeof(zone_info->lua_script)) : strncpy(zone_info->lua_script, row[17], sizeof(zone_info->lua_script));
 		zone_info->xp_modifier = atof(row[18]);
 		zone_info->ruleset_id = atoul(row[19]);
 		if ((ruleset_id = atoul(row[19])) > 0 && !rule_manager.SetZoneRuleSet(zone_info->id, ruleset_id))
@@ -3189,7 +3189,7 @@ void WorldDatabase::LoadZoneInfo(ZoneInfo* zone_info) {
 		zone_info->always_loaded	= atoi(row[21]);
 		zone_info->city_zone		= atoi(row[22]);
 		zone_info->start_zone		= atoi(row[23]);
-		row[24] == NULL ? strncpy(zone_info->zone_type, "", sizeof(zone_info->zone_type)) : strncpy(zone_info->zone_type, row[24], sizeof(zone_info->zone_type));
+		row[24] == nullptr ? strncpy(zone_info->zone_type, "", sizeof(zone_info->zone_type)) : strncpy(zone_info->zone_type, row[24], sizeof(zone_info->zone_type));
 		zone_info->weather_allowed	= atoi(row[25]);
 
 		strncpy(zone_info->sky_file, row[26], sizeof(zone_info->sky_file));
@@ -3883,8 +3883,8 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 			Widget* widget = (Widget*)spawn;
 			char* openSound = 0;
 			char* closeSound = 0;
-			if (widget->GetOpenSound() != NULL) openSound = (char*)widget->GetOpenSound(); else openSound = (char*)string("0").c_str();
-			if (widget->GetCloseSound() != NULL) closeSound = (char*)widget->GetCloseSound(); else closeSound = (char*)string("0").c_str();
+			if (widget->GetOpenSound() != nullptr) openSound = (char*)widget->GetOpenSound(); else openSound = (char*)string("0").c_str();
+			if (widget->GetCloseSound() != nullptr) closeSound = (char*)widget->GetCloseSound(); else closeSound = (char*)string("0").c_str();
 			query.RunQuery2(Q_UPDATE, "update spawn_widgets%s, spawn set name='%s', race=%i, model_type=%i, show_name=%i, attackable=%i, show_level=%i, show_command_icon=%i, display_hand_icon=%i, size=%i, hp=%u, power=%u, collision_radius=%i, command_primary=%u, command_secondary=%u, visual_state=%i, faction_id=%u, suffix ='%s', prefix='%s', last_name='%s',widget_id = %u,widget_x = %f,widget_y = %f,widget_z = %f,include_heading = %u,include_location = %u,icon = %u,type='%s',open_heading = %f,closed_heading = %f,open_x = %f,open_y = %f,open_z = %f,action_spawn_id = %u,open_sound_file='%s',close_sound_file='%s',open_duration = %u,close_x = %f,close_y=%f,close_z=%f,linked_spawn_id = %u,house_id = %u, merchant_min_level = %u, merchant_max_level = %u where spawn_widgets%s.spawn_id = spawn.id and spawn.id = %u",
 				houseTable.c_str(), name.c_str(), spawn->GetRace(), spawn->GetModelType(), spawn->appearance.display_name, spawn->appearance.attackable, spawn->appearance.show_level, spawn->appearance.show_command_icon, spawn->appearance.display_hand_icon, spawn->GetSize(),
 				spawn->GetTotalHP(), spawn->GetTotalPower(), spawn->GetCollisionRadius(), spawn->GetPrimaryCommandListID(), spawn->GetSecondaryCommandListID(), spawn->GetVisualState(), spawn->GetFactionID(), 
@@ -4535,7 +4535,7 @@ void WorldDatabase::Save(Client* client){
 	if(client->IsZoning() && client->GetZoningID()) {
 		instance_id = client->GetZoningInstanceID();
 	}
-	else if ( client->GetCurrentZone ( ) != NULL )
+	else if ( client->GetCurrentZone ( ) != nullptr )
 		instance_id = client->GetCurrentZone()->GetInstanceID();
 	
 	int32 zone_id = 0;
@@ -5556,7 +5556,7 @@ int32 WorldDatabase::LoadQuests(){
 
 				LoadQuestDetails(quest);
 				string compDescription;
-				if (completed_description == NULL)
+				if (completed_description == nullptr)
 				{
 					compDescription = string("Missing! Notify Developer");
 					LogWrite(QUEST__WARNING, 5, "Quests", "\tLoading Quest MISSING completed_text in quests table for: '%s' (%u)", name, id);
@@ -5937,21 +5937,21 @@ void WorldDatabase::WriteServerStatisticsNeededQueries() {
 
 	// Number of unique accounts
 	MYSQL_RES* result1 = query1.RunQuery2(Q_SELECT, "SELECT COUNT(DISTINCT account_id) FROM characters");
-	if (result1 && (row1 = mysql_fetch_row(result1)) && row1[0] != NULL)
+	if (result1 && (row1 = mysql_fetch_row(result1)) && row1[0] != nullptr)
 		WriteServerStatistic(STAT_SERVER_NUM_ACCOUNTS, atoi(row1[0]));
 	else
 		WriteServerStatistic(STAT_SERVER_NUM_ACCOUNTS, 0);
 
 	// Number of characters
 	MYSQL_RES* result2 = query2.RunQuery2(Q_SELECT, "SELECT COUNT(id) FROM characters");
-	if (result2 && (row2 = mysql_fetch_row(result2)) && row2[0] != NULL)
+	if (result2 && (row2 = mysql_fetch_row(result2)) && row2[0] != nullptr)
 		WriteServerStatistic(STAT_SERVER_NUM_CHARACTERS, atoi(row2[0]));
 	else
 		WriteServerStatistic(STAT_SERVER_NUM_CHARACTERS, 0);
 
 	// Average character level
 	MYSQL_RES* result3 = query3.RunQuery2(Q_SELECT, "SELECT ROUND(AVG(level)) FROM characters");
-	if (result3 && (row3 = mysql_fetch_row(result3)) && row3[0] != NULL)
+	if (result3 && (row3 = mysql_fetch_row(result3)) && row3[0] != nullptr)
 		WriteServerStatistic(STAT_SERVER_AVG_CHAR_LEVEL, atoi(row3[0]));
 	else
 		WriteServerStatistic(STAT_SERVER_AVG_CHAR_LEVEL, 0);
@@ -5960,7 +5960,7 @@ void WorldDatabase::WriteServerStatisticsNeededQueries() {
 map<int32,int32>* WorldDatabase::GetInstanceRemovedSpawns(int32 instance_id, int8 type)
 {
 	DatabaseResult result;
-	map<int32,int32>* ret = NULL;
+	map<int32,int32>* ret = nullptr;
 
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
 
@@ -6004,7 +6004,7 @@ map<int32,int32>* WorldDatabase::GetInstanceRemovedSpawns(int32 instance_id, int
 }
 
 bool WorldDatabase::CheckVectorForValue(vector<int32>* vector, int32 value) {
-	if ( vector != NULL )
+	if ( vector != nullptr )
 	{
 		for(int32 i=0;i<vector->size();i++)
 		{
@@ -6023,7 +6023,7 @@ int32 WorldDatabase::CheckSpawnRemoveInfo(map<int32,int32>* inmap, int32 spawn_l
 
 	map<int32, int32>::iterator iter;
 
-	if ( inmap != NULL )
+	if ( inmap != nullptr )
 	{
 		iter = inmap->find(spawn_location_entry_id);
 		if(iter != inmap->end()) {
@@ -6330,7 +6330,7 @@ int32 WorldDatabase::CreatePersistedRespawn(int32 spawn_location_entry_id, int32
 map<int32,int32>* WorldDatabase::GetPersistedSpawns(int32 zone_id, int8 type)
 {
 	DatabaseResult result;
-	map<int32,int32>* ret = NULL;
+	map<int32,int32>* ret = nullptr;
 
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
 
@@ -8867,7 +8867,7 @@ vector<ClaimItems> WorldDatabase::LoadCharacterClaimItems(int32 char_id) {
 					MYSQL_RES* result2 = query2.RunQuery2(Q_SELECT, "SELECT min(curr_claim) AS min_claim FROM character_claim_items WHERE account_id=%i and item_id=%i", acct_id, atoi(row[0]));
 
 					//our current claim is now the lowest.
-					if (result2 && (row2 = mysql_fetch_row(result2)) && row2[0] != NULL) {
+					if (result2 && (row2 = mysql_fetch_row(result2)) && row2[0] != nullptr) {
 					int8 curr_claim = atoi(row2[0]);
 					}
 
@@ -8950,7 +8950,7 @@ void WorldDatabase::ClaimItem(int32 char_id, int32 item_id, Client* client) {
 					MYSQL_ROW row3;
 					MYSQL_RES* result3 = query3.RunQuery2(Q_SELECT, "SELECT min(curr_claim) AS min_claim FROM character_claim_items WHERE account_id=%i and item_id=%i", acct_id, item_id);
 					
-					if (result3 && (row3 = mysql_fetch_row(result3)) && row3[0] != NULL) {
+					if (result3 && (row3 = mysql_fetch_row(result3)) && row3[0] != nullptr) {
 						int16 min_claim = atoi(row3[0]);
 
 					//remove 1 from claim on one per char

@@ -33,19 +33,19 @@ bool MasterRaceTypeList::AddRaceType(int16 model_id, int16 race_type_id, const c
 	if (m_raceList.count(model_id) == 0 || allow_override) {
 		RaceTypeStructure rts;
 		m_raceList[model_id].race_type_id = race_type_id;
-		if(category != NULL) {
+		if(category != nullptr) {
 			strncpy(m_raceList[model_id].category, category, 64);
 		} else {
 			strcpy(m_raceList[model_id].category,"");
 		}
 		
-		if(subcategory != NULL) {
+		if(subcategory != nullptr) {
 			strncpy(m_raceList[model_id].subcategory, subcategory, 64);
 		} else {
 			strcpy(m_raceList[model_id].subcategory,"");
 		}
 		
-		if(modelname != NULL) {
+		if(modelname != nullptr) {
 			strncpy(m_raceList[model_id].modelname, modelname, 64);
 		} else {
 			strcpy(m_raceList[model_id].modelname,"");

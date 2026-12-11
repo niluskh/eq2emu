@@ -1398,7 +1398,7 @@ void ZoneList::ProcessWhoQuery(vector<string>* queries, ZoneServer* zone, vector
 			player = *spawn_iter;
 			add_player = true;
 			Client* find_client = zone_list.GetClientByCharName(player->GetName());
-			if (find_client == NULL) continue;
+			if (find_client == nullptr) continue;
 			int flags = find_client->GetPlayer()->GetInfoStruct()->get_flags();
 			int flags2 = find_client->GetPlayer()->GetInfoStruct()->get_flags2();
 			for(int32 i=0;add_player && queries && i<queries->size();i++){

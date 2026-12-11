@@ -401,9 +401,9 @@ void ZoneServer::Init()
 	_beginthread(ZoneLoop, 0, this);
 	_beginthread(SpawnLoop, 0, this);
 #else
-	pthread_create(&ZoneThread, NULL, ZoneLoop, this);
+	pthread_create(&ZoneThread, nullptr, ZoneLoop, this);
 	pthread_detach(ZoneThread);
-	pthread_create(&SpawnThread, NULL, SpawnLoop, this);
+	pthread_create(&SpawnThread, nullptr, SpawnLoop, this);
 	pthread_detach(SpawnThread);
 #endif
 }
@@ -695,7 +695,7 @@ vector<RevivePoint*>* ZoneServer::GetRevivePoints(Client* client)
 	RevivePoint* closest_point = 0;
 
 	// we should not check for revive points if this is null
-	if ( revive_points != NULL )
+	if ( revive_points != nullptr )
 	{
 		LogWrite(ZONE__DEBUG, 0, "Zone", "Got revive point in %s!", __FUNCTION__);
 
@@ -1111,7 +1111,7 @@ void ZoneServer::AddEnemyList(NPC* npc){
 	m_npc_faction_list.readlock(__FUNCTION__, __LINE__);
 	if (npc_faction_list.count(faction_id) == 0) {
 		if(faction_id > 10) {
-			if ((hostile_factions = master_faction_list.GetHostileFactions(faction_id)) != NULL) {
+			if ((hostile_factions = master_faction_list.GetHostileFactions(faction_id)) != nullptr) {
 				itr = hostile_factions->begin();
 
 				for (itr = hostile_factions->begin(); itr != hostile_factions->end(); itr++) {
@@ -2716,11 +2716,11 @@ void ZoneServer::ProcessSpawnLocations()
 {
 	LogWrite(SPAWN__TRACE, 0, "Spawn", "Enter %s", __FUNCTION__);
 
-	map<int32,int32>* instNPCs = NULL;
-	map<int32,int32>* instGroundSpawns = NULL;
-	map<int32,int32>* instObjSpawns = NULL;
-	map<int32,int32>* instWidgetSpawns = NULL;
-	map<int32,int32>* instSignSpawns = NULL;
+	map<int32,int32>* instNPCs = nullptr;
+	map<int32,int32>* instGroundSpawns = nullptr;
+	map<int32,int32>* instObjSpawns = nullptr;
+	map<int32,int32>* instWidgetSpawns = nullptr;
+	map<int32,int32>* instSignSpawns = nullptr;
 
 	if ( this->IsInstanceZone() )
 	{
@@ -3623,7 +3623,7 @@ void ZoneServer::RemoveClient(Client* client)
 			
 			client->GetPlayer()->DeleteSpellEffects(true);
 			
-			if ((guild = client->GetPlayer()->GetGuild()) != NULL)
+			if ((guild = client->GetPlayer()->GetGuild()) != nullptr)
 				guild->GuildMemberLogoff(client->GetPlayer());
 
 			chat.LeaveAllChannels(client);
@@ -4341,7 +4341,7 @@ Spawn*	ZoneServer::GetSpawnGroup(int32 id){
 		ret = GetSpawnByID(quick_group_id_lookup.Get(id));
 		lookup = true;
 	}
-	if(ret == NULL) {
+	if(ret == nullptr) {
 		if(lookup)
 			quick_group_id_lookup.erase(id);
 		map<int32, Spawn*>::iterator itr;
@@ -4398,7 +4398,7 @@ Spawn* ZoneServer::GetSpawnByLocationID(int32 location_id) {
 		ret = GetSpawnByID(quick_location_id_lookup.Get(location_id));
 		lookup = true;
 	}
-	if(ret == NULL) {
+	if(ret == nullptr) {
 		if(lookup)
 			quick_location_id_lookup.erase(location_id);
 		map<int32, Spawn*>::iterator itr;
@@ -4428,7 +4428,7 @@ Spawn*	ZoneServer::GetSpawnByDatabaseID(int32 id){
 		ret = GetSpawnByID(quick_database_id_lookup.Get(id));
 		lookup = true;
 	}
-	if(ret == NULL){
+	if(ret == nullptr){
 		if(lookup)
 			quick_database_id_lookup.erase(id);
 		Spawn* spawn = 0;
@@ -4916,7 +4916,7 @@ void ZoneServer::StartZoneSpawnsForLevelThread(Client* client){
 	_beginthread(SendLevelChangedSpawns, 0, client);
 #else
 	pthread_t thread;
-	pthread_create(&thread, NULL, SendLevelChangedSpawns, client);
+	pthread_create(&thread, nullptr, SendLevelChangedSpawns, client);
 	pthread_detach(thread);
 #endif
 }
@@ -5889,7 +5889,7 @@ void ZoneServer::StartZoneInitialSpawnThread(Client* client){
 	_beginthread(SendInitialSpawns, 0, client);
 #else
 	pthread_t thread;
-	pthread_create(&thread, NULL, SendInitialSpawns, client);
+	pthread_create(&thread, nullptr, SendInitialSpawns, client);
 	pthread_detach(thread);
 #endif
 }
@@ -8931,7 +8931,7 @@ void ZoneServer::ProcessSpawnConditional(int8 condition) {
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	map<int32, Spawn*>::iterator itr;
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
-		if (itr->second != NULL) // null itr->second still coming into ProcessSpawnConditional
+		if (itr->second != nullptr) // null itr->second still coming into ProcessSpawnConditional
 		{
 			SpawnLocation* loc = spawn_location_list[itr->second->GetSpawnLocationID()];
 			if (loc && loc->conditional > 0) {
@@ -8947,7 +8947,7 @@ void ZoneServer::ProcessSpawnConditional(int8 condition) {
 	for (itr2 = spawn_location_list.begin(); itr2 != spawn_location_list.end(); itr2++) {
 		SpawnLocation* loc = itr2->second;
 		if (loc && loc->conditional > 0 && ((loc->conditional & condition) == condition))
-			if (GetSpawnByLocationID(loc->placement_id) == NULL)
+			if (GetSpawnByLocationID(loc->placement_id) == nullptr)
 				ProcessSpawnLocation(loc, nullptr, nullptr, nullptr, nullptr, nullptr);
 	}
 	

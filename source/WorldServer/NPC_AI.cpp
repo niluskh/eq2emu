@@ -48,9 +48,7 @@ Brain::Brain(NPC* npc) {
 	MEncounter.SetName("Brain::m_encounter");
 }
 
-Brain::~Brain() {
-	
-}
+Brain::~Brain() = default;
 
 void Brain::Think() {
 	if (m_body->IsPet() && m_body->GetOwner() && m_body->GetOwner()->IsPlayer()) {
@@ -808,9 +806,7 @@ CombatPetBrain::CombatPetBrain(NPC* body) : Brain(body) {
 	// to set up the AI properly
 }
 
-CombatPetBrain::~CombatPetBrain() {
-
-}
+CombatPetBrain::~CombatPetBrain() = default;
 
 void CombatPetBrain::Think() {
 	// We are extending the base brain so make sure to call the parent Think() function.
@@ -848,9 +844,7 @@ NonCombatPetBrain::NonCombatPetBrain(NPC* body) : Brain(body) {
 	// to set up the AI properly
 }
 
-NonCombatPetBrain::~NonCombatPetBrain() {
-
-}
+NonCombatPetBrain::~NonCombatPetBrain() = default;
 
 void NonCombatPetBrain::Think() {
 	// All this Brain does is make the pet follow its owner
@@ -878,9 +872,7 @@ BlankBrain::BlankBrain(NPC* body) : Brain(body) {
 	SetTick(50000);
 }
 
-BlankBrain::~BlankBrain() {
-
-}
+BlankBrain::~BlankBrain() = default;
 
 void BlankBrain::Think() {
 	
@@ -890,8 +882,7 @@ LuaBrain::LuaBrain(NPC* body) : Brain(body) {
 
 }
 
-LuaBrain::~LuaBrain() {
-}
+LuaBrain::~LuaBrain() = default;
 
 void LuaBrain::Think() {
 	if (!lua_interface)
@@ -913,9 +904,7 @@ DumbFirePetBrain::DumbFirePetBrain(NPC* body, Entity* target, int32 expire_time)
 	AddHate(target, INT_MAX);
 }
 
-DumbFirePetBrain::~DumbFirePetBrain() {
-
-}
+DumbFirePetBrain::~DumbFirePetBrain() = default;
 
 void DumbFirePetBrain::AddHate(Entity* entity, sint32 hate) {
 	if (!GetMostHated())

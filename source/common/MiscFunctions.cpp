@@ -167,10 +167,10 @@ int32 ResolveIP(const char* hostname, char* errbuf) {
 #ifdef WIN32
 	PHOSTENT phostent = NULL;
 #else
-	struct hostent *phostent = NULL;
+	struct hostent *phostent = nullptr;
 #endif
 	server_sin.sin_family = AF_INET;
-	if ((phostent = gethostbyname(hostname)) == NULL) {
+	if ((phostent = gethostbyname(hostname)) == nullptr) {
 #ifdef WIN32
 		if (errbuf)
 			snprintf(errbuf, ERRBUF_SIZE, "Unable to get the host name. Error: %i", WSAGetLastError());
@@ -680,21 +680,21 @@ static bool INIGoToSection(FILE *f, const char *section) {
 	char line[256], *buf, *tmp;
 	bool found = false;
 
-	if ((buf = (char *)malloc(size)) == NULL) {
+	if ((buf = (char *)malloc(size)) == nullptr) {
 		fprintf(stderr, "%s: %u: Unable to allocate %zu bytes\n", __FUNCTION__, __LINE__, size);
 		return false;
 	}
 
 	sprintf(buf, "[%s]", section);
 
-	while (fgets(line, sizeof(line), f) != NULL) {
+	while (fgets(line, sizeof(line), f) != nullptr) {
 		if (INI_IGNORE(line[0]))
 			continue;
 
 		if (line[0] == '[') {
-			if ((tmp = strstr(line, "\n")) != NULL)
+			if ((tmp = strstr(line, "\n")) != nullptr)
 				*tmp = '\0';
-			if ((tmp = strstr(line, "\r")) != NULL)
+			if ((tmp = strstr(line, "\r")) != nullptr)
 				*tmp = '\0';
 
 			if (strcasecmp(buf, line) == 0) {
@@ -711,30 +711,30 @@ static bool INIGoToSection(FILE *f, const char *section) {
 static char * INIFindValue(FILE *f, const char *section, const char *property) {
 	char line[256], *key, *val;
 
-	if (section != NULL && !INIGoToSection(f, section))
-		return NULL;
+	if (section != nullptr && !INIGoToSection(f, section))
+		return nullptr;
 
-	while (fgets(line, sizeof(line), f) != NULL) {
+	while (fgets(line, sizeof(line), f) != nullptr) {
 		if (INI_IGNORE(line[0]))
 			continue;
 
-		if (section != NULL && line[0] == '[')
-			return NULL;
+		if (section != nullptr && line[0] == '[')
+			return nullptr;
 
-		if ((key = strtok(line, "=")) == NULL)
+		if ((key = strtok(line, "=")) == nullptr)
 			continue;
 
 		if (strcasecmp(key, property) == 0) {
-			val = strtok(NULL, "\n\r");
+			val = strtok(nullptr, "\n\r");
 
-			if (val == NULL)
-				return NULL;
+			if (val == nullptr)
+				return nullptr;
 
 			return strdup(val);
 		}
 	}
 
-	return NULL;
+	return nullptr;
 }
 
 bool INIReadInt(FILE *f, const char *section, const char *property, int *out) {
@@ -742,7 +742,7 @@ bool INIReadInt(FILE *f, const char *section, const char *property, int *out) {
 
 	rewind(f);
 
-	if ((value = INIFindValue(f, section, property)) == NULL)
+	if ((value = INIFindValue(f, section, property)) == nullptr)
 		return false;
 
 	if (!IsNumber(value)) {
@@ -761,7 +761,7 @@ bool INIReadBool(FILE *f, const char *section, const char *property, bool *out) 
 
 	rewind(f);
 
-	if ((value = INIFindValue(f, section, property)) == NULL)
+	if ((value = INIFindValue(f, section, property)) == nullptr)
 		return false;
 
 	*out = (strcasecmp(value, "1") == 0 || strcasecmp(value, "true") == 0 || strcasecmp(value, "on") == 0 || strcasecmp(value, "yes") == 0);

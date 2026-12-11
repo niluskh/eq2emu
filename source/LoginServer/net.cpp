@@ -82,7 +82,7 @@ int main(int argc, char** argv){
 	LogParseConfigs();
 	net.WelcomeHeader();
 
-	srand(time(NULL));
+	srand(time(nullptr));
 
 	if(!net.ReadLoginConfig())
 		return 1;
@@ -91,14 +91,14 @@ int main(int argc, char** argv){
 	
 	const char* structList[] = { "CommonStructs.xml", "LoginStructs.xml" };
 
-	for (int s = 0; s < sizeof(structList) / sizeof(const char*); s++)
+	for (const char* filename : structList)
 	{
-		LogWrite(INIT__INFO, 0, "Init", "Loading Structs File %s..", structList[s]);
-		if (configReader.processXML_Elements(structList[s]))
-			LogWrite(INIT__INFO, 0, "Init", "Loading Structs File %s completed..", structList[s]);
+		LogWrite(INIT__INFO, 0, "Init", "Loading Structs File %s..", filename);
+		if (configReader.processXML_Elements(filename))
+			LogWrite(INIT__INFO, 0, "Init", "Loading Structs File %s completed..", filename);
 		else
 		{
-			LogWrite(INIT__ERROR, 0, "Init", "Loading Structs File %s FAILED!", structList[s]);
+			LogWrite(INIT__ERROR, 0, "Init", "Loading Structs File %s FAILED!", filename);
 			return 1;
 		}
 	}

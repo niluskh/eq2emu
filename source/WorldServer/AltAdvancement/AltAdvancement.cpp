@@ -58,7 +58,7 @@ int MasterAAList::Size() {
 // Jabantiz: Probably a better way to do this but can't think of it right now
 AltAdvanceData* MasterAAList::GetAltAdvancement(int32 spellID) {
 	vector<AltAdvanceData*>::iterator itr;
-	AltAdvanceData* data = NULL;
+	AltAdvanceData* data = nullptr;
 
 	MMasterAAList.readlock(__FUNCTION__, __LINE__);
 	for (itr = AAList.begin(); itr != AAList.end(); itr++) {

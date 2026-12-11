@@ -290,7 +290,7 @@ Map *Map::LoadMapFile(std::string zonename, std::string file) {
 	_beginthread(LoadMapAsync, 0, (void*)m);
 #else
 	pthread_t t1;
-	pthread_create(&t1, NULL, LoadMapAsync, (void*)m);
+	pthread_create(&t1, nullptr, LoadMapAsync, (void*)m);
 	pthread_detach(t1);
 #endif
 
