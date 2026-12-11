@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Login" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="" WORKING_DIR="file://$PROJECT_DIR$/server" TARGET_NAME="Login" RUN_TARGET_PROJECT_NAME="EQ2Emu" RUN_TARGET_NAME="Login">
+  <configuration default="false" name="Login" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" WORKING_DIR="file://$PROJECT_DIR$/server" PASS_PARENT_ENVS_2="true" PROJECT_NAME="EQ2Emu" TARGET_NAME="Login" CONFIG_NAME="Debug-WSL" RUN_TARGET_PROJECT_NAME="EQ2Emu" RUN_TARGET_NAME="Login">
     <method v="2">
       <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
     </method>
