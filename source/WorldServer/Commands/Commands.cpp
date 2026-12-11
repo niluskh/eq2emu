@@ -288,7 +288,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 		return false;
 	}
 	if(temporary){
-		char tmp[128] = {0};
+		char tmp[sizeof(target->appearance.sub_title)] = {0};
 		switch(type){
 			case SPAWN_SET_VALUE_NAME:{
 				sprintf(tmp, "%s", target->GetName());
@@ -938,7 +938,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			if (target->GetDatabaseID() > 0)
 			{
 				char query[256];
-				snprintf(query, 256, "update spawn set expansion_flag=%u where id=%u", atoul(value), target->GetDatabaseID());
+				snprintf(query, 256, "update spawn set expansion_flag=%lu where id=%u", atoul(value), target->GetDatabaseID());
 				if (database.RunQuery(query, strnlen(query, 256)))
 				{
 					if(client)
@@ -952,7 +952,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			if (target->GetDatabaseID() > 0)
 			{
 				char query[256];
-				snprintf(query, 256, "update spawn set holiday_flag=%u where id=%u", atoul(value), target->GetDatabaseID());
+				snprintf(query, 256, "update spawn set holiday_flag=%lu where id=%u", atoul(value), target->GetDatabaseID());
 				if (database.RunQuery(query, strnlen(query, 256)))
 				{
 					if(client)
@@ -966,7 +966,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			if (target->GetDatabaseID() > 0)
 			{
 				char query[256];
-				snprintf(query, 256, "update spawn set aaxp_rewards=%u where id=%u", atoul(value), target->GetDatabaseID());
+				snprintf(query, 256, "update spawn set aaxp_rewards=%lu where id=%u", atoul(value), target->GetDatabaseID());
 				if (database.RunQuery(query, strnlen(query, 256)))
 				{
 					if(client)
@@ -1600,7 +1600,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				if (target->GetDatabaseID() > 0)
 				{
 					char query[256];
-					snprintf(query, 256, "update spawn set loot_tier=%u where id=%u", atoul(value), target->GetDatabaseID());
+					snprintf(query, 256, "update spawn set loot_tier=%lu where id=%u", atoul(value), target->GetDatabaseID());
 					if (database.RunQuery(query, strnlen(query, 256)))
 					{
 						if(client)
@@ -1616,7 +1616,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				if (target->GetDatabaseID() > 0)
 				{
 					char query[256];
-					snprintf(query, 256, "update spawn set loot_drop_type=%u where id=%u", atoul(value), target->GetDatabaseID());
+					snprintf(query, 256, "update spawn set loot_drop_type=%lu where id=%u", atoul(value), target->GetDatabaseID());
 					if (database.RunQuery(query, strnlen(query, 256)))
 					{
 						if(client)
@@ -1632,7 +1632,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				if (target->GetDatabaseID() > 0)
 				{
 					char query[256];
-					snprintf(query, 256, "update spawn_npcs set scared_by_strong_players=%u where id=%u", atoul(value), target->GetDatabaseID());
+					snprintf(query, 256, "update spawn_npcs set scared_by_strong_players=%lu where id=%u", atoul(value), target->GetDatabaseID());
 					if (database.RunQuery(query, strnlen(query, 256)))
 					{
 						if(client)
@@ -2614,15 +2614,13 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			Spawn* spawn = cmdTarget;
 			if(spawn && spawn->GetTargetable())
 			{
-				char tmp[75] = {0};
-
-				sprintf(tmp, "Hail, %s", spawn->GetName());
+				const string greeting = string("Hail, ") + spawn->GetName();
 
 				bool show_bubble = true;
 
 				if (spawn->IsNPC())
 					show_bubble = false;
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_SAY, tmp, HEAR_SPAWN_DISTANCE, 0, show_bubble, client->GetPlayer()->GetCurrentLanguage());
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_SAY, greeting.c_str(), HEAR_SPAWN_DISTANCE, 0, show_bubble, client->GetPlayer()->GetCurrentLanguage());
 				if(spawn->IsPlayer() == false && spawn->Alive() && spawn->GetDistance(client->GetPlayer()) < rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Spawn, HailDistance)->GetInt32()){
 					if(spawn->IsNPC() && ((NPC*)spawn)->EngagedInCombat())
 						spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_HAILED_BUSY, client->GetPlayer());
@@ -5052,7 +5050,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				details4 += "\nSpawnScript:		" + std::string(spawnScriptMsg) + "\n";
 
 				string title = string(spawn->GetName()) + "(" + to_string(spawn->GetDatabaseID()) + ")";
-				client->SendShowBook(client->GetPlayer(), title, 0, 4, details, details2, details3, details4);
+				client->SendShowBook(client->GetPlayer(), title, 0, vector<string>{details, details2, details3, details4});
 			}
 			else {
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Syntax: /spawn details (radius)");

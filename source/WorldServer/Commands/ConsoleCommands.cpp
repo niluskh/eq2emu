@@ -340,7 +340,7 @@ bool ConsoleZoneCommand(Seperator *sep)
 		if( !strcasecmp(sep->arg[1], "lock") )
 		{
 			if( sep->IsNumber(2) )
-				printf("> Locking zone ID %i...\n", atoul(sep->arg[2]));
+				printf("> Locking zone ID %lu...\n", atoul(sep->arg[2]));
 			else
 				printf("> Locking zone '%s'...\n", sep->arg[2]);
 			return true;
