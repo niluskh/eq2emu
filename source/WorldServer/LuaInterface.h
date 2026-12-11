@@ -282,7 +282,7 @@ struct LuaSpell{
 	}
 
 	bool SetSpellDataGeneric(const std::string& field, bool value) {
-		return SetSpellDataGeneric(field, value ? "1" : "0");
+		return SetSpellDataGeneric(field, std::string(value ? "1" : "0"));
 	}
 	
 	bool SetSpellDataGeneric(const std::string& field, const std::string& value) {
@@ -308,7 +308,7 @@ struct LuaSpell{
 	}
 
 	bool SetSpellDataIndex(int idx, bool value) {
-		return SetSpellDataIndex(idx, value ? "1" : "0");
+		return SetSpellDataIndex(idx, std::string(value ? "1" : "0"));
 	}
 };
 

@@ -559,7 +559,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 			vector<int32> rc = recipe->components[index + 1];
 			int16 have_qty = 0;
 			string comp_title;
-			int8 comp_qty;
+			int8 comp_qty = 0;
 			for (itr = rc.begin(); itr != rc.end(); itr++, i++) {
 				if (index == 0) {
 					comp_title = recipe->build1_comp_title;
@@ -675,7 +675,7 @@ bool Recipe::ProvidedAllRequiredComponents(Client* client, vector<Item*>* player
 		
 		vector<int32> rc = components[index + 1];
 		string comp_title;
-		int8 comp_qty;
+		int8 comp_qty = 0;
 		matched = false;
 		for (itr = rc.begin(); itr != rc.end(); itr++) {
 				if (index == 0) {
@@ -754,14 +754,14 @@ bool Recipe::PlayerHasComponentByItemID(Client* client, vector<Item*>* player_co
 
 int8 Recipe::GetItemRequiredQuantity(int32 item_id) {
 	vector<int32>::iterator itr;
-	int8 comp_qty = 0, qty = 0;
+	int8 qty = 0;
 	for (int8 index = 0; index < GetTotalBuildComponents(); index++) {
 		if (components.count(index + 1) == 0)
 			continue;
 		
 		vector<int32> rc = components[index + 1];
 		string comp_title;
-		int8 comp_qty;
+		int8 comp_qty = 0;
 		bool matched = false;
 		for (itr = rc.begin(); itr != rc.end(); itr++) {
 				if (index == 0) {

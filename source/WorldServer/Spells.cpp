@@ -311,11 +311,9 @@ int16 Spell::GetLevelRequired(Player* player){
 
 void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, Client* client, bool display_tier) {
 	int8 current_tier = client->GetPlayer()->GetSpellTier(spell->id);
-	Spell* next_spell;
-	SpellData* spell2;
+	Spell* next_spell = nullptr;
 	if (data->maxRank > current_tier) {
 		next_spell = master_spell_list.GetSpell(spell->id, current_tier + 1);
-		spell2 = next_spell->GetSpellData();
 	}
 	SpellDisplayEffect* effect2;
 
@@ -526,7 +524,8 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 
 	}
 
-	if (current_tier + 1 <= data->maxRank) {
+	if (next_spell && next_spell->GetSpellData()) {
+		SpellData* spell2 = next_spell->GetSpellData();
 		packet->setSubstructDataByName("spell_info", "next_id", spell2->id);
 		packet->setSubstructDataByName("spell_info", "next_icon", spell2->icon);
 		packet->setSubstructDataByName("spell_info", "next_icon2", spell2->icon_heroic_op);	// fix struct element name eventually

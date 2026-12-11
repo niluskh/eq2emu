@@ -3834,6 +3834,12 @@ void Player::CheckSpawnStateQueue() {
 	for(itr = spawn_state_list.begin(); itr != spawn_state_list.end();) {
 		if(itr->second->spawn_state_timer.Check()) {
 			map<int32, int8>::iterator sent_itr = spawn_packet_sent.find(itr->first);
+			if (sent_itr == spawn_packet_sent.end()) {
+				SpawnQueueState* state = itr->second;
+				itr = spawn_state_list.erase(itr);
+				safe_delete(state);
+				continue;
+			}
 			LogWrite(PLAYER__DEBUG, 0, "Player", "Spawn for Player %s (%u).  Spawn index %u in state %u.", 
 				GetName(), GetCharacterID(), itr->second->index_id, sent_itr->second);
 			switch(sent_itr->second) {
@@ -3851,7 +3857,11 @@ void Player::CheckSpawnStateQueue() {
 					}
 					
 					if(itr->second->index_id) {
-						PacketStruct* packet = packet = configReader.getStruct("WS_DestroyGhostCmd", GetClient()->GetVersion());
+						PacketStruct* packet = configReader.getStruct("WS_DestroyGhostCmd", GetClient()->GetVersion());
+						if (!packet) {
+							++itr;
+							continue;
+						}
 						packet->setDataByName("spawn_index", itr->second->index_id);
 						packet->setDataByName("delete", 1);	
 						GetClient()->QueuePacket(packet->serialize());
