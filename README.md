@@ -39,6 +39,8 @@ To use checkouts in another location, pass `-DEQ2EMU_FMT_SOURCE_DIR=/path/to/fmt
 
 CMake builds outside the source directories and stages binaries through `cmake --install`. It discovers dependencies without editing the Makefiles and links the Lua 5.4 C library and Recast Navigation's Detour target. As with the Makefiles, Login includes debug symbols in both configurations, WorldServer includes them in Debug, and builds use native CPU optimization by default. Configure with `-DEQ2EMU_NATIVE_ARCH=OFF` for binaries that need to run on other CPUs.
 
+See [C++ static analysis](docs/static-analysis.md) for the Clang-Tidy workflow and initial warning counts.
+
 ### CLion
 
 Open the repository root as a CMake project and enable the Linux Debug or Linux Release profile. If CLion already has the old Makefile project linked, load the root `CMakeLists.txt` as a CMake project. Select `Login` or `WorldServer` from the shared run configurations. Both use `server/` as their working directory to find the runtime files. Select Linux Debug when setting breakpoints or stepping through code.

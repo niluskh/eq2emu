@@ -1,0 +1,8 @@
+Checks: >
+  -*,
+  clang-analyzer-deadcode.DeadStores,
+  modernize-use-nullptr,
+  modernize-use-override,
+  performance-for-range-copy,
+  readability-redundant-control-flow
+HeaderFilterRegex: '(^|/)source/(LoginServer|WorldServer|common)/'
