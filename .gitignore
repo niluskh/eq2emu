@@ -16,7 +16,9 @@
 
 # IntelliJ IDEA project files
 .idea/
-.run/
+.run/*
+!.run/Login.run.xml
+!.run/WorldServer.run.xml
 *.iml
 *.ipr
 *.iws

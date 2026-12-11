@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="WorldServer" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="" WORKING_DIR="file://$PROJECT_DIR$/server" TARGET_NAME="WorldServer" RUN_TARGET_PROJECT_NAME="EQ2Emu" RUN_TARGET_NAME="WorldServer">
+    <method v="2">
+      <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+    </method>
+  </configuration>
+</component>
