@@ -592,7 +592,7 @@ public:
 
 	void SendFlightAutoMount(int32 path_id, int16 mount_id = 0, int8 mount_red_color = 0xFF, int8 mount_green_color = 0xFF, int8 mount_blue_color = 0xFF);
 
-	void SendShowBook(Spawn* sender, string title, int8 language, int8 num_pages, ...);
+	void SendShowBook(Spawn* sender, string title, int8 language, const vector<string>& pages);
 	void SendShowBook(Spawn* sender, string title, int8 language, vector<Item::BookPage*> pages);
 
 	void SetTemporaryTransportID(int32 id) { temporary_transport_id = id; }

@@ -427,7 +427,7 @@ void WorldDatabase::LoadAppearanceMasterList()
 		master_appearance_list.InsertAppearance(a);
 
 		total++;
-		LogWrite(WORLD__DEBUG, 5, "World", "---Loading appearances: '%s' (%i)", appearance_name, appearance_id);
+		LogWrite(WORLD__DEBUG, 5, "World", "---Loading appearances: '%s' (%i)", appearance_name ? appearance_name : "", appearance_id);
 	}
 	LogWrite(WORLD__DEBUG, 3, "World", "--Loaded %u appearances", total);
 }
@@ -1059,10 +1059,7 @@ void WorldDatabase::LoadNPCs(ZoneServer* zone, bool isInstanceType){
 			if(strncmp(row[36],"<Collector>", 11) == 0) {
 				npc->SetCollector(true);
 			}
-			if(strlen(row[36]) < sizeof(npc->appearance.sub_title))
-				strcpy(npc->appearance.sub_title, row[36]);
-			else
-				strncpy(npc->appearance.sub_title, row[36], sizeof(npc->appearance.sub_title));
+			snprintf(npc->appearance.sub_title, sizeof(npc->appearance.sub_title), "%s", row[36]);
 		}
 		npc->SetMerchantID(atoul(row[37]));
 		npc->SetMerchantType(atoi(row[38]));
@@ -7372,10 +7369,7 @@ bool WorldDatabase::LoadNPC(ZoneServer* zone, int32 spawn_id) {
 			if(sub_title.find("Collector") != std::string::npos) {
 				npc->SetCollector(true);
 			}
-			if(strlen(result.GetString(36)) < sizeof(npc->appearance.sub_title))
-				strcpy(npc->appearance.sub_title, result.GetString(36));
-			else
-				strncpy(npc->appearance.sub_title, result.GetString(36), sizeof(npc->appearance.sub_title));
+			snprintf(npc->appearance.sub_title, sizeof(npc->appearance.sub_title), "%s", result.GetString(36));
 		}
 		npc->SetMerchantID(result.GetInt32(37));
 		npc->SetMerchantType(result.GetInt8(38));

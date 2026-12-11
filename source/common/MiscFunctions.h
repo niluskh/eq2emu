@@ -89,7 +89,7 @@ int16 GetItemPacketType(int32 version);
 ///<param name='version'>The client version</param>
 int16 GetOpcodeVersion(int16 version);
 void SleepMS(int32 milliseconds);
-size_t strlcpy(char *dst, const char *src, size_t size);
+size_t strlcpy(char *dst, const char *src, size_t size) noexcept;
 
 float short_to_float(const ushort x);
 uint32 float_to_int(const float x);

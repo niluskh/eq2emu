@@ -32,7 +32,7 @@ using namespace std;
 
 class DataBuffer{
 public:
-	bool changed;
+	bool changed = false;
 	uchar*	getData(){ return (uchar*)buffer.c_str(); }
 	int32	getDataSize(){ return buffer.length(); }
 	string*	getDataString(){ return &buffer; }
@@ -196,12 +196,12 @@ public:
 	void	Clear() { buffer.clear(); }
 private:
 	string	buffer;
-	uchar*	get_buffer;
-	uchar*	load_buffer;
-	int32	get_len;
-	int32	get_pos;
-	int32	load_len;
-	int32	load_pos;
+	uchar*	get_buffer = nullptr;
+	uchar*	load_buffer = nullptr;
+	int32	get_len = 0;
+	int32	get_pos = 0;
+	int32	load_len = 0;
+	int32	load_pos = 0;
 };
 #endif
 

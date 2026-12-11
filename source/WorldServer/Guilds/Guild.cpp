@@ -153,7 +153,7 @@ void Guild::AddEXPCurrent(sint64 exp, bool send_packet) {
 
 	bool ret = false;
 	char message[128];
-	char adjective[16];
+	const char* adjective;
 
 	int8 guild_max_level = rule_manager.GetGlobalRule(R_Guild, MaxLevel)->GetInt8();
 	if (exp > 0 && level < guild_max_level) {
@@ -169,24 +169,24 @@ void Guild::AddEXPCurrent(sint64 exp, bool send_packet) {
 			
 			if (level % 10 == 0) {
 				if (level == 10)
-					strncpy(adjective, "bold", sizeof(adjective));
+					adjective = "bold";
 				else if (level == 20)
-					strncpy(adjective, "daring", sizeof(adjective));
+					adjective = "daring";
 				else if (level == 30)
-					strncpy(adjective, "gallant", sizeof(adjective));
+					adjective = "gallant";
 				else if (level == 40)
-					strncpy(adjective, "noble", sizeof(adjective));
+					adjective = "noble";
 				else if (level == 50)
-					strncpy(adjective, "heroic", sizeof(adjective));
+					adjective = "heroic";
 				else if (level == 60)
-					strncpy(adjective, "lordly", sizeof(adjective));
+					adjective = "lordly";
 				else if (level == 70)
-					strncpy(adjective, "legendary", sizeof(adjective));
+					adjective = "legendary";
 				else if (level == 80)
-					strncpy(adjective, "epic", sizeof(adjective));
+					adjective = "epic";
 				else
-					strncpy(adjective, "too uber for cheerios", sizeof(adjective) - 1);
-				sprintf(message, "The %s guild <%s> has attained level %u", adjective, name, level);
+					adjective = "too uber for cheerios";
+				snprintf(message, sizeof(message), "The %s guild <%s> has attained level %u", adjective, name, level);
 				zone_list.TransmitGlobalAnnouncement(message);
 			}
 		}

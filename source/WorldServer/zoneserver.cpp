@@ -7196,14 +7196,16 @@ void ZoneServer::ProcessTracking(Client* client) {
 
 	Player* player = client->GetPlayer();
 	if (player && player->GetIsTracking()) {
-		MutexMap<int32, Spawn*>::iterator spawn_itr;
 		PacketStruct* packet = configReader.getStruct("WS_TrackingUpdate", client->GetVersion());
 		if (packet) {
 			packet->setDataByName("mode", TRACKING_UPDATE);
 			packet->setDataByName("type", TRACKING_TYPE_ENTITIES);
 			vector<TrackedSpawn*> spawns_tracked;
-			while (spawn_itr.Next()) {
-				Spawn* spawn = spawn_itr->second;
+			MSpawnList.readlock(__FUNCTION__, __LINE__);
+			for (const auto& entry : spawn_list) {
+				Spawn* spawn = entry.second;
+				if (!spawn)
+					continue;
 				float distance = player->GetDistance(spawn);
 				if (spawn->IsEntity() && distance <= 80 && spawn != player) {
 					TrackedSpawn* ts = new TrackedSpawn;
@@ -7252,6 +7254,7 @@ void ZoneServer::ProcessTracking(Client* client) {
 				packet->setArrayDataByName("list_spawn_id", player->GetIDWithPlayerSpawn(ts->spawn), i);
 				packet->setArrayDataByName("list_number", i, i);
 			}
+			MSpawnList.releasereadlock(__FUNCTION__, __LINE__);
 			client->QueuePacket(packet->serialize());
 			safe_delete(packet);
 			for (int32 i = 0; i < spawns_tracked.size(); i++)

@@ -35,9 +35,8 @@ public:
 	// JA: someday add the min_client_version to the map to determine which appearance_id to set per client version
 	Appearance(int32 inID, const char *inName, int16 inVer)
 	{
-		if( !inName )
-			return;
-		name = string(inName);
+		if (inName)
+			name = inName;
 		id = inID;
 		min_client = inVer;
 	}

@@ -11385,7 +11385,6 @@ void Client::HandleCollectionAddItem(int32 collection_id, Item* item) {
 	Collection* collection;
 	struct CollectionItem* collection_item;
 	PacketStruct* packet;
-	char tmp[200] = { 0 };
 
 	assert(item);
 
@@ -11446,8 +11445,8 @@ void Client::HandleCollectionAddItem(int32 collection_id, Item* item) {
 	Item* item2 = master_item_list.GetItem(collection_item->item);
 	if (item2) {
 		Message(CHANNEL_COLOR_YELLOW, "You added: %s to %s", item2->name.c_str(), collection->GetName());
-		sprintf(tmp, "You added: %s to %s", item2->name.c_str(), collection->GetName());
-		SendPopupMessage(5, tmp, "quest_item", 3.5, 0x64, 0xFF, 0xFF);
+		const string message = "You added: " + item2->name + " to " + collection->GetName();
+		SendPopupMessage(5, message.c_str(), "quest_item", 3.5, 0x64, 0xFF, 0xFF);
 	}
 	safe_delete(packet);
 
@@ -12868,11 +12867,11 @@ void Client::SendFlightAutoMount(int32 path_id, int16 mount_id, int8 mount_red_c
 	}
 }
 
-void Client::SendShowBook(Spawn* sender, string title, int8 language, int8 num_pages, ...)
+void Client::SendShowBook(Spawn* sender, string title, int8 language, const vector<string>& pages)
 {
 	if (!sender)
 	{
-		LogWrite(CCLIENT__ERROR, 0, "Client", "SendShowBook missing sender for Player %s, book title %s", GetPlayer()->GetName(), title);
+		LogWrite(CCLIENT__ERROR, 0, "Client", "SendShowBook missing sender for Player %s, book title %s", GetPlayer()->GetName(), title.c_str());
 		return;
 	}
 
@@ -12891,14 +12890,12 @@ void Client::SendShowBook(Spawn* sender, string title, int8 language, int8 num_p
 	if (GetVersion() > 561)
 		packet->setDataByName("unknown5", 1, 4);
 
-	packet->setArrayLengthByName("num_pages", num_pages);
+	packet->setArrayLengthByName("num_pages", static_cast<int8>(pages.size()));
 
-	va_list args;
-	va_start(args, num_pages);
 	std::string endString("");
-	for (int8 p = 0; p < num_pages; p++)
+	for (size_t p = 0; p < pages.size(); p++)
 	{
-		std::string page = va_arg(args, string);
+		const string& page = pages[p];
 		switch (GetVersion())
 		{
 			// release client
@@ -12932,8 +12929,6 @@ void Client::SendShowBook(Spawn* sender, string title, int8 language, int8 num_p
 		packet->setDataByName("page_text", endString.c_str());
 	}
 
-	va_end(args);
-
 	QueuePacket(packet->serialize());
 	safe_delete(packet);
 }
@@ -12942,7 +12937,7 @@ void Client::SendShowBook(Spawn* sender, string title, int8 language, vector<Ite
 {
 	if (!sender)
 	{
-		LogWrite(CCLIENT__ERROR, 0, "Client", "SendShowBook missing sender for Player %s, book title %s", GetPlayer()->GetName(), title);
+		LogWrite(CCLIENT__ERROR, 0, "Client", "SendShowBook missing sender for Player %s, book title %s", GetPlayer()->GetName(), title.c_str());
 		return;
 	}
 
