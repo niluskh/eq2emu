@@ -397,10 +397,10 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 	else
 		if(version == 1096)
 			packet->setSubstructDataByName("info_header", "packettype",0x35FE);
-		if (version == 1208)
-			packet->setSubstructDataByName("info_header", "packettype", 0x45FE);
-		if(version >= 57048)
-			packet->setSubstructDataByName("info_header", "packettype",0x48FE);
+	if (version == 1208)
+		packet->setSubstructDataByName("info_header", "packettype", 0x45FE);
+	if(version >= 57048)
+		packet->setSubstructDataByName("info_header", "packettype",0x48FE);
 	if(subpacket_type == 0)
 		subpacket_type = 0x02;
 	packet->setSubstructDataByName("info_header", "packetsubtype", subpacket_type);

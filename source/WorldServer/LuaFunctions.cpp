@@ -13821,8 +13821,8 @@ int EQ2Emu_lua_ChangeFaction(lua_State* state) {
 
 			if(faction && update_result)
 				client->Message(CHANNEL_FACTION, "Your faction standing with %s got better.", faction->name.c_str());
-				else if(faction)
-					client->Message(CHANNEL_FACTION, "Your faction standing with %s could not possibly get any better.", faction->name.c_str());
+			else if(faction)
+				client->Message(CHANNEL_FACTION, "Your faction standing with %s could not possibly get any better.", faction->name.c_str());
 					
 				lua_interface->SetBooleanValue(state, true);
 			return 1;

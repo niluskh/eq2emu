@@ -734,7 +734,7 @@ void LoginServer::SendCharApprovedLogin(int8 response, std::string peerAddress, 
 		address = peerAddress;
 		worldport = peerPort;
 	}
-		if (((result > 0 && IsPrivateAddress(ipv4addr)) || (strcmp(address.c_str(), clientIP.c_str()) == 0)) && (internalAddress.size() > 0))
+	if (((result > 0 && IsPrivateAddress(ipv4addr)) || (strcmp(address.c_str(), clientIP.c_str()) == 0)) && (internalAddress.size() > 0))
 		strcpy(utwrs->ip_address, internalAddress.c_str());
 	else
 		strcpy(utwrs->ip_address, address.c_str());

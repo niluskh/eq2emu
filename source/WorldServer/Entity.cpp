@@ -933,16 +933,16 @@ void Entity::ChangePrimaryWeapon(){
 		if ( !effective_level )
 			effective_level = GetLevel();
 
-			GetInfoStruct()->set_primary_weapon_delay(2000);		
-			GetInfoStruct()->set_primary_weapon_damage_low((int32)1 + (effective_level * .2) + str_offset_dmg);
-			GetInfoStruct()->set_primary_weapon_damage_high((int32)(5 + effective_level * (effective_level/5)) + str_offset_dmg);
-			if(GetInfoStruct()->get_attack_type() > 0) {
-				GetInfoStruct()->set_primary_weapon_type(GetInfoStruct()->get_attack_type());
-			}
-			else {
-				GetInfoStruct()->set_primary_weapon_type(1);
-			}
-			GetInfoStruct()->set_wield_type(2);
+		GetInfoStruct()->set_primary_weapon_delay(2000);
+		GetInfoStruct()->set_primary_weapon_damage_low((int32)1 + (effective_level * .2) + str_offset_dmg);
+		GetInfoStruct()->set_primary_weapon_damage_high((int32)(5 + effective_level * (effective_level/5)) + str_offset_dmg);
+		if(GetInfoStruct()->get_attack_type() > 0) {
+			GetInfoStruct()->set_primary_weapon_type(GetInfoStruct()->get_attack_type());
+		}
+		else {
+			GetInfoStruct()->set_primary_weapon_type(1);
+		}
+		GetInfoStruct()->set_wield_type(2);
 	}
 }
 
@@ -2298,7 +2298,7 @@ void Entity::AddWard(int32 spellID, WardInfo* ward) {
 WardInfo* Entity::GetWard(int32 spellID) {
 	WardInfo* ret = 0;
 
-    if (MWardList.try_lock_shared()) {
+	if (MWardList.try_lock_shared()) {
 		if (m_wardList.count(spellID) > 0)
 			ret = m_wardList[spellID];
 		MWardList.unlock_shared();
