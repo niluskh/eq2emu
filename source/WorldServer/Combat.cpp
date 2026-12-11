@@ -25,12 +25,10 @@
 #include "../common/Log.h"
 #include "zoneserver.h"
 #include "Skills.h"
-#include "classes.h"
 #include "World.h"
 #include "LuaInterface.h"
 #include "Rules/Rules.h"
 #include "SpellProcess.h"
-#include "World.h"
 #include <cmath>
 #include <algorithm>
 #include <math.h>

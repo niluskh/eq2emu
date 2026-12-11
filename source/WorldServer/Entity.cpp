@@ -31,7 +31,6 @@
 #include "ClientPacketFunctions.h"
 #include "Skills.h"
 #include "Rules/Rules.h"
-#include "LuaInterface.h"
 #include "WorldDatabase.h"
 
 extern World world;
@@ -3463,7 +3462,6 @@ void Entity::UpdateGroupMemberInfo(bool inGroupMgrLock, bool groupMembersLocked)
 		world.GetGroupManager()->ReleaseGroupLock(__FUNCTION__, __LINE__);
 }
 
-#include "WorldDatabase.h"
 extern WorldDatabase database;
 void Entity::CustomizeAppearance(PacketStruct* packet) {
 

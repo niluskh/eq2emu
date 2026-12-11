@@ -34,7 +34,6 @@
 	#include <sys/socket.h>
 	#include <netinet/in.h>
 	#include <sys/time.h>
-	#include <sys/socket.h>
 	#include <netdb.h>
 	#include <fcntl.h>
 	#include <arpa/inet.h>
@@ -403,7 +402,6 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 			}
 			case OP_AppCombined: {
 				processed=0;
-				EQProtocolPacket* newpacket = 0;
 				int8 offset = 0;
 #ifdef DEBUG_EMBEDDED_PACKETS
 				printf( "OP_AppCombined: \n");

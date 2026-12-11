@@ -82,7 +82,6 @@ int8 EQ2Packet::PreparePacket(int16 MaxLen) {
 		return -1;
 	}
 	
-	int16 orig_opcode = login_opcode;
 	int8 offset = 0;
 	//one of the int16s is for the seq, other is for the EQ2 opcode and compressed flag (OP_Packet is the header, not the opcode)
 	int32 new_size = size + sizeof(int16) + sizeof(int8);
@@ -221,7 +220,7 @@ EQProtocolPacket::EQProtocolPacket(const unsigned char *buf, uint32 len, int in_
 	if(in_opcode>=0) {
 		opcode = in_opcode;
 	}
-	 else {
+	else {
 		// Ensure there are at least 2 bytes for the opcode
 		if (len < 2 || buf == nullptr) {
 			// Not enough data to read opcode; set defaults or handle error appropriately
@@ -609,7 +608,6 @@ void EQProtocolPacket::ChatEncode(unsigned char *buffer, int size, int EncodeKey
 bool EQProtocolPacket::IsProtocolPacket(const unsigned char* in_buff, uint32_t len, bool bTrimCRC) {
 	bool ret = false;
 	uint16_t opcode = ntohs(*(uint16_t*)in_buff);
-	uint32_t offset = 2;
 
 	switch (opcode) {
 	case OP_SessionRequest:

@@ -112,8 +112,7 @@ bool Database::Init(bool silentLoad) {
 		LogWrite(DATABASE__ERROR, 0, "DB", "Example File:");
 		int length = sizeof exampleIni / sizeof exampleIni[0];
 		for(i=0;i<length;i++)
-		LogWrite(DATABASE__ERROR, 0, "DB", "%s", exampleIni[i]);
-		//exit (1);
+			LogWrite(DATABASE__ERROR, 0, "DB", "%s", exampleIni[i]);
 		return false;
 	}
 	
@@ -393,7 +392,6 @@ void Database::RunAsyncQueries(int32 queryid)
 	DBAsyncMutex.releasewritelock();
 	asyncQueriesMutex[queryid]->releasewritelock();
 
-	int32 count = 0;
 	while (queries.size() > 0)
 	{
 		Query* cur = queries.front();

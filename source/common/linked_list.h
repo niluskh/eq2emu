@@ -109,17 +109,11 @@ public:
   const TYPE& GetData();
 	bool IsFirst() 
 	{
-		if (current_element->GetPrev() == 0)
-			return true;
-		else
-			return false;
+		return current_element->GetPrev() == nullptr;
 	}
 	bool IsLast()
 	{
-		if (current_element->GetNext() == 0)
-			return true;
-		else
-			return false;
+		return current_element->GetNext() == nullptr;
 	}
   bool MoreElements();
   void MoveFirst();
@@ -169,9 +163,7 @@ void LinkedListIterator<TYPE>::Advance()
 template<class TYPE>
 bool LinkedListIterator<TYPE>::MoreElements()
 {
-  if (current_element == 0)
-    return false;
-  return true;
+	return current_element != nullptr;
 }
 
 template<class TYPE>
@@ -209,29 +201,20 @@ void LinkedListIterator<TYPE>::MoveFirst()
 template<class TYPE>
 void LinkedListIterator<TYPE>::MoveLast()
 {
-  ListElement<TYPE>* prev = current_element->GetPrev();
-  ListElement<TYPE>* next = current_element->GetNext();
-
-  if (next == 0)
-	{
+	ListElement<TYPE>* prev = current_element->GetPrev();
+	ListElement<TYPE>* next = current_element->GetNext();
+	if (!next)
 		return;
-	}
 
-  if (prev != 0)
-  {
-    prev->SetNext(next);
-  }
+	if (prev)
+		prev->SetNext(next);
 	else
-	{
-    list.first = next;
-	}
-//  if (next != 0)
-//  {
-    next->SetPrev(prev);
-//  }
-  current_element->SetNext(0);
-  current_element->SetPrev(next->GetLast());
-  next->GetLast()->SetNext(current_element);
+		list.first = next;
+	next->SetPrev(prev);
+
+	current_element->SetNext(0);
+	current_element->SetPrev(next->GetLast());
+	next->GetLast()->SetNext(current_element);
 }
 
 template<class TYPE>

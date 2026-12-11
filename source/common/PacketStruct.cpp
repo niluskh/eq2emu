@@ -475,8 +475,8 @@ PacketStruct::~PacketStruct() {
 }
 
 void PacketStruct::deleteDataStructs(vector<DataStruct*>* data_structs) {
-	if ( !data_structs || data_structs->size() == 0 )
-	return;
+	if (!data_structs || data_structs->empty())
+		return;
 
 	DataStruct* data = 0;
 	vector<DataStruct*>::iterator itr;

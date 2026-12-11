@@ -24,7 +24,6 @@
 #include "../../common/debug.h"
 #include "../zoneserver.h"
 #include "../Skills.h"
-#include "../classes.h"
 #include "../World.h"
 #include "../LuaInterface.h"
 #include "../../common/Log.h"

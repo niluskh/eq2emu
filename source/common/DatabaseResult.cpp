@@ -32,7 +32,6 @@ DatabaseResult::DatabaseResult(): result(nullptr), row(nullptr), num_fields(0) {
 }
 
 DatabaseResult::~DatabaseResult() {
-	unsigned int i;
 
 	if (result != nullptr)
 		mysql_free_result(result);
