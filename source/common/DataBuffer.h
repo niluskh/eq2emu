@@ -171,12 +171,14 @@ public:
 	template<class String> void AddDataString(String* input, string* datastring = 0){
 		AddDataString(*input, datastring);
 	}
-	template<class String> void AddDataString(String input, string* datastring = 0){
-		input.size = input.data.length();
+	template<class String> void AddDataString(const String& input, string* datastring = 0){
+		const auto length = input.data.size();
+		const auto size = static_cast<decltype(input.size)>(length);
 		if(!datastring)
 			datastring = &buffer;
-		datastring->append((char*)&input.size, sizeof(input.size));
-		datastring->append(input.data);
+		datastring->append(reinterpret_cast<const char*>(&size), sizeof(size));
+		// Limit the append to the original bytes even when input and output alias.
+		datastring->append(input.data, 0, length);
 	}
 	void	AddCharArray(char* array, string* datastring = 0){
 		if(!datastring)
@@ -188,7 +190,7 @@ public:
 			datastring = &buffer;
 		datastring->append(array, size);
 	}
-	void	AddData(string data, string* datastring = 0){
+	void	AddData(const string& data, string* datastring = 0){
 		if(!datastring)
 			datastring = &buffer;
 		datastring->append(data);

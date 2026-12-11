@@ -20,6 +20,7 @@
 #include "../common/debug.h"
 
 #include <iostream>
+#include <utility>
 using namespace std;
 #include <stdio.h>
 #include <stdlib.h>
@@ -331,7 +332,7 @@ MYSQL_RES* Query::RunQuery2(string in_query, QUERY_TYPE type){
 			multiple_results = new vector<MYSQL_RES*>();
 		multiple_results->push_back(result);
 	}	
-	query = in_query;
+	query = std::move(in_query);
 
 #if defined WORLD && defined _DEBUG
 	if (type == Q_UPDATE || type == Q_INSERT || type == Q_DELETE || type == Q_REPLACE)

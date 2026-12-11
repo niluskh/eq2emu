@@ -528,7 +528,7 @@ string ToLower(string input){
 	transform(input.begin(), input.end(), ret.begin(), ::tolower);
 	return ret;
 }
-int32 ParseIntValue(string input){
+int32 ParseIntValue(const string& input){
 	int32 ret = 0xFFFFFFFF;
 	try{
 		if(input.length() > 0){
@@ -539,7 +539,7 @@ int32 ParseIntValue(string input){
 	return ret;
 }
 
-int64 ParseLongLongValue(string input){
+int64 ParseLongLongValue(const string& input){
 	int64 ret = 0xFFFFFFFFFFFFFFFF;
 	try{
 		if(input.length() > 0){
@@ -554,7 +554,7 @@ int64 ParseLongLongValue(string input){
 	return ret;
 }
 
-map<string, string> TranslateBrokerRequest(string request){
+map<string, string> TranslateBrokerRequest(const string& request){
 	map<string, string> ret;
 	string key;
 	string value;
@@ -626,10 +626,10 @@ int8 DoOverLoad(int32 val, uchar* data){
 /* Treats contiguous spaces as one space. */
 int32 CountWordsInString(const char* text) {
 	int32 words = 0;
-	if (text && strlen(text) > 0) {
+	if (text) {
 		bool on_word = false;
-		for (int32 i = 0; i < strlen(text); i++) {
-			char letter = text[i];
+		while (*text) {
+			char letter = *text++;
 			if (on_word && !((letter >= 48 && letter <= 57) || (letter >= 65 && letter <= 90) || (letter >= 97 && letter <= 122)))
 				on_word = false;
 			else if (!on_word && ((letter >= 48 && letter <= 57) || (letter >= 65 && letter <= 90) || (letter >= 97 && letter <= 122))){

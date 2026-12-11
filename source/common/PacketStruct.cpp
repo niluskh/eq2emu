@@ -1959,24 +1959,30 @@ void PacketStruct::AddSerializedData(DataStruct* data, int32 index, string* data
 		StructAddData((double*)GetStructPointer(data), data->GetLength(), sizeof(double), datastring);
 		break;
 	case DATA_STRUCT_EQ2_8BIT_STRING: {
-		for (int16 i = 0; i < data->GetLength(); i++) {
-			EQ2_8BitString* ds = (EQ2_8BitString*)GetStructPointer(data);
+		const auto length = data->GetLength();
+		if (length == 0)
+			break;
+		const auto* ds = static_cast<EQ2_8BitString*>(GetStructPointer(data));
+		for (int32 i = 0; i < length; i++)
 			AddDataString(ds[i], datastring);
-		}
 		break;
 	}
 	case DATA_STRUCT_EQ2_16BIT_STRING: {
-		for (int16 i = 0; i < data->GetLength(); i++) {
-			EQ2_16BitString* ds = (EQ2_16BitString*)GetStructPointer(data);
+		const auto length = data->GetLength();
+		if (length == 0)
+			break;
+		const auto* ds = static_cast<EQ2_16BitString*>(GetStructPointer(data));
+		for (int32 i = 0; i < length; i++)
 			AddDataString(ds[i], datastring);
-		}
 		break;
 	}
 	case DATA_STRUCT_EQ2_32BIT_STRING: {
-		for (int16 i = 0; i < data->GetLength(); i++) {
-			EQ2_32BitString* ds = (EQ2_32BitString*)GetStructPointer(data);
+		const auto length = data->GetLength();
+		if (length == 0)
+			break;
+		const auto* ds = static_cast<EQ2_32BitString*>(GetStructPointer(data));
+		for (int32 i = 0; i < length; i++)
 			AddDataString(ds[i], datastring);
-		}
 		break;
 	}
 	case DATA_STRUCT_ARRAY: {
