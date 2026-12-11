@@ -315,7 +315,7 @@ void ClientPacketFunctions::SendInstanceList(Client* client) {
 
 			packet->setArrayLengthByName("num_instances", lockout.size());
 			for (int32 i = 0; i < lockout.size(); i++) {
-				InstanceData data = lockout.at(i);
+				const InstanceData& data = lockout.at(i);
 
 				packet->setArrayDataByName("unknown1", data.db_id, i);					// unique id per player
 				packet->setArrayDataByName("instance_zone_name", data.zone_name.c_str(), i);
@@ -328,7 +328,7 @@ void ClientPacketFunctions::SendInstanceList(Client* client) {
 
 			packet->setArrayLengthByName("num_persistent", persist.size());
 			for (int32 i = 0; i < persist.size(); i++) {
-				InstanceData data = persist.at(i);
+				const InstanceData& data = persist.at(i);
 
 				packet->setArrayDataByName("unknown1a", data.db_id, i);							// unique id per player
 				packet->setArrayDataByName("persistent_zone_name", data.zone_name.c_str(), i);
