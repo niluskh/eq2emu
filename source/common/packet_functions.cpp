@@ -77,7 +77,7 @@ int DeflatePacket(unsigned char* in_data, int in_length, unsigned char* out_data
 		return 0;
 	}
 #else
-	if(in_data == NULL) {
+	if(in_data == nullptr) {
 		return(0);
 	}
 	
@@ -162,7 +162,7 @@ uint32 InflatePacket(uchar* indata, uint32 indatalen, uchar* outdata, uint32 out
 		return 0;
 	}
 #else
-	if(indata == NULL)
+	if(indata == nullptr)
 		return(0);
 	
 	z_stream zstream;

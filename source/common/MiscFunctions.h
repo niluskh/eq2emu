@@ -44,9 +44,9 @@ void	CoutTimestamp(bool ms = true);
 //char*	strn0cpy(char* dest, const char* source, int32 size);
 		// return value =true if entire string(source) fit, false if it was truncated
 //bool	strn0cpyt(char* dest, const char* source, int32 size);
-string	loadInt32String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_32BitString* eq_string = NULL);
-string	loadInt16String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_16BitString* eq_string = NULL);
-string	 loadInt8String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_8BitString* eq_string = NULL);
+string	loadInt32String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_32BitString* eq_string = nullptr);
+string	loadInt16String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_16BitString* eq_string = nullptr);
+string	 loadInt8String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_8BitString* eq_string = nullptr);
 sint16  storeInt32String(uchar* buffer, int16 buffer_size, string in_str);
 sint16  storeInt16String(uchar* buffer, int16 buffer_size, string in_str);
 sint16   storeInt8String(uchar* buffer, int16 buffer_size, string in_str);

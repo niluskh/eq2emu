@@ -156,7 +156,7 @@ public:
 		if(row && result && field_num < mysql_num_fields(result))
 			return *row[field_num];
 		else 
-			return NULL;
+			return nullptr;
 	}
 	void		NextRow(){
 		if(result)

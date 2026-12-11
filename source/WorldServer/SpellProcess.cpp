@@ -1200,7 +1200,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 			}
 		}
 
-		if (caster != target && target != NULL && !caster->CheckLoS(target))
+		if (caster != target && target != nullptr && !caster->CheckLoS(target))
 		{
 			LogWrite(SPELL__DEBUG, 1, "Spell", "%s cannot see target %s.", caster->GetName(), target->GetName());
 			zone->SendSpellFailedPacket(client, SPELL_ERROR_CANT_SEE_TARGET);
@@ -2278,9 +2278,9 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				if (data->icon_backdrop == 316 || data->icon_backdrop == 312) // using TARGET backdrop icon
 				{
 					// PLAYER LOGIC:
-					if ((data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && ((Player*)target)->GetGroupMemberInfo() != NULL && ((Player*)luaspell->caster)->GetGroupMemberInfo() != NULL
+					if ((data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && ((Player*)target)->GetGroupMemberInfo() != nullptr && ((Player*)luaspell->caster)->GetGroupMemberInfo() != nullptr
 						&& ((Player*)target)->GetGroupMemberInfo()->group_id == ((Player*)luaspell->caster)->GetGroupMemberInfo()->group_id))
-						|| (!data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && ((Player*)target)->GetGroupMemberInfo() != NULL)))
+						|| (!data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && ((Player*)target)->GetGroupMemberInfo() != nullptr)))
 					{
 						GetPlayerGroupTargets((Player*)target, caster, luaspell, true, false);
 					}
@@ -2314,7 +2314,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 					else if(data->friendly_spell)
 					{
 						// add self
-						target = NULL;
+						target = nullptr;
 						AddSelfAndPet(luaspell, caster);
 
 						luaspell->initial_target = caster->GetID();

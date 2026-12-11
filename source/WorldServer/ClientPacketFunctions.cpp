@@ -220,7 +220,7 @@ void ClientPacketFunctions::SendMOTD ( Client* client ){
 	// fetch MOTD from `variables` table
 	Variable* var = variables.FindVariable("motd");
 
-	if( var == NULL || strlen (var->GetValue()) == 0) {
+	if( var == nullptr || strlen (var->GetValue()) == 0) {
 		LogWrite(WORLD__WARNING, 0, "World", "No MOTD set. Sending generic message...");
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Message of the Day: Welcome to EQ2Emulator! Customize this message in the `variables`.`motd` data!");
 	}

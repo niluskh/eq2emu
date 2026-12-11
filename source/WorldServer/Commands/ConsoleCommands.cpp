@@ -87,14 +87,14 @@ void ProcessConsoleInput(const char * cmdInput)
 		printf("======================================================================================================\n");
 		printf("| %10s | %30s | %52s |\n", "Name", "Params", "Description");
 		printf("======================================================================================================\n");
-		for (i = 0; Commands[i].Name != NULL; i++) {
+		for (i = 0; Commands[i].Name != nullptr; i++) {
 			printf("| %10s | %30s | %52s |\n", Commands[i].Name, Commands[i].ParameterFormat, Commands[i].Description);
 		}
 		printf("======================================================================================================\n");
 		printf("-[ Help formatted for 120 chars wide screen ]-\n");
 	}
 	else {
-		for (i = 0; Commands[i].Name != NULL; ++i) {
+		for (i = 0; Commands[i].Name != nullptr; ++i) {
 			if (!strcasecmp(Commands[i].Name, sep->arg[0])) {
 				found = true;
 				if (!Commands[i].CommandPointer(sep))
@@ -413,7 +413,7 @@ bool ConsoleGetMOTDCommand(Seperator *sep)
 {
 	const char* motd = 0;
 	Variable* var = variables.FindVariable("motd");
-	if( var == NULL || strlen (var->GetValue()) == 0){
+	if( var == nullptr || strlen (var->GetValue()) == 0){
 		printf("No MOTD.");
 	}
 	else{

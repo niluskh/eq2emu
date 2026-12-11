@@ -526,7 +526,7 @@ void TCPConnection::AsyncConnect(char* irAddress, int16 irPort) {
 		_beginthread(TCPConnectionLoop, 0, this);
 #else
 		pthread_t thread;
-		pthread_create(&thread, NULL, TCPConnectionLoop, this);
+		pthread_create(&thread, nullptr, TCPConnectionLoop, this);
 		pthread_detach(thread);
 #endif
 	}
@@ -558,7 +558,7 @@ void TCPConnection::AsyncConnect(int32 irIP, int16 irPort) {
 		_beginthread(TCPConnectionLoop, 0, this);
 #else
 		pthread_t thread;
-		pthread_create(&thread, NULL, TCPConnectionLoop, this);
+		pthread_create(&thread, nullptr, TCPConnectionLoop, this);
 		pthread_detach(thread);
 #endif
 	}
@@ -607,7 +607,7 @@ bool TCPConnection::Connect(int32 in_ip, int16 in_port, char* errbuf) {
 		_beginthread(TCPConnectionLoop, 0, this);
 #else
 		pthread_t thread;
-		pthread_create(&thread, NULL, TCPConnectionLoop, this);
+		pthread_create(&thread, nullptr, TCPConnectionLoop, this);
 		pthread_detach(thread);
 #endif
 	}
@@ -1466,7 +1466,7 @@ TCPServer::TCPServer(int16 in_port, bool iOldFormat) {
 	_beginthread(TCPServerLoop, 0, this);
 #else
 	pthread_t thread;
-	pthread_create(&thread, NULL, &TCPServerLoop, this);
+	pthread_create(&thread, nullptr, &TCPServerLoop, this);
 	pthread_detach(thread);
 #endif
 }

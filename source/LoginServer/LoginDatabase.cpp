@@ -220,7 +220,7 @@ int32 LoginDatabase::GetServer(int32 accountID, int32 charID, string name) {
 }
 
 void LoginDatabase::LoadCharacters(LoginAccount* acct, int16 version){
-	if(acct != NULL)
+	if(acct != nullptr)
 		acct->flushCharacters ( );
 
 	Query query;
@@ -631,7 +631,7 @@ bool LoginDatabase::UpdateCharacterName(int32 account_id, int32 character_id, ch
 }
 
 LoginAccount* LoginDatabase::LoadAccount(const char* name, const char* password, bool attemptAccountCreation){
-	LoginAccount* acct = NULL;
+	LoginAccount* acct = nullptr;
 	Query query;
 	query.escaped_name = getEscapeString(name);
 	query.escaped_pass = getEscapeString(password);
@@ -916,7 +916,7 @@ TableQuery* LoginDatabase::GetLatestTableQuery(int32 server_ip, char* name, int1
 					char* new_query = new char[strlen(token) + 1];
 					strcpy(new_query, token);
 					table_query->AddQuery(new_query);
-					token = strtok(NULL, ";");
+					token = strtok(nullptr, ";");
 				}
 			}
 			else

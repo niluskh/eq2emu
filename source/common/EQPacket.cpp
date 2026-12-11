@@ -40,7 +40,7 @@ uint8 EQApplicationPacket::default_opcode_size=2;
 EQPacket::EQPacket(const uint16 op, const unsigned char *buf, uint32 len)
 {
 	this->opcode=op;
-	this->pBuffer=NULL;
+	this->pBuffer=nullptr;
 	this->size=0;
 	version = 0;
 	setTimeInfo(0,0);
@@ -60,7 +60,7 @@ const char* EQ2Packet::GetOpcodeName() {
 	if (EQOpcodeManager.count(OpcodeVersion) > 0)
 		return EQOpcodeManager[OpcodeVersion]->EmuToName(login_op);
 	else
-		return NULL;
+		return nullptr;
 }
 
 int8 EQ2Packet::PreparePacket(int16 MaxLen) {
@@ -163,7 +163,7 @@ uint32 EQApplicationPacket::serialize(unsigned char *dest) const
 EQPacket::~EQPacket()
 {
 	safe_delete_array(pBuffer);
-	pBuffer=NULL;
+	pBuffer=nullptr;
 }
 
 
@@ -186,7 +186,7 @@ const char* EQPacket::GetOpcodeName(){
 	if(EQOpcodeManager.count(OpcodeVersion) > 0)
 		return EQOpcodeManager[OpcodeVersion]->EQToName(opcode);
 	else
-		return NULL;
+		return nullptr;
 }
 void EQPacket::DumpRawHeaderNoTime(uint16 seq, FILE *to) const
 {
@@ -410,7 +410,7 @@ uint32 offset=0;
 		memcpy(pBuffer,buf+offset,len-offset);
 		size=len-offset;
 	} else {
-		pBuffer=NULL;
+		pBuffer=nullptr;
 		size=0;
 	}
 	

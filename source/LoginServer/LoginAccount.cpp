@@ -6,40 +6,34 @@
 */
 #include "LoginAccount.h"
 
-LoginAccount::LoginAccount(){
-}
+LoginAccount::LoginAccount() = default;
 LoginAccount::~LoginAccount(){
-	vector<CharSelectProfile*>::iterator iter;
-	for(iter = charlist.begin(); iter != charlist.end(); iter++){
-		safe_delete(*iter);
+	for(auto& profile : charlist){
+		safe_delete(profile);
 	}
 }
 
 void LoginAccount::flushCharacters ( )
 {
-	vector<CharSelectProfile*>::iterator iter;
-	for(iter = charlist.begin(); iter != charlist.end(); iter++){
-		safe_delete(*iter);
+	for(auto& profile : charlist){
+		safe_delete(profile);
 	}
 
 	charlist.clear ( );
 }
 
 CharSelectProfile* LoginAccount::getCharacter(char* name){
-	vector<CharSelectProfile*>::iterator char_iterator;
-	CharSelectProfile* profile = 0;
 	EQ2_16BitString temp;
-	for(char_iterator = charlist.begin(); char_iterator  != charlist.end(); char_iterator++){
-		profile = *char_iterator;
+	for(auto* profile : charlist){
 		temp = profile->packet->getType_EQ2_16BitString_ByName("name");
 		if(strcmp(temp.data.c_str(), name)==0)
 			return profile;
 	}
-	return 0;
+	return nullptr;
 }
 void LoginAccount::removeCharacter(char* name, int16 version){
 	vector<CharSelectProfile*>::iterator iter;
-	CharSelectProfile* profile = 0;
+	CharSelectProfile* profile = nullptr;
 	EQ2_16BitString temp;
 	for(iter = charlist.begin(); iter != charlist.end(); iter++){
 		profile = *iter;

@@ -81,9 +81,9 @@ EQ2Packet * Chat::GetWorldChannelList(Client *client) {
 	int32 i = 0;
 	bool add;
 
-	if (packet_struct == NULL) {
+	if (packet_struct == nullptr) {
 		LogWrite(CHAT__ERROR, 0, "Chat", "Could not find packet 'WS_AvailWorldChannels' for client %s on version %i\n", player->GetName(), client->GetVersion());
-		return NULL;
+		return nullptr;
 	}
 
 	m_channels.readlock(__FUNCTION__, __LINE__);
@@ -176,7 +176,7 @@ bool Chat::CreateChannel(const char *channel_name, const char *password, bool fr
 	ChatChannel *channel = new ChatChannel();
 	channel->SetName(channel_name);
 	channel->SetType(CHAT_CHANNEL_TYPE_CUSTOM);
-	if (password != NULL && strlen(password) > 0)
+	if (password != nullptr && strlen(password) > 0)
 		channel->SetPassword(password);
 
 	if(!fromPeer) {

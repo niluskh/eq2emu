@@ -145,9 +145,9 @@ struct sockaddr_in address;
 		_beginthread(EQStreamFactoryWriterLoop,0, this);
 		_beginthread(EQStreamFactoryCombinePacketLoop,0, this);
 	#else
-		pthread_create(&t1,NULL,EQStreamFactoryReaderLoop,this);
-		pthread_create(&t2,NULL,EQStreamFactoryWriterLoop,this);
-		pthread_create(&t3,NULL,EQStreamFactoryCombinePacketLoop,this);
+		pthread_create(&t1,nullptr,EQStreamFactoryReaderLoop,this);
+		pthread_create(&t2,nullptr,EQStreamFactoryWriterLoop,this);
+		pthread_create(&t3,nullptr,EQStreamFactoryCombinePacketLoop,this);
 		pthread_detach(t1);
 		pthread_detach(t2);
 		pthread_detach(t3);
@@ -158,9 +158,9 @@ struct sockaddr_in address;
 EQStream *EQStreamFactory::Pop()
 {
 	if (!NewStreams.size())
-		return NULL;
+		return nullptr;
 
-EQStream *s=NULL;
+EQStream *s=nullptr;
 	//cout << "Pop():Locking MNewStreams" << endl;
 	MNewStreams.lock();
 	if (NewStreams.size()) {
@@ -240,7 +240,7 @@ timeval sleep_time;
 					EQStream *curstream = stream_itr->second;
 					//dont bother processing incoming packets for closed connections
 					if(curstream->CheckClosed())
-						curstream = NULL;
+						curstream = nullptr;
 					else
 						curstream->PutInUse();
 					MStreams.unlock();

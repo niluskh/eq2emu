@@ -986,10 +986,10 @@ EQ2Packet* Spawn::player_position_update_packet(Player* player, int16 version, b
 	int16 pos_packet_size = 0;
 	m_Update.writelock(__FUNCTION__, __LINE__);
 	uchar* pos_changes = spawn_pos_changes(player, version, &pos_packet_size, override_);
-	if (pos_changes == NULL)
+	if (pos_changes == nullptr)
 	{
 		m_Update.releasewritelock(__FUNCTION__, __LINE__);
-		return NULL;
+		return nullptr;
 	}
 
 	int32 size = info_size + pos_packet_size + vis_size + 8;
@@ -2582,7 +2582,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		if(IsEntity() && client) {
 			if(actionState.size() > 0) {
 				Emote* emote = visual_states.FindEmote(actionState, client->GetVersion());
-				if(emote != NULL)
+				if(emote != nullptr)
 					action_state = emote->GetVisualState();
 			}
 		}
@@ -3817,7 +3817,7 @@ void Spawn::CalculateRunningLocation(bool stop){
 		MMovementLocations.unlock_shared();
 	}
 	
-	if (continueElseIf && GetZone() && GetTarget() != NULL && EngagedInCombat())
+	if (continueElseIf && GetZone() && GetTarget() != nullptr && EngagedInCombat())
 	{
 		if (GetDistance(GetTarget()) > rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxCombatRange)->GetFloat())
 		{
@@ -4527,7 +4527,7 @@ bool Spawn::CheckLoS(glm::vec3 myloc, glm::vec3 oloc)
 {
 	bool res = false;
 	ZoneServer* zone = GetZone();
-	if (zone == NULL || GetMap() == NULL || !GetMap()->IsMapLoaded())
+	if (zone == nullptr || GetMap() == nullptr || !GetMap()->IsMapLoaded())
 		return true;
 	else {
 		MIgnoredWidgets.lock_shared();

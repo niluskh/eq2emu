@@ -405,15 +405,15 @@ public:
 	}
 	~TableQuery(){
 		if(try_delete){
-			for(int16 i=0;i<tmp_queries.size();i++){
-				safe_delete_array(tmp_queries[i]);
+			for(auto& query : tmp_queries){
+				safe_delete_array(query);
 			}
 		}
 	}
 	string GetQueriesString(){
 		string query_string ;
-		for(int32 i=0;i<tmp_queries.size();i++){
-			query_string.append(tmp_queries[i]).append("\n");
+		for(auto* query : tmp_queries){
+			query_string.append(query).append("\n");
 		}
 		return query_string;
 	}
@@ -564,7 +564,7 @@ public:
 			catch( bad_alloc &ba )
 			{
 				cout << ba.what() << endl;
-				if( NULL != new_query )
+				if( nullptr != new_query )
 					delete new_query;
 			}
 		}

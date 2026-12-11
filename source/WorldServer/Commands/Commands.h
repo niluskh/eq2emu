@@ -285,7 +285,7 @@ public:
 	void UpdateDatabaseAppearance(Client* client, Spawn* target, string fieldName, sint8 r, sint8 g, sint8 b);
 	bool SetZoneCommand(Client* client, int32 zone_id, ZoneServer* zone, int8 type, const char* value);
 	RemoteCommands* GetRemoteCommands() { return remote_commands; }
-	void	Process(int32 index, EQ2_16BitString* command_parms, Client* client, Spawn* targetOverride=NULL);
+	void	Process(int32 index, EQ2_16BitString* command_parms, Client* client, Spawn* targetOverride=nullptr);
 	int32 GetCommandHandler(const char* name){
 		return remote_commands->GetCommandHandler(name);
 	}

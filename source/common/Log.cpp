@@ -146,7 +146,7 @@ static FILE * OpenLogFile() {
 	time_t now;
 	FILE *f;
 
-	now = time(NULL);
+	now = time(nullptr);
 	tm = localtime(&now);
 
 	//make sure the logs directory exists
@@ -170,7 +170,7 @@ static FILE * OpenLogFile() {
 	snprintf(file, FILENAME_MAX, LOG_DIR"/%04i-%02i-%02i_eq2" EXE_NAME "_%04i.log", tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday, getpid());
 #endif
 
-	if ((f = fopen(file, "a")) == NULL) {
+	if ((f = fopen(file, "a")) == nullptr) {
 		fprintf(stderr, "Could not open '%s' for writing: %s\n", file, strerror(errno));
 		return stderr;
 	}
@@ -278,10 +278,10 @@ void LogStart() {
 		return;
 
 	//initialize the doubly linked list
-	head.prev = NULL;
+	head.prev = nullptr;
 	head.next = &tail;
 	tail.prev = &head;
-	tail.next = NULL;
+	tail.next = nullptr;
 
 	mlogqs.SetName("logqueue");
 	looping = true;
@@ -290,7 +290,7 @@ void LogStart() {
 	_beginthread(LogLoop, 0, NULL);
 #else
 	pthread_t thread;
-	pthread_create(&thread, NULL, LogLoop, NULL);
+	pthread_create(&thread, nullptr, LogLoop, nullptr);
 	pthread_detach(thread);
 #endif
 
@@ -303,30 +303,30 @@ void LogStop() {
 	start_called = false;
 }
 
-static void LogQueueAdd(LogType log_type, char *text, int len, const char *cat_text = NULL) {
+static void LogQueueAdd(LogType log_type, char *text, int len, const char *cat_text = nullptr) {
 	logq_t *logq;
 	struct tm *tm;
 	time_t now;
 
-	if ((logq = (logq_t *)calloc(1, sizeof(logq_t))) == NULL) {
+	if ((logq = (logq_t *)calloc(1, sizeof(logq_t))) == nullptr) {
 		free(text);
 		fprintf(stderr, "%s: %u: Unable to allocate %zu bytes\n", __FUNCTION__, __LINE__, sizeof(logq_t));
 		return;
 	}
 
-	if ((logq->text = (char *)calloc(len + 1, sizeof(char))) == NULL) {
+	if ((logq->text = (char *)calloc(len + 1, sizeof(char))) == nullptr) {
 		free(text);
 		free(logq);
 		fprintf(stderr, "%s: %u: Unable to allocate %i bytes\n", __FUNCTION__, __LINE__, len + 1);
 		return;
 	}
 
-	now = time(NULL);
+	now = time(nullptr);
 	tm = localtime(&now);
 
 	logq->log_type = log_type;
 	snprintf(logq->date, DATE_MAX + 1, "%02i:%02i:%02i", tm->tm_hour, tm->tm_min, tm->tm_sec);
-	strncpy(logq->name, cat_text == NULL || cat_text[0] == '\0' ? log_type_info[log_type].name : cat_text, LOG_NAME_MAX);
+	strncpy(logq->name, cat_text == nullptr || cat_text[0] == '\0' ? log_type_info[log_type].name : cat_text, LOG_NAME_MAX);
 	strncpy(logq->text, text, len);
 	free(text);
 
@@ -361,7 +361,7 @@ void LogWrite(LogType type, int8 log_level, const char *cat_text, const char *fm
 		return;
 
 	while (true) {
-		if ((buf = (char *)malloc(size)) == NULL) {
+		if ((buf = (char *)malloc(size)) == nullptr) {
 			fprintf(stderr, "%s: %i: Unable to allocate %i bytes\n", __FUNCTION__, __LINE__, size);
 			return;
 		}

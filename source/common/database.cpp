@@ -413,7 +413,7 @@ void Database::RunAsyncQueries(int32 queryid)
 		_beginthread(DBAsyncQueries, 0, (void*)tmp);
 #else
 		pthread_t t1;
-		pthread_create(&t1, NULL, DBAsyncQueries, (void*)tmp);
+		pthread_create(&t1, nullptr, DBAsyncQueries, (void*)tmp);
 		pthread_detach(t1);
 #endif
 	}
@@ -456,7 +456,7 @@ void Database::AddAsyncQuery(Query* query)
 	_beginthread(DBAsyncQueries, 0, (void*)tmp);
 #else
 	pthread_t t1;
-	pthread_create(&t1, NULL, DBAsyncQueries, (void*)tmp);
+	pthread_create(&t1, nullptr, DBAsyncQueries, (void*)tmp);
 	pthread_detach(t1);
 #endif
 	}

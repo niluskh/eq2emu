@@ -5036,7 +5036,7 @@ bool Player::GetQuestStepComplete(int32 quest_id, int32 step_id){
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	if(player_quests.count(quest_id) > 0){
 		Quest* quest = player_quests[quest_id];
-		if ( quest != NULL )
+		if ( quest != nullptr )
 			ret = quest->GetQuestStepCompleted(step_id);
 	}
 	MPlayerQuests.releasereadlock(__FUNCTION__, __LINE__);
@@ -6414,7 +6414,7 @@ void Player::AddPassiveSpell(int32 id, int8 tier)
 	Client* client = GetClient();
 
 	// Don not apply passives if the client is null, zoning, or reviving
-	if (client == NULL || client->IsZoning() || IsResurrecting())
+	if (client == nullptr || client->IsZoning() || IsResurrecting())
 		return;
 
 	Spell* spell = 0;

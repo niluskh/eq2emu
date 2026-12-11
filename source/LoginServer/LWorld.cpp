@@ -90,7 +90,7 @@ LWorld::LWorld(TCPConnection* in_con, bool in_OutgoingLoginUplink, int32 iIP, in
 	pshowdown = false;
 	pConnected = in_con->Connected();
 	pReconnectTimer = 0;
-	pStatsTimer = NULL;
+	pStatsTimer = nullptr;
 	isAuthenticated = false;
 
 	if (in_OutgoingLoginUplink) {
@@ -139,7 +139,7 @@ LWorld::LWorld(int32 in_accountid, char* in_accountname, char* in_worldname, int
 	pReconnectTimer = 0;
 	pConnected = false;
 
-	pStatsTimer = NULL;
+	pStatsTimer = nullptr;
 
 	ptype = World;
 	strcpy(account, in_accountname);
@@ -185,7 +185,7 @@ LWorld::LWorld(TCPConnection* in_RemoteLink, int32 in_ip, int32 in_RemoteID, int
 	OutgoingUplink = false;
 	pReconnectTimer = 0;
 	pConnected = true;
-	pStatsTimer = NULL;
+	pStatsTimer = nullptr;
 
 	ptype = World;
 	strcpy(account, in_accountname);
@@ -821,7 +821,7 @@ LWorldList::LWorldList() {
 		_beginthread(ServerUpdateLoop, 0, this);
 	#else
 		pthread_t thread;
-		pthread_create(&thread, NULL, &ServerUpdateLoop, this);
+		pthread_create(&thread, nullptr, &ServerUpdateLoop, this);
 	#endif
 }
 
@@ -1321,7 +1321,7 @@ void LWorldList::RemoveByID(int32 in_id) {
 		return;
 
 	LWorld* existWorld = FindByID(in_id);
-	if ( existWorld != NULL )
+	if ( existWorld != nullptr )
 	{
 		MWorldMap.writelock();
 		worldmap.erase ( in_id );

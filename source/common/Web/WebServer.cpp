@@ -139,7 +139,7 @@ void WebServer::start() {
 
 void WebServer::run() {
 	pthread_t thread;
-	pthread_create(&thread, NULL, RunWebServer, this);
+	pthread_create(&thread, nullptr, RunWebServer, this);
 	pthread_detach(thread);
 }
 

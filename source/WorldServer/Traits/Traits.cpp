@@ -539,7 +539,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	}
 	// Sort the Data
 	if (Size() == 0)
-		return NULL;
+		return nullptr;
 
 	map <int8, map <int8, vector<TraitData*> > >* SortedTraitList = client->GetPlayer()->SortedTraitList;
 	map <int8, map <int8, vector<TraitData*> > >::iterator itr;
@@ -560,7 +560,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	}
 	
 	if(client->GetPlayer()->need_trait_update && !GenerateTraitLists(client, SortedTraitList, ClassTraining, RaceTraits, InnateRaceTraits, FocusEffects)) {
-		return NULL;
+		return nullptr;
 	}
 	
 	client->GetPlayer()->need_trait_update = false;
@@ -583,8 +583,8 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 
 	PacketStruct* packet = configReader.getStruct("WS_TraitsList", version);
 
-	if (packet == NULL) {
-		return NULL;
+	if (packet == nullptr) {
+		return nullptr;
 	}
 
 	packet->setArrayLengthByName("num_traits", num_traits);
@@ -892,7 +892,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 // Jabantiz: Probably a better way to do this but can't think of it right now
 TraitData* MasterTraitList::GetTrait(int32 spellID) {
 	vector<TraitData*>::iterator itr;
-	TraitData* data = NULL;
+	TraitData* data = nullptr;
 
 	MMasterTraitList.readlock(__FUNCTION__, __LINE__);
 	for (itr = TraitList.begin(); itr != TraitList.end(); itr++) {
@@ -908,7 +908,7 @@ TraitData* MasterTraitList::GetTrait(int32 spellID) {
 
 TraitData* MasterTraitList::GetTraitByItemID(int32 itemID) {
 	vector<TraitData*>::iterator itr;
-	TraitData* data = NULL;
+	TraitData* data = nullptr;
 
 	MMasterTraitList.readlock(__FUNCTION__, __LINE__);
 	for (itr = TraitList.begin(); itr != TraitList.end(); itr++) {

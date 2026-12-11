@@ -242,7 +242,7 @@ vector<string>* LuaInterface::GetDirectoryListing(const char* directory) {
 	DIR *dp;
 	struct dirent *ep;
 	dp = opendir (directory);
-	if (dp != NULL){
+	if (dp != nullptr){
 		while ((ep = readdir (dp)))
 			ret->push_back(string(ep->d_name));
 		(void) closedir (dp);

@@ -58,7 +58,7 @@ bool DatabaseNew::Connect() {
 	bool found_section = false;
 	FILE *f;
 
-	if ((f = fopen(DB_INI, "r")) == NULL) {
+	if ((f = fopen(DB_INI, "r")) == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Unable to read %s\n", DB_INI);
 		return false;
 	}
@@ -69,7 +69,7 @@ bool DatabaseNew::Connect() {
 	memset(database, 0, sizeof(database));
 	memset(port, 0, sizeof(port));
 
-	while (fgets(line, sizeof(line), f) != NULL) {
+	while (fgets(line, sizeof(line), f) != nullptr) {
 		if (line[0] == '#' || line[0] == '\n' || line[0] == '\r')
 			continue;
 
@@ -78,8 +78,8 @@ bool DatabaseNew::Connect() {
 				found_section = true;
 		}
 		else {
-			if ((key = strtok(line, "=")) != NULL) {
-				if ((val = strtok(NULL, "\r\n")) != NULL) {
+			if ((key = strtok(line, "=")) != nullptr) {
+				if ((val = strtok(nullptr, "\r\n")) != nullptr) {
 					if (strncasecmp(line, "host", 4) == 0)
 						strncpy(host, val, sizeof(host) - 1);
 					else if (strncasecmp(line, "user", 4) == 0)
@@ -119,7 +119,7 @@ bool DatabaseNew::Connect() {
 }
 
 bool DatabaseNew::Connect(const char *host, const char *user, const char *password, const char *database, unsigned int port) {
-	if (mysql_real_connect(&mysql, host, user, password, database, port, NULL, 0) == NULL) {
+	if (mysql_real_connect(&mysql, host, user, password, database, port, nullptr, 0) == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Unable to connect to MySQL server at %s:%u: %s\n", host, port, mysql_error(&mysql));
 		return false;
 	}
@@ -136,7 +136,7 @@ bool DatabaseNew::Query(const char *query, ...) {
 
 	MMysql.writelock(__FUNCTION__, __LINE__);
 	while (true) {
-		if ((buf = (char *)malloc(size)) == NULL) {
+		if ((buf = (char *)malloc(size)) == nullptr) {
 			LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate database query of %u bytes\n", size);
 			MMysql.releasewritelock(__FUNCTION__, __LINE__);
 			return false;
@@ -189,7 +189,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 
 	MMysql.writelock(__FUNCTION__, __LINE__);
 	while (true) {
-		if ((buf = (char *)malloc(size)) == NULL) {
+		if ((buf = (char *)malloc(size)) == nullptr) {
 			LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate database query of %u bytes\n", size);
 			MMysql.releasewritelock(__FUNCTION__, __LINE__);
 			return false;
@@ -232,7 +232,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 	if (ret && !IsIgnoredErrno(mysql_errno(&mysql))) {
 		res = mysql_store_result(&mysql);
 
-		if (res != NULL)
+		if (res != nullptr)
 		{
 			// Grab number of rows and number of fields from the query
 			uint32 num_rows = mysql_num_rows(res);
@@ -265,9 +265,9 @@ long DatabaseNew::AffectedRows()
 char * DatabaseNew::Escape(const char *str, size_t len) {
 	char *buf = (char *)malloc(len * 2 + 1);
 
-	if (buf == NULL) {
+	if (buf == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate %u bytes in %s:%u\n", len * 2 + 1, __FUNCTION__, __LINE__);
-		return NULL;
+		return nullptr;
 	}
 
 	mysql_real_escape_string(&mysql, buf, str, len);
@@ -282,9 +282,9 @@ string DatabaseNew::EscapeStr(const char *str, size_t len) {
 	char *buf = (char *)malloc(len * 2 + 1);
 	string ret;
 
-	if (buf == NULL) {
+	if (buf == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate %u bytes in %s:%u\n", len * 2 + 1, __FUNCTION__, __LINE__);
-		return NULL;
+		return nullptr;
 	}
 
 	mysql_real_escape_string(&mysql, buf, str, len);
@@ -311,7 +311,7 @@ bool DatabaseNew::QueriesFromFile(const char * file) {
 	FILE *f;
 
 	f = fopen(file, "rb");
-	if (f == NULL) {
+	if (f == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Unable to open '%s' for reading: %s", file, strerror(errno));
 		return false;
 	}
@@ -321,7 +321,7 @@ bool DatabaseNew::QueriesFromFile(const char * file) {
 	fseek(f, 0, SEEK_SET);
 
 	buf = (char *)malloc(size + 1);
-	if (buf == NULL) {
+	if (buf == nullptr) {
 		fclose(f);
 		LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate %u bytes in %s:%u\n", size + 1, __FUNCTION__, __LINE__);
 		return false;
@@ -349,7 +349,7 @@ bool DatabaseNew::QueriesFromFile(const char * file) {
 		//all results must be processed
 		do {
 			res = mysql_store_result(&mysql);
-			if (res != NULL)
+			if (res != nullptr)
 				mysql_free_result(res);
 			ret = mysql_next_result(&mysql);
 
