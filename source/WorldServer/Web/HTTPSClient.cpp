@@ -133,7 +133,7 @@ void HTTPSClient::parseAndStoreCookies(const http::response<http::string_body>& 
 std::string HTTPSClient::buildCookieHeader() const {
 	std::string cookieHeader;
 	for (const auto& [name, value] : cookies) {
-		cookieHeader += name + "=" + value;
+		cookieHeader.append(name).append("=").append(value);
 	}
 	return cookieHeader;
 }

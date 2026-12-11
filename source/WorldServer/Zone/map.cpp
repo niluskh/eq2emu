@@ -899,22 +899,18 @@ void MapRange::AddVersionRange(std::string zoneName) {
 		std::string fileName(i.string());
 
       if (boost::regex_match(fileName, base_match, re)) {
-        boost::ssub_match base_sub_match = base_match[2];
-        boost::ssub_match base_sub_match2 = base_match[5];
-		boost::ssub_match base_sub_match3 = base_match[6];
-		std::string baseMatch(base_sub_match.str().c_str());
-		std::string baseMatch2(base_sub_match2.str().c_str());
-		std::string baseMatch3(base_sub_match3.str().c_str());
-        LogWrite(MAP__INFO, 0, "Map", "Map To Load: %s, size: %i, string: %s, min: %s, max: %s\n", i.string().c_str(), base_match.size(), baseMatch.c_str(), baseMatch2.c_str(), baseMatch3.c_str());
+		const std::string matchedName = base_match[2].str();
+		const std::string minVersionText = base_match[5].str();
+		const std::string maxVersionText = base_match[6].str();
+        LogWrite(MAP__INFO, 0, "Map", "Map To Load: %s, size: %i, string: %s, min: %s, max: %s\n", i.string().c_str(), base_match.size(), matchedName.c_str(), minVersionText.c_str(), maxVersionText.c_str());
 
-        Map * zonemap = Map::LoadMapFile(zoneName, base_sub_match.str().c_str());
+        Map * zonemap = Map::LoadMapFile(zoneName, matchedName.c_str());
 
         int32 min_version = 0, max_version = 0;
-        if (strlen(base_sub_match2.str().c_str()) > 0)
-          min_version = atoul(base_sub_match2.str().c_str());
-
-        if (strlen(base_sub_match2.str().c_str()) > 0)
-          max_version = atoul(base_sub_match3.str().c_str());
+		if (!minVersionText.empty()) {
+			min_version = atoul(minVersionText.c_str());
+			max_version = atoul(maxVersionText.c_str());
+		}
         version_map.insert(std::make_pair(new VersionRange(min_version, max_version), zonemap));
       }
     }

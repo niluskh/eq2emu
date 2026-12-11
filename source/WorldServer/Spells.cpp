@@ -24,6 +24,7 @@
 #include "Traits/Traits.h"
 #include "AltAdvancement/AltAdvancement.h"
 #include <cmath>
+#include <utility>
 #include "LuaInterface.h"
 #include "Rules/Rules.h"
 
@@ -219,9 +220,9 @@ void Spell::AddSpellLuaData(int8 type, int int_value, int int_value2, float floa
 	data->float_value = float_value;
 	data->float_value2 = float_value2;
 	data->bool_value = bool_value;
-	data->string_value = string_value;
-	data->string_value2 = string_value2;
-	data->string_helper = helper;
+	data->string_value = std::move(string_value);
+	data->string_value2 = std::move(string_value2);
+	data->string_helper = std::move(helper);
 	data->needs_db_save = false;
 	lua_data.push_back(data);
 }
@@ -236,7 +237,7 @@ void Spell::AddSpellLuaDataInt(int value, int value2, string helper) {
 	data->float_value = 0;
 	data->float_value2 = 0;
 	data->bool_value = false;
-	data->string_helper = helper;
+	data->string_helper = std::move(helper);
 	data->needs_db_save = false;
 
 	lua_data.push_back(data);
@@ -252,7 +253,7 @@ void Spell::AddSpellLuaDataFloat(float value, float value2, string helper) {
 	data->float_value = value;
 	data->float_value2 = value2;
 	data->bool_value = false;
-	data->string_helper = helper;
+	data->string_helper = std::move(helper);
 	data->needs_db_save = false;
 
 	lua_data.push_back(data);
@@ -266,7 +267,7 @@ void Spell::AddSpellLuaDataBool(bool value, string helper) {
 	data->int_value = 0;
 	data->float_value = 0;
 	data->bool_value = value;
-	data->string_helper = helper;
+	data->string_helper = std::move(helper);
 	data->needs_db_save = false;
 
 	lua_data.push_back(data);
@@ -282,9 +283,9 @@ void Spell::AddSpellLuaDataString(string value, string value2,string helper) {
 	data->float_value = 0;
 	data->float_value2 = 0;
 	data->bool_value = false;
-	data->string_value = value;
-	data->string_value2 = value2;
-	data->string_helper = helper;
+	data->string_value = std::move(value);
+	data->string_value2 = std::move(value2);
+	data->string_helper = std::move(helper);
 	data->needs_db_save = false;
 
 	lua_data.push_back(data);
@@ -929,12 +930,12 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			boost::regex re("([0-9]{1,10})\\s+\\-\\s+([0-9]{1,10})");
 			boost::match_results<std::string::const_iterator> base_match;
 			if (boost::regex_search(effect_message, base_match, re, boost::match_partial)) {
-				boost::ssub_match match = base_match[0];
-				std::size_t midPos = match.str().find(" - ");
+				const std::string match = base_match[0].str();
+				std::size_t midPos = match.find(" - ");
 				if(midPos != std::string::npos)
 				{
-					int32 minValue = atoul(match.str().substr(0, midPos).c_str());
-					int32 maxValue = atoul(match.str().substr(midPos+3).c_str());
+					int32 minValue = atoul(match.substr(0, midPos).c_str());
+					int32 maxValue = atoul(match.substr(midPos+3).c_str());
 
 					int32 newMin = minValue;
 					
@@ -962,7 +963,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 					
 					std::string newStr = std::to_string(newMin) + " - " + std::to_string(newMax);
 
-					effect_message.replace(effect_message.find(match.str()), match.str().size(), newStr);
+					effect_message.replace(effect_message.find(match), match.size(), newStr);
 				}
 			}
 			//GetZone()->SimpleMessage(CHANNEL_COLOR_SPELL_EFFECT, effect_message.c_str(), victim, 50);

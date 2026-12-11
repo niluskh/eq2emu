@@ -5407,7 +5407,7 @@ int EQ2Emu_lua_SendOptionWindow(lua_State* state) {
 		vector<OptionWindowOption>::iterator itr;
 		int8 i = 0;
 		for (itr = option_window->begin(); itr != option_window->end(); itr++) {
-			OptionWindowOption opt = *itr;
+			const OptionWindowOption& opt = *itr;
 			packet->setArrayDataByName("tradeskill_name", opt.optionName.c_str(), i);
 			packet->setArrayDataByName("tradeskill_description", opt.optionDescription.c_str(), i);
 			packet->setArrayDataByName("icon_sheet", opt.optionIconSheet, i);

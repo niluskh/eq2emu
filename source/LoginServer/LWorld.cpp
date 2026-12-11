@@ -1060,9 +1060,8 @@ void LWorldList::UpdateWorldList(LWorld* to) {
 }
 
 LWorld* LWorldList::FindByID(int32 LWorldID) {
-	if(worldmap.count(LWorldID) > 0)
-		return worldmap[LWorldID];
-	return 0;
+	const auto world = worldmap.find(LWorldID);
+	return world == worldmap.end() ? nullptr : world->second;
 }
 
 LWorld* LWorldList::FindByIP(int32 ip) {
@@ -1179,10 +1178,14 @@ EQ2Packet* LWorldList::MakeServerListPacket(int8 lsadmin, int16 version) {
 
 	// if the latest world list has already been loaded, just return the string
 	MWorldMap.readlock();
-	if (!UpdateServerList && ServerListData.count(version))
+	if (!UpdateServerList)
 	{
-		MWorldMap.releasereadlock();
-		return ServerListData[version];
+		const auto cached = ServerListData.find(version);
+		if (cached != ServerListData.end()) {
+			EQ2Packet* cachedPacket = cached->second;
+			MWorldMap.releasereadlock();
+			return cachedPacket;
+		}
 	}
 
 	//LWorld* world = 0;

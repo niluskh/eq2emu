@@ -31,6 +31,7 @@
 #include "../Recipes/Recipe.h"
 #include <algorithm>
 #include <sstream>
+#include <utility>
 #include <boost/algorithm/string.hpp>
 #include "../Rules/Rules.h"
 #include "../WorldDatabase.h"
@@ -994,8 +995,8 @@ Item::Item(Item* in_item, int64 unique_id, std::string in_creator, std::string i
 	grouped_char_ids.insert(in_item->grouped_char_ids.begin(), in_item->grouped_char_ids.end());
 	effect_type = in_item->effect_type;
 	book_language = in_item->book_language;
-	creator = in_creator;
-	seller_name = in_seller_name;
+	creator = std::move(in_creator);
+	seller_name = std::move(in_seller_name);
 	seller_char_id = in_seller_char_id;
 	details.count = count;
 	seller_house_id = in_seller_house_id;
