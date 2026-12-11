@@ -27,7 +27,7 @@
 class GroundSpawn : public Spawn {
 public:
 	GroundSpawn();
-	virtual ~GroundSpawn();
+	~GroundSpawn() override;
 	GroundSpawn*	Copy(){
 		GroundSpawn* new_spawn = new GroundSpawn();
 		new_spawn->size = size;
@@ -55,8 +55,8 @@ public:
 		new_spawn->SetRandomizeHeading(GetRandomizeHeading());
 		return new_spawn;
 	}
-	bool IsGroundSpawn(){ return true; }
-	EQ2Packet* serialize(Player* player, int16 version);
+	bool IsGroundSpawn() override{ return true; }
+	EQ2Packet* serialize(Player* player, int16 version) override;
 	int8 GetNumberHarvests();
 	void SetNumberHarvests(int8 val);
 	int8 GetAttemptsPerHarvest();

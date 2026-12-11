@@ -6,9 +6,9 @@
 class BotBrain : public Brain {
 public:
 	BotBrain(Bot* body);
-	virtual ~BotBrain();
-	void Think();
-	bool ProcessSpell(Entity* target, float distance);
+	~BotBrain() override;
+	void Think() override;
+	bool ProcessSpell(Entity* target, float distance) override;
 
 	bool ProcessOutOfCombatSpells();
 

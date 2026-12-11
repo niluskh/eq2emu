@@ -164,37 +164,37 @@ private:
 class CombatPetBrain : public Brain {
 public:
 	CombatPetBrain(NPC* body);
-	virtual ~CombatPetBrain();
-	void Think();
+	~CombatPetBrain() override;
+	void Think() override;
 };
 
 class NonCombatPetBrain : public Brain {
 public:
 	NonCombatPetBrain(NPC* body);
-	virtual ~NonCombatPetBrain();
-	void Think();
+	~NonCombatPetBrain() override;
+	void Think() override;
 };
 
 class BlankBrain : public Brain {
 public:
 	BlankBrain(NPC* body);
-	virtual ~BlankBrain();
-	void Think();
+	~BlankBrain() override;
+	void Think() override;
 };
 
 class LuaBrain : public Brain {
 public:
 	LuaBrain(NPC* body);
-	virtual ~LuaBrain();
-	void Think();
+	~LuaBrain() override;
+	void Think() override;
 };
 
 class DumbFirePetBrain : public Brain {
 public:
 	DumbFirePetBrain(NPC* body, Entity* target, int32 expire_time);
-	virtual ~DumbFirePetBrain();
-	void Think();
-	void AddHate(Entity* entity, sint32 hate);
+	~DumbFirePetBrain() override;
+	void Think() override;
+	void AddHate(Entity* entity, sint32 hate) override;
 private:
 	int32 m_expireTime;
 };

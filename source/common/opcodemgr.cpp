@@ -159,7 +159,6 @@ EmuOpcode OpcodeManager::NameSearch(const char *name) {
 }
 
 RegularOpcodeManager::RegularOpcodeManager()
-: MutableOpcodeManager()
 {
 	emu_to_eq = NULL;
 	eq_to_emu = NULL;
@@ -289,9 +288,7 @@ void RegularOpcodeManager::NormalMemStrategy::Set(EmuOpcode emu_op, uint16 eq_op
 	it->eq_to_emu[eq_op] = emu_op;
 }
 
-NullOpcodeManager::NullOpcodeManager()
-: MutableOpcodeManager() {
-}
+NullOpcodeManager::NullOpcodeManager() = default;
 
 bool NullOpcodeManager::LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes) {
 	return(true);
@@ -313,9 +310,7 @@ EmuOpcode NullOpcodeManager::EQToEmu(const uint16 eq_op) {
 	return(OP_Unknown);
 }
 
-EmptyOpcodeManager::EmptyOpcodeManager()
-: MutableOpcodeManager() {
-}
+EmptyOpcodeManager::EmptyOpcodeManager() = default;
 
 	
 bool EmptyOpcodeManager::LoadOpcodes(const char *filename) {

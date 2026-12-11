@@ -10,9 +10,7 @@ BotBrain::BotBrain(Bot* body) : Brain(body) {
 	Body = body;
 }
 
-BotBrain::~BotBrain() {
-
-}
+BotBrain::~BotBrain() = default;
 
 void BotBrain::Think() {
 	// No ownder do nothing, probably despawn as owner should never be empty for bots

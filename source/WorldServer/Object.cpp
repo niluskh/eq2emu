@@ -36,9 +36,7 @@ Object::Object(){
 	spawn_type = 2;
 	m_deviceID = 0;
 }
-Object::~Object(){
-
-}
+Object::~Object() = default;
 
 EQ2Packet* Object::serialize(Player* player, int16 version){
 	return spawn_serialize(player, version);

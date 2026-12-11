@@ -37,12 +37,9 @@ public:
 		m_started = false;
 	}
 
-	virtual ~RotateToCommand()
-	{
+	~RotateToCommand() override = default;
 
-	}
-
-	virtual bool Process(MobMovementManager* mob_movement_manager, Entity* mob)
+	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		auto rotate_to_speed = m_rotate_to_mode == MovementRunning ? 200.0 : 16.0; //todo: get this from mob
 
@@ -91,7 +88,7 @@ public:
 		return false;
 	}
 
-	virtual bool Started() const
+	bool Started() const override
 	{
 		return m_started;
 	}
@@ -119,17 +116,14 @@ public:
 		m_total_v_dist = 0.0;
 	}
 
-	virtual ~MoveToCommand()
-	{
-
-	}
+	~MoveToCommand() override = default;
 
 	/**
 	 * @param mob_movement_manager
 	 * @param mob
 	 * @return
 	 */
-	virtual bool Process(MobMovementManager* mob_movement_manager, Entity* mob)
+	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		//Send a movement packet when you start moving		
 		double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
@@ -235,7 +229,7 @@ public:
 		return false;
 	}
 
-	virtual bool Started() const
+	bool Started() const override
 	{
 		return m_started;
 	}
@@ -261,7 +255,7 @@ public:
 
 	}
 
-	virtual bool Process(MobMovementManager* mob_movement_manager, Entity* mob)
+	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		//Send a movement packet when you start moving
 		double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
@@ -357,12 +351,9 @@ public:
 		m_teleport_to_heading = heading;
 	}
 
-	virtual ~TeleportToCommand()
-	{
+	~TeleportToCommand() override = default;
 
-	}
-
-	virtual bool Process(MobMovementManager* mob_movement_manager, Entity* mob)
+	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		mob->SetX(m_teleport_to_x, false);
 		mob->SetZ(m_teleport_to_z, false);
@@ -373,7 +364,7 @@ public:
 		return true;
 	}
 
-	virtual bool Started() const
+	bool Started() const override
 	{
 		return false;
 	}
@@ -392,18 +383,15 @@ public:
 	{
 	}
 
-	virtual ~StopMovingCommand()
-	{
+	~StopMovingCommand() override = default;
 
-	}
-
-	virtual bool Process(MobMovementManager* mob_movement_manager, Entity* mob)
+	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		mob->ClearRunningLocations();
 		return true;
 	}
 
-	virtual bool Started() const
+	bool Started() const override
 	{
 		return false;
 	}
@@ -415,17 +403,14 @@ public:
 	{
 	}
 
-	virtual ~EvadeCombatCommand()
-	{
+	~EvadeCombatCommand() override = default;
 
-	}
-
-	virtual bool Process(MobMovementManager* mob_movement_manager, Entity* mob)
+	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		return true;
 	}
 
-	virtual bool Started() const
+	bool Started() const override
 	{
 		return false;
 	}
@@ -500,9 +485,7 @@ MobMovementManager::MobMovementManager()
 	_impl.reset(new Implementation());
 }
 
-MobMovementManager::~MobMovementManager()
-{
-}
+MobMovementManager::~MobMovementManager() = default;
 
 void MobMovementManager::Process()
 {

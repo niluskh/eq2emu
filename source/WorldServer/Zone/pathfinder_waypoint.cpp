@@ -105,9 +105,7 @@ PathfinderWaypoint::PathfinderWaypoint(const std::string &path)
 	Load(path);
 }
 
-PathfinderWaypoint::~PathfinderWaypoint()
-{
-}
+PathfinderWaypoint::~PathfinderWaypoint() = default;
 
 IPathfinder::IPath PathfinderWaypoint::FindRoute(const glm::vec3 &start, const glm::vec3 &end, bool &partial, bool &stuck, int flags)
 {

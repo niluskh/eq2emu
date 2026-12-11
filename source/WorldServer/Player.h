@@ -430,12 +430,12 @@ private:
 class Player : public Entity{
 public:
 	Player();
-	virtual ~Player();
-	EQ2Packet* serialize(Player* player, int16 version);
+	~Player() override;
+	EQ2Packet* serialize(Player* player, int16 version) override;
 	//int8	GetMaxArtLevel(){ return info->GetInfo()->max_art_level; }
 	//int8	GetArtLevel(){ return info->GetInfo()->art_level; }
 
-	Client* GetClient() { return client; }
+	Client* GetClient() override { return client; }
 	void SetClient(Client* client) { this->client = client; }
 	PlayerInfo* GetPlayerInfo();
 	void SetCharSheetChanged(bool val);
@@ -509,10 +509,10 @@ public:
 	void SetTutorialStep(int8 val) {
 		tutorial_step = val;
 	}
-	void	AddMaintainedSpell(LuaSpell* spell);
-	void	AddSpellEffect(LuaSpell* spell, int32 override_expire_time = 0);
-	void	RemoveMaintainedSpell(LuaSpell* spell);
-	void	RemoveSpellEffect(LuaSpell* spell);
+	void	AddMaintainedSpell(LuaSpell* spell) override;
+	void	AddSpellEffect(LuaSpell* spell, int32 override_expire_time = 0) override;
+	void	RemoveMaintainedSpell(LuaSpell* spell) override;
+	void	RemoveSpellEffect(LuaSpell* spell) override;
 	void	AddQuickbarItem(int32 bar, int32 slot, int32 type, int16 icon, int16 icon_type, int32 id, int8 tier, int32 unique_id, const char* text, bool update = true);
 	void	RemoveQuickbarItem(int32 bar, int32 slot, bool update = true);
 	void	MoveQuickbarItem(int32 id, int32 new_slot);
@@ -520,8 +520,8 @@ public:
 	PlayerItemList*	GetPlayerItemList();
 	PlayerItemList    item_list;
 	PlayerSkillList	  skill_list;
-	Skill*	GetSkillByName(const char* name, bool check_update = false);
-	Skill*	GetSkillByID(int32 skill_id, bool check_update = false);
+	Skill*	GetSkillByName(const char* name, bool check_update = false) override;
+	Skill*	GetSkillByID(int32 skill_id, bool check_update = false) override;
 	PlayerSkillList* GetSkills();
 	bool DamageEquippedItems(int8 amount = 10, Client* client = 0);
 	vector<EQ2Packet*>	EquipItem(int16 index, int16 version, int8 appearance_type, int8 slot_id = 255);
@@ -589,9 +589,9 @@ public:
 	vector<int32> GetSpellBookSpellIDBySkill(int32 skill_id);
 	void UpdateInventory(int32 bag_id);
 	EQ2Packet* MoveInventoryItem(sint32 to_bag_id, int16 from_index, int8 new_slot, int8 charges, int8 appearance_type, bool* item_deleted, int16 version = 1);
-	bool IsPlayer(){ return true; }
+	bool IsPlayer() override{ return true; }
 	MaintainedEffects* GetFreeMaintainedSpellSlot();
-	MaintainedEffects* GetMaintainedSpell(int32 id, bool on_char_load = false);
+	MaintainedEffects* GetMaintainedSpell(int32 id, bool on_char_load = false) override;
 	MaintainedEffects* GetMaintainedSpellBySlot(int8 slot);
 	MaintainedEffects* GetMaintainedSpells();
 	SpellEffects* GetFreeSpellEffectSlot();
@@ -666,7 +666,7 @@ public:
 	void	RemoveSpawn(Spawn* spawn, bool delete_spawn = true);
 	bool	ShouldSendSpawn(Spawn* spawn);
 	Client* client = 0;
-	void SetLevel(int16 level, bool setUpdateFlags = true);
+	void SetLevel(int16 level, bool setUpdateFlags = true) override;
 
 	Spawn* GetSpawnWithPlayerID(int32 id){
 		Spawn* spawn = 0;
@@ -799,11 +799,11 @@ public:
 	void				SetPlayerAdventureClass(int8 new_class, bool set_by_gm_command = false);
 	void				SetGuild(Guild* new_guild) { guild = new_guild; }
 	Guild*				GetGuild() { return guild; }
-	void				AddSkillBonus(int32 spell_id, int32 skill_id, float value);
+	void				AddSkillBonus(int32 spell_id, int32 skill_id, float value) override;
 	SkillBonus*			GetSkillBonus(int32 spell_id);
-	virtual void		RemoveSkillBonus(int32 spell_id);
+	void		RemoveSkillBonus(int32 spell_id) override;
 
-	virtual bool		CanSeeInvis(Entity* target);
+	bool		CanSeeInvis(Entity* target) override;
 	bool				CheckChangeInvisHistory(Entity* target);
 	void				UpdateTargetInvisHistory(int32 targetID, bool canSeeStatus);
 	void				RemoveTargetInvisHistory(int32 targetID);
@@ -937,7 +937,7 @@ public:
 	/// <summary>Reset the pet window info</summary>
 	void ResetPetInfo();
 
-	void ProcessCombat();
+	void ProcessCombat() override;
 
 	/* Character history stuff */
 

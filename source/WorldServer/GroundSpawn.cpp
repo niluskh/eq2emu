@@ -42,9 +42,7 @@ GroundSpawn::GroundSpawn(){
 	randomize_heading = true; // we by default randomize heading of groundspawns DB overrides
 }
 
-GroundSpawn::~GroundSpawn(){
-	
-}
+GroundSpawn::~GroundSpawn() = default;
 
 EQ2Packet* GroundSpawn::serialize(Player* player, int16 version){
 	return spawn_serialize(player, version);

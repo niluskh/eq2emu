@@ -30,8 +30,8 @@ using namespace std;
 class Sign : public Spawn{
 public:
 	Sign();
-	virtual ~Sign();
-	bool	IsSign(){ return true; }
+	~Sign() override;
+	bool	IsSign() override{ return true; }
 	int32	GetWidgetID();
 	void	SetWidgetID(int32 val);
 	void	SetWidgetX(float val);
@@ -42,7 +42,7 @@ public:
 	float	GetWidgetZ();
 	void	SetSignIcon(int8 val);
 	Sign*	Copy();
-	EQ2Packet* serialize(Player *player, int16 version);
+	EQ2Packet* serialize(Player *player, int16 version) override;
 	void	HandleUse(Client* client, string command);
 	int8	GetSignType();
 	void	SetSignType(int8 val);

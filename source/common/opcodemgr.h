@@ -62,8 +62,8 @@ protected:
 
 class MutableOpcodeManager : public OpcodeManager {
 public:
-	MutableOpcodeManager() : OpcodeManager() {}
-	virtual bool Mutable() { return(true); }
+	MutableOpcodeManager() = default;
+	bool Mutable() override { return(true); }
 	virtual void SetOpcode(EmuOpcode emu_op, uint16 eq_op) = 0;
 };
 
@@ -93,24 +93,24 @@ protected:
 class RegularOpcodeManager : public MutableOpcodeManager {
 public:
 	RegularOpcodeManager();
-	virtual ~RegularOpcodeManager();
+	~RegularOpcodeManager() override;
 	
 	virtual bool Editable() { return(true); }
-	virtual bool LoadOpcodes(const char *filename);
-	virtual bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr);
-	virtual bool ReloadOpcodes(const char *filename);
+	bool LoadOpcodes(const char *filename) override;
+	bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr) override;
+	bool ReloadOpcodes(const char *filename) override;
 	
-	virtual uint16 EmuToEQ(const EmuOpcode emu_op);
-	virtual EmuOpcode EQToEmu(const uint16 eq_op);
+	uint16 EmuToEQ(const EmuOpcode emu_op) override;
+	EmuOpcode EQToEmu(const uint16 eq_op) override;
 	
 	//implement our editing interface
-	virtual void SetOpcode(EmuOpcode emu_op, uint16 eq_op);
+	void SetOpcode(EmuOpcode emu_op, uint16 eq_op) override;
 	
 protected:
 	class NormalMemStrategy : public OpcodeManager::OpcodeSetStrategy {
 	public:
 		RegularOpcodeManager *it;
-		void Set(EmuOpcode emu_op, uint16 eq_op);
+		void Set(EmuOpcode emu_op, uint16 eq_op) override;
 	};
 	friend class NormalMemStrategy;
 	
@@ -125,15 +125,15 @@ class NullOpcodeManager : public MutableOpcodeManager {
 public:
 	NullOpcodeManager();
 	
-	virtual bool LoadOpcodes(const char *filename);
-	virtual bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr);
-	virtual bool ReloadOpcodes(const char *filename);
+	bool LoadOpcodes(const char *filename) override;
+	bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr) override;
+	bool ReloadOpcodes(const char *filename) override;
 	
-	virtual uint16 EmuToEQ(const EmuOpcode emu_op);
-	virtual EmuOpcode EQToEmu(const uint16 eq_op);
+	uint16 EmuToEQ(const EmuOpcode emu_op) override;
+	EmuOpcode EQToEmu(const uint16 eq_op) override;
 	
 	//fake it, just used for testing anyways
-	virtual void SetOpcode(EmuOpcode emu_op, uint16 eq_op) {}
+	void SetOpcode(EmuOpcode emu_op, uint16 eq_op) override {}
 };
 
 //starts as NullOpcodeManager, but remembers any mappings set
@@ -143,15 +143,15 @@ class EmptyOpcodeManager : public MutableOpcodeManager {
 public:
 	EmptyOpcodeManager();
 	
-	virtual bool LoadOpcodes(const char *filename);
-	virtual bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr);
-	virtual bool ReloadOpcodes(const char *filename);
+	bool LoadOpcodes(const char *filename) override;
+	bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr) override;
+	bool ReloadOpcodes(const char *filename) override;
 	
-	virtual uint16 EmuToEQ(const EmuOpcode emu_op);
-	virtual EmuOpcode EQToEmu(const uint16 eq_op);
+	uint16 EmuToEQ(const EmuOpcode emu_op) override;
+	EmuOpcode EQToEmu(const uint16 eq_op) override;
 	
 	//fake it, just used for testing anyways
-	virtual void SetOpcode(EmuOpcode emu_op, uint16 eq_op);
+	void SetOpcode(EmuOpcode emu_op, uint16 eq_op) override;
 protected:
 	map<EmuOpcode, uint16> emu_to_eq;
 	map<uint16, EmuOpcode> eq_to_emu;

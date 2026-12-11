@@ -31,8 +31,8 @@ using namespace std;
 class Widget : public Spawn{
 public:
 	Widget();
-	virtual ~Widget();
-	bool	IsWidget(){ return true; }
+	~Widget() override;
+	bool	IsWidget() override{ return true; }
 	int32	GetWidgetID();
 	void	SetWidgetID(int32 val);
 	void	SetWidgetX(float val);
@@ -47,7 +47,7 @@ public:
 	bool	GetIncludeHeading();
 	void	SetWidgetIcon(int8 val);
 	Widget*	Copy();
-	EQ2Packet* serialize(Player* player, int16 version);
+	EQ2Packet* serialize(Player* player, int16 version) override;
 	void	HandleTimerUpdate();
 	void	OpenDoor();
 	void	CloseDoor();

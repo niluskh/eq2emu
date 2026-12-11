@@ -35,8 +35,7 @@ Bot::Bot() : NPC() {
 	immediate_camp = false;
 }
 
-Bot::~Bot() {
-}
+Bot::~Bot() = default;
 
 void Bot::GiveItem(int32 item_id) {
 	Item* master_item = master_item_list.GetItem(item_id);
