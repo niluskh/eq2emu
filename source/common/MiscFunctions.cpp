@@ -39,6 +39,7 @@
 #include "../common/seperator.h"
 #include "../common/packet_dump.h"
 #include <algorithm>
+#include <limits>
 
 using namespace std;
 
@@ -85,86 +86,61 @@ void CoutTimestamp(bool ms) {
 	cout << " GMT";
 }
 
+template<typename Length, typename EQString>
+static string loadSizedString(uchar* buffer, int16 buffer_size, int16* pos, EQString* eq_string) {
+	if (!buffer || !pos || *pos > buffer_size || buffer_size - *pos < static_cast<int>(sizeof(Length)))
+		return {};
+
+	Length size;
+	memcpy(&size, buffer + *pos, sizeof(size));
+	const size_t start = *pos + sizeof(size);
+	if (size > buffer_size - start)
+		return {};
+
+	string result(reinterpret_cast<const char*>(buffer + start), size);
+	if (eq_string) {
+		eq_string->size = size;
+		eq_string->data = result;
+	}
+	*pos = static_cast<int16>(start + size);
+	return result;
+}
+
 string loadInt32String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_32BitString* eq_string){
-	buffer += *pos;
-	int32 size = *(int32*)buffer;
-	if((size + *pos + sizeof(int16)) > buffer_size){
-		cout << "Error in loadInt32String: Corrupt packet.\n";
-		return string("");
-	}
-	buffer += sizeof(int32);
-	string ret((char*)buffer, 0, size);
-	if(eq_string){
-		eq_string->size = size;
-		eq_string->data = ret;
-	}
-	*pos += (size + sizeof(int32));
-	return ret;
+	return loadSizedString<int32>(buffer, buffer_size, pos, eq_string);
 }
+
 string loadInt16String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_16BitString* eq_string){
-	buffer += *pos;
-	int16 size = *(int16*)buffer;
-	if((size + *pos + sizeof(int16))> buffer_size){
-		cout << "Error in loadInt16String: Corrupt packet.\n";
-		return string("");
-	}
-	buffer += sizeof(int16);
-	string ret((char*)buffer, 0, size);
-	if(eq_string){
-		eq_string->size = size;
-		eq_string->data = ret;
-	}
-	*pos += (size + sizeof(int16));
-	return ret;
+	return loadSizedString<int16>(buffer, buffer_size, pos, eq_string);
 }
+
 string loadInt8String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_8BitString* eq_string){
-	buffer += *pos;
-	int8 size = *(int8*)buffer;
-	if((size + *pos + sizeof(int16)) > buffer_size){
-		cout << "Error in loadInt8String: Corrupt packet.\n";
-		return string("");
-	}
-	buffer += sizeof(int8);
-	string ret((char*)buffer, 0, size);
-	if(eq_string){
-		eq_string->size = size;
-		eq_string->data = ret;
-	}
-	*pos += (size + sizeof(int8));
-	return ret;
+	return loadSizedString<int8>(buffer, buffer_size, pos, eq_string);
+}
+
+template<typename Length>
+static sint16 storeSizedString(uchar* buffer, int16 buffer_size, const string& text) {
+	if (!buffer || buffer_size < sizeof(Length) || text.size() > buffer_size - sizeof(Length)
+		|| text.size() > (std::numeric_limits<Length>::max)())
+		return -1;
+
+	const Length length = static_cast<Length>(text.size());
+	memcpy(buffer, &length, sizeof(length));
+	memcpy(buffer + sizeof(length), text.data(), text.size());
+	return buffer_size - sizeof(length) - text.size();
 }
 
 sint16 storeInt32String(uchar* buffer, int16 buffer_size, string in_str){
-	sint16 string_size = in_str.length();
-	if((string_size + sizeof(int32)) > buffer_size)
-		return -1;
-	memcpy(buffer, &string_size, sizeof(int32));
-	buffer += sizeof(int32);
-	memcpy(buffer, in_str.c_str(), string_size);
-	buffer += string_size;
-	return (buffer_size - (string_size + sizeof(int32)));
-}
-sint16 storeInt16String(uchar* buffer, int16 buffer_size, string in_str){
-	sint16 string_size = in_str.length();
-	if((string_size + sizeof(int16)) > buffer_size)
-		return -1;
-	memcpy(buffer, &string_size, sizeof(int16));
-	buffer += sizeof(int16);
-	memcpy(buffer, in_str.c_str(), string_size);
-	buffer += string_size;
-	return (buffer_size - (string_size + sizeof(int16)));
-}
-sint16 storeInt8String(uchar* buffer, int16 buffer_size, string in_str){
-	sint16 string_size = in_str.length();
-	if((string_size + sizeof(int8)) > buffer_size)
-		return -1;
-	memcpy(buffer, &string_size, sizeof(int8));
-	buffer += sizeof(int8);
-	memcpy(buffer, in_str.c_str(), string_size);
-	buffer += string_size;
-	return (buffer_size - (string_size + sizeof(int8)));
+	return storeSizedString<int32>(buffer, buffer_size, in_str);
 }
 
+sint16 storeInt16String(uchar* buffer, int16 buffer_size, string in_str){
+	return storeSizedString<int16>(buffer, buffer_size, in_str);
+}
+
+sint16 storeInt8String(uchar* buffer, int16 buffer_size, string in_str){
+	return storeSizedString<int8>(buffer, buffer_size, in_str);
+}
 
 sint32 filesize(FILE* fp) {
 #ifdef WIN32
@@ -903,7 +879,7 @@ void SleepMS(int32 milliseconds) {
 }
 
 size_t
-strlcpy(char *dst, const char *src, size_t size) {
+strlcpy(char *dst, const char *src, size_t size) noexcept {
 	char *d = dst;
 	const char *s = src;
 	size_t n = size;
