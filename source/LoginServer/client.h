@@ -43,12 +43,12 @@ public:
 		if(in_account)
 			account_id = in_account->getLoginAccountID();
 	}
-	int16	GetVersion(){ return version; }
+	int16	GetVersion() const { return version; }
 	char*	GetKey()   { return key; }
 	void	SetKey(char* in_key) { strcpy(key,in_key); }
-	int32	GetIP()    { return ip; }
-	int16	GetPort()  { return port; }
-	int32	GetAccountID() { return account_id; }
+	int32	GetIP() const    { return ip; }
+	int16	GetPort() const  { return port; }
+	int32	GetAccountID() const { return account_id; }
 	const char*	GetAccountName(){ return (char*)account_name.c_str(); }
 	void	SetAccountName(const char* name){ account_name = string(name); }
 	void	ProcessLogin(char* name, char* pass,int seq=0);

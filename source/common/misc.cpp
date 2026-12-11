@@ -145,7 +145,7 @@ int i;
 	}
 }
 
-void dump_message_column(unsigned char *buffer, unsigned long length, string leader, FILE *to)
+void dump_message_column(const unsigned char *buffer, unsigned long length, string leader, FILE *to)
 {
 unsigned long i,j;
 unsigned long rows,offset=0;

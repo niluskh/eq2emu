@@ -38,13 +38,13 @@ public:
 
 	/// <summary>Gets the time between calls to Think()</summary>
 	/// <returns>Time in miliseconds between calls to Think()</returns>
-	int16 Tick() { return m_tick; }
+	int16 Tick() const { return m_tick; }
 	/// <summary>Sets the time between calls to Think()</summary>
 	/// <param name="time">Time in miliseconds</param>
 	void SetTick(int16 time) { m_tick = time; }
 	/// <summary>Gets the timestamp of the last call to Think()</summary>
 	/// <returns>Timestamp of the last call to Think()</returns>
-	int32 LastTick() { return m_lastTick; }
+	int32 LastTick() const { return m_lastTick; }
 	/// <summary>Sets the last tick to the given time</summary>
 	/// <param name="time">The time to set the last tick to</param>
 	void SetLastTick(int32 time) { m_lastTick = time; }
@@ -118,7 +118,7 @@ public:
 	vector<int32>* GetEncounter();
 	/// <summary>Checks to see if a player is in the encounter</summary>
 	/// <returns>True if the encounter list contains a player</returns>
-	bool PlayerInEncounter() { return m_playerInEncounter; }
+	bool PlayerInEncounter() const { return m_playerInEncounter; }
 	bool IsPlayerInEncounter(int32 char_id);
 	bool IsEntityInEncounter(int32 id, bool skip_read_lock = false);
 	int32 CountPlayerBotInEncounter();

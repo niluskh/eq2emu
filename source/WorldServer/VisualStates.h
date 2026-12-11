@@ -41,7 +41,7 @@ public:
 		id = inID;
 	}
 
-	int GetID() { return id; }
+	int GetID() const { return id; }
 	const char* GetName() { return name.c_str(); }
 	string GetNameString() { return name; }
 
@@ -61,7 +61,7 @@ public:
 		if(in_targeted_message)
 			targeted_message = string(in_targeted_message);
 	}
-	int32 GetVisualState() { return visual_state; }
+	int32 GetVisualState() const { return visual_state; }
 	const char* GetName() { return name.c_str(); }
 	const char* GetMessage() { return message.c_str(); }
 	const char* GetTargetedMessage() { return targeted_message.c_str(); }

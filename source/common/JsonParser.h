@@ -23,7 +23,7 @@ public:
 	static bool convertStringToUnsignedShort(const std::string& str, unsigned short& result);
 	static bool convertStringToUnsignedInt(const std::string& str, unsigned int& result);
 	static bool convertStringToUnsignedLong(const std::string& str, unsigned long& result);
-	bool IsLoaded() { return is_loaded; }
+	bool IsLoaded() const { return is_loaded; }
 private:
     boost::property_tree::ptree pt;
     std::map<std::string, std::string> values;

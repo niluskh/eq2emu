@@ -34,7 +34,7 @@ class DataBuffer{
 public:
 	bool changed = false;
 	uchar*	getData(){ return (uchar*)buffer.c_str(); }
-	int32	getDataSize(){ return buffer.length(); }
+	int32	getDataSize() const { return buffer.length(); }
 	string*	getDataString(){ return &buffer; }
 	void	CreateEQ2Color(EQ2_Color& color){
 		CreateEQ2Color(&color);
@@ -42,10 +42,10 @@ public:
 	uchar* GetLoadBuffer(){
 		return load_buffer;
 	}
-	int32 GetLoadPos(){
+	int32 GetLoadPos() const {
 		return load_pos;
 	}
-	int32 GetLoadLen(){
+	int32 GetLoadLen() const {
 		return load_len;
 	}
 	void SetLoadPos(int32 new_pos){

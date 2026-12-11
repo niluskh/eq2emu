@@ -74,7 +74,7 @@ public:
 
 	/// <summary>Gets the complete flag for this Heroic OP</summary>
 	/// <returns>0 = not complete, 1 = complete, 2+= failed</returns>
-	int8 GetComplete() { return m_complete; }
+	int8 GetComplete() const { return m_complete; }
 
 	/// <summary>Gets the wheel for this heroic op</summary>
 	HeroicOPWheel* GetWheel() { return m_wheel; }
@@ -83,19 +83,19 @@ public:
 	vector<HeroicOPStarter*>* GetStarterChains() { return &starters; }
 
 	/// <summary>Gets the current stage the HO is on</summary>
-	int8 GetStage() { return m_currentStage; }
+	int8 GetStage() const { return m_currentStage; }
 
 	/// <summary>Gets the start time for the wheel</summary>
-	int32 GetStartTime() { return m_startTime; }
+	int32 GetStartTime() const { return m_startTime; }
 
 	/// <summary>Gets the total time players have to complete the wheel</summary>
-	float GetTotalTime() { return m_totalTime; }
+	float GetTotalTime() const { return m_totalTime; }
 
 	/// <summary>Gets the ID of this HO's target</summary>
-	int32 GetTarget() { return m_target; }
+	int32 GetTarget() const { return m_target; }
 
 	/// <summary></summary>
-	bool HasShifted() { return m_shifted; }
+	bool HasShifted() const { return m_shifted; }
 
 	/// <summary>Checks to see if the given icon will advance the Heroic OP</summary>
 	/// <param name='icon'>The icon that is trying to advance the Heroic OP</param>

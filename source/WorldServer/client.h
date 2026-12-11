@@ -251,7 +251,7 @@ public:
 	bool	Process(bool zone_process = false);
 	void	Disconnect(bool send_disconnect = true);
 	void	SetConnected(bool val) { connected = val; }
-	bool	IsConnected() { return connected; }
+	bool	IsConnected() const { return connected; }
 	bool	IsReadyForSpawns() { return ready_for_spawns; }
 	bool	IsReadyForUpdates() { return ready_for_updates; }
 	bool	IsZoning() { return client_zoning; }
@@ -315,7 +315,7 @@ public:
 
 	void	UpdateCharacterInstances();
 	void	SetLastSavedTimeStamp(int32 unixts) { last_saved_timestamp = unixts; }
-	int32	GetLastSavedTimeStamp() { return last_saved_timestamp; }
+	int32	GetLastSavedTimeStamp() const { return last_saved_timestamp; }
 
 	bool	CheckZoneAccess(const char* zoneName);
 
@@ -325,23 +325,23 @@ public:
 	//void	SetCurrentZoneByInstanceID(instanceid, zoneid);
 	void	SetCurrentZone(int32 id, int32 zone_duplicate_id = 0);
 	void	SetCurrentZone(ZoneServer* zone);
-	int32 GetDuplicatingZoneID() { return duplicate_zoning_id; }
+	int32 GetDuplicatingZoneID() const { return duplicate_zoning_id; }
 	
 	Player* GetPlayer() { return player; }
 	EQStream* getConnection() { return eqs; }
 	void	setConnection(EQStream* ieqs) { eqs = ieqs; }
 
-	inline int32		GetIP() { return ip; }
-	inline int16		GetPort() { return port; }
-	inline int32		WaitingForBootup() { return pwaitingforbootup; }
-	inline int32		GetCharacterID() { return character_id; }
-	inline int32		GetAccountID() { return account_id; }
+	inline int32		GetIP() const { return ip; }
+	inline int16		GetPort() const { return port; }
+	inline int32		WaitingForBootup() const { return pwaitingforbootup; }
+	inline int32		GetCharacterID() const { return character_id; }
+	inline int32		GetAccountID() const { return account_id; }
 	inline const char* GetAccountName() { return account_name; }
-	inline sint16		GetAdminStatus() { return admin_status; }
-	inline bool			IsGMStoreSearch() { return gm_store_search; }
-	inline int16		GetVersion() { return version; }
+	inline sint16		GetAdminStatus() const { return admin_status; }
+	inline bool			IsGMStoreSearch() const { return gm_store_search; }
+	inline int16		GetVersion() const { return version; }
 	void SetNameCRC(int32 val) { name_crc = val; }
-	int32 GetNameCRC() { return name_crc; }
+	int32 GetNameCRC() const { return name_crc; }
 
 
 	void				SetVersion(int16 new_version) { version = new_version; }
@@ -358,7 +358,7 @@ public:
 			timestamp_flag |= flagType;
 	}
 
-	int8	GetTimeStampFlag() { return timestamp_flag; }
+	int8	GetTimeStampFlag() const { return timestamp_flag; }
 	bool	UpdateQuickbarNeeded();
 	void	Save();
 	bool	remove_from_list;
@@ -407,7 +407,7 @@ public:
 	bool	ShouldTarget();
 	void	TargetSpawn(Spawn* spawn);
 	void	ReloadQuests();
-	int32	GetCurrentQuestID() { return current_quest_id; }
+	int32	GetCurrentQuestID() const { return current_quest_id; }
 	void	SetLuaDebugClient(bool val);
 	void	SetMerchantTransaction(Spawn* spawn);
 	int32 GetMerchantTransactionID();
@@ -514,7 +514,7 @@ public:
 
 	void SetInitialSpawnsSent(bool val) { initial_spawns_sent = val; }
 
-	bool GetInitialSpawnsSent() { return initial_spawns_sent; }
+	bool GetInitialSpawnsSent() const { return initial_spawns_sent; }
 
 	void SendQuestJournalUpdate(Quest* quest, bool updated = true);
 
@@ -523,7 +523,7 @@ public:
 	void RemoveQuestTimer(int32 quest_id);
 
 	void SetPendingFlightPath(int32 val) { pending_flight_path = val; }
-	int32 GetPendingFlightPath() { return pending_flight_path; }
+	int32 GetPendingFlightPath() const { return pending_flight_path; }
 	void AttemptStartAutoMount();
 	
 	int32 extractZoneNumericalSuffix(const std::string& input) {
@@ -544,7 +544,7 @@ public:
 	}
 	
 	void EndAutoMount();
-	bool GetOnAutoMount() { return on_auto_mount; }
+	bool GetOnAutoMount() const { return on_auto_mount; }
 
 	bool IsCurrentTransmuteID(int32 trans_id);
 	void SetTransmuteID(int32 trans_id);
@@ -568,10 +568,10 @@ public:
 	Spawn* GetTempPlacementSpawn() { return tempPlacementSpawn; }
 
 	void SetPlacementUniqueItemID(int64 id) { placement_unique_item_id = id; }
-	int64 GetPlacementUniqueItemID() { return placement_unique_item_id; }
+	int64 GetPlacementUniqueItemID() const { return placement_unique_item_id; }
 
 	void SetHasOwnerOrEditAccess(bool val) { hasOwnerOrEditAccess = val; }
-	bool HasOwnerOrEditAccess() { return hasOwnerOrEditAccess; }
+	bool HasOwnerOrEditAccess() const { return hasOwnerOrEditAccess; }
 	void RefreshVaultSlotCount();
 	void SendHouseSaleLog(std::string message, int64 coin_session, int64 coin_total, int8 flag);
 	void SetItemSaleStatus(int64 unique_id, bool status);
@@ -596,7 +596,7 @@ public:
 	void SendShowBook(Spawn* sender, string title, int8 language, vector<Item::BookPage*> pages);
 
 	void SetTemporaryTransportID(int32 id) { temporary_transport_id = id; }
-	int32 GetTemporaryTransportID() { return temporary_transport_id; }
+	int32 GetTemporaryTransportID() const { return temporary_transport_id; }
 
 	void SetRejoinGroupID(int32 id) { rejoin_group_id = id; }
 
@@ -626,7 +626,7 @@ public:
 	void SendEquipOrInvUpdateBySlot(int8 slot);
 
 	void SetReloadingZone(bool val) { client_reloading_zone = val; }
-	bool IsReloadingZone() { return client_reloading_zone; }
+	bool IsReloadingZone() const { return client_reloading_zone; }
 
 	void QueueStateCommand(int32 spawn_player_id, int32 state);
 	void ProcessStateCommands();
@@ -642,9 +642,9 @@ public:
 		MItemDetails.releasewritelock(__FUNCTION__, __LINE__);
 	}
 
-	bool IsPlayerLoadingComplete() { return player_loading_complete; }
+	bool IsPlayerLoadingComplete() const { return player_loading_complete; }
 
-	int32 GetRejoinGroupID() { return rejoin_group_id; }
+	int32 GetRejoinGroupID() const { return rejoin_group_id; }
 
 	void ClearSentSpellList() {
 		MSpellDetails.writelock(__FUNCTION__, __LINE__);
@@ -671,7 +671,7 @@ public:
 	}
 
 	void	DisableSave() { disable_save = true; }
-	bool	IsSaveDisabled() { return disable_save; }
+	bool	IsSaveDisabled() const { return disable_save; }
 	void	ResetZoningCoords() {
 		zoning_x = 0;
 		zoning_y = 0;
@@ -720,8 +720,8 @@ public:
 
 	sint16	GetClientItemPacketOffset() { sint16 offset = -1; if (GetVersion() <= 373) { offset = -2; } return offset; }
 
-	int32	GetZoningID() { return zoning_id; }
-	int32	GetZoningInstanceID() { return zoning_instance_id; }
+	int32	GetZoningID() const { return zoning_id; }
+	int32	GetZoningInstanceID() const { return zoning_instance_id; }
 
 	void	SetZoningDetails(ZoneChangeDetails* details) { zoning_details = ZoneChangeDetails(details); }
 
@@ -732,7 +732,7 @@ public:
 	bool	SendDialogChoice(int32 spawnID, const std::string& windowTextPrompt, const std::string& acceptText, const std::string& acceptCommand, const std::string& declineText, const std::string& declineCommand, int32 time, int8 textBox, int8 textBoxRequired, int32 maxLength);
 	
 	void	SetTransportSpawnID(int32 id) { transport_spawn_id = id; }
-	int32	GetTransportSpawnID() { return transport_spawn_id; }
+	int32	GetTransportSpawnID() const { return transport_spawn_id; }
 	
 	void	SetLastTellName(std::string tellName) { last_tell_name = tellName; }
 	std::string GetLastTellName() { return last_tell_name; }

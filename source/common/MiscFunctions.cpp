@@ -316,7 +316,7 @@ float MakeRandomFloat(float low, float high) {
     return distribution(generator);
 }
 
-int32 GenerateEQ2Color(float* r, float* g, float* b){
+int32 GenerateEQ2Color(const float* r, const float* g, const float* b){
 	int8 rgb[4] = {0};
 	rgb[0] = (int8)((*r)*255);
 	rgb[1] = (int8)((*b)*255);
@@ -328,7 +328,7 @@ int32 GenerateEQ2Color(float* r, float* g, float* b){
 int32 GenerateEQ2Color(float* rgb[3]){
 		return GenerateEQ2Color(rgb[0], rgb[1], rgb[2]);
 }
-int8 MakeInt8(float* input){
+int8 MakeInt8(const float* input){
 	float input2 = *input;
 	if(input2 < 0)
 		input2 *= -1;
@@ -393,7 +393,7 @@ bool Unpack(int32 srcLen, uchar* data, uchar* dst, int16 dstLen, int16 version, 
     return srcLen <= 0;
 }
 
-int32 Pack(uchar* data, uchar* src, int16 srcLen, int16 dstLen, int16 version, bool reverse) {
+int32 Pack(uchar* data, const uchar* src, int16 srcLen, int16 dstLen, int16 version, bool reverse) {
 	int16	real_pos = 4;
     int32	pos     = 0;
     int32	code    = 0;
@@ -484,7 +484,7 @@ void	Reverse(uchar* input, int32 srcLen){
 	}
 }
 
-void MovementDecode(uchar* dst, uchar* newval, uchar* orig, int16 len){
+void MovementDecode(uchar* dst, const uchar* newval, const uchar* orig, int16 len){
 	int16 pos = len;
     while(pos--) 
 		dst[pos] = newval[pos] ^ orig[pos];

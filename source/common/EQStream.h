@@ -241,7 +241,7 @@ class EQStream {
 		bool	eq2_compressed;
 		int8	compressed_offset;
 		int16	client_version;
-		int16	GetClientVersion(){ return client_version; }
+		int16	GetClientVersion() const { return client_version; }
 		void	SetClientVersion(int16 version){ client_version = version; }
 		void	ResetSessionAttempts() { reconnectAttempt = 0; }
 		bool	HasSessionAttempts() { return reconnectAttempt>0; }
@@ -277,7 +277,7 @@ class EQStream {
 		inline void SetFactory(EQStreamFactory *f) { Factory=f; }
 		void init(bool resetSession = true);
 		void SetMaxLen(uint32 length) { MaxLen=length; }
-		int8 getTimeoutDelays(){ return timeout_delays; }
+		int8 getTimeoutDelays() const { return timeout_delays; }
 		void addTimeoutDelay(){ timeout_delays++; }
 		void EQ2QueuePacket(EQ2Packet* app, bool attempted_combine = false);
 		void PreparePacket(EQ2Packet* app, int8 offset = 0);

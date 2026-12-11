@@ -148,7 +148,7 @@ public:
 	MYSQL_RES*	GetResult() { return result; }
 	MYSQL_RES*	RunQuery2(string in_query, QUERY_TYPE type);
 	char*		GetError() { return errbuf; }
-	int32		GetErrorNumber(){ return errnum; }
+	int32		GetErrorNumber() const { return errnum; }
 	const char*	GetQuery() { return query.c_str(); }
 	char*		GetField(int8 field_num) {
 		if(!row && result)
@@ -170,7 +170,7 @@ public:
 		return in_type;
 	}
 
-	int32 GetQueryID() { return queryID; }
+	int32 GetQueryID() const { return queryID; }
 
 	char* escaped_name;
 	char* escaped_pass;

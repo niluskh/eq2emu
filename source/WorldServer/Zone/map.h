@@ -81,12 +81,12 @@ public:
 		CheckMapMutex.releasereadlock();
 		return isMapLoading;
 	}
-	float GetMinX() { return m_MinX; }
-	float GetMaxX() { return m_MaxX; }
-	float GetMinY() { return m_MinY; }
-	float GetMaxY() { return m_MaxY; }
-	float GetMinZ() { return m_MinZ; }
-	float GetMaxZ() { return m_MaxZ; }
+	float GetMinX() const { return m_MinX; }
+	float GetMaxX() const { return m_MaxX; }
+	float GetMinY() const { return m_MinY; }
+	float GetMaxY() const { return m_MaxY; }
+	float GetMinZ() const { return m_MinZ; }
+	float GetMaxZ() const { return m_MaxZ; }
 	
 	bool isPointWithinMap(double x, double y, double z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
     return (x >= m_MinX && x <= m_MaxX && y >= m_MinY && y <= m_MaxY && z >= m_MinZ && z <= m_MaxZ);

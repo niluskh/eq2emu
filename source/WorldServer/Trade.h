@@ -32,7 +32,7 @@ public:
 	Entity* GetTrader1() { return trader1; }
 	Entity* GetTrader2() { return trader2; }
 	
-	int8 MaxSlots() { return trade_max_slots; }
+	int8 MaxSlots() const { return trade_max_slots; }
 private:
 
 

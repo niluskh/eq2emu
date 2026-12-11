@@ -122,10 +122,10 @@ public:
 	bool GetDefaultGroupOptions(GroupOptions* options);
 
 	GroupOptions* GetGroupOptions() { return &group_options; }
-	int8 GetLastLooterIndex() { return group_options.last_looted_index; }
+	int8 GetLastLooterIndex() const { return group_options.last_looted_index; }
 	void SetNextLooterIndex(int8 new_index) { group_options.last_looted_index = new_index; }
 	
-	int32 GetID() { return m_id; }
+	int32 GetID() const { return m_id; }
 
 	void GetRaidGroups(std::vector<int32>* groups);
 	void ReplaceRaidGroups(std::vector<int32>* groups);

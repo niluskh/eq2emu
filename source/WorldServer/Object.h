@@ -40,7 +40,7 @@ public:
 	EQ2Packet* serialize(Player* player, int16 version);
 
 	void SetDeviceID(int8 val) { m_deviceID = val; }
-	int8 GetDeviceID() { return m_deviceID; }
+	int8 GetDeviceID() const { return m_deviceID; }
 
 private:
 	int8 m_deviceID;

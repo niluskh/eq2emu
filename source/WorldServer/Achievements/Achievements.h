@@ -70,18 +70,18 @@ public:
 	void AddAchievementRequirement(struct AchievementRequirements *requirements);
 	void AddAchievementReward(struct AchievementRewards *reward);
 
-	int32 GetID() {return id;}
+	int32 GetID() const {return id;}
 	const char * GetTitle() {return title;}
 	const char * GetUncompletedText() {return uncompleted_text;}
 	const char * GetCompletedText() {return completed_text;}
 	const char * GetCategory() {return category;}
 	const char * GetExpansion() {return expansion;}
-	int16 GetIcon() {return icon;}
-	int32 GetPointValue() {return point_value;}
-	int32 GetQtyReq() {return qty_req;}
-	bool GetHide() {return hide;}
-	int32 GetUnknown3a() {return unknown3a;}
-	int32 GetUnknown3b() {return unknown3b;}
+	int16 GetIcon() const {return icon;}
+	int32 GetPointValue() const {return point_value;}
+	int32 GetQtyReq() const {return qty_req;}
+	bool GetHide() const {return hide;}
+	int32 GetUnknown3a() const {return unknown3a;}
+	int32 GetUnknown3b() const {return unknown3b;}
 	vector<struct AchievementRequirements *> * GetRequirements() {return &requirements;}
 	vector<struct AchievementRewards *> * GetRewards() {return &rewards;}
 
@@ -113,8 +113,8 @@ public:
 
 	void AddAchievementUpdateItems(struct AchievementUpdateItems *update_items);
 
-	int32 GetID() {return id;}
-	int32 GetCompletedDate() {return completed_date;}
+	int32 GetID() const {return id;}
+	int32 GetCompletedDate() const {return completed_date;}
 
 	vector<struct AchievementUpdateItems *> * GetUpdateItems() {return &update_items;}
 

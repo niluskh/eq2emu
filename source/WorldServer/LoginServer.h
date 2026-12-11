@@ -68,7 +68,7 @@ public:
 
 	void SendImmediateEquipmentUpdatesForChar(int32 char_id);
 
-	bool CanReconnect() { return pTryReconnect; }
+	bool CanReconnect() const { return pTryReconnect; }
 
 private:
 	bool try_auto_update;

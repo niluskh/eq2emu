@@ -83,43 +83,43 @@ public:
 	void	UpdateWorldList(LWorld* to = 0);
 	void	SetRemoteInfo(int32 in_ip, int32 in_accountid, char* in_account, char* in_name, char* in_address, int32 in_status, int32 in_adminid, sint32 in_players, sint32 in_zones);
 
-	inline bool	IsPlaceholder()		{ return pPlaceholder; }
-	inline int32	GetAccountID()	{ return accountid; }
+	inline bool	IsPlaceholder() const		{ return pPlaceholder; }
+	inline int32	GetAccountID() const	{ return accountid; }
 	inline char*	GetAccount()	{ return account; }
 	inline char*	GetAddress()	{ return address; }
-	inline int16	GetClientPort()	{ return pClientPort; }
-	inline bool		IsAddressIP()	{ return isaddressip; }
+	inline int16	GetClientPort() const	{ return pClientPort; }
+	inline bool		IsAddressIP() const	{ return isaddressip; }
 	inline char*	GetName()		{ return worldname; }
-	inline sint32	GetStatus()		{ return status; }
-	bool			IsLocked()		{ return status==-2; }
-	inline int32	GetIP()			{ return ip; }
-	inline int16	GetPort()		{ return port; }
-	inline int32	GetID()			{ return ID; }
-	inline int32	GetAdmin()		{ return admin_id; }
-	inline bool		ShowDown()		{ return pshowdown; }
-	inline bool		ShowDownActive(){ return show_down_active; }
+	inline sint32	GetStatus() const		{ return status; }
+	bool			IsLocked() const		{ return status==-2; }
+	inline int32	GetIP() const			{ return ip; }
+	inline int16	GetPort() const		{ return port; }
+	inline int32	GetID() const			{ return ID; }
+	inline int32	GetAdmin() const		{ return admin_id; }
+	inline bool		ShowDown() const		{ return pshowdown; }
+	inline bool		ShowDownActive() const { return show_down_active; }
 	void	ShowDownActive(bool show){ show_down_active = show; }
 	void	ShowDown(bool show){ pshowdown = show; }
-	inline bool		Connected()		{ return pConnected; }
+	inline bool		Connected() const		{ return pConnected; }
 	int8			GetWorldStatus();
 
 	void			ChangeToPlaceholder();
 	void			Kick(const char* message = ERROR_GHOST, bool iSetKickedFlag = true);
-	inline bool		IsKicked()				{ return kicked; }
-	inline bool		IsNeverKick()			{ return pNeverKick; }
+	inline bool		IsKicked() const				{ return kicked; }
+	inline bool		IsNeverKick() const			{ return pNeverKick; }
 	inline  ConType	GetType()				{ return ptype; }
-	inline  bool	IsOutgoingUplink()		{ return OutgoingUplink; }
+	inline  bool	IsOutgoingUplink() const		{ return OutgoingUplink; }
 	inline TCPConnection*	GetLink()		{ return Link; }
-	inline int32	GetRemoteID()			{ return RemoteID; }
-	inline int32	GetLinkWorldID()		{ return LinkWorldID; }
-	inline sint32	GetZoneNum()			{ return num_zones; }
-	inline sint32	GetPlayerNum()			{ return num_players; }
+	inline int32	GetRemoteID() const			{ return RemoteID; }
+	inline int32	GetLinkWorldID() const		{ return LinkWorldID; }
+	inline sint32	GetZoneNum() const			{ return num_zones; }
+	inline sint32	GetPlayerNum() const			{ return num_players; }
 	void			SetID(int32 new_id)		{ ID = new_id; }
 
 	void	SendDeleteCharacter( int32 char_id, int32 account_id );
-	bool	IsDevelServer(){ return devel_server; }
+	bool	IsDevelServer() const { return devel_server; }
 	
-	inline int8		GetMaxWorldLevel() { return world_max_level; }
+	inline int8		GetMaxWorldLevel() const { return world_max_level; }
 
 	bool	IsInit;
 protected:
@@ -208,7 +208,7 @@ public:
 	void	RequestServerEquipUpdates(LWorld* world);
 
 	void	SetUpdateServerList ( bool var ) { UpdateServerList = var; }
-	bool	ContinueServerUpdates(){ return server_update_thread; }
+	bool	ContinueServerUpdates() const { return server_update_thread; }
 	void	ResetServerUpdates(){server_update_thread = true;}
 	void	ProcessServerUpdates();
 	void	RequestServerUpdates(LWorld* world);

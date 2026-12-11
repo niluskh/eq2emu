@@ -40,10 +40,10 @@ public:
 	void flushCharacters ( );
 
 	CharSelectProfile* getCharacter(char* name);
-	int32 getLoginAccountID(){ return account_id; }
+	int32 getLoginAccountID() const { return account_id; }
 	char* getLoginName() { return name; }
 	char* getLoginPassword() { return password; }
-	bool  getLoginAuthenticated() { return authenticated; }
+	bool  getLoginAuthenticated() const { return authenticated; }
 
 private:
 	int32 account_id;

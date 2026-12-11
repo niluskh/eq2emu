@@ -67,7 +67,7 @@ public:
 	void	SetIncludeHeading(bool val);
 	bool	GetIncludeHeading();
 	void	SetLanguage(int8 in_language) { language = in_language; }
-	int8	GetLanguage() { return language; }
+	int8	GetLanguage() const { return language; }
 	
 private:
 	string	description;

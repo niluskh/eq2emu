@@ -61,10 +61,10 @@ int32	GenerateEQ2Color(float* rgb[3]);
 void	SetColor(EQ2_Color* color, long data);
 //void	CreateEQ2Color(EQ2_Color* color, uchar* data, int16* size);
 int8	MakeInt8(uchar* data, int16* size);
-int8	MakeInt8(float* input);
+int8	MakeInt8(const float* input);
 bool	Unpack(int32 srcLen, uchar* data, uchar* dst, int16 dstLen, int16 version = 0, bool reverse = true);
 bool	Unpack(uchar* data, uchar* dst, int16 dstLen, int16 version = 0, bool reverse = true);
-int32	Pack(uchar* data, uchar* src, int16 srcLen, int16 dstLen, int16 version = 0, bool reverse = true);
+int32	Pack(uchar* data, const uchar* src, int16 srcLen, int16 dstLen, int16 version = 0, bool reverse = true);
 void	Reverse(uchar* input, int32 srcLen);
 void	Encode(uchar* dst, uchar* src, int16 len);
 void	Decode(uchar* dst, uchar* src, int16 len);
@@ -73,7 +73,7 @@ string	ToLower(string input);
 int32 ParseIntValue(string input);
 int64 ParseLongLongValue(string input);
 map<string, string> TranslateBrokerRequest(string request);
-void	MovementDecode(uchar* dst, uchar* newval, uchar* orig, int16 len);
+void	MovementDecode(uchar* dst, const uchar* newval, const uchar* orig, int16 len);
 vector<string>* SplitString(string str, char delim);
 int8 DoOverLoad(int32 val, uchar* data);
 int8 CheckOverLoadSize(int32 val);
@@ -219,8 +219,8 @@ public:
 		min_version = in_min_version;
 		max_version = in_max_version;
 	}
-	int32 GetMinVersion() { return min_version; }
-	int32 GetMaxVersion() { return max_version; }
+	int32 GetMinVersion() const { return min_version; }
+	int32 GetMaxVersion() const { return max_version; }
 private:
 	int32 min_version;
 	int32 max_version;

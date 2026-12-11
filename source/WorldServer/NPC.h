@@ -107,7 +107,7 @@ public:
 	void	Initialize();
 	EQ2Packet* serialize(Player* player, int16 version);
 	void	SetAppearanceID(int32 id){ appearance_id = id; }
-	int32	GetAppearanceID(){ return appearance_id; }
+	int32	GetAppearanceID() const { return appearance_id; }
 	bool	IsNPC(){ return true; }
 	void	StartRunback(bool reset_hp_on_runback = false);
 	void	InCombat(bool val);
@@ -136,7 +136,7 @@ public:
 	virtual Spell*	GetNextBuffSpell(Spawn* target = 0);
 	void	SetAggroRadius(float radius, bool overrideBaseValue = false);
 	float	GetAggroRadius();
-	float	GetBaseAggroRadius() { return base_aggro_radius; }
+	float	GetBaseAggroRadius() const { return base_aggro_radius; }
 	void	SetCastPercentage(int8 percentage);
 	int8	GetCastPercentage();
 	void	SetSkills(map<string, Skill*>* in_skills);
@@ -155,7 +155,7 @@ public:
 	virtual void SetZone(ZoneServer* zone, int32 version=0);
 
 	void	SetMaxPetLevel(int8 val) { m_petMaxLevel = val; }
-	int8	GetMaxPetLevel() { return m_petMaxLevel; }
+	int8	GetMaxPetLevel() const { return m_petMaxLevel; }
 
 	void ProcessCombat();
 
@@ -169,16 +169,16 @@ public:
 	sint16 m_runbackHeadingDir1;
 	sint16 m_runbackHeadingDir2;
 
-	int32 GetShardID() { return m_ShardID; }
+	int32 GetShardID() const { return m_ShardID; }
 	void SetShardID(int32 shardid) { m_ShardID = shardid; }
 
-	int32 GetShardCharID() { return m_ShardCharID; }
+	int32 GetShardCharID() const { return m_ShardCharID; }
 	void SetShardCharID(int32 charid) { m_ShardCharID = charid; }
 
-	sint64 GetShardCreatedTimestamp() { return m_ShardCreatedTimestamp; }
+	sint64 GetShardCreatedTimestamp() const { return m_ShardCreatedTimestamp; }
 	void SetShardCreatedTimestamp(sint64 timestamp) { m_ShardCreatedTimestamp = timestamp; }
 	
-	bool HasSpells() { return has_spells; }
+	bool HasSpells() const { return has_spells; }
 	
 	std::atomic<bool> m_call_runback;
 	std::atomic<bool> cast_on_aggro_completed;

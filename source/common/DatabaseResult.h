@@ -41,7 +41,7 @@ public:
 	const char * GetString(unsigned int index);
 	const char * GetStringStr(const char *field_name);
 
-	const unsigned int GetNumRows() { return num_rows; }
+	const unsigned int GetNumRows() const { return num_rows; }
 	
 	const char * GetFieldValue(unsigned int index);
 	const char * GetFieldValueStr(const char *field_name);
