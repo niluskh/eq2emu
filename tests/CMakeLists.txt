@@ -2,6 +2,7 @@ find_package(Catch2 3 CONFIG REQUIRED)
 include(Catch)
 
 add_executable(eq2emu_tests
+    unit/mob_coins.cpp
     unit/timer.cpp
     unit/race_labels.cpp
     ../source/WorldServer/RaceTypes/RaceTypes.cpp

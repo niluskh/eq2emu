@@ -28,6 +28,7 @@
 #include "../common/MiscFunctions.h"
 #include "../common/Log.h"
 #include "Rules/Rules.h"
+#include "Items/MobCoins.h"
 #include "World.h"
 #include "LuaInterface.h"
 #include "Bots/Bot.h"
@@ -42,6 +43,13 @@ extern ZoneList zone_list;
 extern MasterRaceTypeList race_types_list;
 extern LuaInterface* lua_interface;
 extern VisualStates visual_states;
+
+void Spawn::AddMobLootCoins(int32 rolled) {
+	const auto rate = mob_coins::ParseRate(rule_manager.GetGlobalRule(R_Loot, MobCoinAmountMultiplier)->GetValue());
+	LockLoot();
+	loot_coins = mob_coins::Accumulate(loot_coins, rolled, rate);
+	UnlockLoot();
+}
 
 Spawn::Spawn(){ 
 	loot_coins = 0;

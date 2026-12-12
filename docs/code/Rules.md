@@ -1,5 +1,26 @@
 # File: `Rules.h`
 
+## Mob coin amounts
+
+Set `R_Loot` / `MobCoinAmountMultiplier` in the active **global** World
+ruleset. The default `1.0` keeps the rolled amount. Use `2.0` to double
+it or `0` to suppress generated mob coins. Use a plain decimal from 0
+through 100 with up to four fractional digits. Invalid or out-of-range
+values fall back to `1.0`.
+
+Each successful loot-table coin roll is scaled once before sharing.
+Round to the nearest copper, with halves rounded up. For example, 3
+copper at `1.5` yields 5. The combined mob balance saturates at
+4,294,967,295 copper. Drop chance, item selection, scripted additions,
+quest rewards, vendors and the group split rules are unchanged.
+
+Use the active `rulesets.ruleset_id` selected by the `default_ruleset_id`
+variable. Record any existing [ruleset_details](../database/world/ruleset_details.md)
+row for this category and type before setting its `rule_value`. Apply
+with an authorized `/reload rules` during a quiet period (all rules,
+including peers), or restart World. Check new spawns. To undo, restore
+the previous row or remove only the override you added, then reload.
+
 ## Classes
 
 - `Rule`

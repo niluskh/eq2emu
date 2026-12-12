@@ -264,7 +264,8 @@ enum RuleType {
 	DiscordWebhookURL,
 	DiscordBotToken,
 	DiscordChannel,
-	DiscordListenChan
+	DiscordListenChan,
+	MobCoinAmountMultiplier
 };
 
 class Rule {

@@ -2847,7 +2847,7 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 				chancecoin = rand()%100;
 				if(table->coin_probability >= chancecoin){
 					if(table->maxcoin > table->mincoin)
-						npc->AddLootCoins(table->mincoin + rand()%(table->maxcoin - table->mincoin));
+						npc->AddMobLootCoins(table->mincoin + rand()%(table->maxcoin - table->mincoin));
 				}
 			}
 			int numberchances = 1;
