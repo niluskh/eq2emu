@@ -2924,6 +2924,10 @@ bool Client::HandleLootItem(Spawn* entity, Item* item, Spawn* target, bool overr
 		}
 		if (entity->GetLootMethod() != GroupLootMethod::METHOD_FFA) {
 			switch (entity->GetLootMethod()) {
+			case GroupLootMethod::METHOD_FFA:
+			case GroupLootMethod::METHOD_ROUND_ROBIN:
+			case GroupLootMethod::METHOD_MAX_COUNT:
+				break;
 			case GroupLootMethod::METHOD_LEADER: {
 				bool inRaid = false;
 				bool isLeaderRaid = false;
@@ -3758,6 +3762,8 @@ bool Client::Process(bool zone_process) {
 	}
 
 	switch (new_client_login) {
+	case NewLoginState::LOGIN_NONE:
+		break;
 	case NewLoginState::LOGIN_SEND: {
 		LogWrite(CCLIENT__DEBUG, 0, "Client", "SendLoginInfo to new client...");
 		SendLoginInfo();
@@ -4270,7 +4276,7 @@ void Client::SetCurrentZone(int32 id, int32 duplicate_zone_id) {
 	duplicate_zoning_id = 0;
 	bool foundDupeZone = false;
 	ZoneChangeDetails zone_details;
-	if(foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", id, duplicate_zone_id))
+	if((foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", id, duplicate_zone_id)))
 		duplicate_zoning_id = duplicate_zone_id;
 	
 	if (foundDupeZone || zone_list.GetZone(&zone_details, id, "", true, false, true, false)) {
@@ -5001,7 +5007,7 @@ bool Client::CheckZoneAccess(const char* zoneName) {
 
 	bool zoneFound = false;
 	ZoneChangeDetails zone_details;
-	if (zoneFound = zone_list.GetZone(&zone_details, 0, std::string(zoneName), false, false, false)) {
+	if ((zoneFound = zone_list.GetZone(&zone_details, 0, std::string(zoneName), false, false, false))) {
 		// JA: implemented /zone lock|unlock commands (2012.07.28)
 		if (zone_details.lockState)
 		{
@@ -6319,6 +6325,8 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 						}
 					}
 					switch (entity->GetLootMethod()) {
+					case GroupLootMethod::METHOD_MAX_COUNT:
+						break;
 					case GroupLootMethod::METHOD_LOTTO:
 					case GroupLootMethod::METHOD_NEED_BEFORE_GREED: {
 						if (static_cast<Player*>(member)->GetClient()) {
@@ -10495,7 +10503,7 @@ void Client::ProcessTeleportLocation(EQApplicationPacket* app) {
 							duplicate_zoning_id = 0;
 							int32 additional_zones = zone_list.GetHighestDuplicateID("", destination->destination_zone_id, false);
 							if(additional_zones) {
-								if(foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", destination->destination_zone_id, duplicateId))
+								if((foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", destination->destination_zone_id, duplicateId)))
 									duplicate_zoning_id = duplicateId;
 							}
 							

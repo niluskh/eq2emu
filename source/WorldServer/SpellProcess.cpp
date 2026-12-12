@@ -2708,7 +2708,7 @@ void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Spell target is NULL!  SpellProcess::ProcessSpell for Spell '%s' target id %u", (luaspell->spell != nullptr) ? luaspell->spell->GetName() : "Unknown", target_id);
 				}
 				//If we have already added this spawn, check the next spawn in the list
-				if (spawn && spawn->GetID() == ignore_target || (spawn->IsEntity() && !luaspell->caster->AttackAllowed(static_cast<Entity*>(spawn)))){
+				if ((spawn && spawn->GetID() == ignore_target) || (spawn->IsEntity() && !luaspell->caster->AttackAllowed(static_cast<Entity*>(spawn)))){
 					continue;
 				}
 				if (spawn){

@@ -1566,7 +1566,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 			packet->setArrayDataByName("race", player->GetRace(), i);
 			if(player->GetZone() && player->GetZone()->GetZoneDescription())
 				packet->setArrayDataByName("zone", player->GetZone()->GetZoneDescription(), i);
-			if(player->appearance.sub_title) {
+			{
 				int32 sub_title_length = strlen(player->appearance.sub_title);
 				char tmp_title[255];
 				int32 index = 0;

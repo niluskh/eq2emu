@@ -160,7 +160,7 @@ bool Client::Process() {
 			}
 		}
 
-		while(app = eqnc->PopPacket())
+		while((app = eqnc->PopPacket()))
 		{
 			switch(app->GetOpcode())
 			{

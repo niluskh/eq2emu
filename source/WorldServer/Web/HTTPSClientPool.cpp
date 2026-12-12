@@ -602,6 +602,8 @@ void HTTPSClientPool::pollPeerHealth(const std::string& server, const std::strin
 			}
 
 			switch (curStatus) {
+			case HealthStatus::UNKNOWN:
+				break;
 			case HealthStatus::STARTUP: {
 				if (online_status == "offline") {
 					std::shared_ptr<Peer> peer = peer_manager.getPeerById(id);

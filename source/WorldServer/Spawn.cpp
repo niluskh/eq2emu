@@ -359,7 +359,7 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 			}
 			if(IsNPC() && (static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_BROKEN ||
 					(static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED) ||
-					static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED && !static_cast<NPC*>(this)->Brain()->IsEntityInEncounter(player->GetID()))) {
+					(static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED && !static_cast<NPC*>(this)->Brain()->IsEntityInEncounter(player->GetID())))) {
 				vis_packet->setDataByName("arrow_color", ARROW_COLOR_GRAY);
 			}
 			else {
@@ -3334,7 +3334,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 					}
 				}
 				// If this waypoint has no delay or we have waited the required time (current time >= delay + movement_start_time)
-				else if(data && data->delay == 0 || (data && data->delay > 0 && Timer::GetCurrentTime2() >= (data->delay+movement_start_time))) {
+				else if((data && data->delay == 0) || (data && data->delay > 0 && Timer::GetCurrentTime2() >= (data->delay+movement_start_time))) {
 					// if no delay at this waypoint but a lua function for it then call the function
 					if(data->delay == 0 && data->lua_function.length() > 0)
 						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, nullptr, data->lua_function.c_str());

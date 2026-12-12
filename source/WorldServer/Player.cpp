@@ -2454,7 +2454,7 @@ void Player::UnlockAllSpells(bool modify_recast, Spell* exception) {
 
 		if ((*itr)->in_use == false && 
 			 (((*itr)->spell_id != exception_spell_id || 
-			 (*itr)->timer > 0 && (*itr)->timer != exception->GetSpellData()->linked_timer)
+			 ((*itr)->timer > 0 && (*itr)->timer != exception->GetSpellData()->linked_timer))
 		&& (*itr)->type != SPELL_BOOK_TYPE_TRADESKILL)) {
 			AddSpellStatus((*itr), SPELL_STATUS_LOCK, modify_recast);
 			(*itr)->recast_available = 0;
@@ -5450,7 +5450,7 @@ bool Player::AcceptQuestReward(int32 item_id, int32 selectable_item_id) {
 			client->GetPlayer()->SetActiveReward(false);
 		}
 	}
-	else if (collection = GetPendingCollectionReward())
+	else if ((collection = GetPendingCollectionReward()))
 	{
 		client->AcceptCollectionRewards(collection, (selectable_item_id > 0) ? selectable_item_id : item_id);
 		collectedItems = true;

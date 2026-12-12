@@ -1242,6 +1242,8 @@ void MobMovementManager::HandleStuckBehavior(Entity *who, float x, float y, floa
 	auto &ent = *eiter;
 
 	switch (sb) {
+		case MaxStuckBehavior:
+			break;
 		case RunToTarget:
 			PushMoveTo(ent.second, x, y, z, mob_movement_mode);
 			PushStopMoving(ent.second);

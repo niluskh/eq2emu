@@ -113,7 +113,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	packet->setDataByName("unknown6", 11);
 	packet->setDataByName("unknown3", 18);
 	// Reset item to 0
-	item, item_player = nullptr;
+	item_player = nullptr;
 	
 	// Check to see if we have a primary component (slot = 0)
 	if (recipe->components.count(0) > 0) {

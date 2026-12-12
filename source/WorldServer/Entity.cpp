@@ -2020,7 +2020,7 @@ void Entity::CalculateSpellBonuses(ItemStatsValues* stats){
 			int64 const class1 = pow(2.0, (GetAdventureClass() - 1));
 			int64 const class2 = pow(2.0, (classes.GetSecondaryBaseClass(GetAdventureClass()) - 1));
 			int64 const class3 = pow(2.0, (classes.GetBaseClass(GetAdventureClass()) - 1));
-			if (itr.value->class_req == 0 || (itr.value->class_req & class1) == class1 || (itr.value->class_req & class2) == class2 || (itr.value->class_req & class3) == class3 && race_match )
+			if (itr.value->class_req == 0 || (itr.value->class_req & class1) == class1 || (itr.value->class_req & class2) == class2 || ((itr.value->class_req & class3) == class3 && race_match) )
 				bv.push_back(itr.value);
 		}
 		//Sort the bonuses by spell id and luaspell

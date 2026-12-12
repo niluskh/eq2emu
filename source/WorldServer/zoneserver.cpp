@@ -1197,7 +1197,7 @@ void ZoneServer::CheckSendSpawnToClient(Client* client, bool initial_login) {
 		return;
 	}
 
-	if (!initial_login && !client->GetInitialSpawnsSent() || (!initial_login && !client->IsReadyForSpawns()))
+	if ((!initial_login && !client->GetInitialSpawnsSent()) || (!initial_login && !client->IsReadyForSpawns()))
 		return;
 
 	Spawn* spawn = nullptr;
@@ -1420,6 +1420,11 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 				std::map<int32, int32>::iterator out_itr;
 				bool itemNeed = true;
 				switch (spawn->GetLootMethod()) {
+				case GroupLootMethod::METHOD_LEADER:
+				case GroupLootMethod::METHOD_FFA:
+				case GroupLootMethod::METHOD_ROUND_ROBIN:
+				case GroupLootMethod::METHOD_MAX_COUNT:
+					break;
 				case GroupLootMethod::METHOD_LOTTO: {
 					spawn->GetSpawnLottoEntries(item_id, &out_entries);
 					break;
@@ -2879,7 +2884,7 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 			if (table) {
 				int16 count = 0;
 				maxchance = table->maxlootitems;
-				for (numberchances; numberchances <= maxchance; numberchances++) {
+				for (; numberchances <= maxchance; numberchances++) {
 					chancetable = static_cast <float> (rand()) / (static_cast <float> (RAND_MAX / 100));
 					//LogWrite(PLAYER__DEBUG, 0, "Player", "Table Chance: '%f'", chancetable);
 					float droppercenttotal = 0;

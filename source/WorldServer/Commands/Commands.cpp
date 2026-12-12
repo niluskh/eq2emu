@@ -252,7 +252,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 	int32 val = 0;
 	try{
 		if(type != SPAWN_SET_VALUE_NAME && 
-			!(type >= SPAWN_SET_VALUE_SPAWN_SCRIPT && type <= SPAWN_SET_VALUE_SUB_TITLE) && !(type >= SPAWN_SET_VALUE_PREFIX && type <= SPAWN_SET_VALUE_EXPANSION_FLAG || type == SPAWN_SET_VALUE_HOLIDAY_FLAG))
+			!(type >= SPAWN_SET_VALUE_SPAWN_SCRIPT && type <= SPAWN_SET_VALUE_SUB_TITLE) && !((type >= SPAWN_SET_VALUE_PREFIX && type <= SPAWN_SET_VALUE_EXPANSION_FLAG) || type == SPAWN_SET_VALUE_HOLIDAY_FLAG))
 			{
 				switch(type)
 				{
@@ -3857,7 +3857,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		}
 		case COMMAND_KNOWLEDGEWINDOWSORT: {
 
-			if (sep && (client->GetVersion() <= 561 && sep->GetArgNumber() == 3) || sep->GetArgNumber() == 4)
+			if ((sep && (client->GetVersion() <= 561 && sep->GetArgNumber() == 3)) || sep->GetArgNumber() == 4)
 			{
 				const int32 book = atoul(sep->arg[0]); // 0 - spells, 1 - combat, 2 - abilities, 3 - tradeskill
 				
@@ -4137,7 +4137,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					int32 value = 0;
 					int16 tag_icon = 0;
 					// groundspawn has special exception -1 argument so it needs to be handled here
-					if(sep->arg[2] && sep->arg[3] && ((tag_icon = atoul(sep->arg[3])) > 0) || (strncasecmp(sep->arg[1], "groundspawn", 11) == 0)) {
+					if((sep->arg[2] && sep->arg[3] && ((tag_icon = atoul(sep->arg[3])) > 0)) || (strncasecmp(sep->arg[1], "groundspawn", 11) == 0)) {
 						value = atoul(sep->arg[2]);
 						if(strncasecmp(sep->arg[1], "faction", 7) == 0){
 							if(!value) {
@@ -8197,7 +8197,7 @@ void Commands::Command_ModifyQuest(Client* client, Seperator* sep)
 				if (lua_interface && client->GetPlayer()->player_quests.count(quest_id) > 0)
 				{
 					Quest* quest = client->GetPlayer()->player_quests[quest_id];
-					if (quest)
+					if (quest) {
 						if (client->GetPlayer() == player)
 						{
 							client->Message(CHANNEL_COLOR_YELLOW, "The quest %s has been removed from your journal", quest->GetName());
@@ -8209,6 +8209,7 @@ void Commands::Command_ModifyQuest(Client* client, Seperator* sep)
 								targetClient->Message(CHANNEL_COLOR_YELLOW, "%s has removed the quest %s from your journal", client->GetPlayer()->GetName(), quest->GetName());
 							}
 						}
+					}
 					LogWrite(COMMAND__INFO, 0, "GM Command", "%s removed the quest %s from %s", client->GetPlayer()->GetName(), quest->GetName(), player->GetName());
 					lua_interface->CallQuestFunction(quest, "Deleted", client->GetPlayer());
 				}
