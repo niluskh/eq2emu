@@ -1,8 +1,6 @@
 name: Static analysis
 
 on:
-  push:
-    branches: [epic-19-development-foundation]
   pull_request:
     branches: [develop]
 
@@ -10,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: static-analysis-${{ github.event.pull_request.number || github.ref }}
+  group: static-analysis-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
