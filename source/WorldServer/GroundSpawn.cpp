@@ -497,7 +497,7 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 }
 
 string GroundSpawn::GetHarvestMessageName(bool present_tense, bool failure){
-	string ret = "";
+	string ret;
 	if((collection_skill == "Gathering" ||collection_skill == "Collecting") && !present_tense)
 		ret = "gathered";
 	else if(collection_skill == "Gathering" || collection_skill == "Collecting")
@@ -526,7 +526,7 @@ string GroundSpawn::GetHarvestMessageName(bool present_tense, bool failure){
 }
 
 string GroundSpawn::GetHarvestSpellType(){
-	string ret = "";
+	string ret;
 	if(collection_skill == "Gathering" || collection_skill == "Collecting")
 		ret = "gather";
 	else if(collection_skill == "Mining")
@@ -541,7 +541,7 @@ string GroundSpawn::GetHarvestSpellType(){
 }
 
 string GroundSpawn::GetHarvestSpellName() {
-	string ret = "";
+	string ret;
 	if (collection_skill == "Collecting")
 		ret = "Gathering";
 	else

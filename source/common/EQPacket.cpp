@@ -33,7 +33,6 @@
 #include <time.h>
 
 using namespace std;
-extern map<int16,OpcodeManager*>EQOpcodeManager;
 
 uint8 EQApplicationPacket::default_opcode_size=2;
 

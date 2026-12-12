@@ -36,7 +36,7 @@ map<int32, string>* WorldDatabase::GetSpawnTemplateListByName(const char* name)
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Player listing spawn templates by template name ('%s')...", name);
 
 	map<int32, string>* ret = 0;
-	string template_name = "";
+	string template_name;
 
 	Query query;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, name FROM spawn_templates WHERE name RLIKE '%s' LIMIT 0,10", getSafeEscapeString(name).c_str());
@@ -59,7 +59,7 @@ map<int32, string>* WorldDatabase::GetSpawnTemplateListByID(int32 location_id)
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Player listing spawn templates by LocaionID: %u...", location_id);
 
 	map<int32, string>* ret = 0;
-	string template_name = "";
+	string template_name;
 
 	Query query;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, name FROM spawn_templates WHERE spawn_location_id = %u", location_id);

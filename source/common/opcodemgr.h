@@ -60,6 +60,8 @@ protected:
 	static bool LoadOpcodesMap(map<string, uint16>* eq, OpcodeSetStrategy *s, std::string* missingOpcodes = nullptr);
 };
 
+extern std::map<int16, OpcodeManager*> EQOpcodeManager;
+
 class MutableOpcodeManager : public OpcodeManager {
 public:
 	MutableOpcodeManager() = default;

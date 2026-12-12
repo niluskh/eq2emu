@@ -32,7 +32,6 @@ along with EQ2Emu.  If not, see <http://www.gnu.org/licenses/>.
 #include <iostream>
 #include <sstream>
 
-extern NetConnection net;
 extern PeerManager peer_manager;
 extern World world;
 extern LoginServer loginserver;
@@ -44,11 +43,11 @@ extern HTTPSClientPool peer_https_pool;
 // Handler functions for each endpoint
 void AddCharAuth(boost::property_tree::ptree tree) {
 	int32 success = 0;
-	std::string charName(""), zoneName("");
+	std::string charName, zoneName;
 	int32 acct_id = 0;
 	int32 zoneId = 0, instanceId = 0;
 	bool firstLogin = false;
-	std::string worldAddr(""), internalWorldAddr(""), clientIP("");
+	std::string worldAddr, internalWorldAddr, clientIP;
 	int16 worldPort = 0;
 	int32 charID = 0;
 	int32 worldID = 0, fromID = 0;
@@ -111,7 +110,7 @@ void AddCharAuth(boost::property_tree::ptree tree) {
 }
 
 void StartZone(boost::property_tree::ptree tree) {
-	std::string peerWebAddress("");
+	std::string peerWebAddress;
 	int16 peerWebPort = 0;
 	if (auto addr = tree.get_optional<std::string>("peer_web_address")) {
 		peerWebAddress = addr.get();
@@ -155,7 +154,7 @@ void SendGlobalMessage(boost::property_tree::ptree tree) {
 	int32 success = 0;
 	int8 language = 0;
 	int16 in_channel = 0;
-	std::string toName(""), fromName(""), msg(""), awaymsg("");
+	std::string toName, fromName, msg, awaymsg;
 	int8 away_language = 0;
 	int32 group_id = 0;
 	if (auto successful = tree.get_optional<int32>("success")) {
@@ -215,7 +214,7 @@ void HandleNewGroup(boost::property_tree::ptree tree) {
 	if (!net.is_primary) {
 		// we are a peer we ask primary for a new group and get the response
 		GroupOptions options;
-		std::string leader(""), member("");
+		std::string leader, member;
 		int32 group_id = 0;
 		int32 member_entity_id = 0;
 		if (auto leader_name = tree.get_optional<std::string>("leader_name")) {
@@ -294,7 +293,7 @@ void HandleCreateGuild(boost::property_tree::ptree tree) {
 
 	bool success = false;
 	int32 guildID = 0;
-	std::string leaderName("");
+	std::string leaderName;
 	bool promptedDialog = false;
 	int32 spawnID = 0;
 	if (auto successful = tree.get_optional<bool>("success")) {
@@ -542,7 +541,7 @@ void HTTPSClientPool::pollPeerHealth(const std::string& server, const std::strin
 			int16 peer_priority = 65535;
 			bool peer_primary = false;
 			
-			std::string worldAddr(""), internalWorldAddr(""), clientIP("");
+			std::string worldAddr, internalWorldAddr, clientIP;
 			int16 worldPort = 0;
 			try {
 				if (auto status = json_tree.get_optional<std::string>("world_status")) {

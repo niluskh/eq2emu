@@ -941,7 +941,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 					
 					bool crit = false;
 					Skill* skill = master_skill_list.GetSkill(spell->mastery_skill);
-					std::string skillName = "";
+					std::string skillName;
 					
 					if(skill)
 						skillName = skill->name.data;

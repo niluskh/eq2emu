@@ -22,6 +22,7 @@
 #include "../common/MiscFunctions.h"
 #include "World.h"
 #include "WorldDatabase.h"
+#include "Items/Items.h"
 #include <math.h>
 #include "classes.h"
 #include "LuaInterface.h"
@@ -43,7 +44,6 @@ extern MasterSpellList master_spell_list;
 extern MasterQuestList master_quest_list;
 extern Variables variables;
 extern LuaInterface* lua_interface;
-extern MasterItemList master_item_list;
 extern RuleManager rule_manager;
 extern MasterTitlesList master_titles_list;
 extern MasterLanguagesList master_languages_list;
@@ -1589,7 +1589,7 @@ bool Player::CanEquipItem(Item* item, int8 slot) {
 				else {
 					Skill* firstSkill = master_skill_list.GetSkill(item->generic_info.skill_req1);
 					Skill* secondSkill = master_skill_list.GetSkill(item->generic_info.skill_req2);
-					std::string msg("");
+					std::string msg;
 					if(GetClient()->GetAdminStatus() >= 200) {
 						if(firstSkill && !skill_list.HasSkill(item->generic_info.skill_req1)) {
 							msg += "(" + std::string(firstSkill->name.data.c_str());

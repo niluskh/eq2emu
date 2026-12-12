@@ -37,7 +37,6 @@
 #include <vector>
 
 namespace boost_net = boost::asio;              // From <boost/asio.hpp>
-extern NetConnection net;
 extern PeerManager peer_manager;
 static const std::string base64_chars =
 "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

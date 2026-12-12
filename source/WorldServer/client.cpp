@@ -76,6 +76,7 @@
 #include "../common/emu_opcodes.h"
 #include "../common/packet_dump.h"
 #include "WorldDatabase.h"
+#include "Items/Items.h"
 #include "races.h"
 #include "classes.h"
 #include "LoginServer.h"
@@ -100,12 +101,10 @@ extern WorldDatabase database;
 extern const char* ZONE_NAME;
 extern LoginServer loginserver;
 extern sint32 numclients;
-extern NetConnection net;
 extern Commands commands;
 extern ClientList client_list;
 extern ZoneList zone_list;
 extern ZoneAuth zone_auth;
-extern MasterItemList master_item_list;
 extern MasterSkillList master_skill_list;
 extern MasterSpellList master_spell_list;
 extern MasterTraitList master_trait_list;
@@ -4742,7 +4741,7 @@ std::string Client::IdentifyInstanceLockout(int32 zoneID, bool displayClient) {
 
 			// Time > 0 then we are locked out, make the message and send it and return true
 			if (time > 0) {
-				string time_msg = "";
+				string time_msg;
 				int16 hour;
 				int8 min;
 				int8 sec;
@@ -6026,7 +6025,7 @@ string Client::GetCoinMessage(int32 total_coins) {
 		return " 0 Copper";
 	}
 	char tmp[64] = { 0 };
-	string message = "";
+	string message;
 	int32 val = 0;
 	if (total_coins >= 1000000) {
 		val = total_coins / 1000000;
@@ -6065,7 +6064,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 	if (total_coins > 0) {
 		player->AddCoins(total_coins);
 		//PlaySound("coin_cha_ching");
-		string message = "";
+		string message;
 		if (entity->GetHP() == 0) {
 			message = "You loot ";
 			entity->SetLootCoins(0, false);
@@ -6630,7 +6629,7 @@ bool Client::BankHasCoin(int64 amount) {
 bool Client::BankWithdrawalNoBanker(int64 amount) {
 	bool cheater = false;
 	if (amount > 0) {
-		string withdrawal = "";
+		string withdrawal;
 		char withdrawal_data[512] = { 0 };
 		int32 tmp = 0;
 		if (amount >= 1000000) {
@@ -6719,7 +6718,7 @@ void Client::BankWithdrawal(int64 amount) {
 	bool cheater = false;
 	Spawn* banker = GetCurrentZone()->GetSpawnByID(GetBanker());
 	if (banker && amount > 0) {
-		string withdrawal = "";
+		string withdrawal;
 		char withdrawal_data[512] = { 0 };
 		int32 tmp = 0;
 		if (amount >= 1000000) {
@@ -6810,7 +6809,7 @@ void Client::BankDeposit(int64 amount) {
 	if (banker && amount > 0) {
 		int32 tmp = 0;
 		char deposit_data[512] = { 0 };
-		string deposit = "";
+		string deposit;
 		if (amount >= 1000000) {
 			tmp = amount / 1000000;
 			if (tmp > GetPlayer()->GetCoinsPlat())
@@ -9953,7 +9952,7 @@ void Client::HandleSentMail(EQApplicationPacket* app) {
 						}
 					}
 				}
-				string players_to = "";
+				string players_to;
 				if (ids) {
 					for (int32 i = 0; i < ids->size(); i++) {
 						if (ids->at(i) != 0)
@@ -10701,7 +10700,7 @@ void Client::SearchStore(int32 page) {
 
 
 
-					std::string tmpStr("");
+					std::string tmpStr;
 					tmpStr.append(item->name.c_str());
 					if(IsGMStoreSearch()) {
 						tmpStr.append(" (");
@@ -10853,7 +10852,7 @@ void Client::SendWaypoints() {
 }
 
 void Client::SelectWaypoint(int32 id) {
-	string found_name = "";
+	string found_name;
 	map<string, WaypointInfo>::iterator itr;
 	for (itr = waypoints.begin(); itr != waypoints.end(); itr++) {
 		if (itr->second.id == id) {
@@ -12892,7 +12891,7 @@ void Client::SendShowBook(Spawn* sender, string title, int8 language, const vect
 
 	packet->setArrayLengthByName("num_pages", static_cast<int8>(pages.size()));
 
-	std::string endString("");
+	std::string endString;
 	for (size_t p = 0; p < pages.size(); p++)
 	{
 		const string& page = pages[p];
@@ -12959,7 +12958,7 @@ void Client::SendShowBook(Spawn* sender, string title, int8 language, vector<Ite
 
 	packet->setArrayLengthByName("num_pages", pages.size());
 
-	std::string endString("");
+	std::string endString;
 	for (int8 p = 0; p < pages.size(); p++)
 	{
 		Item::BookPage* page = pages[p];
@@ -13534,7 +13533,7 @@ bool Client::SetPlayerPOVGhost(Spawn* spawn) {
 }
 
 void Client::HandleDialogSelectMsg(int32 conversation_id, int32 response_index) {
-	std::string conversation = "";
+	std::string conversation;
 	bool conv_established = false;
 	MConversation.lock_shared();
 	if (conversation_map.count(conversation_id) > 0 && conversation_map[conversation_id].count(response_index) > 0) {

@@ -21,6 +21,7 @@
 #include "LuaFunctions.h"
 #include "Spawn.h"
 #include "WorldDatabase.h"
+#include "Items/Items.h"
 #include "LuaInterface.h"
 #include "../common/ConfigReader.h"
 #include "client.h"
@@ -48,7 +49,6 @@ extern WorldDatabase database;
 extern LuaInterface* lua_interface;
 extern ConfigReader configReader;
 extern MasterQuestList master_quest_list;
-extern MasterItemList master_item_list;
 extern MasterSpellList master_spell_list;
 extern World world;
 extern Commands commands;
@@ -648,7 +648,7 @@ int EQ2Emu_lua_GetCoinMessage(lua_State* state) {
 		return 1;
 	}
 	char tmp[64] = { 0 };
-	string message = "";
+	string message;
 	int32 val = 0;
 	if (total_coins >= 1000000) {
 		val = total_coins / 1000000;
@@ -7871,7 +7871,7 @@ int EQ2Emu_lua_SetSuccessTimer(lua_State* state) {
 			if(spawn->IsPlayer()) {
 				Client* client = ((Player*)spawn)->GetClient();
 				if (client) {
-					string time_msg = "";
+					string time_msg;
 					int32 time = data->success_lockout_time;
 					int16 hour;
 					int8 min;
@@ -7963,7 +7963,7 @@ int EQ2Emu_lua_SetFailureTimer(lua_State* state) {
 			if(spawn->IsPlayer()) {
 				Client* client = ((Player*)spawn)->GetClient();
 				if (client) {
-					string time_msg = "";
+					string time_msg;
 					int32 time = data->failure_lockout_time;
 					int16 hour;
 					int8 min;

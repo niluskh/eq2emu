@@ -71,7 +71,6 @@ extern int errno;
 
 extern sint32			numzones;
 extern sint32			numclients;
-extern NetConnection net;
 extern LoginServer loginserver;
 extern WorldDatabase	database;
 extern ZoneAuth zone_auth;

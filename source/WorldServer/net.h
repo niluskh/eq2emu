@@ -129,6 +129,8 @@ private:
 
 };
 
+extern NetConnection net;
+
 class ZoneAuthRequest
 {
 public:

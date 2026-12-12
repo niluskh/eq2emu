@@ -33,7 +33,6 @@ using namespace std;
 class Client;
 class Spawn;
 class ZoneServer;
-extern map<int16,OpcodeManager*>EQOpcodeManager;
 
 #define CHANNEL_COLOR_RED				3
 #define CHANNEL_COLOR_CHAT_RELATIONSHIP	4

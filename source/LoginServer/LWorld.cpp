@@ -51,7 +51,6 @@ extern ClientList client_list;
 extern NetConnection net;
 extern LWorldList	world_list;
 extern LoginDatabase database;
-extern ConfigReader configReader;
 extern volatile bool RunLoops;
 
 #include "../common/Log.h"

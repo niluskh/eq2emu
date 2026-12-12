@@ -58,7 +58,6 @@
 extern Classes classes;
 extern Commands commands;
 extern MasterTitlesList master_titles_list;
-extern MasterItemList master_item_list;
 extern MasterSpellList master_spell_list;
 extern MasterTraitList master_trait_list;
 extern MasterFactionList master_faction_list;
@@ -962,7 +961,7 @@ void WorldDatabase::LoadNPCs(ZoneServer* zone, bool isInstanceType){
 	int32 id = 0;
 	int32 total = 0;
 	
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -1259,7 +1258,7 @@ void WorldDatabase::LoadSigns(ZoneServer* zone, bool isInstanceType){
 	Sign* sign = 0;
 	int32 id = 0;
 	int32 total = 0;
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -1365,7 +1364,7 @@ void WorldDatabase::LoadWidgets(ZoneServer* zone, bool isInstanceType){
 	int32 id = 0;
 	int32 total = 0;
 	
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -1483,7 +1482,7 @@ void WorldDatabase::LoadObjects(ZoneServer* zone, bool isInstanceType){
 	int32 id = 0;
 	int32 total = 0;
 	
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -1574,7 +1573,7 @@ void WorldDatabase::LoadGroundSpawns(ZoneServer* zone, bool isInstanceType){
 	int32 id = 0;
 	int32 total = 0;
 	
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -1937,7 +1936,7 @@ SOGA chars looked ok in LoginServer screen tho... odd.
 	return false;
 }
 std::string WorldDatabase::loadCharacterFromLogin(ZoneChangeDetails* details, int32 char_id, int32 account_id) {
-	std::string name("");
+	std::string name;
 		Query query;
 		MYSQL_ROW row;
 		MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT name, current_zone_id, instance_id FROM characters where id=%u and account_id=%u AND deleted = 0", char_id, account_id);
@@ -2333,7 +2332,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 //gets the name FROM the db with the right letters in caps
 string WorldDatabase::GetPlayerName(char* name){
 	Query query;
-	string ret = "";
+	string ret;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT name FROM characters where name='%s'", getSafeEscapeString(name).c_str());
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
@@ -3337,7 +3336,7 @@ string WorldDatabase::GetExpansionIDByVersion(int16 version)
 	1188	exp09	Chains of Eternity 
 	9999	(and beyond)
 	*/
-	string ret = "";
+	string ret;
 
 	if( version >= 9999 )
 		ret = "Unknown";
@@ -3705,7 +3704,7 @@ void WorldDatabase::LoadSpawns(ZoneServer* zone)
 bool WorldDatabase::UpdateSpawnLocationSpawns(Spawn* spawn) {
 	Query query;
 	int8 isInstanceType = (spawn && spawn->GetZone() && spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -3732,7 +3731,7 @@ bool WorldDatabase::UpdateSpawnWidget(int32 widget_id, char* queryString,bool is
 
 vector<string>* WorldDatabase::GetSpawnNameList(const char* in_name){
 	Query query;
-	string names = "";
+	string names;
 	vector<string>* ret = 0;
 	string name = getSafeEscapeString(in_name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT concat(spawn.id, ', ', name) FROM spawn where name like '%%%s%%'", name.c_str());
@@ -3825,7 +3824,7 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 	string last_name = getSafeEscapeString(spawn->GetLastName());
 	
 	int8 isInstanceType = (spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -3978,7 +3977,7 @@ bool WorldDatabase::SaveSpawnEntry(Spawn* spawn, const char* spawn_location_name
 	int32 count = 0;
 	
 	int8 isInstanceType = (spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -4062,7 +4061,7 @@ int32 WorldDatabase::GetSpawnLocationCount(int32 location, Spawn* spawn){
 	MYSQL_RES* result = 0;
 	
 	int8 isInstanceType = (spawn && spawn->GetZone() && spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -4099,7 +4098,7 @@ bool WorldDatabase::RemoveSpawnFromSpawnLocation(Spawn* spawn){
 	int32 count = GetSpawnLocationCount(spawn->GetSpawnLocationID(), spawn);
 
 	int8 isInstanceType = (spawn && spawn->GetZone() && spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
@@ -4147,7 +4146,7 @@ void WorldDatabase::UpdateStartingFactions(int32 char_id, int8 choice){
 
 string WorldDatabase::GetStartingZoneName(int8 choice){
 	Query query;
-	string zone_name = "";
+	string zone_name;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT name FROM zones where start_zone = %u", choice);
 	if(result && mysql_num_rows(result) > 0){
 		MYSQL_ROW row;
@@ -4179,7 +4178,7 @@ void WorldDatabase::UpdateStartingZone(int32 char_id, int8 class_id, int8 race_i
 	// first, check to see if there is a starting_zones record for this race/class/choice combo (now using extended Archetype/BaseClass/Class combos
 	MYSQL_RES* result = 0;
 	
-	string whereRuleFlag("");
+	string whereRuleFlag;
 	if(startingZoneRuleFlag > 0)
 		whereRuleFlag = string(" AND ruleflag & " + std::to_string(startingZoneRuleFlag));
 	
@@ -4458,7 +4457,7 @@ void WorldDatabase::UpdateStartingTitles(int32 char_id, int8 class_id, int8 race
 
 string WorldDatabase::GetZoneDescription(int32 id){
 	Query query;
-	string ret = "";
+	string ret;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT description FROM zones where id = %u", id);
 	if(result && mysql_num_rows(result) > 0){
 		MYSQL_ROW row;
@@ -5772,10 +5771,10 @@ void WorldDatabase::LoadTransporters(ZoneServer* zone){
 			LogWrite(TRANSPORT__DEBUG, 7, "Transport", "---trigger_location_zone_id: %s", row[9]);
 			LogWrite(TRANSPORT__DEBUG, 7, "Transport", "---trigger_location_x: %s, trigger_location_y: %s, trigger_location_z: %s", row[10], row[11], row[12], row[13]);
 			LogWrite(TRANSPORT__DEBUG, 7, "Transport", "---trigger_radius: %s, cost: %s, id: %s", row[14], row[15]); 
-			string name = "";
+			string name;
 			if(row[2])
 				name = string(row[2]);
-			string message = "";
+			string message;
 			if(row[3])
 				message = string(row[3]);
 
@@ -5844,7 +5843,7 @@ void WorldDatabase::LoadFogInit(string zone, PacketStruct* packet)
 string WorldDatabase::GetColumnNames(char* name){
 	Query query;
 	MYSQL_ROW row;
-	string columns = "";
+	string columns;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "show columns FROM %s", name);
 	if(result && mysql_num_rows(result) > 0){
 		int16 i = 0;
@@ -6890,8 +6889,8 @@ void WorldDatabase::LoadSpellErrors() {
 }
 
 void WorldDatabase::SaveCharacterHistory(Player* player, int8 type, int8 subtype, int32 value, int32 value2, char* location, int32 event_date) {
-	string str_type("");
-	string str_subtype("");
+	string str_type;
+	string str_subtype;
 	switch (type) {
 	case HISTORY_TYPE_NONE:
 		str_type = "None";
@@ -7293,7 +7292,7 @@ bool WorldDatabase::LoadNPC(ZoneServer* zone, int32 spawn_id) {
 	int32 id = 0;
 	DatabaseResult result;
 	int8 isInstanceType = (zone->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
-	std::string houseTable("");
+	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}

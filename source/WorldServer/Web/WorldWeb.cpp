@@ -36,7 +36,6 @@ extern World world;
 extern LoginServer loginserver;
 extern sint32 numclients;
 extern WorldDatabase database;
-extern ZoneList zone_list;
 extern ZoneAuth zone_auth;
 extern LuaInterface* lua_interface;
 extern ConfigReader configReader;
@@ -169,7 +168,7 @@ void World::Web_worldhandle_setadminstatus(const http::request<http::string_body
 	boost::property_tree::read_json(json_stream, json_tree);
 
 	sint16 status = 0;
-	std::string charname("");
+	std::string charname;
 	bool got_status_field = false;
 	if (auto name = json_tree.get_optional<std::string>("character_name")) {
 		charname = name.get();
@@ -412,11 +411,11 @@ void World::Web_worldhandle_addpeer(const http::request<http::string_body>& req,
 	boost::property_tree::read_json(json_stream, json_tree);
 
 	int16 client_port = 0;
-	std::string client_addr("");
-	std::string client_internal_addr("");
+	std::string client_addr;
+	std::string client_internal_addr;
 
 	int16 web_port = 0;
-	std::string web_addr("");
+	std::string web_addr;
 	bool got_port = false;
 	bool got_addr = false;
 	if (auto client_address = json_tree.get_optional<std::string>("client_address")) {
@@ -546,8 +545,8 @@ void World::Web_worldhandle_addcharauth(const http::request<http::string_body>& 
 	int32 zoneId = 0, instanceId = 0;
 	bool firstLogin = false;
 
-	std::string clientIP("");
-	std::string charName(""), zoneName("");
+	std::string clientIP;
+	std::string charName, zoneName;
 	int32 charID = 0;
 	int32 worldID = 0, fromID = 0;
 	if (auto acct_id = json_tree.get_optional<int32>("account_id")) {
@@ -649,7 +648,7 @@ void World::Web_worldhandle_startzone(const http::request<http::string_body>& re
 
 	int32 instanceId = 0;
 	int32 zoneId = 0;
-	std::string zoneName("");
+	std::string zoneName;
 	bool alwaysLoaded = false, duplicatedZone = false;
 	int32 duplicatedID = 0;
 	int32 minLevel = 0, maxLevel = 0, avgLevel = 0, firstLevel = 0;
@@ -703,7 +702,7 @@ void World::Web_worldhandle_startzone(const http::request<http::string_body>& re
 					tmpZone->SetDuplicatedZone(duplicatedZone);
 					tmpZone->SetDuplicatedID(duplicatedID);
 					if(duplicatedZone) {
-						std::string desc = "";
+						std::string desc;
 						if(tmpZone->GetZoneDescription())
 							desc = std::string(tmpZone->GetZoneDescription());
 						desc += " " + std::to_string(duplicatedID);
@@ -743,7 +742,7 @@ void World::Web_worldhandle_sendglobalmessage(const http::request<http::string_b
 	int32 success = 0;
 	int8 language = 0;
 	int16 in_channel = 0;
-	std::string toName(""), fromName(""), msg(""), channelName("");
+	std::string toName, fromName, msg, channelName;
 	int32 group_id = 0;
 	int32 guild_id = 0;
 	int8 custom_type = 0;
@@ -897,8 +896,8 @@ void World::Web_worldhandle_newgroup(const http::request<http::string_body>& req
 	GroupOptions options;
 	int32 group_id = 0;
 	bool is_client = false;
-	std::string leader(""), member("");
-	std::string web_address("");
+	std::string leader, member;
+	std::string web_address;
 	int16 web_port = 0;
 	int32 success = 0;
 	bool is_update = false;
@@ -1133,7 +1132,7 @@ void World::Web_worldhandle_removegroupmember(const http::request<http::string_b
 	boost::property_tree::read_json(json_stream, json_tree);
 	int32 group_id = 0;
 	int32 char_id = 0;
-	std::string name("");
+	std::string name;
 	bool is_client = false;
 	if (auto member_name = json_tree.get_optional<std::string>("member_name")) {
 		name = member_name.get();
@@ -1183,7 +1182,7 @@ void World::Web_worldhandle_createguild(const http::request<http::string_body>& 
 
 	std::istringstream json_stream(req.body());
 	boost::property_tree::read_json(json_stream, json_tree);
-	std::string newGuildName(""), leaderName("");
+	std::string newGuildName, leaderName;
 	int32 guildID = 0;
 	if (auto name = json_tree.get_optional<std::string>("guild_name")) {
 		newGuildName = name.get();
@@ -1231,7 +1230,7 @@ void World::Web_worldhandle_addguildmember(const http::request<http::string_body
 
 	std::istringstream json_stream(req.body());
 	boost::property_tree::read_json(json_stream, json_tree);
-	std::string invitedBy("");
+	std::string invitedBy;
 	int32 guildID = 0, charID = 0, joinTimestamp = 0;
 	int8 guildRank = 0;
 	if (auto character_id = json_tree.get_optional<int32>("character_id")) {
@@ -1276,7 +1275,7 @@ void World::Web_worldhandle_removeguildmember(const http::request<http::string_b
 
 	std::istringstream json_stream(req.body());
 	boost::property_tree::read_json(json_stream, json_tree);
-	std::string removedBy("");
+	std::string removedBy;
 	int32 guildID = 0, charID = 0;
 	if (auto character_id = json_tree.get_optional<int32>("character_id")) {
 		charID = character_id.get();
@@ -1434,7 +1433,7 @@ void World::Web_worldhandle_addseller(const http::request<http::string_body>& re
 
 	std::istringstream json_stream(req.body());
 	boost::property_tree::read_json(json_stream, json_tree);
-	std::string playerName("");
+	std::string playerName;
 	int32 houseID = 0, charID = 0;
 	bool saleEnabled = false, invEnabled = false, success = false;
 	if (auto character_id = json_tree.get_optional<int32>("character_id")) {
@@ -1507,7 +1506,7 @@ void World::Web_worldhandle_additemsale(const http::request<http::string_body>& 
 	int16 slotID = 0, inCount = 0;
 	bool inInventory = false;
 	bool forSale = false;
-	std::string itemCreator("");
+	std::string itemCreator;
 	if (auto character_id = json_tree.get_optional<int32>("character_id")) {
 		charID = character_id.get();
 	}
@@ -1611,7 +1610,7 @@ void World::Web_worldhandle_addplayerhouse(const http::request<http::string_body
 	int32 instanceID = 0;
 	bool success = false;
 	int32 upkeepDue = 0;
-	std::string charname("");
+	std::string charname;
 	if (auto character_id = json_tree.get_optional<int32>("character_id")) {
 		charID = character_id.get();
 	}
@@ -1693,8 +1692,8 @@ void World::Web_worldhandle_addchatchannel(const http::request<http::string_body
 	boost::property_tree::read_json(json_stream, json_tree);
 
 	bool success = false;
-	std::string channelname("");
-	std::string channelpasswd("");
+	std::string channelname;
+	std::string channelpasswd;
 	if (auto name = json_tree.get_optional<std::string>("channel_name")) {
 		channelname = name.get();
 	}

@@ -30,6 +30,7 @@
 #include "../common/MiscFunctions.h"
 #include "LWorld.h"
 #include "LoginDatabase.h"
+#include "PacketHeaders.h"
 #include "../common/ConfigReader.h"
 #include "../common/Log.h"
 
@@ -37,8 +38,6 @@ extern NetConnection	net;
 extern LWorldList		world_list;
 extern ClientList		client_list;
 extern LoginDatabase	database;
-extern map<int16,OpcodeManager*>EQOpcodeManager;
-extern ConfigReader configReader;
 using namespace std;
 Client::Client(EQStream* ieqnc) {
 	eqnc = ieqnc;

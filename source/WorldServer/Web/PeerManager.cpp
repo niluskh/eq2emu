@@ -25,7 +25,6 @@
 #include "HTTPSClientPool.h"
 #include "../Rules/Rules.h"
 
-extern NetConnection net;
 extern HTTPSClientPool peer_https_pool;
 extern RuleManager rule_manager;
 
@@ -172,7 +171,7 @@ void PeerManager::setZonePeerDataSelf(ZoneChangeDetails* opt_details, std::strin
 
 std::string PeerManager::getZonePeerId(const std::string& inc_zone_name, int32 inc_zone_id, int32 inc_instance_id, ZoneChangeDetails* opt_details, bool only_always_loaded, int32 matchDuplicatedId) {
 	bool matchFullZone = false;
-	std::string fullZoneId = "";
+	std::string fullZoneId;
 	for (auto& [peerId, peer] : peers) {
 		if (peer->healthCheck.status != HealthStatus::OK)
 			continue;
@@ -354,7 +353,7 @@ bool PeerManager::hasPriorityPeer(int16 priority) {
 
 std::string PeerManager::getPriorityPeer() {
 	int16 peerPriority = 65535;
-	std::string id = "";
+	std::string id;
 	for (auto& [peerId, peer] : peers) {
 		if (peer->healthCheck.status > HealthStatus::ERROR && peer->healthCheck.status <= HealthStatus::OK &&
 			peer->peerPriority > 0 && peer->peerPriority < peerPriority) {

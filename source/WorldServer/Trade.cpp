@@ -6,7 +6,6 @@
 #include "Rules/Rules.h"
 
 extern ConfigReader configReader;
-extern MasterItemList master_item_list;
 extern RuleManager rule_manager;
 
 Trade::Trade(Entity* trader1, Entity* trader2) {
