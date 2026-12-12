@@ -65,7 +65,7 @@ unsigned int Chat::GetNumChannels() {
 	unsigned int ret;
 
 	m_channels.readlock(__FUNCTION__, __LINE__);
-	ret = (unsigned int)channels.size();
+	ret = static_cast<unsigned int>(channels.size());
 	m_channels.releasereadlock(__FUNCTION__, __LINE__);
 
 	return ret;

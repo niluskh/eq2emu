@@ -204,7 +204,7 @@ void SpellProcess::Process(){
 					if (cast_timer->spell) {
 						if (cast_timer->spell->caster && cast_timer->spell->caster->IsPlayer()) {
 							
-							Client* client = ((Player*)cast_timer->spell->caster)->GetClient();
+							Client* client = static_cast<Player*>(cast_timer->spell->caster)->GetClient();
 							if(client) {
 								PacketStruct* packet = configReader.getStruct("WS_FinishCastSpell", client->GetVersion());
 								if (packet) {
@@ -335,7 +335,7 @@ void SpellProcess::CheckRecast(Spell* spell, Entity* caster, float timer_overrid
 		RecastTimer* timer = new RecastTimer;
 		timer->caster = caster;
 		if(caster->IsPlayer())
-			timer->client = ((Player*)caster)->GetClient();
+			timer->client = static_cast<Player*>(caster)->GetClient();
 		else
 			timer->client = nullptr;
 		timer->spell = spell;
@@ -363,13 +363,13 @@ void SpellProcess::CheckRecast(Spell* spell, Entity* caster, float timer_overrid
 		}
 		if(caster->IsPlayer()){
 			if(recast_time < 1) {
-				((Player*)caster)->UnlockSpell(spell);
+				static_cast<Player*>(caster)->UnlockSpell(spell);
 			}
 			else {
-				((Player*)caster)->LockSpell(spell, (int16)(recast_time));
+				static_cast<Player*>(caster)->LockSpell(spell, static_cast<int16>(recast_time));
 			}
 			if (check_linked_timers && spell->GetSpellData()->linked_timer > 0) {
-				vector<Spell*> linkedSpells = ((Player*)caster)->GetSpellBookSpellsByTimer(spell, spell->GetSpellData()->linked_timer);
+				vector<Spell*> linkedSpells = static_cast<Player*>(caster)->GetSpellBookSpellsByTimer(spell, spell->GetSpellData()->linked_timer);
 				for (int8 i = 0; i < linkedSpells.size(); i++) {
 					Spell* spell2 = linkedSpells.at(i);
 					if (spell2)
@@ -382,11 +382,11 @@ void SpellProcess::CheckRecast(Spell* spell, Entity* caster, float timer_overrid
 void SpellProcess::CheckInterrupt(InterruptStruct* interrupt){
 	if(!interrupt || !interrupt->interrupted || !interrupt->interrupted->IsEntity())
 		return;
-	Entity* entity = (Entity*)interrupt->interrupted;
+	Entity* entity = static_cast<Entity*>(interrupt->interrupted);
 	Client* client = nullptr;
 	
 	if(entity->IsPlayer()) {
-		client = ((Player*)entity)->GetClient();
+		client = static_cast<Player*>(entity)->GetClient();
 	}
 	
 	if(entity->IsPlayer() && client)
@@ -398,7 +398,7 @@ void SpellProcess::CheckInterrupt(InterruptStruct* interrupt){
 		entity->GetZone()->SendSpellFailedPacket(client, interrupt->error_code);
 	if(entity->IsPlayer())
 	{
-		((Player*)entity)->UnlockSpell(interrupt->spell->spell);
+		static_cast<Player*>(entity)->UnlockSpell(interrupt->spell->spell);
 		if(client) {
 			SendSpellBookUpdate(client);
 		}
@@ -480,12 +480,12 @@ bool SpellProcess::DeleteCasterSpell(LuaSpell* spell, string reason, bool removi
 					{
 						CheckRecast(spell->spell, spell->caster);
 						if (spell->caster && spell->caster->IsPlayer())
-							SendSpellBookUpdate(((Player*)spell->caster)->GetClient());
+							SendSpellBookUpdate(static_cast<Player*>(spell->caster)->GetClient());
 					}
 				}
 				if(spell->spell && IsReady(spell->spell, spell->caster) && spell->caster->IsPlayer()) {
-					((Player*)spell->caster)->UnlockSpell(spell->spell);
-					SendSpellBookUpdate(((Player*)spell->caster)->GetClient());
+					static_cast<Player*>(spell->caster)->UnlockSpell(spell->spell);
+					SendSpellBookUpdate(static_cast<Player*>(spell->caster)->GetClient());
 				}
 			
 				spell->caster->RemoveProc(nullptr, spell);
@@ -512,7 +512,7 @@ bool SpellProcess::DeleteCasterSpell(LuaSpell* spell, string reason, bool removi
 						lua_interface->RemoveSpawnFromSpell(spell, spell->caster);
 					}
 					if(target && target->IsPlayer() && spell->spell && spell->spell->GetSpellData()->fade_message.length() > 0){
-						Client* client = ((Player*)target)->GetClient();
+						Client* client = static_cast<Player*>(target)->GetClient();
 						if(client){
 							string fade_message = spell->spell->GetSpellData()->fade_message;
 							ReplaceEffectTokens(fade_message, spell->caster, target);					
@@ -520,7 +520,7 @@ bool SpellProcess::DeleteCasterSpell(LuaSpell* spell, string reason, bool removi
 						}
 					}
 					if (target && target->IsPlayer() && spell->spell && spell->spell->GetSpellData()->fade_message_others.length() > 0) {
-						Client* client = ((Player*)target)->GetClient();
+						Client* client = static_cast<Player*>(target)->GetClient();
 						if (client) {
 							string fade_message_others = spell->spell->GetSpellData()->fade_message_others;
 							ReplaceEffectTokens(fade_message_others, spell->caster, target);
@@ -608,7 +608,7 @@ std::string SpellProcess::ApplyLuaFunction(LuaSpell* spell, bool first_cast, con
 					break;
 				}
 					default:{
-					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Unknown LUA Type '%i' in SpellProcess::ProcessSpell for Spell '%s'", (int)data->at(i)->type, spell->spell->GetName());
+					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Unknown LUA Type '%i' in SpellProcess::ProcessSpell for Spell '%s'", static_cast<int>(data->at(i)->type), spell->spell->GetName());
 					return string("");
 				}
 			}
@@ -648,10 +648,10 @@ bool SpellProcess::CastInstant(Spell* spell, Entity* caster, Entity* target, boo
 	lua_spell->caster = caster;
 	lua_spell->initial_caster_level = caster->GetInfoStruct()->get_effective_level() != 0 ? caster->GetInfoStruct()->get_effective_level() : caster->GetLevel();
 	lua_spell->zone = caster->GetZone();
-	lua_spell->initial_caster_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0; 
+	lua_spell->initial_caster_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 	lua_spell->spell = spell;
 	lua_spell->initial_target = target->GetID();
-	lua_spell->initial_target_char_id = (target && target->IsPlayer()) ? ((Player*)target)->GetCharacterID() : 0;
+	lua_spell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 	lua_spell->is_loaded_recast = false;
 	GetSpellTargets(lua_spell);
 	PrintTargets(lua_spell, "instant");
@@ -722,7 +722,7 @@ void SpellProcess::SendFinishedCast(LuaSpell* spell, Client* client){
 			CheckRecast(spell->spell, client->GetPlayer());
 		else if(spell->caster && spell->caster->IsPlayer())
 		{
-			((Player*)spell->caster)->LockSpell(spell->spell, (int16)(spell->spell->CalculateRecastTimer(spell->caster)));
+			static_cast<Player*>(spell->caster)->LockSpell(spell->spell, static_cast<int16>(spell->spell->CalculateRecastTimer(spell->caster)));
 		}
 		PacketStruct* packet = configReader.getStruct("WS_FinishCastSpell", client->GetVersion());
 		if(packet){
@@ -936,8 +936,8 @@ void SpellProcess::AddSpellToQueue(Spell* spell, Entity* caster){
 	if(caster && caster->IsPlayer() && spell){
 		LogWrite(SPELL__DEBUG, 1, "Spell", "%s AddSpellToQueue casting %s.", caster->GetName(), spell->GetName());
 		spell_que.Put(caster, spell);
-		((Player*)caster)->QueueSpell(spell);
-		Client* client = ((Player*)caster)->GetClient();
+		static_cast<Player*>(caster)->QueueSpell(spell);
+		Client* client = static_cast<Player*>(caster)->GetClient();
 		if(client)
 			SendSpellBookUpdate(client);
 	}
@@ -947,8 +947,8 @@ void SpellProcess::RemoveSpellFromQueue(Spell* spell, Entity* caster, bool send_
 	if(caster && caster->IsPlayer() && spell){
 		LogWrite(SPELL__DEBUG, 1, "Spell", "%s RemoveSpellFromQueue casting %s.", caster->GetName(), spell->GetName());
 		spell_que.erase(caster);
-		((Player*)caster)->UnQueueSpell(spell);
-		Client* client = ((Player*)caster)->GetClient();
+		static_cast<Player*>(caster)->UnQueueSpell(spell);
+		Client* client = static_cast<Player*>(caster)->GetClient();
 		if(client && send_update)
 			SendSpellBookUpdate(client);
 	}
@@ -965,8 +965,8 @@ void SpellProcess::RemoveSpellFromQueue(Entity* caster, bool hostile_only) {
 				
 				LogWrite(SPELL__DEBUG, 1, "Spell", "%s RemoveSpellFromQueue::Secondary casting %s.", caster->GetName(), spell->GetName());
 				spell_que.erase(caster);
-				((Player*)caster)->UnQueueSpell(spell);
-				Client* client = ((Player*)caster)->GetClient();
+				static_cast<Player*>(caster)->UnQueueSpell(spell);
+				Client* client = static_cast<Player*>(caster)->GetClient();
 				if (client)
 					SendSpellBookUpdate(client);
 			}
@@ -1095,13 +1095,13 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 		lua_spell->caster = caster;
 		lua_spell->initial_caster_level = caster->GetInfoStruct()->get_effective_level() != 0 ? caster->GetInfoStruct()->get_effective_level() : caster->GetLevel();
 		lua_spell->zone = caster->GetZone();
-		lua_spell->initial_caster_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0; 
+		lua_spell->initial_caster_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 		lua_spell->spell = spell;
 		lua_spell->is_loaded_recast = false;
 
 		int32 target_id = target->GetID();
 		lua_spell->initial_target = target_id;
-		lua_spell->initial_target_char_id = (target && target->IsPlayer()) ? ((Player*)target)->GetCharacterID() : 0;
+		lua_spell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 
 		if (!harvest_spell)
 			GetSpellTargets(lua_spell);
@@ -1123,7 +1123,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 
 		if(caster->IsPlayer() && zone)
 		{
-			client = ((Player*)caster)->GetClient();
+			client = static_cast<Player*>(caster)->GetClient();
 			//version = client->GetVersion();
 		}
 
@@ -1228,7 +1228,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 								Spawn* tmpTarget = zone->GetSpawnByID(id);
 								if(tmpTarget && tmpTarget->IsEntity())
 								{
-									((Entity*)tmpTarget)->RemoveEffectsFromLuaSpell(conflictSpell);
+									static_cast<Entity*>(tmpTarget)->RemoveEffectsFromLuaSpell(conflictSpell);
 									zone->RemoveTargetFromSpell(conflictSpell, tmpTarget, false);
 									CheckRemoveTargetFromSpell(conflictSpell);
 									lua_interface->RemoveSpawnFromSpell(conflictSpell, tmpTarget);
@@ -1378,9 +1378,9 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 
 		
 			if((spell->GetSpellData()->friendly_spell && caster != target && (caster->IsPlayer() || caster->IsBot()) && (target->IsPlayer() || target->IsBot()) && 
-			   ((Entity*)target)->GetInfoStruct()->get_engaged_encounter()) && 
-				((!((Entity*)caster)->GetGroupMemberInfo() || !((Entity*)target)->GetGroupMemberInfo()) || 
-				(((Entity*)caster)->GetGroupMemberInfo()->group_id != ((Entity*)target)->GetGroupMemberInfo()->group_id))) {
+			   static_cast<Entity*>(target)->GetInfoStruct()->get_engaged_encounter()) &&
+				((!caster->GetGroupMemberInfo() || !static_cast<Entity*>(target)->GetGroupMemberInfo()) ||
+				(caster->GetGroupMemberInfo()->group_id != static_cast<Entity*>(target)->GetGroupMemberInfo()->group_id))) {
 				LogWrite(SPELL__DEBUG, 1, "Spell", "%s: Target (%s) is engaged in combat and cannot be assisted.", spell->GetName(), target->GetName());
 				zone->SendSpellFailedPacket(client, SPELL_ERROR_NOT_A_FRIEND);
 				lua_spell->caster->GetZone()->GetSpellProcess()->RemoveSpellScriptTimerBySpell(lua_spell);
@@ -1410,7 +1410,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 
 				if (target->IsPet())
 				{
-					if (((NPC*)target)->GetOwner() && ((NPC*)target)->GetOwner()->IsNPC())
+					if (static_cast<NPC*>(target)->GetOwner() && static_cast<NPC*>(target)->GetOwner()->IsNPC())
 					{
 						zone->SendSpellFailedPacket(client, SPELL_ERROR_NOT_A_FRIEND);
 						lua_spell->caster->GetZone()->GetSpellProcess()->RemoveSpellScriptTimerBySpell(lua_spell);
@@ -1418,7 +1418,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 						return;
 					}
 				}
-				else if(((Entity*)target)->GetInfoStruct()->get_friendly_target_npc()) {
+				else if(static_cast<Entity*>(target)->GetInfoStruct()->get_friendly_target_npc()) {
 					// it's a bypass!
 				}
 				else if (target->IsBot() && (caster->IsPlayer() || caster->IsBot())) {
@@ -1479,7 +1479,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 					return;
 				}
 				
-				bool attackAllowed = (Entity*)caster->AttackAllowed((Entity*)target, 0);
+				bool attackAllowed = caster->AttackAllowed(static_cast<Entity*>(target), 0);
 				if (!attackAllowed)
 				{
 					LogWrite(SPELL__DEBUG, 1, "Spell", "%s: Target (%s) is player and not attackable.", spell->GetName(), target->GetName());
@@ -1489,7 +1489,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 					return;
 				}
 
-				if (target->IsPet() && ((NPC*)target)->GetOwner() && ((NPC*)target)->GetOwner() == caster) {
+				if (target->IsPet() && static_cast<NPC*>(target)->GetOwner() && static_cast<NPC*>(target)->GetOwner() == caster) {
 					LogWrite(SPELL__DEBUG, 1, "Spell", "%s: Target (%s) is casters pet and not attackable by caster.", spell->GetName(), target->GetName());
 					zone->SendSpellFailedPacket(client, SPELL_ERROR_NOT_AN_ENEMY);
 					lua_spell->caster->GetZone()->GetSpellProcess()->RemoveSpellScriptTimerBySpell(lua_spell);
@@ -1517,7 +1517,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 				DeleteSpell(lua_spell);
 				return;
 			}
-			if(target->IsPlayer() && ((Player*)target)->GetClient() && ((Player*)target)->GetClient()->GetCurrentRez()->active){
+			if(target->IsPlayer() && static_cast<Player*>(target)->GetClient() && static_cast<Player*>(target)->GetClient()->GetCurrentRez()->active){
 				zone->SendSpellFailedPacket(client, SPELL_ERROR_ALREADY_CAST);
 				lua_spell->caster->GetZone()->GetSpellProcess()->RemoveSpellScriptTimerBySpell(lua_spell);
 				DeleteSpell(lua_spell);
@@ -1632,8 +1632,8 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 			
 			if(caster->IsPlayer())
 			{
-				((Player*)caster)->UnlockSpell(spell);
-				SendSpellBookUpdate(((Player*)caster)->GetClient());
+				static_cast<Player*>(caster)->UnlockSpell(spell);
+				SendSpellBookUpdate(static_cast<Player*>(caster)->GetClient());
 			}
 
 			// fizzle takes half
@@ -1690,7 +1690,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 
 void SpellProcess::ProcessEntityCommand(ZoneServer* zone, EntityCommand* entity_command, Entity* caster, Spawn* target, bool lock, bool in_heroic_opp)  {
 	if (zone && entity_command && caster && target && !target->IsPlayer()) {
-		Client* client = ((Player*)caster)->GetClient();
+		Client* client = static_cast<Player*>(caster)->GetClient();
 		
 		if(!client) {
 			return;
@@ -1739,7 +1739,7 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 	
 	Client* client = nullptr;
 	if(spell->caster && spell->caster->IsPlayer())
-		client = ((Player*)spell->caster)->GetClient();
+		client = static_cast<Player*>(spell->caster)->GetClient();
 	if (spell->spell->GetSpellData()->max_aoe_targets > 0 && spell->GetTargetCount() == 0) {
 		GetSpellTargetsTrueAOE(spell);
 		if (spell->GetTargetCount() == 0) {
@@ -1773,7 +1773,7 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 							Spawn* tmpTarget = zone->GetSpawnByID(id);
 							if(tmpTarget && tmpTarget->IsEntity())
 							{
-								((Entity*)tmpTarget)->RemoveEffectsFromLuaSpell(conflictSpell);
+								static_cast<Entity*>(tmpTarget)->RemoveEffectsFromLuaSpell(conflictSpell);
 								zone->RemoveTargetFromSpell(conflictSpell, tmpTarget, false);
 								CheckRemoveTargetFromSpell(conflictSpell);
 								lua_interface->RemoveSpawnFromSpell(conflictSpell, tmpTarget);
@@ -1826,8 +1826,8 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 			// TODO: Establish actual hate per spell
 			if (!spell->spell->GetSpellData()->friendly_spell && target->IsNPC()) {
 				if(spell->caster) {
-					spell->caster->CheckEncounterState((Entity*)target);
-					((NPC*)target)->AddHate((Entity*)spell->caster, 50);
+					spell->caster->CheckEncounterState(static_cast<Entity*>(target));
+					static_cast<NPC*>(target)->AddHate(spell->caster, 50);
 				}
 			}
 
@@ -1873,10 +1873,10 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 				continue;
 			}
 			
-			SpellEffects* effect = ((Entity*)target)->GetSpellEffect(spell->spell->GetSpellID());
+			SpellEffects* effect = static_cast<Entity*>(target)->GetSpellEffect(spell->spell->GetSpellID());
 
 			if(!effect)
-				effect = ((Entity*)target)->GetSpellEffectWithLinkedTimer(spell->spell->GetSpellID(), spell->spell->GetSpellData()->linked_timer, spell->spell->GetSpellData()->type_group_spell_id, spell->caster, true);
+				effect = static_cast<Entity*>(target)->GetSpellEffectWithLinkedTimer(spell->spell->GetSpellID(), spell->spell->GetSpellData()->linked_timer, spell->spell->GetSpellData()->type_group_spell_id, spell->caster, true);
 
 			if (effect && effect->spell != spell && effect->tier > spell->spell->GetSpellTier()) {
 				if(client) {
@@ -1903,9 +1903,9 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 					spell->caster->AddMaintainedSpell(spell);
 				}
 				firstTarget = false;
-				((Entity*)target)->AddSpellEffect(spell);
+				static_cast<Entity*>(target)->AddSpellEffect(spell);
 				if(spell->spell->GetSpellData()->det_type > 0)
-					((Entity*)target)->AddDetrimentalSpell(spell);
+					static_cast<Entity*>(target)->AddDetrimentalSpell(spell);
 			}
 		}
 
@@ -2082,7 +2082,7 @@ void SpellProcess::Interrupted(Entity* caster, Spawn* interruptor, int16 error_c
 			Client* client = nullptr;
 			if(interruptor && interruptor->IsPlayer())
 			{
-				client = ((Player*)interruptor)->GetClient();
+				client = static_cast<Player*>(interruptor)->GetClient();
 				if(client) {
 					client->Message(CHANNEL_SPELLS_OTHER, "You interrupt %s's ability to cast!", caster->GetName());
 				}
@@ -2138,7 +2138,7 @@ void SpellProcess::RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, boo
 			}
 			if(foundMatch) {
 				if (spawn->IsEntity())
-					((Entity*)spawn)->RemoveSpellEffect(spell);
+					static_cast<Entity*>(spawn)->RemoveSpellEffect(spell);
 				RemoveTargetFromSpell(spell, spawn, remove_all);
 			}
 		}
@@ -2154,7 +2154,7 @@ void SpellProcess::RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, boo
 			}
 		}
 		if(spell_que.size() > 0 && spawn->IsEntity()){
-			spell_que.erase((Entity*)spawn);
+			spell_que.erase(static_cast<Entity*>(spawn));
 		}
 		if(interrupt_list.size() > 0){			
 			InterruptStruct* interrupt = nullptr;
@@ -2193,53 +2193,53 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 					// check if spell is friendly
 					if (data->friendly_spell) {
 						//if target is NPC (and not a bot) on friendly spell, check to see if target is friendly
-						if (target->IsNPC() && !((Entity*)target)->GetInfoStruct()->get_friendly_target_npc() && !target->IsBot()) {
-							if (!target->IsPet() || (target->IsPet() && ((NPC*)target)->GetOwner() && ((NPC*)target)->GetOwner()->IsNPC())) {
+						if (target->IsNPC() && !static_cast<Entity*>(target)->GetInfoStruct()->get_friendly_target_npc() && !target->IsBot()) {
+							if (!target->IsPet() || (target->IsPet() && static_cast<NPC*>(target)->GetOwner() && static_cast<NPC*>(target)->GetOwner()->IsNPC())) {
 								if (secondary_target && secondary_target->IsPlayer()) {
 									target = secondary_target;
 									luaspell->initial_target = target->GetID();
-									luaspell->initial_target_char_id = (target && target->IsPlayer()) ? ((Player*)target)->GetCharacterID() : 0;
+									luaspell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 									AddLuaSpellTarget(luaspell, target->GetID());
 								}
-								else if (secondary_target && secondary_target->IsPet() && ((NPC*)secondary_target)->GetOwner() && ((NPC*)secondary_target)->GetOwner()->IsPlayer())
+								else if (secondary_target && secondary_target->IsPet() && static_cast<NPC*>(secondary_target)->GetOwner() && static_cast<NPC*>(secondary_target)->GetOwner()->IsPlayer())
 									implied = true;
 							}
-							else if (target->IsPet() && ((Entity*)target)->GetOwner()->IsPlayer())
+							else if (target->IsPet() && static_cast<Entity*>(target)->GetOwner()->IsPlayer())
 							{
 								luaspell->initial_target = target->GetID();
-								luaspell->initial_target_char_id = (target && target->IsPlayer()) ? ((Player*)target)->GetCharacterID() : 0;
+								luaspell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 								AddLuaSpellTarget(luaspell, target->GetID());
 							}
 						}
 					}   // if spell is not friendly
 					else {   // check if there is an implied target for this non-friendly spell
-						if (target->IsPlayer() || (target->IsPet() && ((NPC*)target)->GetOwner() && ((NPC*)target)->GetOwner()->IsPlayer())) {
+						if (target->IsPlayer() || (target->IsPet() && static_cast<NPC*>(target)->GetOwner() && static_cast<NPC*>(target)->GetOwner()->IsPlayer())) {
 							if (secondary_target && secondary_target->IsNPC()) {
-								if (!secondary_target->IsPet() || (secondary_target->IsPet() && ((NPC*)secondary_target)->GetOwner() && ((NPC*)secondary_target)->GetOwner()->IsNPC())) {
+								if (!secondary_target->IsPet() || (secondary_target->IsPet() && static_cast<NPC*>(secondary_target)->GetOwner() && static_cast<NPC*>(secondary_target)->GetOwner()->IsNPC())) {
 									implied = true;
 								}
 							}
-							else if (target->IsPlayer() && ((Entity*)caster)->AttackAllowed((Entity*)target))
+							else if (target->IsPlayer() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(target)))
 							{
 								secondary_target = target;
 								implied = true;
 								luaspell->initial_target = target->GetID();
-								luaspell->initial_target_char_id = (target && target->IsPlayer()) ? ((Player*)target)->GetCharacterID() : 0;
+								luaspell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 								AddLuaSpellTarget(luaspell, target->GetID());
 								if(target_type == SPELL_TARGET_OTHER_GROUP_AE)
-									GetPlayerGroupTargets((Player*)target, caster, luaspell);
+									GetPlayerGroupTargets(static_cast<Player*>(target), caster, luaspell);
 
 							}
-							else if (secondary_target && target->IsPlayer() && ((Entity*)caster)->AttackAllowed((Entity*)secondary_target))
+							else if (secondary_target && target->IsPlayer() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(secondary_target)))
 							{
 								implied = true;
 								luaspell->initial_target = secondary_target->GetID();
-								luaspell->initial_target_char_id = (secondary_target && secondary_target->IsPlayer()) ? ((Player*)secondary_target)->GetCharacterID() : 0;
+								luaspell->initial_target_char_id = (secondary_target && secondary_target->IsPlayer()) ? static_cast<Player*>(secondary_target)->GetCharacterID() : 0;
 								AddLuaSpellTarget(luaspell, secondary_target->GetID());
 								if(target_type == SPELL_TARGET_OTHER_GROUP_AE)
-									GetPlayerGroupTargets((Player*)secondary_target, caster, luaspell);
+									GetPlayerGroupTargets(static_cast<Player*>(secondary_target), caster, luaspell);
 							}
-							else if(target->IsNPC() && ((Entity*)caster)->AttackAllowed((Entity*)target)) {
+							else if(target->IsNPC() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(target))) {
 								// caster is NPC and potentially in a spawn group with other NPCs
 								AddNPCGroupOrSelfTarget(luaspell, target);
 							}
@@ -2249,21 +2249,21 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 			else if (caster->IsPlayer()) {
 				if (data->friendly_spell) {
 					if (target->IsNPC() && !target->IsBot()) {
-						if (!((Entity*)target)->GetInfoStruct()->get_friendly_target_npc() && (!target->IsPet() || (target->IsPet() && ((NPC*)target)->GetOwner() && ((NPC*)target)->GetOwner()->IsNPC()))) {
+						if (!static_cast<Entity*>(target)->GetInfoStruct()->get_friendly_target_npc() && (!target->IsPet() || (target->IsPet() && static_cast<NPC*>(target)->GetOwner() && static_cast<NPC*>(target)->GetOwner()->IsNPC()))) {
 							target = caster;
 							luaspell->initial_target = caster->GetID();
-							luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0;
+							luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 						}
 					}
 				}
 				else
 				{
-					if (target->IsPlayer() && ((Entity*)caster)->AttackAllowed((Entity*)target)) {
+					if (target->IsPlayer() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(target))) {
 						luaspell->initial_target = target->GetID();
-						luaspell->initial_target_char_id = (target && target->IsPlayer()) ? ((Player*)target)->GetCharacterID() : 0;
+						luaspell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 						AddLuaSpellTarget(luaspell, target->GetID());
 					}
-					else if(target->IsNPC() && ((Entity*)caster)->AttackAllowed((Entity*)target)) {
+					else if(target->IsNPC() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(target))) {
 						// caster is NPC and potentially in a spawn group with other NPCs
 						AddNPCGroupOrSelfTarget(luaspell, target);
 					}
@@ -2278,11 +2278,11 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				if (data->icon_backdrop == 316 || data->icon_backdrop == 312) // using TARGET backdrop icon
 				{
 					// PLAYER LOGIC:
-					if ((data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && ((Player*)target)->GetGroupMemberInfo() != nullptr && ((Player*)luaspell->caster)->GetGroupMemberInfo() != nullptr
-						&& ((Player*)target)->GetGroupMemberInfo()->group_id == ((Player*)luaspell->caster)->GetGroupMemberInfo()->group_id))
-						|| (!data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && ((Player*)target)->GetGroupMemberInfo() != nullptr)))
+					if ((data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && static_cast<Player*>(target)->GetGroupMemberInfo() != nullptr && static_cast<Player*>(luaspell->caster)->GetGroupMemberInfo() != nullptr
+						&& static_cast<Player*>(target)->GetGroupMemberInfo()->group_id == static_cast<Player*>(luaspell->caster)->GetGroupMemberInfo()->group_id))
+						|| (!data->friendly_spell && (target->IsPlayer() && luaspell->caster->IsPlayer() && target != luaspell->caster && static_cast<Player*>(target)->GetGroupMemberInfo() != nullptr)))
 					{
-						GetPlayerGroupTargets((Player*)target, caster, luaspell, true, false);
+						GetPlayerGroupTargets(static_cast<Player*>(target), caster, luaspell, true, false);
 					}
 					//TODO: NEED RAID SUPPORT
 
@@ -2290,7 +2290,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 					else if (target->IsNPC())
 					{
 						// Check to see if the npc is a spawn group by getting the group and checikng if valid
-						vector<Spawn*>* group = ((NPC*)target)->GetSpawnGroup();
+						vector<Spawn*>* group = static_cast<NPC*>(target)->GetSpawnGroup();
 						if (group) 
 						{
 							vector<Spawn*>::iterator itr;
@@ -2302,13 +2302,13 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 
 								// if NPC group member is (still) an NPC (wtf?) and is alive, send the NPC group member back as a successful target of non-friendly spell group_member->Alive()
 								if (group_member->GetZone() == caster->GetZone() && 
-								group_member->IsNPC() && (data->friendly_spell || ((Entity*)caster)->AttackAllowed((Entity*)group_member)) && group_member->Alive() && !((Entity*)group_member)->IsAOEImmune() && (!((Entity*)group_member)->IsMezzed() || group_member == target))
+								group_member->IsNPC() && (data->friendly_spell || static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(group_member))) && group_member->Alive() && !static_cast<Entity*>(group_member)->IsAOEImmune() && (!static_cast<Entity*>(group_member)->IsMezzed() || group_member == target))
 									AddLuaSpellTarget(luaspell, group_member->GetID());
 
 								// note: this should generate some hate towards the caster
 							}
 						} // end is spawngroup
-						else if(data->friendly_spell || ((Entity*)caster)->AttackAllowed((Entity*)target))
+						else if(data->friendly_spell || static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(target)))
 							AddLuaSpellTarget(luaspell, target->GetID()); // return single target NPC for non-friendly spell
 					}
 					else if(data->friendly_spell)
@@ -2318,21 +2318,21 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 						AddSelfAndPet(luaspell, caster);
 
 						luaspell->initial_target = caster->GetID();
-						luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0;
+						luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 					}
 					else if(target && target->IsPlayer())
 					{
-						if(!GetPlayerGroupTargets((Player*)target, caster, luaspell, true, false) && ((Entity*)caster)->AttackAllowed((Entity*)target))
+						if(!GetPlayerGroupTargets(static_cast<Player*>(target), caster, luaspell, true, false) && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(target)))
 							AddSelfAndPet(luaspell, target);
 					}
 				}
 				else // default self cast for group/raid AE
 				{
 					if(caster->IsPlayer())
-						GetPlayerGroupTargets((Player*)caster, caster, luaspell, true);
+						GetPlayerGroupTargets(static_cast<Player*>(caster), caster, luaspell, true);
 					target = caster;
 					luaspell->initial_target = caster->GetID();
-					luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0;
+					luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 				}
 				// spell target versus self cast
 			}
@@ -2340,13 +2340,13 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 			{
 				target = caster;
 				luaspell->initial_target = caster->GetID();
-				luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0;
+				luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 			}
 		}
 		else if (target_type == SPELL_TARGET_SELF){
 			target = caster;
 			luaspell->initial_target = caster->GetID();
-			luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? ((Player*)caster)->GetCharacterID() : 0;
+			luaspell->initial_target_char_id = (caster && caster->IsPlayer()) ? static_cast<Player*>(caster)->GetCharacterID() : 0;
 		}
 
 		//if using implied target, target = the implied target
@@ -2354,7 +2354,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 		{
 			target = secondary_target;
 			luaspell->initial_target = secondary_target->GetID();
-			luaspell->initial_target_char_id = (secondary_target && secondary_target->IsPlayer()) ? ((Player*)secondary_target)->GetCharacterID() : 0;
+			luaspell->initial_target_char_id = (secondary_target && secondary_target->IsPlayer()) ? static_cast<Player*>(secondary_target)->GetCharacterID() : 0;
 		}
 
 		// Group AE type                            NOTE: Add support for RAID AE to affect raid members once raids have been completed
@@ -2372,12 +2372,12 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				if (caster->IsPlayer()) 
 				{
 					// entity caster is in a player group
-					if (((Entity*)caster)->GetGroupMemberInfo()) 
+					if (static_cast<Entity*>(caster)->GetGroupMemberInfo())
 					{
 						world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 
 						// get group members
-						PlayerGroup* group = world.GetGroupManager()->GetGroup(((Entity*)caster)->GetGroupMemberInfo()->group_id);
+						PlayerGroup* group = world.GetGroupManager()->GetGroup(static_cast<Entity*>(caster)->GetGroupMemberInfo()->group_id);
 						if (group)
 						{
 							group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
@@ -2429,7 +2429,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				else if (caster->IsNPC()) // caster is NOT a player
 				{
 					// caster is NPC and in a spawn group with other NPCs check FRIENDLY
-					vector<Spawn*>* group = ((NPC*)caster)->GetSpawnGroup();
+					vector<Spawn*>* group = static_cast<NPC*>(caster)->GetSpawnGroup();
 					if (group) 
 					{
 						vector<Spawn*>::iterator itr;
@@ -2440,11 +2440,11 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 
 							if (group_member->IsNPC() && group_member->Alive()){
 								AddLuaSpellTarget(luaspell, group_member->GetID(), false);
-								if (((Entity*)group_member)->HasPet()){
-									Entity* pet = ((Entity*)group_member)->GetPet();
+								if (static_cast<Entity*>(group_member)->HasPet()){
+									Entity* pet = static_cast<Entity*>(group_member)->GetPet();
 									if (pet)
 										AddLuaSpellTarget(luaspell, pet->GetID(), false);
-									pet = ((Entity*)group_member)->GetCharmedPet();
+									pet = static_cast<Entity*>(group_member)->GetCharmedPet();
 									if (pet)
 										AddLuaSpellTarget(luaspell, pet->GetID(), false);
 								}
@@ -2462,7 +2462,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 		else if (target_type == SPELL_TARGET_SELF && caster)
 			AddLuaSpellTarget(luaspell, caster->GetID(), false); // if spell is SELF, return caster
 
-		else if (target_type == SPELL_TARGET_CASTER_PET && caster && caster->IsEntity() && ((Entity*)caster)->HasPet()) {
+		else if (target_type == SPELL_TARGET_CASTER_PET && caster && caster->IsEntity() && static_cast<Entity*>(caster)->HasPet()) {
 			AddSelfAndPet(luaspell, caster, true);
 		}
 
@@ -2478,14 +2478,14 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 					if (data->can_effect_raid > 0 || data->affect_only_group_members > 0 || data->group_spell > 0) 
 					{
 						// if caster is in a group, and target is a player and targeted player is a group member
-						if (((Player*)caster)->GetGroupMemberInfo() && (target->IsPlayer() || target->IsBot() || target->IsPet()) && ((Player*)caster)->IsGroupMember((Entity*)target))
+						if (static_cast<Player*>(caster)->GetGroupMemberInfo() && (target->IsPlayer() || target->IsBot() || target->IsPet()) && static_cast<Player*>(caster)->IsGroupMember(static_cast<Entity*>(target)))
 							AddLuaSpellTarget(luaspell, target->GetID(), false); // return the target
 						else
 							AddLuaSpellTarget(luaspell, caster->GetID(), false); // else return the caster
 					}
-					else if (target->IsPlayer() || target->IsBot() || (target->IsNPC() && ((Entity*)target)->GetInfoStruct()->get_friendly_target_npc())) // else it is not raid, group only or group spell
+					else if (target->IsPlayer() || target->IsBot() || (target->IsNPC() && static_cast<Entity*>(target)->GetInfoStruct()->get_friendly_target_npc())) // else it is not raid, group only or group spell
 						AddLuaSpellTarget(luaspell, target->GetID(), false); // return target for single spell
-					else if ((luaspell->HasNoTargets()) || (!target->IsPet() || (((Entity*)target)->GetOwner() && !((Entity*)target)->GetOwner()->IsPlayer()))) 
+					else if ((luaspell->HasNoTargets()) || (!target->IsPet() || (static_cast<Entity*>(target)->GetOwner() && !static_cast<Entity*>(target)->GetOwner()->IsPlayer())))
 						AddLuaSpellTarget(luaspell, caster->GetID(), false); // and if no target, cast on self
 				}
 				else if (caster->IsNPC()) // caster is an NPC
@@ -2494,15 +2494,15 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 					if (data->can_effect_raid > 0 || data->affect_only_group_members > 0 || data->group_spell > 0) 
 					{
 						if (caster->IsBot() && (target->IsBot() || target->IsPlayer())) {
-							GroupMemberInfo* gmi = ((Entity*)caster)->GetGroupMemberInfo();
-							if (gmi && target->IsEntity() && world.GetGroupManager()->IsInGroup(gmi->group_id, (Entity*)target)) {
+							GroupMemberInfo* gmi = static_cast<Entity*>(caster)->GetGroupMemberInfo();
+							if (gmi && target->IsEntity() && world.GetGroupManager()->IsInGroup(gmi->group_id, static_cast<Entity*>(target))) {
 								AddLuaSpellTarget(luaspell, target->GetID(), false); // return the target
 							}
 							else
 								AddSelfAndPet(luaspell, caster);
 						}
 						// if NPC caster is in a group, and target is a player and targeted player is a group member
-						else if (((NPC*)caster)->HasSpawnGroup() && target->IsNPC() && ((NPC*)caster)->IsInSpawnGroup((NPC*)target))
+						else if (static_cast<NPC*>(caster)->HasSpawnGroup() && target->IsNPC() && static_cast<NPC*>(caster)->IsInSpawnGroup(static_cast<NPC*>(target)))
 							AddLuaSpellTarget(luaspell, target->GetID(), false); // return the target
 						else
 							AddSelfAndPet(luaspell, caster);
@@ -2524,7 +2524,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				if (target->IsNPC())
 				{
 					// Check to see if the npc is a spawn group by getting the group and checikng if valid
-					vector<Spawn*>* group = ((NPC*)target)->GetSpawnGroup();
+					vector<Spawn*>* group = static_cast<NPC*>(target)->GetSpawnGroup();
 					if (group) 
 					{
 						vector<Spawn*>::iterator itr;
@@ -2536,7 +2536,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 
 							// if NPC group member is (still) an NPC (wtf?) and is alive, send the NPC group member back as a successful target of non-friendly spell group_member->Alive()
 							if (group_member->GetZone() == caster->GetZone() && 
-							group_member->IsNPC() && group_member->Alive() && ((Entity*)caster)->AttackAllowed((Entity*)group_member) && !((Entity*)group_member)->IsAOEImmune() && (!((Entity*)group_member)->IsMezzed() || group_member == target))
+							group_member->IsNPC() && group_member->Alive() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(group_member)) && !static_cast<Entity*>(group_member)->IsAOEImmune() && (!static_cast<Entity*>(group_member)->IsMezzed() || group_member == target))
 								AddLuaSpellTarget(luaspell, group_member->GetID(), false);
 
 							// note: this should generate some hate towards the caster
@@ -2551,12 +2551,12 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				else if (target->IsPlayer() && caster->IsNPC()) // the NPC is casting on a player
 				{
 					// player is in a group
-					if (((Player*)target)->GetGroupMemberInfo()) 
+					if (static_cast<Player*>(target)->GetGroupMemberInfo())
 					{
 						world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 
 						deque<GroupMemberInfo*>::iterator itr;
-						PlayerGroup* group = world.GetGroupManager()->GetGroup(((Player*)target)->GetGroupMemberInfo()->group_id);
+						PlayerGroup* group = world.GetGroupManager()->GetGroup(static_cast<Player*>(target)->GetGroupMemberInfo()->group_id);
 						if (group)
 						{
 							group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
@@ -2600,11 +2600,11 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 				//target is player
 				if(target && target->IsPlayer()){
 					//if target has group
-					if(((Player*)target)->GetGroupMemberInfo()) {
+					if(static_cast<Player*>(target)->GetGroupMemberInfo()) {
 						world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 
 						deque<GroupMemberInfo*>::iterator itr;
-						PlayerGroup* group = world.GetGroupManager()->GetGroup(((Player*)target)->GetGroupMemberInfo()->group_id);
+						PlayerGroup* group = world.GetGroupManager()->GetGroup(static_cast<Player*>(target)->GetGroupMemberInfo()->group_id);
 						
 						if (group)
 						{
@@ -2639,9 +2639,9 @@ bool SpellProcess::GetPlayerGroupTargets(Player* target, Spawn* caster, LuaSpell
 {
 	if (bypassSpellChecks || luaspell->spell->GetSpellData()->group_spell > 0 || luaspell->spell->GetSpellData()->icon_backdrop == 312)
 	{
-		if (((Player*)target)->GetGroupMemberInfo())
+		if (target->GetGroupMemberInfo())
 		{
-			PlayerGroup* group = world.GetGroupManager()->GetGroup(((Player*)target)->GetGroupMemberInfo()->group_id);
+			PlayerGroup* group = world.GetGroupManager()->GetGroup(target->GetGroupMemberInfo()->group_id);
 			if (group)
 			{
 				group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
@@ -2651,11 +2651,11 @@ bool SpellProcess::GetPlayerGroupTargets(Player* target, Spawn* caster, LuaSpell
 
 				for (itr = members->begin(); itr != members->end(); itr++) {
 					info = *itr;
-					if (info == ((Player*)target)->GetGroupMemberInfo())
+					if (info == target->GetGroupMemberInfo())
 						continue;
 					else if (info && info->client &&
-						info->client->GetPlayer()->GetZone() == ((Player*)target)->GetZone() && info->client->GetPlayer()->Alive()
-						&& (bypassRangeChecks || luaspell->spell->GetSpellData()->range == 0 || (luaspell->spell->GetSpellData()->range > 0 && caster->GetDistance((Entity*)info->client->GetPlayer()) <= luaspell->spell->GetSpellData()->range)))
+						info->client->GetPlayer()->GetZone() == target->GetZone() && info->client->GetPlayer()->Alive()
+						&& (bypassRangeChecks || luaspell->spell->GetSpellData()->range == 0 || (luaspell->spell->GetSpellData()->range > 0 && caster->GetDistance(static_cast<Entity*>(info->client->GetPlayer())) <= luaspell->spell->GetSpellData()->range)))
 					{
 						AddSelfAndPet(luaspell, info->client->GetPlayer());
 					}
@@ -2673,7 +2673,7 @@ bool SpellProcess::GetPlayerGroupTargets(Player* target, Spawn* caster, LuaSpell
 void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 	if (luaspell && luaspell->caster && luaspell->spell && luaspell->spell->GetSpellData()->max_aoe_targets > 0) {
 		if(luaspell->caster->IsPlayer() && luaspell->spell->GetSpellData()->friendly_spell && luaspell->spell->GetSpellData()->affect_only_group_members) {
-			GetPlayerGroupTargets((Player*)luaspell->caster, luaspell->caster, luaspell);
+			GetPlayerGroupTargets(static_cast<Player*>(luaspell->caster), luaspell->caster, luaspell);
 		}
 		else {
 			if (luaspell->caster->HasTarget() && luaspell->caster->GetTarget() != luaspell->caster){
@@ -2681,7 +2681,7 @@ void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 				if (luaspell->caster->GetDistance(luaspell->caster->GetTarget()) <= luaspell->spell->GetSpellData()->radius)
 				{
 					luaspell->initial_target = luaspell->caster->GetTarget()->GetID();
-					luaspell->initial_target_char_id = (luaspell->caster->GetTarget() && luaspell->caster->GetTarget()->IsPlayer()) ? ((Player*)luaspell->caster->GetTarget())->GetCharacterID() : 0;
+					luaspell->initial_target_char_id = (luaspell->caster->GetTarget() && luaspell->caster->GetTarget()->IsPlayer()) ? static_cast<Player*>(luaspell->caster->GetTarget())->GetCharacterID() : 0;
 				}
 			}
 			int32 ignore_target = 0;
@@ -2690,7 +2690,7 @@ void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 			for (const auto& pair : spawns) {
 				if (i == 0){
 					Spawn* spawn = luaspell->caster->GetZone()->GetSpawnByID(luaspell->initial_target);
-					if (spawn && luaspell->initial_target && luaspell->caster->GetID() != luaspell->initial_target && luaspell->caster->AttackAllowed((Entity*)spawn)){
+					if (spawn && luaspell->initial_target && luaspell->caster->GetID() != luaspell->initial_target && luaspell->caster->AttackAllowed(static_cast<Entity*>(spawn))){
 						//this is the "Direct" target and aoe can't be avoided
 						AddLuaSpellTarget(luaspell, luaspell->initial_target, false);
 						ignore_target = luaspell->initial_target;
@@ -2708,12 +2708,12 @@ void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Spell target is NULL!  SpellProcess::ProcessSpell for Spell '%s' target id %u", (luaspell->spell != nullptr) ? luaspell->spell->GetName() : "Unknown", target_id);
 				}
 				//If we have already added this spawn, check the next spawn in the list
-				if (spawn && spawn->GetID() == ignore_target || (spawn->IsEntity() && !luaspell->caster->AttackAllowed((Entity*)spawn))){
+				if (spawn && spawn->GetID() == ignore_target || (spawn->IsEntity() && !luaspell->caster->AttackAllowed(static_cast<Entity*>(spawn)))){
 					continue;
 				}
 				if (spawn){
 					//If this spawn is immune to aoe, continue
-					if (((Entity*)spawn)->IsAOEImmune() || ((Entity*)spawn)->IsMezzed())
+					if (static_cast<Entity*>(spawn)->IsAOEImmune() || static_cast<Entity*>(spawn)->IsMezzed())
 						continue;
 					AddLuaSpellTarget(luaspell, spawn->GetID(), false);
 				}
@@ -2892,7 +2892,7 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 						bool found_target = false;
 						if(remove_spawn->IsPlayer())
 						{
-							spell->RemoveCharIDTarget(((Player*)remove_spawn)->GetCharacterID());
+							spell->RemoveCharIDTarget(static_cast<Player*>(remove_spawn)->GetCharacterID());
 						}
 						for (int32 id : spell->GetTargets()) {
 							if (remove_spawn->GetID() == id) {
@@ -3103,12 +3103,12 @@ void SpellProcess::AddSelfAndPet(LuaSpell* spell, Spawn* self, bool onlyPet)
 	if(!onlyPet)
 		AddLuaSpellTarget(spell, self->GetID(), false);
 	
-	if(self->IsEntity() && ((Entity*)self)->HasPet() && ((Entity*)self)->GetPet())
-		AddLuaSpellTarget(spell, ((Entity*)self)->GetPet()->GetID(), false);
-	if(self->IsEntity() && ((Entity*)self)->HasPet() && ((Entity*)self)->GetCharmedPet())
-		AddLuaSpellTarget(spell, ((Entity*)self)->GetCharmedPet()->GetID(), false);
-	if(!onlyPet && self->IsEntity() && ((Entity*)self)->IsPet() && ((Entity*)self)->GetOwner())
-		AddLuaSpellTarget(spell, ((Entity*)self)->GetOwner()->GetID(), false);
+	if(self->IsEntity() && static_cast<Entity*>(self)->HasPet() && static_cast<Entity*>(self)->GetPet())
+		AddLuaSpellTarget(spell, static_cast<Entity*>(self)->GetPet()->GetID(), false);
+	if(self->IsEntity() && static_cast<Entity*>(self)->HasPet() && static_cast<Entity*>(self)->GetCharmedPet())
+		AddLuaSpellTarget(spell, static_cast<Entity*>(self)->GetCharmedPet()->GetID(), false);
+	if(!onlyPet && self->IsEntity() && static_cast<Entity*>(self)->IsPet() && static_cast<Entity*>(self)->GetOwner())
+		AddLuaSpellTarget(spell, static_cast<Entity*>(self)->GetOwner()->GetID(), false);
 }
 
 void SpellProcess::AddSelfAndPetToCharTargets(LuaSpell* spell, Spawn* caster, bool onlyPet)
@@ -3116,7 +3116,7 @@ void SpellProcess::AddSelfAndPetToCharTargets(LuaSpell* spell, Spawn* caster, bo
 	if(!caster->IsPlayer())
 		return;
 	
-	Player* player = ((Player*)caster);
+	Player* player = (static_cast<Player*>(caster));
 	int32 charID = player->GetCharacterID();
 	
 	if(player->HasPet() && player->GetPet())
@@ -3137,7 +3137,7 @@ void SpellProcess::DeleteActiveSpell(LuaSpell* spell, bool skipRemoveCurrent) {
 		}
 	}
 	if	(spell->caster) {
-		((Entity*)spell->caster)->RemoveMaintainedSpell(spell);
+		spell->caster->RemoveMaintainedSpell(spell);
 	}
 	if(!skipRemoveCurrent) {
 		lua_interface->RemoveCurrentSpell(spell->state, spell, true);
@@ -3160,14 +3160,14 @@ bool SpellProcess::AddLuaSpellTarget(LuaSpell* lua_spell, int32 id, bool lock_sp
 	if(lua_spell->zone) {
 		Spawn* target = lua_spell->zone->GetSpawnByID(id);
 		if(target && target->IsPlayer()){
-			lua_spell->AddCharIDTarget(((Player*)target)->GetCharacterID(), 0);
-			if (((Entity*)target)->HasPet()){	
-				Entity* pet = ((Entity*)target)->GetPet();
+			lua_spell->AddCharIDTarget(static_cast<Player*>(target)->GetCharacterID(), 0);
+			if (static_cast<Entity*>(target)->HasPet()){
+				Entity* pet = static_cast<Entity*>(target)->GetPet();
 				if (pet)
-					lua_spell->AddCharIDTarget(((Player*)target)->GetCharacterID(), PET_TYPE_COMBAT);
-				pet = ((Entity*)target)->GetCharmedPet();
+					lua_spell->AddCharIDTarget(static_cast<Player*>(target)->GetCharacterID(), PET_TYPE_COMBAT);
+				pet = static_cast<Entity*>(target)->GetCharmedPet();
 				if (pet)
-					lua_spell->AddCharIDTarget(((Player*)target)->GetCharacterID(), PET_TYPE_CHARMED);
+					lua_spell->AddCharIDTarget(static_cast<Player*>(target)->GetCharacterID(), PET_TYPE_CHARMED);
 			}
 		}
 	}
@@ -3180,7 +3180,7 @@ void SpellProcess::AddNPCGroupOrSelfTarget(LuaSpell* luaspell, Spawn* target) {
 	
 	int8 target_type = luaspell->spell->GetSpellData()->target_type;
 	Spawn* caster = luaspell->caster;
-	vector<Spawn*>* group = ((NPC*)target)->GetSpawnGroup();
+	vector<Spawn*>* group = static_cast<NPC*>(target)->GetSpawnGroup();
 	if (target_type == SPELL_TARGET_OTHER_GROUP_AE && group) 
 	{
 		vector<Spawn*>::iterator itr;
@@ -3189,13 +3189,13 @@ void SpellProcess::AddNPCGroupOrSelfTarget(LuaSpell* luaspell, Spawn* target) {
 		{
 			Spawn* group_member = *itr;
 
-			if (group_member->IsNPC() && group_member->Alive() && ((Entity*)caster)->AttackAllowed(((Entity*)group_member))){
+			if (group_member->IsNPC() && group_member->Alive() && static_cast<Entity*>(caster)->AttackAllowed((static_cast<Entity*>(group_member)))){
 				AddLuaSpellTarget(luaspell, group_member->GetID(), false);
-				if (((Entity*)group_member)->HasPet()){
-					Entity* pet = ((Entity*)group_member)->GetPet();
+				if (static_cast<Entity*>(group_member)->HasPet()){
+					Entity* pet = static_cast<Entity*>(group_member)->GetPet();
 					if (pet)
 						AddLuaSpellTarget(luaspell, pet->GetID(), false);
-					pet = ((Entity*)group_member)->GetCharmedPet();
+					pet = static_cast<Entity*>(group_member)->GetCharmedPet();
 					if (pet)
 						AddLuaSpellTarget(luaspell, pet->GetID(), false);
 				}
@@ -3347,8 +3347,8 @@ void SpellProcess::ReplaceEffectTokens(std::string& message, Spawn* in_caster, S
 	
 	std::string tell_name = "Unknown";
 	if(in_caster && in_caster->IsPlayer()) {
-		if(((Player*)in_caster)->GetClient() && ((Player*)in_caster)->GetClient()->GetLastTellName().size() > 0)
-			tell_name = ((Player*)in_caster)->GetClient()->GetLastTellName();
+		if(static_cast<Player*>(in_caster)->GetClient() && static_cast<Player*>(in_caster)->GetClient()->GetLastTellName().size() > 0)
+			tell_name = static_cast<Player*>(in_caster)->GetClient()->GetLastTellName();
 	}
 	pos = 0;
 	while ((pos = message.find("%RT", pos)) != std::string::npos) {
@@ -3378,8 +3378,8 @@ void SpellProcess::ReplaceEffectTokens(std::string& message, Spawn* in_caster, S
 	
 	
 	std::string petName = "Unknown";
-	if(in_caster && in_caster->IsEntity() && ((Entity*)in_caster)->GetPet()) {
-		petName = std::string(((Entity*)in_caster)->GetPet()->GetName());
+	if(in_caster && in_caster->IsEntity() && static_cast<Entity*>(in_caster)->GetPet()) {
+		petName = std::string(static_cast<Entity*>(in_caster)->GetPet()->GetName());
 	}
 	
 	

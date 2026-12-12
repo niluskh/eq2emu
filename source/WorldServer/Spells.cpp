@@ -447,7 +447,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					effect_message.replace(effect_message.find("%DML"), 6, damage);
 				}
 				// Magic damage max
@@ -461,7 +461,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					effect_message.replace(effect_message.find("%DMH"), 6, damage);
 				}
 				// level based Magic damage min
@@ -475,7 +475,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					effect_message.replace(effect_message.find("%LDML"), 7, damage);
 				}
 				// level based Magic damage max
@@ -489,7 +489,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					effect_message.replace(effect_message.find("%LDMH"), 7, damage);
 				}
 				//GetZone()->SimpleMessage(CHANNEL_COLOR_SPELL_EFFECT, effect_message.c_str(), victim, 50);
@@ -634,7 +634,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = next_spell->lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					damage.erase(damage.find_last_not_of('0') + 1, std::string::npos);
 					effect_message.replace(effect_message.find("%DML"), 6, damage);
 				}
@@ -649,7 +649,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = next_spell->lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					damage.erase(damage.find_last_not_of('0') + 1, std::string::npos);
 					effect_message.replace(effect_message.find("%DMH"), 6, damage);
 				}
@@ -664,7 +664,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = next_spell->lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					effect_message.replace(effect_message.find("%LDML"), 7, damage);
 				}
 				// level based Magic damage max
@@ -678,7 +678,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 						value = next_spell->lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 						
 					value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-					string damage = to_string((int)round(value));
+					string damage = to_string(static_cast<int>(round(value)));
 					effect_message.replace(effect_message.find("%LDMH"), 7, damage);
 				}
 				//GetZone()->SimpleMessage(CHANNEL_COLOR_SPELL_EFFECT, effect_message.c_str(), victim, 50);
@@ -730,7 +730,7 @@ void Spell::AppendLevelInformation(PacketStruct* packet) {
 		packet->setArrayDataByName("adventure_class", levelData->adventure_class, i);
 		packet->setArrayDataByName("tradeskill_class", levelData->tradeskill_class, i);
 		if(rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8() && levelData->classic_spell_level) {
-			packet->setArrayDataByName("spell_level", (int16)(levelData->classic_spell_level * 10.0f), i);
+			packet->setArrayDataByName("spell_level", static_cast<int16>(levelData->classic_spell_level * 10.0f), i);
 		}
 		else {
 			packet->setArrayDataByName("spell_level", levelData->spell_level, i);
@@ -881,7 +881,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 					value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 				
 				value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-				string damage = to_string((int)round(value));
+				string damage = to_string(static_cast<int>(round(value)));
 				effect_message.replace(effect_message.find("%DML"), 6, damage);
 			}
 			// Magic damage max
@@ -895,7 +895,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 					value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 					
 				value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-				string damage = to_string((int)round(value));
+				string damage = to_string(static_cast<int>(round(value)));
 				effect_message.replace(effect_message.find("%DMH"), 6, damage);
 			}
 			// level based Magic damage min
@@ -909,7 +909,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 					value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 
 				value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-				string damage = to_string((int)round(value));
+				string damage = to_string(static_cast<int>(round(value)));
 				effect_message.replace(effect_message.find("%LDML"), 7, damage);
 			}
 			// level based Magic damage max
@@ -923,7 +923,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 					value = lua_data[data_index]->int_value * client->GetPlayer()->GetLevel();
 				
 				value = client->GetPlayer()->CalculateDamageAmount(nullptr, value, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
-				string damage = to_string((int)round(value));
+				string damage = to_string(static_cast<int>(round(value)));
 				effect_message.replace(effect_message.find("%LDMH"), 7, damage);
 			}
 
@@ -947,19 +947,19 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 						skillName = skill->name.data;
 
 					if(skillName == "Aggression")
-						newMin = (int32)client->GetPlayer()->CalculateHateAmount(nullptr, (sint32)minValue);
+						newMin = static_cast<int32>(client->GetPlayer()->CalculateHateAmount(nullptr, static_cast<sint32>(minValue)));
 					else if(spell->friendly_spell && skillName == "Ministration")
-						newMin = (int32)client->GetPlayer()->CalculateHealAmount(nullptr, (sint32)minValue, 0, &crit, true);
+						newMin = static_cast<int32>(client->GetPlayer()->CalculateHealAmount(nullptr, static_cast<sint32>(minValue), 0, &crit, true));
 					else
-						newMin = (int32)client->GetPlayer()->CalculateDamageAmount(nullptr, (sint32)minValue, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
+						newMin = static_cast<int32>(client->GetPlayer()->CalculateDamageAmount(nullptr, static_cast<sint32>(minValue), DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type));
 					
 					int32 newMax = maxValue;
 					if(skillName == "Aggression")
-						newMax = (int32)client->GetPlayer()->CalculateHateAmount(nullptr, (sint32)maxValue);
+						newMax = static_cast<int32>(client->GetPlayer()->CalculateHateAmount(nullptr, static_cast<sint32>(maxValue)));
 					else if(spell->friendly_spell && skillName == "Ministration")
-						newMax = (int32)client->GetPlayer()->CalculateHealAmount(nullptr, (sint32)maxValue, 0, &crit, true);
+						newMax = static_cast<int32>(client->GetPlayer()->CalculateHealAmount(nullptr, static_cast<sint32>(maxValue), 0, &crit, true));
 					else
-						newMax = (int32)client->GetPlayer()->CalculateDamageAmount(nullptr, (sint32)maxValue, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type);
+						newMax = static_cast<int32>(client->GetPlayer()->CalculateDamageAmount(nullptr, static_cast<sint32>(maxValue), DAMAGE_PACKET_TYPE_SPELL_DAMAGE, spell->type, spell->target_type));
 					
 					std::string newStr = std::to_string(newMin) + " - " + std::to_string(newMax);
 
@@ -1166,10 +1166,10 @@ void Spell::AddSpellEffect(int8 percentage, int8 subbullet, string description){
 int16 Spell::GetHPRequired(Spawn* spawn){
 	int16 hp_req = spell->hp_req;
 	if(spawn && spell->hp_req_percent > 0){
-		double result = ((double)spell->hp_req_percent/100)*spawn->GetTotalHP();
-		if(result >= (((int16)result) + .5))
+		double result = (static_cast<double>(spell->hp_req_percent)/100)*spawn->GetTotalHP();
+		if(result >= ((static_cast<int16>(result)) + .5))
 			result++;
-		hp_req = (int16)result;
+		hp_req = static_cast<int16>(result);
 	}
 	return hp_req;
 }
@@ -1183,15 +1183,15 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 		power_req = round(spell->power_req);
 	}
 	if(spawn && spell->power_req_percent > 0){
-		double result = ((double)spell->power_req_percent/100)*spawn->GetTotalPower();
-		if(result >= (((int16)result) + .5))
+		double result = (static_cast<double>(spell->power_req_percent)/100)*spawn->GetTotalPower();
+		if(result >= ((static_cast<int16>(result)) + .5))
 			result++;
-		power_req = (int16)result;
+		power_req = static_cast<int16>(result);
 	}
 	if(spawn && spawn->IsPlayer()) {
 		int32 ministry_skill_id = rule_manager.GetGlobalRule(R_Spells, MinistrationSkillID)->GetInt32();
 		if(spell->mastery_skill == ministry_skill_id) { // ministration offers a power reduction
-			Skill* skill = ((Player*)spawn)->GetSkillByID(spell->mastery_skill, false);
+			Skill* skill = static_cast<Player*>(spawn)->GetSkillByID(spell->mastery_skill, false);
 			if(skill) {
 				float ministry_reduction_percent = rule_manager.GetGlobalRule(R_Spells, MinistrationPowerReductionMax)->GetFloat();
 				if(ministry_reduction_percent <= 0.0f)
@@ -1204,14 +1204,14 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 				float item_stat_bonus = 0.0f;
 				int32 item_stat = master_item_list.GetItemStatIDByName(::ToLower(skill->name.data));
 				if(item_stat != 0xFFFFFFFF) {
-					item_stat_bonus = ((Entity*)spawn)->GetStat(item_stat);
+					item_stat_bonus = static_cast<Entity*>(spawn)->GetStat(item_stat);
 				}
 				
 				float reduction = (skill->current_val + item_stat_bonus) / ministration_skill_reduce;
 				
 				if(reduction > ministry_reduction_percent)
 					reduction = ministry_reduction_percent;
-				int16 power_to_reduce = (int16)(float)(power_req * (ministry_reduction_percent/100.0f)) * (reduction / ministry_reduction_percent);
+				int16 power_to_reduce = static_cast<int16>(static_cast<float>(power_req * (ministry_reduction_percent/100.0f))) * (reduction / ministry_reduction_percent);
 				if(power_to_reduce > power_req) {
 					power_req = 0;
 				}
@@ -1221,9 +1221,9 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 			}
 		}
 		
-		float power_reduction = ((Entity*)spawn)->GetStat(ITEM_STAT_POWER_COST_REDUCTION);
+		float power_reduction = static_cast<Entity*>(spawn)->GetStat(ITEM_STAT_POWER_COST_REDUCTION);
 		if(power_reduction > 0.0f) {
-				int16 power_to_reduce = (int16)(float)(power_req * (power_reduction/100.0f));
+				int16 power_to_reduce = static_cast<int16>(static_cast<float>(power_req * (power_reduction/100.0f)));
 				if(power_to_reduce > power_req) {
 					power_req = 0;
 				}
@@ -1238,10 +1238,10 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 int16 Spell::GetSavageryRequired(Spawn* spawn){
 	int16 savagery_req = spell->savagery_req;
 	if(spawn && spell->savagery_req_percent > 0){
-		double result = ((double)spell->savagery_req_percent/100)*spawn->GetTotalSavagery();
-		if(result >= (((int16)result) + .5))
+		double result = (static_cast<double>(spell->savagery_req_percent)/100)*spawn->GetTotalSavagery();
+		if(result >= ((static_cast<int16>(result)) + .5))
 			result++;
-		savagery_req = (int16)result;
+		savagery_req = static_cast<int16>(result);
 	}
 	return savagery_req;
 }
@@ -1249,10 +1249,10 @@ int16 Spell::GetSavageryRequired(Spawn* spawn){
 int16 Spell::GetDissonanceRequired(Spawn* spawn){
 	int16 dissonance_req = spell->dissonance_req;
 	if(spawn && spell->dissonance_req_percent > 0){
-		double result = ((double)spell->dissonance_req_percent/100)*spawn->GetTotalDissonance();
-		if(result >= (((int16)result) + .5))
+		double result = (static_cast<double>(spell->dissonance_req_percent)/100)*spawn->GetTotalDissonance();
+		if(result >= ((static_cast<int16>(result)) + .5))
 			result++;
-		dissonance_req = (int16)result;
+		dissonance_req = static_cast<int16>(result);
 	}
 	return dissonance_req;
 }
@@ -2135,9 +2135,9 @@ void Spell::ModifyCastTime(Entity* caster){
 	if (cast_speed > 0.0f){
 		bool modifiedSpeed = false;
 		if (cast_speed > 0.0f && (modifiedSpeed = true)) // casting speed can only reduce up to half a cast time
-			spell->cast_time *= max(0.5f, (float) (1 / (1 + (cast_speed * .01))));
+			spell->cast_time *= max(0.5f, static_cast<float>(1 / (1 + (cast_speed * .01))));
 		else if (cast_speed < 0.0f && (modifiedSpeed = true)) // not sure if casting speed debuff is capped on live or not, capping at 1.5 * the normal rate for now
-			spell->cast_time *= min(1.5f, (float) (1 + (1 - (1 / (1 + (cast_speed * -.01))))));
+			spell->cast_time *= min(1.5f, static_cast<float>(1 + (1 - (1 / (1 + (cast_speed * -.01))))));
 		
 		if(modifiedSpeed) {
 			LogWrite(SPELL__DEBUG, 9, "Spells", "%s: spell %s cast time %u to %u based on cast_speed %f", GetName(), caster->GetName(), cast_time, spell->cast_time, cast_speed);
@@ -2157,9 +2157,9 @@ int32 Spell::CalculateRecastTimer(Entity* caster, float override_timer) {
 	if (cast_speed > 0.0f){
 		bool modifiedSpeed = false;
 		if (cast_speed > 0.0f && (modifiedSpeed = true)) // casting speed can only reduce up to half a cast time
-			recast_time *= max(0.5f, (float) (1 / (1 + (cast_speed * .01))));
+			recast_time *= max(0.5f, static_cast<float>(1 / (1 + (cast_speed * .01))));
 		else if (cast_speed < 0.0f && (modifiedSpeed = true)) // not sure if casting speed debuff is capped on live or not, capping at 1.5 * the normal rate for now
-			recast_time *= min(1.5f, (float) (1 + (1 - (1 / (1 + (cast_speed * -.01))))));
+			recast_time *= min(1.5f, static_cast<float>(1 + (1 - (1 / (1 + (cast_speed * -.01))))));
 		
 		if(modifiedSpeed) {
 			LogWrite(SPELL__DEBUG, 9, "Spells", "%s: spell %s recast time %u to %u based on spell_reuse_time %f", GetName(), caster->GetName(), original_recast, recast_time, cast_speed);
@@ -2183,10 +2183,10 @@ vector <LevelArray*>* Spell::GetSpellLevels(){
 bool Spell::ScribeAllowed(Player* player){
 	std::shared_lock lock(MSpellInfo);
 	bool ret = false;
-	double current_xp_percent = ((double)player->GetXP()/(double)player->GetNeededXP());
+	double current_xp_percent = (static_cast<double>(player->GetXP())/static_cast<double>(player->GetNeededXP()));
 	if(player){
 		for(int32 i=0;!ret && i<levels.size();i++){
-			bool classiclevelmatch = ((double)player->GetLevel()+current_xp_percent) >= levels[i]->classic_spell_level;
+			bool classiclevelmatch = (static_cast<double>(player->GetLevel())+current_xp_percent) >= levels[i]->classic_spell_level;
 			bool classic_match_only = false;
 			if(levels[i]->classic_spell_level > 0.0f && rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8()) {
 				classic_match_only = true;

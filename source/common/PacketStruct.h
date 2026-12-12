@@ -405,7 +405,7 @@ public:
 	}
 	void setColor(DataStruct* data_struct, EQ2_Color data, int32 index = 0) {
 		if (data_struct) {
-			EQ2_Color* ptr = (EQ2_Color*)struct_data[data_struct];
+			EQ2_Color* ptr = static_cast<EQ2_Color*>(struct_data[data_struct]);
 			ptr[index] = data;
 		}
 	}
@@ -415,7 +415,7 @@ public:
 	void setColor(DataStruct* data, int8 red, int8 green, int8 blue, int32 index);
 	void setEquipmentByName(DataStruct* data_struct, EQ2_EquipmentItem data, int32 index = 0) {
 		if (data_struct) {
-			EQ2_EquipmentItem* ptr = (EQ2_EquipmentItem*)struct_data[data_struct];
+			EQ2_EquipmentItem* ptr = static_cast<EQ2_EquipmentItem*>(struct_data[data_struct]);
 			ptr[index] = data;
 		}
 	}

@@ -281,14 +281,14 @@ public:
 	const char * GetValue() {return value;}
 	const char * GetCombined() {return combined;}
 
-	int8 GetInt8() {return (int8)atoul(value);}
-	int16 GetInt16() {return (int16)atoul(value);}
-	int32 GetInt32() {return (int32)atoul(value);}
-	int64 GetInt64() {return (int64)atoi64(value);}
-	sint8 GetSInt8() {return (sint8)atoi(value);}
-	sint16 GetSInt16() {return (sint16)atoi(value);}
-	sint32 GetSInt32() {return (sint32)atoi(value);}
-	sint64 GetSInt64() {return (sint64)atoi64(value);}
+	int8 GetInt8() {return static_cast<int8>(atoul(value));}
+	int16 GetInt16() {return static_cast<int16>(atoul(value));}
+	int32 GetInt32() {return static_cast<int32>(atoul(value));}
+	int64 GetInt64() {return static_cast<int64>(atoi64(value));}
+	sint8 GetSInt8() {return static_cast<sint8>(atoi(value));}
+	sint16 GetSInt16() {return static_cast<sint16>(atoi(value));}
+	sint32 GetSInt32() {return static_cast<sint32>(atoi(value));}
+	sint64 GetSInt64() {return static_cast<sint64>(atoi64(value));}
 	bool GetBool() {return atoul(value) > 0 ? true : false;}
 	float GetFloat() {return atof(value);}
 	char GetChar() {return value[0];}

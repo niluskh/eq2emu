@@ -286,24 +286,24 @@ PlayerInfo* Player::GetPlayerInfo(){
 void PlayerInfo::CalculateXPPercentages(){
 	int32 xp_needed = info_struct->get_xp_needed();
 	if(xp_needed > 0){
-		double div_percent = ((double)info_struct->get_xp() / xp_needed) * 100.0;
-		int16 percentage = (int16)(div_percent) * 10;
+		double div_percent = (static_cast<double>(info_struct->get_xp()) / xp_needed) * 100.0;
+		int16 percentage = static_cast<int16>(div_percent) * 10;
 		double whole, fractional = 0.0;
 		fractional = std::modf(div_percent, &whole);
 		info_struct->set_xp_yellow(percentage);
-		info_struct->set_xp_blue((int16)(fractional * 1000));
+		info_struct->set_xp_blue(static_cast<int16>(fractional * 1000));
 		
 		// vitality bars probably need a revisit
 		info_struct->set_xp_blue_vitality_bar(0);
 		info_struct->set_xp_yellow_vitality_bar(0);
 		if(player->GetXPVitality() > 0){
 			float vitality_total = player->GetXPVitality()*10 + percentage;
-			vitality_total -= ((int)(percentage/100)*100);
+			vitality_total -= (static_cast<int>(percentage/100)*100);
 			if(vitality_total < 100){ //10%
-				info_struct->set_xp_blue_vitality_bar(info_struct->get_xp_blue() + (int16)(player->GetXPVitality() *10));
+				info_struct->set_xp_blue_vitality_bar(info_struct->get_xp_blue() + static_cast<int16>(player->GetXPVitality() *10));
 			}
 			else
-				info_struct->set_xp_yellow_vitality_bar(info_struct->get_xp_yellow() + (int16)(player->GetXPVitality() *10));
+				info_struct->set_xp_yellow_vitality_bar(info_struct->get_xp_yellow() + static_cast<int16>(player->GetXPVitality() *10));
 		}
 	}
 }
@@ -311,9 +311,9 @@ void PlayerInfo::CalculateXPPercentages(){
 void PlayerInfo::CalculateTSXPPercentages(){
 	int32 ts_xp_needed = info_struct->get_ts_xp_needed();
 	if(ts_xp_needed > 0){
-		float percentage = ((double)info_struct->get_ts_xp() / ts_xp_needed) * 1000;
-		info_struct->set_tradeskill_exp_yellow((int16)percentage);
-		info_struct->set_tradeskill_exp_blue((int16)((percentage - info_struct->get_tradeskill_exp_yellow()) * 1000));
+		float percentage = (static_cast<double>(info_struct->get_ts_xp()) / ts_xp_needed) * 1000;
+		info_struct->set_tradeskill_exp_yellow(static_cast<int16>(percentage));
+		info_struct->set_tradeskill_exp_blue(static_cast<int16>((percentage - info_struct->get_tradeskill_exp_yellow()) * 1000));
 		/*info_struct->xp_blue_vitality_bar = 0;
 		info_struct->xp_yellow_vitality_bar = 0;
 		if(player->GetXPVitality() > 0){
@@ -427,9 +427,9 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 
 		packet->setDataByName("stat_bonus_health", player->CalculateBonusMod());//bonus health and bonus power getting same value?
 		packet->setDataByName("stat_bonus_power", player->CalculateBonusMod());//bonus health and bonus power getting same value?
-		float bonus_health = floor((float)(info_struct->get_sta() * player->CalculateBonusMod()));
+		float bonus_health = floor(static_cast<float>(info_struct->get_sta() * player->CalculateBonusMod()));
 		packet->setDataByName("bonus_health", bonus_health);
-		packet->setDataByName("bonus_power", floor((float)(player->GetPrimaryStat() * player->CalculateBonusMod())));
+		packet->setDataByName("bonus_power", floor(static_cast<float>(player->GetPrimaryStat() * player->CalculateBonusMod())));
 		packet->setDataByName("stat_bonus_damage", 95); //stat_bonus_damage
 		packet->setDataByName("mitigation_cur", info_struct->get_cur_mitigation());// confirmed DoV
 		packet->setDataByName("mitigation_base", info_struct->get_mitigation_base());// confirmed DoV
@@ -438,16 +438,16 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		packet->setDataByName("mitigation_pct_pvp", info_struct->get_mitigation_pvp()); // % calculation Mitigation % vs PvP 559 = 55.9%// confirmed DoV
 		packet->setDataByName("toughness", 0);//toughness// confirmed DoV
 		packet->setDataByName("toughness_resist_dmg_pvp", 0);//toughness_resist_dmg_pvp 73 = 7300% // confirmed DoV 
-		packet->setDataByName("avoidance_pct", (int16)info_struct->get_avoidance_display()*10.0f);//avoidance_pct 192 = 19.2% // confirmed DoV
-		packet->setDataByName("avoidance_base", (int16)info_struct->get_avoidance_base()*10.0f); // confirmed DoV
+		packet->setDataByName("avoidance_pct", static_cast<int16>(info_struct->get_avoidance_display())*10.0f);//avoidance_pct 192 = 19.2% // confirmed DoV
+		packet->setDataByName("avoidance_base", static_cast<int16>(info_struct->get_avoidance_base())*10.0f); // confirmed DoV
 		packet->setDataByName("avoidance", info_struct->get_cur_avoidance());
 		packet->setDataByName("base_avoidance_pct", info_struct->get_base_avoidance_pct());// confirmed DoV
 		float parry_pct = info_struct->get_parry(); // client works off of int16, but we use floats to track the actual x/100%
-		packet->setDataByName("parry",(int16)(parry_pct*10.0f));// confirmed DoV
+		packet->setDataByName("parry",static_cast<int16>(parry_pct*10.0f));// confirmed DoV
 
 		float block_pct = info_struct->get_block()*10.0f;
 		
-		packet->setDataByName("block", (int16)block_pct);// confirmed DoV
+		packet->setDataByName("block", static_cast<int16>(block_pct));// confirmed DoV
 		packet->setDataByName("uncontested_block", info_struct->get_uncontested_block());// confirmed DoV
 		packet->setDataByName("str", info_struct->get_str());// confirmed DoV
 		packet->setDataByName("sta", info_struct->get_sta());// confirmed DoV
@@ -502,15 +502,15 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		if(version >= 60114)
 		{
 			// AoM ends up the debt_adv_xp field is the percentage of xp to the next level needed to advance out of debt (WHYY CANT THIS JUST BE A PERCENTAGE LIKE DOV!)
-			float currentPctOfLevel = (float)info_struct->get_xp() / (float)info_struct->get_xp_needed();
+			float currentPctOfLevel = static_cast<float>(info_struct->get_xp()) / static_cast<float>(info_struct->get_xp_needed());
 			float neededPctAdvanceOutOfDebt = currentPctOfLevel + (info_struct->get_xp_debt() / 100.0f);
 			packet->setDataByName("debt_adv_xp", neededPctAdvanceOutOfDebt);
 		}
 		else
 		{
-			double currentPctOfLevel = (double)info_struct->get_xp() / (double)info_struct->get_xp_needed();
-			double neededPctAdvanceOutOfDebt = (currentPctOfLevel + ((double)info_struct->get_xp_debt() / 100.0)) * 1000.0;
-			packet->setDataByName("exp_debt", (int16)(neededPctAdvanceOutOfDebt));//95= 9500% //confirmed DoV
+			double currentPctOfLevel = static_cast<double>(info_struct->get_xp()) / static_cast<double>(info_struct->get_xp_needed());
+			double neededPctAdvanceOutOfDebt = (currentPctOfLevel + (static_cast<double>(info_struct->get_xp_debt()) / 100.0)) * 1000.0;
+			packet->setDataByName("exp_debt", static_cast<int16>(neededPctAdvanceOutOfDebt));//95= 9500% //confirmed DoV
 		}
 		
 		packet->setDataByName("current_trade_xp", info_struct->get_ts_xp());// confirmed DoV
@@ -523,7 +523,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		packet->setDataByName("recruit_friend", 110);// 110 = 11000% //confirmed DoV
 		packet->setDataByName("recruit_friend_bonus", 0);//confirmed DoV
 
-		packet->setDataByName("adventure_vitality", (int16)(player->GetXPVitality() * 10)); // a %%
+		packet->setDataByName("adventure_vitality", static_cast<int16>(player->GetXPVitality() * 10)); // a %%
 		packet->setDataByName("adventure_vitality_yellow_arrow", info_struct->get_xp_yellow_vitality_bar()); //change info_struct to match struct
 		packet->setDataByName("adventure_vitality_blue_arrow", info_struct->get_xp_blue_vitality_bar());  //change info_struct to match struct
 
@@ -561,7 +561,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 			int32 max_val = 450;
 			if(skill->max_val > 0)
 				max_val = skill->max_val;
-			float diff = (float)(skill->current_val + player->GetStat(ITEM_STAT_SWIMMING)) / (float)max_val;
+			float diff = static_cast<float>(skill->current_val + player->GetStat(ITEM_STAT_SWIMMING)) / static_cast<float>(max_val);
 			float max_breath_mod = rule_manager.GetZoneRule(player->GetZoneID(), R_Player, SwimmingSkillMaxBreathLength)->GetFloat();
 			float diff_mod = max_breath_mod * diff;
 			if(diff_mod > max_breath_mod)
@@ -578,14 +578,14 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		packet->setDataByName("ranged_dmg_min", player->GetRangedWeaponMinDamage());// dov confirmed
 		packet->setDataByName("ranged_dmg_max", player->GetRangedWeaponMaxDamage());// dov confirmed
 		if (info_struct->get_attackspeed() > 0) {
-			packet->setDataByName("melee_pri_delay", (((float)player->GetPrimaryWeaponDelay() * 1.33) / player->CalculateAttackSpeedMod()) * .001);// dov confirmed
-			packet->setDataByName("melee_sec_delay", (((float)player->GetSecondaryWeaponDelay() * 1.33) / player->CalculateAttackSpeedMod()) * .001);// dov confirmed
-			packet->setDataByName("ranged_delay", (((float)player->GetRangeWeaponDelay() * 1.33) / player->CalculateAttackSpeedMod()) * .001);// dov confirmed
+			packet->setDataByName("melee_pri_delay", ((static_cast<float>(player->GetPrimaryWeaponDelay()) * 1.33) / player->CalculateAttackSpeedMod()) * .001);// dov confirmed
+			packet->setDataByName("melee_sec_delay", ((static_cast<float>(player->GetSecondaryWeaponDelay()) * 1.33) / player->CalculateAttackSpeedMod()) * .001);// dov confirmed
+			packet->setDataByName("ranged_delay", ((static_cast<float>(player->GetRangeWeaponDelay()) * 1.33) / player->CalculateAttackSpeedMod()) * .001);// dov confirmed
 		}
 		else {
-			packet->setDataByName("melee_pri_delay", (float)player->GetPrimaryWeaponDelay() * .001);// dov confirmed
-			packet->setDataByName("melee_sec_delay", (float)player->GetSecondaryWeaponDelay() * .001);// dov confirmed
-			packet->setDataByName("ranged_delay", (float)player->GetRangeWeaponDelay() * .001);// dov confirmed
+			packet->setDataByName("melee_pri_delay", static_cast<float>(player->GetPrimaryWeaponDelay()) * .001);// dov confirmed
+			packet->setDataByName("melee_sec_delay", static_cast<float>(player->GetSecondaryWeaponDelay()) * .001);// dov confirmed
+			packet->setDataByName("ranged_delay", static_cast<float>(player->GetRangeWeaponDelay()) * .001);// dov confirmed
 		}
 
 		packet->setDataByName("ability_mod_pve", info_struct->get_ability_modifier());// dov confirmed
@@ -646,14 +646,14 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		packet->setDataByName("accuracy", info_struct->get_accuracy());//dov confirmed
 		packet->setDataByName("critical_mit", info_struct->get_critical_mitigation());//dov /confirmed
 
-		((Entity*)player)->MStats.lock();
+		static_cast<Entity*>(player)->MStats.lock();
 		packet->setDataByName("durability_mod", player->stats[ITEM_STAT_DURABILITY_MOD]);// dov confirmed
 		packet->setDataByName("durability_add", player->stats[ITEM_STAT_DURABILITY_ADD]);// dov confirmed
 		packet->setDataByName("progress_mod", player->stats[ITEM_STAT_PROGRESS_MOD]);// dov confirmed
 		packet->setDataByName("progress_add", player->stats[ITEM_STAT_PROGRESS_ADD]);// dov confirmed
 		packet->setDataByName("success_mod", player->stats[ITEM_STAT_SUCCESS_MOD]);// dov confirmed
 		packet->setDataByName("crit_success_mod", player->stats[ITEM_STAT_CRIT_SUCCESS_MOD]);// dov confirmed
-		((Entity*)player)->MStats.unlock();
+		static_cast<Entity*>(player)->MStats.unlock();
 
 		if (version <= 373 && info_struct->get_pet_id() == 0xFFFFFFFF)
 			packet->setDataByName("pet_id", 0);
@@ -691,7 +691,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 			packet->setDataByName("bind_zone", "None");
 			
 			
-		((Entity*)player)->MStats.lock();
+		static_cast<Entity*>(player)->MStats.lock();
 		packet->setDataByName("rare_harvest_chance", player->stats[ITEM_STAT_RARE_HARVEST_CHANCE]);
 		packet->setDataByName("max_crafting", player->stats[ITEM_STAT_MAX_CRAFTING]);
 		packet->setDataByName("component_refund", player->stats[ITEM_STAT_COMPONENT_REFUND]);
@@ -702,7 +702,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		packet->setDataByName("ex_progress_mod", player->stats[ITEM_STAT_EX_PROGRESS_MOD]);
 		packet->setDataByName("ex_progress_add", player->stats[ITEM_STAT_EX_PROGRESS_ADD]);
 		packet->setDataByName("ex_success_mod", player->stats[ITEM_STAT_EX_SUCCESS_MOD]);
-		((Entity*)player)->MStats.unlock();
+		static_cast<Entity*>(player)->MStats.unlock();
 
 		packet->setDataByName("flurry", info_struct->get_flurry());
 		packet->setDataByName("unknown153", 153);
@@ -723,7 +723,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 
 		if (version <= 561) {
 			packet->setDataByName("exp_yellow", info_struct->get_xp_yellow() / 10);			
-			packet->setDataByName("exp_blue", ((int16)info_struct->get_xp_yellow() % 100) + (info_struct->get_xp_blue() / 100));
+			packet->setDataByName("exp_blue", (static_cast<int16>(info_struct->get_xp_yellow()) % 100) + (info_struct->get_xp_blue() / 100));
 		}
 		else {
 			packet->setDataByName("exp_yellow", info_struct->get_xp_yellow());
@@ -1016,8 +1016,8 @@ EQ2Packet* PlayerInfo::serializePet(int16 version) {
 			if (version >= 57000) {
 				packet->setDataByName("current_power3", pet->GetPower());
 				packet->setDataByName("max_power3", pet->GetTotalPower());
-				packet->setDataByName("health_pct_tooltip", (double)info_struct->get_pet_health_pct());
-				packet->setDataByName("health_pct_bar", (double)info_struct->get_pet_health_pct());
+				packet->setDataByName("health_pct_tooltip", static_cast<double>(info_struct->get_pet_health_pct()));
+				packet->setDataByName("health_pct_bar", static_cast<double>(info_struct->get_pet_health_pct()));
 			}
 			else {
 				packet->setDataByName("health_pct_tooltip", info_struct->get_pet_health_pct());
@@ -2212,7 +2212,7 @@ void Player::ResortSpellBook(int32 sort_by, int32 order, int32 pattern, int32 ma
 					tmpItr->second->slot = 0xFFFF;
 
 					std::vector<SpellBookEntry*>::iterator it;
-					it = find(resultSpells.begin(), resultSpells.end(), (SpellBookEntry*)tmpItr->second);
+					it = find(resultSpells.begin(), resultSpells.end(), tmpItr->second);
 					if (it != resultSpells.end())
 						resultSpells.erase(it);
 
@@ -2260,7 +2260,7 @@ void Player::ResortSpellBook(int32 sort_by, int32 order, int32 pattern, int32 ma
 		last_start_point = 0;
 		vector<SpellBookEntry*>::iterator tmpItr;
 		for (tmpItr = resultSpells.begin(); tmpItr != resultSpells.end(); tmpItr++) {
-			((SpellBookEntry*)*tmpItr)->slot = i;
+			(*tmpItr)->slot = i;
 			GetSpellBookSlotSort(pattern, &i, &page_book_count, &last_start_point);
 		}
 	}
@@ -2392,7 +2392,7 @@ int16 Player::GetSpellSlotMappingCount(){
 	int16 ret = 0;
 	MSpellsBook.lock();
 	for(int32 i=0;i<spells.size();i++){
-		SpellBookEntry* spell = (SpellBookEntry*)spells[i];
+		SpellBookEntry* spell = spells[i];
 		if(spell->slot >= 0 && spell->spell_id > 0 && spell->type != SPELL_BOOK_TYPE_NOT_SHOWN)
 			ret++;
 	}
@@ -2404,7 +2404,7 @@ int8 Player::GetSpellTier(int32 id){
 	int8 ret = 0;
 	MSpellsBook.lock();
 	for(int32 i=0;i<spells.size();i++){
-		SpellBookEntry* spell = (SpellBookEntry*)spells[i];
+		SpellBookEntry* spell = spells[i];
 		if(spell->spell_id == id){
 			ret = spell->tier;
 			break;
@@ -2418,7 +2418,7 @@ int16 Player::GetSpellPacketCount(){
 	int16 ret = 0;
 	MSpellsBook.lock();
 	for(int32 i=0;i<spells.size();i++){
-		SpellBookEntry* spell = (SpellBookEntry*)spells[i];
+		SpellBookEntry* spell = spells[i];
 		if(spell->spell_id > 0 && spell->type != SPELL_BOOK_TYPE_NOT_SHOWN)
 			ret++;
 	}
@@ -2755,11 +2755,11 @@ EQ2Packet* Player::GetSpellSlotMappingPacket(int16 version){
 			packet->setArrayLengthByName("spell_count", count);
 			MSpellsBook.lock();
 			for(int32 i=0;i<spells.size();i++){
-				SpellBookEntry* spell = (SpellBookEntry*)spells[i];
+				SpellBookEntry* spell = spells[i];
 				if(spell->type == SPELL_BOOK_TYPE_NOT_SHOWN || spell->slot < 0 || spell->spell_id == 0)
 					continue;
 				packet->setArrayDataByName("spell_id", spell->spell_id, ptr);
-				packet->setArrayDataByName("slot_id", (int16)spell->slot, ptr);
+				packet->setArrayDataByName("slot_id", static_cast<int16>(spell->slot), ptr);
 				ptr++;
 			}
 			MSpellsBook.unlock();
@@ -2810,7 +2810,7 @@ EQ2Packet* Player::GetSpellBookUpdatePacket(int16 version) {
 			spell_count = count;
 			MSpellsBook.lock();
 			for (int32 i = 0; i < spells.size(); i++) {
-				spell_entry = (SpellBookEntry*)spells[i];
+				spell_entry = spells[i];
 				if (spell_entry->spell_id == 0 || spell_entry->type == SPELL_BOOK_TYPE_NOT_SHOWN)
 					continue;
 				spell = master_spell_list.GetSpell(spell_entry->spell_id, spell_entry->tier);
@@ -3297,8 +3297,8 @@ void Player::AddSpellEffect(LuaSpell* luaspell, int32 override_expire_time){
 			if(GetClient()) {
 				GetClient()->TriggerSpellSave();
 			}
-			if(((Player*)luaspell->caster)->GetClient()) {
-				((Player*)luaspell->caster)->GetClient()->TriggerSpellSave();
+			if(static_cast<Player*>(luaspell->caster)->GetClient()) {
+				static_cast<Player*>(luaspell->caster)->GetClient()->TriggerSpellSave();
 			}
 		}
 	}	
@@ -3521,7 +3521,7 @@ void Player::PrepareIncomingMovementPacket(int32 len, uchar* data, int16 version
 		SetPitch(180 + update->pitch);
 	}
 	
-	SetHeading((sint16)(direction1 * 64), (sint16)(direction2 * 64));
+	SetHeading(static_cast<sint16>(direction1 * 64), static_cast<sint16>(direction2 * 64));
 	
 	if (activity != last_movement_activity) {
 		switch(activity) {
@@ -3593,7 +3593,7 @@ void Player::PrepareIncomingMovementPacket(int32 len, uchar* data, int16 version
 			if (!boat)
 				boat = GetZone()->GetSpawnByID(GetBoatSpawn());
 
-			if (boat && boat->IsWidget() && ((Widget*)boat)->GetMultiFloorLift()) {
+			if (boat && boat->IsWidget() && static_cast<Widget*>(boat)->GetMultiFloorLift()) {
 				boat_x -= boat->GetX();
 				boat_y -= boat->GetY();
 				boat_z -= boat->GetZ();
@@ -4138,7 +4138,7 @@ float Player::CalculateXP(Spawn* victim){
 	if(DoubleXPEnabled()) {
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Calculating Double XP!");
 
-		float percent = (((float)(total))/GetNeededXP()) *100;
+		float percent = ((static_cast<float>(total))/GetNeededXP()) *100;
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Percent of total / XP Needed * 100, percent = %.2f", percent);
 		float xp_vitality = GetXPVitality();
 		if(xp_vitality >= percent) {
@@ -4194,7 +4194,7 @@ float Player::CalculateTSXP(int8 level){
 	if(DoubleXPEnabled()) {
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Calculating Double XP!");
 
-		float percent = (((float)(total))/GetNeededTSXP()) *100;
+		float percent = ((static_cast<float>(total))/GetNeededTSXP()) *100;
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Percent of total / XP Needed * 100, percent = %.2f", percent);
 
 		float ts_xp_vitality = GetTSXPVitality();
@@ -4228,7 +4228,7 @@ void Player::CalculateOfflineDebtRecovery(int32 unix_timestamp)
 		return;
 
 
-	float periodsPassed = (float)diff/(float)recoveryPeriodSeconds;
+	float periodsPassed = static_cast<float>(diff)/static_cast<float>(recoveryPeriodSeconds);
 
 	// not enough time passed to calculate debt xp recovered
 	if(periodsPassed < 1.0f)
@@ -4307,13 +4307,13 @@ bool Player::AddXP(int32 xp_amount){
 		return false;
 	
 	MStats.lock();
-	xp_amount += (int32)(((float)xp_amount) * stats[ITEM_STAT_COMBATEXPMOD]) / 100;
+	xp_amount += static_cast<int32>((static_cast<float>(xp_amount)) * stats[ITEM_STAT_COMBATEXPMOD]) / 100;
 	MStats.unlock();
 
 	if(GetInfoStruct()->get_xp_debt())
 	{
 		float expRatioToDebt = rule_manager.GetGlobalRule(R_Combat, ExperienceToDebt)->GetFloat()/100.0f;
-		int32 amountToTakeFromDebt = (int32)((float)expRatioToDebt * (float)xp_amount);
+		int32 amountToTakeFromDebt = static_cast<int32>(static_cast<float>(expRatioToDebt) * static_cast<float>(xp_amount));
 		int32 amountRequiredClearDebt = (GetInfoStruct()->get_xp_debt()/100.0f) * xp_amount;
 
 		if(amountToTakeFromDebt > amountRequiredClearDebt)
@@ -4326,7 +4326,7 @@ bool Player::AddXP(int32 xp_amount){
 		}
 		else
 		{
-			float amountRemovedPct = ((float)amountToTakeFromDebt/(float)amountRequiredClearDebt);
+			float amountRemovedPct = (static_cast<float>(amountToTakeFromDebt)/static_cast<float>(amountRequiredClearDebt));
 			GetInfoStruct()->set_xp_debt(GetInfoStruct()->get_xp_debt()-amountRemovedPct);
 			if(amountToTakeFromDebt > xp_amount)
 				xp_amount = 0;
@@ -4342,14 +4342,14 @@ bool Player::AddXP(int32 xp_amount){
 	}
 
 	int32 prev_level = GetLevel();
-	float current_xp_percent = ((float)GetXP()/(float)GetNeededXP())*100;
+	float current_xp_percent = (static_cast<float>(GetXP())/static_cast<float>(GetNeededXP()))*100;
 	int32 mini_ding_pct = rule_manager.GetGlobalRule(R_Player, MiniDingPercentage)->GetInt32();
 	float miniding_min_percent = 0.0f;
 	if(mini_ding_pct < 10 || mini_ding_pct > 50) {
 		mini_ding_pct = 0;
 	}
 	else {
-		miniding_min_percent = ((int)(current_xp_percent/mini_ding_pct)+1)*mini_ding_pct;
+		miniding_min_percent = (static_cast<int>(current_xp_percent/mini_ding_pct)+1)*mini_ding_pct;
 	}
 	while((xp_amount + GetXP()) >= GetNeededXP()){
 		if (!CheckLevelStatus(GetLevel() + 1)) {
@@ -4374,11 +4374,11 @@ bool Player::AddXP(int32 xp_amount){
 	SetXP(GetXP() + xp_amount);
 	
 	if(GetClient()) {
-		GetClient()->Message(CHANNEL_REWARD, "You gain %u experience!", (int32)xp_amount);
+		GetClient()->Message(CHANNEL_REWARD, "You gain %u experience!", static_cast<int32>(xp_amount));
 	}
 	
 	GetPlayerInfo()->CalculateXPPercentages();
-	current_xp_percent = ((float)GetXP()/(float)GetNeededXP())*100;
+	current_xp_percent = (static_cast<float>(GetXP())/static_cast<float>(GetNeededXP()))*100;
 	if(miniding_min_percent > 0.0f && current_xp_percent >= miniding_min_percent){
 		if(GetClient() && rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8())
 			GetClient()->SendNewAdventureSpells(); // mini ding involves checking spells again in classic level settings
@@ -4396,7 +4396,7 @@ bool Player::AddTSXP(int32 xp_amount){
 	xp_amount += ((xp_amount)*stats[ITEM_STAT_TRADESKILLEXPMOD]) / 100;
 	MStats.unlock();
 
-	float current_xp_percent = ((float)GetTSXP()/(float)GetNeededTSXP())*100;
+	float current_xp_percent = (static_cast<float>(GetTSXP())/static_cast<float>(GetNeededTSXP()))*100;
 	
 	int32 mini_ding_pct = rule_manager.GetGlobalRule(R_Player, MiniDingPercentage)->GetInt32();
 	float miniding_min_percent = 0.0f;
@@ -4404,7 +4404,7 @@ bool Player::AddTSXP(int32 xp_amount){
 		mini_ding_pct = 0;
 	}
 	else {
-		miniding_min_percent = ((int)(current_xp_percent/mini_ding_pct)+1)*mini_ding_pct;
+		miniding_min_percent = (static_cast<int>(current_xp_percent/mini_ding_pct)+1)*mini_ding_pct;
 	}
 	
 	while((xp_amount + GetTSXP()) >= GetNeededTSXP()){
@@ -4429,7 +4429,7 @@ bool Player::AddTSXP(int32 xp_amount){
 	}
 	SetTSXP(GetTSXP() + xp_amount);
 	GetPlayerInfo()->CalculateXPPercentages();
-	current_xp_percent = ((float)GetTSXP()/(float)GetNeededTSXP())*100;
+	current_xp_percent = (static_cast<float>(GetTSXP())/static_cast<float>(GetNeededTSXP()))*100;
 	if(current_xp_percent >= miniding_min_percent){
 		SetHP(GetTotalHP());
 		SetPower(GetTotalPower());
@@ -6937,7 +6937,7 @@ bool Player::CanSeeInvis(Entity* target)
 	if (radius == 0) // radius of 0 is always seen
 		return true;
 	// radius of -1 is never seen except through items/spells, radius > -1 means we will show the player if they get into the inner radius
-	else if (radius > -1 && this->GetDistance((Spawn*)target) < (float)radius)
+	else if (radius > -1 && this->GetDistance(static_cast<Spawn*>(target)) < static_cast<float>(radius))
 		return true;
 
 	// TODO: Implement See Invis Spells! http://cutpon.com:3000/devn00b/EQ2EMu/issues/43
@@ -7288,7 +7288,7 @@ void Player::SaveSpellEffects()
 			if(info->spell_effects[i].spell->initial_target_char_id != 0)
 				target_char_id = info->spell_effects[i].spell->initial_target_char_id;
 			else if((spawn = GetZone()->GetSpawnByID(info->spell_effects[i].spell->initial_target)) != nullptr && spawn->IsPlayer())
-				target_char_id = ((Player*)spawn)->GetCharacterID();
+				target_char_id = static_cast<Player*>(spawn)->GetCharacterID();
 
 			int32 timestamp = 0xFFFFFFFF;
 			if(info->spell_effects[i].spell->spell->GetSpellData() && !info->spell_effects[i].spell->spell->GetSpellData()->duration_until_cancel)
@@ -7323,8 +7323,8 @@ void Player::SaveSpellEffects()
 			else if(!info->maintained_effects[i].spell->initial_target)
 				target_char_id = GetCharacterID();
 			else if(spawn && spawn->IsPlayer())
-				target_char_id = ((Player*)spawn)->GetCharacterID();
-			else if (spawn && spawn->IsPet() && ((Entity*)spawn)->GetOwner() == (Entity*)this)
+				target_char_id = static_cast<Player*>(spawn)->GetCharacterID();
+			else if (spawn && spawn->IsPet() && static_cast<Entity*>(spawn)->GetOwner() == static_cast<Entity*>(this))
 				target_char_id = 0xFFFFFFFF;
 			
 			int32 caster_char_id = info->maintained_effects[i].spell->initial_caster_char_id;
@@ -7359,16 +7359,16 @@ void Player::SaveSpellEffects()
 							continue;
 						
 						if(spawn->IsPlayer())
-							tmpCharID = ((Player*)spawn)->GetCharacterID();
-						else if (spawn->IsPet() && ((Entity*)spawn)->GetOwner() == (Entity*)this)
+							tmpCharID = static_cast<Player*>(spawn)->GetCharacterID();
+						else if (spawn->IsPet() && static_cast<Entity*>(spawn)->GetOwner() == static_cast<Entity*>(this))
 						{
 							tmpCharID = 0xFFFFFFFF;
 						}
-						else if(spawn->IsPet() && ((Entity*)spawn)->GetOwner() && 
-									((Entity*)spawn)->GetOwner()->IsPlayer())
+						else if(spawn->IsPet() && static_cast<Entity*>(spawn)->GetOwner() &&
+									static_cast<Entity*>(spawn)->GetOwner()->IsPlayer())
 						{
-							type = ((Entity*)spawn)->GetPetType();
-							Player* petOwner =  (Player*)((Entity*)spawn)->GetOwner();
+							type = static_cast<Entity*>(spawn)->GetPetType();
+							Player* petOwner =  static_cast<Player*>((static_cast<Entity*>(spawn))->GetOwner());
 							tmpCharID = petOwner->GetCharacterID();
 						}
 
@@ -7419,7 +7419,7 @@ void Player::MentorTarget()
 	{
 		if(client->GetPlayer()->GetTarget()->IsPlayer())
 		{
-			Player* tmpPlayer = (Player*)client->GetPlayer()->GetTarget();
+			Player* tmpPlayer = static_cast<Player*>(client->GetPlayer()->GetTarget());
 			if(tmpPlayer->GetGroupMemberInfo() && tmpPlayer->GetGroupMemberInfo()->mentor_target_char_id)
 			{
 				client->Message(CHANNEL_COMMAND_TEXT, "You cannot mentor %s at this time.",tmpPlayer->GetName());
@@ -7674,8 +7674,8 @@ void Player::ProcessSpawnRangeUpdates() {
 	for(spawn_itr = player_aggro_range_spawns.begin(); spawn_itr != player_aggro_range_spawns.end();) {
 		if(spawn_itr->second) {
 			Spawn* spawn = GetClient()->GetCurrentZone()->GetSpawnByID(spawn_itr->first);
-			if(spawn && spawn->IsNPC() && (GetDistance(spawn)) > ((NPC*)spawn)->GetAggroRadius()) {
-				GetClient()->GetCurrentZone()->SendSpawnChanges((NPC*)spawn, GetClient(), true, true);
+			if(spawn && spawn->IsNPC() && (GetDistance(spawn)) > (static_cast<NPC*>(spawn))->GetAggroRadius()) {
+				GetClient()->GetCurrentZone()->SendSpawnChanges(static_cast<NPC*>(spawn), GetClient(), true, true);
 				spawn_itr->second = false;
 				spawn_itr = player_aggro_range_spawns.erase(spawn_itr);
 				continue;
@@ -7698,8 +7698,8 @@ void Player::CalculatePlayerHPPower(int16 new_level) {
 		sint32 base_hp = rule_manager.GetGlobalRule(R_Player, StartHPBase)->GetFloat();
 		sint32 base_power = rule_manager.GetGlobalRule(R_Player, StartPowerBase)->GetSInt32();
 		
-		sint32 new_hp = (sint32)((float)new_level * (float)new_level * hp_rule_mod + base_hp);
-		sint32 new_power = (sint32)((float)new_level * (float)new_level * power_rule_mod + base_power);
+		sint32 new_hp = static_cast<sint32>(static_cast<float>(new_level) * static_cast<float>(new_level) * hp_rule_mod + base_hp);
+		sint32 new_power = static_cast<sint32>(static_cast<float>(new_level) * static_cast<float>(new_level) * power_rule_mod + base_power);
 		
 		if(new_hp < 1) {
 			LogWrite(PLAYER__WARNING, 0, "Player", "Player HP Calculation for %s too low at level %u due to ruleset, StartPowerLevelMod %f, BasePower %i", GetName(), new_level, hp_rule_mod, base_hp);

@@ -497,7 +497,7 @@ void WorldDatabase::LoadSubCommandList()
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT command, subcommand, handler, required_status FROM commands where length(subcommand) > 0 ORDER BY handler asc");
 	while(result && (row = mysql_fetch_row(result)))
 	{
-		commands.GetRemoteCommands()->CheckAddSubCommand(string(row[0]), EQ2_RemoteCommandString(row[1], (int32)strtoul(row[2], nullptr, 0), atoi(row[3])));
+		commands.GetRemoteCommands()->CheckAddSubCommand(string(row[0]), EQ2_RemoteCommandString(row[1], static_cast<int32>(strtoul(row[2], nullptr, 0)), atoi(row[3])));
 		total++;
 		LogWrite(COMMAND__DEBUG, 5, "Command", "---Loading Command: '%s', sub '%s', handler, %u status %i", row[0], row[1], atoul(row[2]), atoi(row[3]));
 	}
@@ -2185,7 +2185,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		if (!stricmp(prop_name, CHAR_PROPERTY_SPEED)) {
 			matched = true;
 			if (!preload) {
-				float new_speed = (float)atof(prop_value);
+				float new_speed = static_cast<float>(atof(prop_value));
 				client->GetPlayer()->SetSpeed(new_speed, true);
 				client->GetPlayer()->SetCharSheetChanged(true);
 			}
@@ -2193,7 +2193,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_FLYMODE)) {
 			matched = true;
 			if (!preload) {
-				int8 flymode = (int8)atoul(prop_value);
+				int8 flymode = static_cast<int8>(atoul(prop_value));
 				if (flymode) // avoid fly mode notification unless enabled
 					ClientPacketFunctions::SendFlyMode(client, flymode, false);
 			}
@@ -2201,7 +2201,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_INVUL)) {
 			matched = true;
 			if (!preload) {
-				int8 invul = (int8)atoul(prop_value);
+				int8 invul = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->SetInvulnerable(invul == 1);
 				if (client->GetPlayer()->GetInvulnerable())
 					client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You are now invulnerable!");
@@ -2210,7 +2210,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GMVISION)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->SetGMVision(val == 1);
 				client->GetCurrentZone()->SendAllSpawnsForVisChange(client, false);
 				if (val)
@@ -2220,7 +2220,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_REGIONDEBUG)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->SetRegionDebug(val == 1);
 				if (val)
 					client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Region Debug Enabled!");
@@ -2229,7 +2229,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_LUADEBUG)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				if (val) {
 					client->SetLuaDebugClient(true);
 					if (lua_interface)
@@ -2241,77 +2241,77 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPLOOTMETHOD)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_loot_method(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPLOOTITEMRARITY)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_loot_items_rarity(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPAUTOSPLIT)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_auto_split(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPDEFAULTYELL)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_default_yell(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPAUTOLOCK)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_autolock(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPSOLOAUTOLOCK)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_solo_autolock(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_AUTOLOOTMETHOD)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_auto_loot_method(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPLOCKMETHOD)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_lock_method(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_ASSISTAUTOATTACK)) {
 			matched = true;
 			if (!preload) {
-				int8 val = (int8)atoul(prop_value);
+				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_assist_auto_attack(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_SETACTIVEFOOD)) {
 			matched = true;
 			if (!preload) {
-				int32 val = (int32)atoul(prop_value);
+				int32 val = static_cast<int32>(atoul(prop_value));
 				client->GetPlayer()->SetActiveFoodUniqueID(val, false);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_SETACTIVEDRINK)) {
 			matched = true;
 			if (!preload) {
-				int32 val = (int32)atoul(prop_value);
+				int32 val = static_cast<int32>(atoul(prop_value));
 				client->GetPlayer()->SetActiveDrinkUniqueID(val, false);
 			}
 		}
@@ -2465,7 +2465,7 @@ bool WorldDatabase::UpdateAdminStatus(char* character_name, sint16 flag){
 void WorldDatabase::SaveCharacterFloats(int32 char_id, const char* type, float float1, float float2, float float3, float multiplier){
 	Query query;
 	string create_char = string("insert into char_colors (char_id, type, red, green, blue, signed_value) values(%i,'%s',%i,%i,%i, 1)");
-	query.RunQuery2(Q_INSERT, create_char.c_str(), char_id, type, (sint8)(float1*multiplier), (sint8)(float2*multiplier), (sint8)(float3*multiplier));
+	query.RunQuery2(Q_INSERT, create_char.c_str(), char_id, type, static_cast<sint8>(float1*multiplier), static_cast<sint8>(float2*multiplier), static_cast<sint8>(float3*multiplier));
 	if(query.GetError() && strlen(query.GetError()) > 0){
 		LogWrite(WORLD__ERROR, 0, "World", "Error in SaveCharacterFloats query '%s': %s", query.GetQuery(), query.GetError());
 	}
@@ -3231,10 +3231,10 @@ bool WorldDatabase::GetZoneRequirements(const char* zoneName, sint16* minStatus,
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result);
-		sint16 status = (sint16)atoi(row[0]);
-		int16 levelMin = (int16)atoi(row[1]);
-		int16 levelMax = (int16)atoi(row[2]);
-		int8 expansion_id = (int8)atoi(row[3]);
+		sint16 status = static_cast<sint16>(atoi(row[0]));
+		int16 levelMin = static_cast<int16>(atoi(row[1]));
+		int16 levelMax = static_cast<int16>(atoi(row[2]));
+		int8 expansion_id = static_cast<int8>(atoi(row[3]));
 
 		*minStatus = status;
 		*minLevel = levelMin;
@@ -3390,15 +3390,15 @@ void WorldDatabase::LoadSpecialZones(bool silent){
 
 				zone->SetAlwaysLoaded(atoul(row[2]) == 1);
 			}
-			else if(!gotZonePeer && gotZoneSelf && zone_details_self.zonePtr && !((ZoneServer*)zone_details_self.zonePtr)->AlwaysLoaded()) {
+			else if(!gotZonePeer && gotZoneSelf && zone_details_self.zonePtr && !static_cast<ZoneServer*>(zone_details_self.zonePtr)->AlwaysLoaded()) {
 				LogWrite(ZONE__INFO, 0, "Zone", "Making zone %s static as we lost peer to handle the zone.", row[1]);
-				((ZoneServer*)zone_details_self.zonePtr)->SetAlwaysLoaded(true);
+				static_cast<ZoneServer*>(zone_details_self.zonePtr)->SetAlwaysLoaded(true);
 			}
 			else if(gotZonePeer && gotZoneSelf) {
 				std::shared_ptr<Peer> peer = peer_manager.getPeerById(zone_details_peer.peerId);
 				if(peer && peer->healthCheck.status == HealthStatus::OK) {
 					if(peer_priority_req == peer->peerPriority || peer->peerPriority < net.GetPeerPriority()) {
-						ZoneServer* zone = (ZoneServer*)zone_details_self.zonePtr;
+						ZoneServer* zone = static_cast<ZoneServer*>(zone_details_self.zonePtr);
 						if(zone) {
 							LogWrite(ZONE__INFO, 0, "Zone", "Static zone %s will be spundown due to another peer taking over.", row[1]);
 							zone->SetAlwaysLoaded(false);
@@ -3747,9 +3747,9 @@ vector<string>* WorldDatabase::GetSpawnNameList(const char* in_name){
 		}
 		char total[60] = {0};
 		if(mysql_num_rows(result) > 10)
-			sprintf(total, "Total number of results: %u (Limited to 10)", (int32)mysql_num_rows(result));
+			sprintf(total, "Total number of results: %u (Limited to 10)", static_cast<int32>(mysql_num_rows(result)));
 		else
-			sprintf(total, "Total number of results: %u", (int32)mysql_num_rows(result));
+			sprintf(total, "Total number of results: %u", static_cast<int32>(mysql_num_rows(result)));
 		ret->push_back(string(total));
 	}
 	return ret;
@@ -3844,14 +3844,14 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 
 		if(spawn->IsNPC()){
 			query.RunQuery2(Q_INSERT, "insert into spawn_npcs%s (spawn_id, min_level, max_level, enc_level, class_, gender, min_group_size, max_group_size, hair_type_id, facial_hair_type_id, wing_type_id, chest_type_id, legs_type_id, soga_hair_type_id, soga_facial_hair_type_id, soga_model_type, heroic_flag, action_state, mood_state, initial_state, activity_status, hide_hood, emote_state) values(%u, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i, %i)",
-				houseTable.c_str(), spawn->GetDatabaseID(), spawn->GetLevel(), spawn->GetLevel(), spawn->GetDifficulty(), spawn->GetAdventureClass(), spawn->GetGender(), 0, 0, ((NPC*)spawn)->features.hair_type, ((NPC*)spawn)->features.hair_face_type, 
-				((NPC*)spawn)->features.wing_type, ((NPC*)spawn)->features.chest_type, ((NPC*)spawn)->features.legs_type, ((NPC*)spawn)->features.soga_hair_type, ((NPC*)spawn)->features.soga_hair_face_type, spawn->appearance.soga_model_type, spawn->appearance.heroic_flag, spawn->GetActionState(), spawn->GetMoodState(), spawn->GetInitialState(), spawn->GetActivityStatus(), spawn->appearance.hide_hood, spawn->appearance.emote_state);
+				houseTable.c_str(), spawn->GetDatabaseID(), spawn->GetLevel(), spawn->GetLevel(), spawn->GetDifficulty(), spawn->GetAdventureClass(), spawn->GetGender(), 0, 0, static_cast<NPC*>(spawn)->features.hair_type, static_cast<NPC*>(spawn)->features.hair_face_type,
+				static_cast<NPC*>(spawn)->features.wing_type, static_cast<NPC*>(spawn)->features.chest_type, static_cast<NPC*>(spawn)->features.legs_type, static_cast<NPC*>(spawn)->features.soga_hair_type, static_cast<NPC*>(spawn)->features.soga_hair_face_type, spawn->appearance.soga_model_type, spawn->appearance.heroic_flag, spawn->GetActionState(), spawn->GetMoodState(), spawn->GetInitialState(), spawn->GetActivityStatus(), spawn->appearance.hide_hood, spawn->appearance.emote_state);
 		}
 		else if(spawn->IsObject()){
 			query.RunQuery2(Q_INSERT, "insert into spawn_objects%s (spawn_id) values(%u)", houseTable.c_str(), spawn->GetDatabaseID());
 		}
 		else if(spawn->IsWidget()){
-			Widget* widget = (Widget*)spawn;
+			Widget* widget = static_cast<Widget*>(spawn);
 			query.RunQuery2(Q_INSERT, "insert into spawn_widgets%s (spawn_id, widget_id) values(%u, %u)", houseTable.c_str(), spawn->GetDatabaseID(), widget->GetWidgetID());
 		}
 		else if(spawn->IsSign()){
@@ -3866,20 +3866,20 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 		if(spawn->IsNPC()){
 			query.RunQuery2(Q_UPDATE, "update spawn_npcs%s, spawn set name='%s', min_level=%i, max_level=%i, enc_level=%i, race=%i, model_type=%i, class_=%i, gender=%i, show_name=%i, attackable=%i, show_level=%i, targetable=%i, show_command_icon=%i, display_hand_icon=%i, hair_type_id=%i, facial_hair_type_id=%i, wing_type_id=%i, chest_type_id=%i, legs_type_id=%i, soga_hair_type_id=%i, soga_facial_hair_type_id=%i, soga_model_type=%i, size=%i, hp=%u, heroic_flag=%i, power=%u, collision_radius=%i, command_primary=%u, command_secondary=%u, visual_state=%i, action_state=%i, mood_state=%i, initial_state=%i, activity_status=%i, alignment=%i, faction_id=%u, hide_hood=%i, emote_state=%i, suffix ='%s', prefix='%s', last_name='%s', merchant_min_level = %u, merchant_max_level = %u where spawn_npcs%s.spawn_id = spawn.id and spawn.id = %u",
 				houseTable.c_str(), name.c_str(), spawn->GetLevel(), spawn->GetLevel(), spawn->GetDifficulty(), spawn->GetRace(), spawn->GetModelType(),
-				spawn->GetAdventureClass(), spawn->GetGender(), spawn->appearance.display_name, spawn->appearance.attackable, spawn->appearance.show_level, spawn->appearance.targetable, spawn->appearance.show_command_icon, spawn->appearance.display_hand_icon, ((NPC*)spawn)->features.hair_type, 
-				((NPC*)spawn)->features.hair_face_type, ((NPC*)spawn)->features.wing_type, ((NPC*)spawn)->features.chest_type, ((NPC*)spawn)->features.legs_type, ((NPC*)spawn)->features.soga_hair_type, ((NPC*)spawn)->features.soga_hair_face_type, spawn->appearance.soga_model_type, spawn->GetSize(), 
+				spawn->GetAdventureClass(), spawn->GetGender(), spawn->appearance.display_name, spawn->appearance.attackable, spawn->appearance.show_level, spawn->appearance.targetable, spawn->appearance.show_command_icon, spawn->appearance.display_hand_icon, static_cast<NPC*>(spawn)->features.hair_type,
+				static_cast<NPC*>(spawn)->features.hair_face_type, static_cast<NPC*>(spawn)->features.wing_type, static_cast<NPC*>(spawn)->features.chest_type, static_cast<NPC*>(spawn)->features.legs_type, static_cast<NPC*>(spawn)->features.soga_hair_type, static_cast<NPC*>(spawn)->features.soga_hair_face_type, spawn->appearance.soga_model_type, spawn->GetSize(),
 				spawn->GetTotalHPBase(), spawn->appearance.heroic_flag, spawn->GetTotalPowerBase(), spawn->GetCollisionRadius(), spawn->GetPrimaryCommandListID(), 
 				spawn->GetSecondaryCommandListID(), spawn->GetVisualState(), spawn->GetActionState(), spawn->GetMoodState(), spawn->GetInitialState(), 
-				spawn->GetActivityStatus(), ((NPC*)spawn)->GetAlignment(), spawn->GetFactionID(), spawn->appearance.hide_hood, spawn->appearance.emote_state, 
+				spawn->GetActivityStatus(), static_cast<NPC*>(spawn)->GetAlignment(), spawn->GetFactionID(), spawn->appearance.hide_hood, spawn->appearance.emote_state,
 				suffix.c_str(), prefix.c_str(), last_name.c_str(), spawn->GetMerchantMinLevel(), spawn->GetMerchantMaxLevel(), houseTable.c_str(), spawn->GetDatabaseID());
 		}
 		else if(spawn->IsObject()){
 			query.RunQuery2(Q_UPDATE, "update spawn_objects%s, spawn set name='%s', model_type=%i, show_name=%i, targetable=%i, size=%i, command_primary=%u, command_secondary=%u, visual_state=%i, attackable=%i, show_level=%i, show_command_icon=%i, display_hand_icon=%i, collision_radius=%i, hp = %u, power = %u, device_id = %i, merchant_min_level = %u, merchant_max_level = %u where spawn_objects%s.spawn_id = spawn.id and spawn.id = %u",
 				houseTable.c_str(), name.c_str(), spawn->GetModelType(), spawn->appearance.display_name, spawn->appearance.targetable, spawn->GetSize(), spawn->GetPrimaryCommandListID(), spawn->GetSecondaryCommandListID(), spawn->GetVisualState(), spawn->appearance.attackable, spawn->appearance.show_level, spawn->appearance.show_command_icon, spawn->appearance.display_hand_icon,
-				spawn->GetCollisionRadius(), spawn->GetTotalHP(), spawn->GetTotalPower(), ((Object*)spawn)->GetDeviceID(), spawn->GetMerchantMinLevel(), spawn->GetMerchantMaxLevel(), houseTable.c_str(), spawn->GetDatabaseID());
+				spawn->GetCollisionRadius(), spawn->GetTotalHP(), spawn->GetTotalPower(), static_cast<Object*>(spawn)->GetDeviceID(), spawn->GetMerchantMinLevel(), spawn->GetMerchantMaxLevel(), houseTable.c_str(), spawn->GetDatabaseID());
 		}
 		else if(spawn->IsWidget()){
-			Widget* widget = (Widget*)spawn;
+			Widget* widget = static_cast<Widget*>(spawn);
 			char* openSound = nullptr;
 			char* closeSound = nullptr;
 			if (widget->GetOpenSound() != nullptr) openSound = (char*)widget->GetOpenSound(); else openSound = (char*)string("0").c_str();
@@ -3894,7 +3894,7 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 				spawn->GetMerchantMinLevel(), spawn->GetMerchantMaxLevel(), houseTable.c_str(), spawn->GetDatabaseID());
 		}
 		else if(spawn->IsSign()){
-			Sign* sign = (Sign*)spawn;
+			Sign* sign = static_cast<Sign*>(spawn);
 			query.RunQuery2(Q_UPDATE, "update spawn_signs%s, spawn set name='%s', race=%i, model_type=%i, show_name=%i, attackable=%i, show_level=%i, show_command_icon=%i, display_hand_icon=%i, size=%i, hp=%u, power=%u, collision_radius=%i, command_primary=%u, command_secondary=%u, visual_state=%i, faction_id=%u, suffix ='%s', prefix='%s', last_name='%s', `type`='%s', zone_id = %u, widget_id = %u, title='%s', widget_x = %f, widget_y = %f, widget_z = %f, icon = %u, description='%s', sign_distance = %f, zone_x = %f, zone_y = %f, zone_z = %f, zone_heading = %f, include_heading = %u, include_location = %u, merchant_min_level = %u, merchant_max_level = %u, language = %u where spawn_signs%s.spawn_id = spawn.id and spawn.id = %u",
 				houseTable.c_str(), name.c_str(), spawn->GetRace(), spawn->GetModelType(), spawn->appearance.display_name, spawn->appearance.attackable, spawn->appearance.show_level, spawn->appearance.show_command_icon, spawn->appearance.display_hand_icon, spawn->GetSize(),
 				spawn->GetTotalHP(), spawn->GetTotalPower(), spawn->GetCollisionRadius(), spawn->GetPrimaryCommandListID(), spawn->GetSecondaryCommandListID(), spawn->GetVisualState(), spawn->GetFactionID(),
@@ -6026,7 +6026,7 @@ int32 WorldDatabase::CheckSpawnRemoveInfo(map<int32,int32>* inmap, int32 spawn_l
 	{
 		iter = inmap->find(spawn_location_entry_id);
 		if(iter != inmap->end()) {
-			return (int32)iter->second;
+			return static_cast<int32>(iter->second);
 		}
 	}
 
@@ -6667,7 +6667,7 @@ sint32 WorldDatabase::AddMasterTitle(const char* titleName, int8 isPrefix)
 		title->SetName(titleName);
 		title->SetPrefix(isPrefix);
 		master_titles_list.AddTitle(title);
-		return (sint32)last_insert_id;
+		return static_cast<sint32>(last_insert_id);
 	}
 
 
@@ -6768,8 +6768,8 @@ sint32 WorldDatabase::AddCharacterTitle(sint32 index, int32 char_id, Spawn* play
 	Query query;
 	LogWrite(PLAYER__DEBUG, 0, "Player", "Adding titles for char_id: %u, index: %i", char_id, index);
 	query.RunQuery2(Q_INSERT, "INSERT IGNORE INTO character_titles (char_id, title_id) VALUES (%u, %i)", char_id, index);
-	sint32 curIndex = (sint32)((Player*)player)->GetPlayerTitles()->Size();
-	((Player*)player)->AddTitle(curIndex++, title->GetName(), title->GetPrefix(), title->GetSaveNeeded());
+	sint32 curIndex = static_cast<sint32>((static_cast<Player*>(player))->GetPlayerTitles()->Size());
+	static_cast<Player*>(player)->AddTitle(curIndex++, title->GetName(), title->GetPrefix(), title->GetSaveNeeded());
 
 	return curIndex;
 }
@@ -7744,9 +7744,9 @@ void WorldDatabase::SaveCharacterPicture(int32 characterID, int8 type, uchar* pi
 	stringstream ss_query;
 	ss_hex.flags(ios::hex);
 	for (int32 i = 0; i < picture_size; i++)
-		ss_hex << setfill('0') << setw(2) << (int32)picture[i];
+		ss_hex << setfill('0') << setw(2) << static_cast<int32>(picture[i]);
 
-	ss_query << "INSERT INTO `character_pictures` (`char_id`, `pic_type`, `picture`) VALUES (" << characterID << ", " << (int32)type << ", '" << ss_hex.str() << "') ON DUPLICATE KEY UPDATE `picture` = '" << ss_hex.str() << "'";
+	ss_query << "INSERT INTO `character_pictures` (`char_id`, `pic_type`, `picture`) VALUES (" << characterID << ", " << static_cast<int32>(type) << ", '" << ss_hex.str() << "') ON DUPLICATE KEY UPDATE `picture` = '" << ss_hex.str() << "'";
 		
   	Query query;
 	query.RunQuery2(ss_query.str(), Q_REPLACE);
@@ -8717,7 +8717,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 		// look for a skill bonus on the caster's spell
 		if(caster->IsPlayer())
 		{
-			SkillBonus* sb = ((Player*)caster)->GetSkillBonus(tmpSpell->spell->GetSpellID());
+			SkillBonus* sb = static_cast<Player*>(caster)->GetSkillBonus(tmpSpell->spell->GetSpellID());
 			if (sb) {
 				map<int32, SkillBonusValue*>::iterator itr_skills;
 				for (itr_skills = sb->skills.begin(); itr_skills != sb->skills.end(); itr_skills++)

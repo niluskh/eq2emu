@@ -606,7 +606,7 @@ void Entity::RegisterProperty(const std::string& name) {
 	int32 charID = 0;
 	
 	if(IsPlayer())
-		charID = ((Player*)this)->GetCharacterID();
+		charID = static_cast<Player*>(this)->GetCharacterID();
 	
 	{
 		std::shared_lock<std::shared_mutex> rlock(propertiesMutex);
@@ -647,7 +647,7 @@ void Entity::SetProperty(const std::string& name, const std::string& value) {
 	int32 charID = 0;
 	
 	if(IsPlayer())
-		charID = ((Player*)this)->GetCharacterID();
+		charID = static_cast<Player*>(this)->GetCharacterID();
 	
 	if(charID)
 		database.insertCharacterProperty(charID, name.c_str(), value.c_str());
@@ -864,17 +864,17 @@ void Entity::GetWeaponDamage(Item* item, int32* low_damage, int32* high_damage) 
 		if(skillMultiplier <= 0.0f) {
 			skillMultiplier = 1.0f;
 		}
-		int32 min_level_skill = (int32)((float)item->generic_info.adventure_default_level*skillMultiplier);
-		int32 rec_level_skill = (int32)((float)item->details.recommended_level*skillMultiplier);
+		int32 min_level_skill = static_cast<int32>(static_cast<float>(item->generic_info.adventure_default_level)*skillMultiplier);
+		int32 rec_level_skill = static_cast<int32>(static_cast<float>(item->details.recommended_level)*skillMultiplier);
 		if(min_level_skill > rec_level_skill) {
 			rec_level_skill = rec_level_skill;
 		}
 		
-		Skill* masterySkill = ((Player*)this)->skill_list.GetSkill(item->generic_info.skill_req2);
+		Skill* masterySkill = static_cast<Player*>(this)->skill_list.GetSkill(item->generic_info.skill_req2);
 		if(masterySkill) {
 		LogWrite(PLAYER__DEBUG, 0, "Player", "Item %s has skill %s %u requirement", item->name.c_str(), masterySkill->name.data.c_str(), item->generic_info.skill_req2);
 			int16 skillID = master_item_list.GetItemStatIDByName(masterySkill->name.data);
-			int32 skill_chance = (int32)CalculateSkillWithBonus(masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false);
+			int32 skill_chance = static_cast<int32>(CalculateSkillWithBonus(masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false));
 			if(skill_chance >= min_level_skill && skill_chance < rec_level_skill) {
 				int32 diff_skill = rec_level_skill - skill_chance;
 				if(diff_skill < 1) {
@@ -883,16 +883,16 @@ void Entity::GetWeaponDamage(Item* item, int32* low_damage, int32* high_damage) 
 				}
 				else {
 					diff_skill += 1;
-					double logResult = log((double)diff_skill) / skillMultiplier;
+					double logResult = log(static_cast<double>(diff_skill)) / skillMultiplier;
 					if(logResult > 1.0f) {
 						logResult = .95f;
 					}
 					
-					selected_low_dmg = (int32)((double)item->weapon_info->damage_low2 * (1.0 - logResult));
+					selected_low_dmg = static_cast<int32>(static_cast<double>(item->weapon_info->damage_low2) * (1.0 - logResult));
 					if(selected_low_dmg < item->weapon_info->damage_low3) {
 						selected_low_dmg = item->weapon_info->damage_low3;
 					}
-					selected_high_dmg = (int32)((double)item->weapon_info->damage_high2 * (1.0 - logResult));
+					selected_high_dmg = static_cast<int32>(static_cast<double>(item->weapon_info->damage_high2) * (1.0 - logResult));
 					if(selected_high_dmg < item->weapon_info->damage_high3) {
 						selected_high_dmg = item->weapon_info->damage_high3;
 					}
@@ -932,8 +932,8 @@ void Entity::ChangePrimaryWeapon(){
 			effective_level = GetLevel();
 
 		GetInfoStruct()->set_primary_weapon_delay(2000);
-		GetInfoStruct()->set_primary_weapon_damage_low((int32)1 + (effective_level * .2) + str_offset_dmg);
-		GetInfoStruct()->set_primary_weapon_damage_high((int32)(5 + effective_level * (effective_level/5)) + str_offset_dmg);
+		GetInfoStruct()->set_primary_weapon_damage_low(static_cast<int32>(1) + (effective_level * .2) + str_offset_dmg);
+		GetInfoStruct()->set_primary_weapon_damage_high(static_cast<int32>(5 + effective_level * (effective_level/5)) + str_offset_dmg);
 		if(GetInfoStruct()->get_attack_type() > 0) {
 			GetInfoStruct()->set_primary_weapon_type(GetInfoStruct()->get_attack_type());
 		}
@@ -967,8 +967,8 @@ void Entity::ChangeSecondaryWeapon(){
 			effective_level = GetLevel();
 
 		GetInfoStruct()->set_secondary_weapon_delay(2000);
-		GetInfoStruct()->set_secondary_weapon_damage_low((int32)(1 + effective_level * .2) + str_offset_dmg);
-		GetInfoStruct()->set_secondary_weapon_damage_high((int32)(5 + effective_level * (effective_level/6)) + str_offset_dmg);
+		GetInfoStruct()->set_secondary_weapon_damage_low(static_cast<int32>(1 + effective_level * .2) + str_offset_dmg);
+		GetInfoStruct()->set_secondary_weapon_damage_high(static_cast<int32>(5 + effective_level * (effective_level/6)) + str_offset_dmg);
 		GetInfoStruct()->set_secondary_weapon_type(1);
 	}
 }
@@ -1008,7 +1008,7 @@ int32 Entity::GetStrengthDamage() {
 			str_offset = 1;
 		
 	}
-	int32 str_offset_dmg = (int32)((GetInfoStruct()->get_str() / str_offset));
+	int32 str_offset_dmg = static_cast<int32>((GetInfoStruct()->get_str() / str_offset));
 	return str_offset_dmg;
 }
 
@@ -1216,7 +1216,7 @@ void Entity::AddSpellEffect(LuaSpell* luaspell, int32 override_expire_time){
 		AddChangedZoneSpawn();
 
 		if(luaspell->caster && luaspell->caster->IsPlayer() && luaspell->caster != this)
-			((Player*)luaspell->caster)->GetClient()->TriggerSpellSave();
+			static_cast<Player*>(luaspell->caster)->GetClient()->TriggerSpellSave();
 	}
 }
 
@@ -1272,7 +1272,7 @@ void Entity::RemoveSpellEffect(LuaSpell* spell) {
 		AddChangedZoneSpawn();
 		
 		if(IsPlayer()) {
-			((Player*)this)->SetCharSheetChanged(true);
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
 		}
 	}
 
@@ -1410,7 +1410,7 @@ LuaSpell* Entity::HasLinkedTimerID(LuaSpell* spell, Spawn* target, bool stackWit
 		Spawn* tmpTarget = spell->zone->GetSpawnByID(id);
 		if(!ret && !stackWithOtherPlayers && tmpTarget && tmpTarget->IsEntity())
 		{
-			SpellEffects* effect = ((Entity*)tmpTarget)->GetSpellEffectWithLinkedTimer(spell->spell->GetSpellID(), spell->spell->GetSpellData()->linked_timer, spell->spell->GetSpellData()->type_group_spell_id, checkNotCaster ? spell->caster : nullptr, checkNotCaster);
+			SpellEffects* effect = static_cast<Entity*>(tmpTarget)->GetSpellEffectWithLinkedTimer(spell->spell->GetSpellID(), spell->spell->GetSpellData()->linked_timer, spell->spell->GetSpellData()->type_group_spell_id, checkNotCaster ? spell->caster : nullptr, checkNotCaster);
 			if(effect) {
 				ret = effect->spell;
 				break;
@@ -1451,7 +1451,7 @@ void Entity::SetMaxSpeed(float val){
 float Entity::CalculateSkillStatChance(const char* skillName, int16 item_stat, float max_cap, float modifier, bool add_to_skill)
 {
 	float skillAndItemsChance = 0.0f;
-	float maxBonusCap = (float)GetLevel()*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
+	float maxBonusCap = static_cast<float>(GetLevel())*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
 	Skill* skill = GetSkillByName(skillName, false);
 	if(skill){
 		MStats.lock();
@@ -1463,11 +1463,11 @@ float Entity::CalculateSkillStatChance(const char* skillName, int16 item_stat, f
 		
 		if(add_to_skill)
 		{
-			skillAndItemsChance = (((float)skill->current_val+item_chance_or_skill)/10.0f); // do we know 25 is accurate?  10 gives more 'skill' space, most cap at 70% with items
+			skillAndItemsChance = ((static_cast<float>(skill->current_val)+item_chance_or_skill)/10.0f); // do we know 25 is accurate?  10 gives more 'skill' space, most cap at 70% with items
 		}
 		else
 		{
-			skillAndItemsChance = ((float)skill->current_val/10.0f); // do we know 25 is accurate?  10 gives more 'skill' space, most cap at 70% with items
+			skillAndItemsChance = (static_cast<float>(skill->current_val)/10.0f); // do we know 25 is accurate?  10 gives more 'skill' space, most cap at 70% with items
 
 			if(modifier > maxBonusCap) {
 				modifier = maxBonusCap;
@@ -1506,7 +1506,7 @@ float Entity::CalculateSkillWithBonus(const char* skillName, int16 item_stat, bo
 }
 
 float Entity::GetRuleSkillMaxBonus() {
-	return (float)GetLevel()*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
+	return static_cast<float>(GetLevel())*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
 }
 
 void Entity::CalculateBonuses(){
@@ -1588,16 +1588,16 @@ void Entity::CalculateBonuses(){
 	int32 calc_mit_cap = effective_level * rule_manager.GetZoneRule(GetZoneID(), R_Combat, CalculatedMitigationCapLevel)->GetInt32();
 	info->set_max_mitigation(calc_mit_cap);
 	
-	int16 mit_percent = (int16)(CalculateMitigation() * 1000.0f);
+	int16 mit_percent = static_cast<int16>(CalculateMitigation() * 1000.0f);
 	info->set_mitigation_pve(mit_percent);
-	mit_percent = (int16)(CalculateMitigation(DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE,0,0,true) * 1000.0f);
+	mit_percent = static_cast<int16>(CalculateMitigation(DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE,0,0,true) * 1000.0f);
 	info->set_mitigation_pvp(mit_percent);
 	
-	info->add_sta((float)values->sta);
-	info->add_str((float)values->str);
-	info->add_agi((float)values->agi);
-	info->add_wis((float)values->wis);
-	info->add_intel((float)values->int_);
+	info->add_sta(static_cast<float>(values->sta));
+	info->add_str(static_cast<float>(values->str));
+	info->add_agi(static_cast<float>(values->agi));
+	info->add_wis(static_cast<float>(values->wis));
+	info->add_intel(static_cast<float>(values->int_));
 
 	info->add_disease(values->vs_disease);
 	info->add_divine(values->vs_divine);
@@ -1703,9 +1703,9 @@ void Entity::CalculateBonuses(){
 						baseBlock = 3.0f;
 				}
 				if(effective_level > mitigation)
-					block_pct = log10f((float)mitigation/((float)effective_level*10.0f));
+					block_pct = log10f(static_cast<float>(mitigation)/(static_cast<float>(effective_level)*10.0f));
 				else
-					block_pct = log10f(((float)effective_level/(float)mitigation)) * log10f(effective_level) * 2.0f;
+					block_pct = log10f((static_cast<float>(effective_level)/static_cast<float>(mitigation))) * log10f(effective_level) * 2.0f;
 				
 				if(block_pct < 0.0f)
 					block_pct *= -1.0f;
@@ -1773,7 +1773,7 @@ float Entity::CalculateLevelStatBonus(int16 stat_value) {
 void Entity::CalculateApplyWeight() {
 	if (IsPlayer()) {
 		int32 prev_weight = GetInfoStruct()->get_weight();
-		int32 inv_weight = ((Player*)this)->item_list.GetWeight();
+		int32 inv_weight = static_cast<Player*>(this)->item_list.GetWeight();
 		
 		// calculate coin
 		int32 coin_copper = GetInfoStruct()->get_coin_copper();
@@ -1786,26 +1786,26 @@ void Entity::CalculateApplyWeight() {
 			weight_per_stone = 0.0f;
 		}
 		
-		double weight_copper = ((double)coin_copper / weight_per_stone);
-		double weight_silver = ((double)coin_silver / weight_per_stone);
-		double weight_gold = ((double)coin_gold / weight_per_stone);
-		double weight_platinum = ((double)coin_plat / weight_per_stone);
-		int32 total_weight = (int32)(weight_copper + weight_silver + weight_gold + weight_platinum);
+		double weight_copper = (static_cast<double>(coin_copper) / weight_per_stone);
+		double weight_silver = (static_cast<double>(coin_silver) / weight_per_stone);
+		double weight_gold = (static_cast<double>(coin_gold) / weight_per_stone);
+		double weight_platinum = (static_cast<double>(coin_plat) / weight_per_stone);
+		int32 total_weight = static_cast<int32>(weight_copper + weight_silver + weight_gold + weight_platinum);
 		LogWrite(PLAYER__DEBUG, 0, "Debug", "Coin Weight Calculated to: %u.  Weight_Copper: %f, Weight_Silver: %f, Weight_Gold: %f, Weight_Platinum: %f", total_weight, weight_copper, weight_silver, weight_gold, weight_platinum);
 		
-		total_weight += (int32)((double)inv_weight / 10.0);
+		total_weight += static_cast<int32>(static_cast<double>(inv_weight) / 10.0);
 		
 		GetInfoStruct()->set_weight(total_weight);
 		
 		SetSpeedMultiplier(GetHighestSnare());
-		((Player*)this)->SetSpeed(GetSpeed());
-		if(((Player*)this)->GetClient()) {
-			((Player*)this)->GetClient()->SendControlGhost();
+		static_cast<Player*>(this)->SetSpeed(GetSpeed());
+		if(static_cast<Player*>(this)->GetClient()) {
+			static_cast<Player*>(this)->GetClient()->SendControlGhost();
 		}
 		info_changed = true;
 		changed = true;
 		AddChangedZoneSpawn();
-		((Player*)this)->SetCharSheetChanged(true);
+		static_cast<Player*>(this)->SetCharSheetChanged(true);
 	}
 	int32 max_weight = 0;
 	float weight_str_multiplier = rule_manager.GetZoneRule(GetZoneID(), R_Player, MaxWeightStrengthMultiplier)->GetFloat();
@@ -1818,7 +1818,7 @@ void Entity::CalculateApplyWeight() {
 		max_weight = base_weight; // rule for base strength
 	}
 	else {
-		max_weight = (int32)((double)GetInfoStruct()->get_str() * weight_str_multiplier); // rule multipler for strength
+		max_weight = static_cast<int32>(static_cast<double>(GetInfoStruct()->get_str()) * weight_str_multiplier); // rule multipler for strength
 		max_weight += base_weight; // rule for base strength
 	}
 	GetInfoStruct()->set_max_weight(max_weight);
@@ -1841,20 +1841,20 @@ void Entity::SetRegenValues(int16 effective_level)
 			if(classicRegen)
 			{
 				// classic regen only gives OUT OF COMBAT, doesn't combine in+out of combat
-				regen_hp_rate = (int)(effective_level*.75)+1;
+				regen_hp_rate = static_cast<int>(effective_level*.75)+1;
 				temp = regen_hp_rate + stats[ITEM_STAT_HPREGEN];
 				temp += stats[ITEM_STAT_HPREGENPPT];
 			}
 			else
 			{
-				regen_hp_rate = (int)(effective_level*.75)+(int)(effective_level/10) + 1;
+				regen_hp_rate = static_cast<int>(effective_level*.75)+static_cast<int>(effective_level/10) + 1;
 				temp = regen_hp_rate + stats[ITEM_STAT_HPREGEN];
 				temp += stats[ITEM_STAT_HPREGENPPT] + stats[ITEM_STAT_COMBATHPREGENPPT];
 			}
 		}
 		else
 		{
-			regen_hp_rate = (sint16)(effective_level / 10) + 1;
+			regen_hp_rate = static_cast<sint16>(effective_level / 10) + 1;
 			temp = regen_hp_rate + stats[ITEM_STAT_COMBATHPREGENPPT];
 		}
 		MStats.unlock();
@@ -1878,14 +1878,14 @@ void Entity::SetRegenValues(int16 effective_level)
 			}
 			else
 			{
-				regen_power_rate = effective_level + (int)(effective_level/10) + 1;
+				regen_power_rate = effective_level + static_cast<int>(effective_level/10) + 1;
 				temp = regen_power_rate + stats[ITEM_STAT_MANAREGEN];
 				temp += stats[ITEM_STAT_MPREGENPPT] + stats[ITEM_STAT_COMBATMPREGENPPT];
 			}
 		}
 		else
 		{
-			regen_power_rate = (sint16)(effective_level / 10) + 1;
+			regen_power_rate = static_cast<sint16>(effective_level / 10) + 1;
 			temp = regen_power_rate + stats[ITEM_STAT_COMBATMPREGENPPT];
 		}
 		MStats.unlock();
@@ -2058,11 +2058,11 @@ void Entity::AddMezSpell(LuaSpell* spell) {
 		return;
 	
 	if (IsPlayer() && !IsStunned() && !control_effects.Has(CONTROL_EFFECT_TYPE_MEZ)){
-		((Player*)this)->SetPlayerControlFlag(1, 16, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(1, 16, true);
 		if (!IsRooted())
-			((Player*)this)->SetPlayerControlFlag(1, 8, true);
+			static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, true);
 		if (!IsStifled() && !IsFeared())
-			GetZone()->LockAllSpells((Player*)this);
+			GetZone()->LockAllSpells(static_cast<Player*>(this));
 	}
 
 	if (IsNPC())
@@ -2078,15 +2078,15 @@ void Entity::RemoveMezSpell(LuaSpell* spell) {
 	if (!control_effects.Has(CONTROL_EFFECT_TYPE_MEZ)){
 		if (IsPlayer() && !IsStunned()){
 			if (!IsStifled() && !IsFeared())
-				GetZone()->UnlockAllSpells((Player*)this);
-			((Player*)this)->SetPlayerControlFlag(1, 16, false);
+				GetZone()->UnlockAllSpells(static_cast<Player*>(this));
+			static_cast<Player*>(this)->SetPlayerControlFlag(1, 16, false);
 			if (!IsRooted())
-				((Player*)this)->SetPlayerControlFlag(1, 8, false);
+				static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, false);
 		}		
 		
 		if(!IsPlayer()) {
-			GetZone()->movementMgr->StopNavigation((Entity*)this);
-			((Spawn*)this)->StopMovement();
+			GetZone()->movementMgr->StopNavigation(this);
+			static_cast<Spawn*>(this)->StopMovement();
 		}
 	}
 }
@@ -2099,15 +2099,15 @@ void Entity::RemoveAllMezSpells() {
 		RemoveDetrimentalSpell(spell);
 		RemoveSpellEffect(spell);
 		if (IsPlayer())
-			((Player*)this)->RemoveSkillBonus(spell->spell->GetSpellID());
+			static_cast<Player*>(this)->RemoveSkillBonus(spell->spell->GetSpellID());
 	}
 	control_effects.Clear(CONTROL_EFFECT_TYPE_MEZ);
 	if (IsPlayer() && !IsStunned()){
 		if (!IsStifled() && !IsFeared())
-			GetZone()->UnlockAllSpells((Player*)this);
-		((Player*)this)->SetPlayerControlFlag(1, 16, false);
+			GetZone()->UnlockAllSpells(static_cast<Player*>(this));
+		static_cast<Player*>(this)->SetPlayerControlFlag(1, 16, false);
 		if (!IsRooted())
-			((Player*)this)->SetPlayerControlFlag(1, 8, false);
+			static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, false);
 	}
 }
 
@@ -2116,7 +2116,7 @@ void Entity::AddStifleSpell(LuaSpell* spell) {
 		return;
 
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_STIFLE))
-		GetZone()->LockAllSpells((Player*)this);
+		GetZone()->LockAllSpells(static_cast<Player*>(this));
 
 	control_effects.Add(CONTROL_EFFECT_TYPE_STIFLE, spell);
 }
@@ -2124,7 +2124,7 @@ void Entity::AddStifleSpell(LuaSpell* spell) {
 void Entity::RemoveStifleSpell(LuaSpell* spell) {
 	control_effects.Remove(CONTROL_EFFECT_TYPE_STIFLE, spell);
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_STIFLE))
-		GetZone()->UnlockAllSpells((Player*)this);
+		GetZone()->UnlockAllSpells(static_cast<Player*>(this));
 }
 
 void Entity::AddDazeSpell(LuaSpell* spell) {
@@ -2144,11 +2144,11 @@ void Entity::AddStunSpell(LuaSpell* spell) {
 
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_STUN)){
 		if (!IsMezzed()){
-			((Player*)this)->SetPlayerControlFlag(1, 16, true);
+			static_cast<Player*>(this)->SetPlayerControlFlag(1, 16, true);
 			if (!IsRooted())
-				((Player*)this)->SetPlayerControlFlag(1, 8, true);
+				static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, true);
 			if (!IsStifled() && !IsFeared())
-				GetZone()->LockAllSpells((Player*)this);
+				GetZone()->LockAllSpells(static_cast<Player*>(this));
 		}
 	}
 
@@ -2159,16 +2159,16 @@ void Entity::RemoveStunSpell(LuaSpell* spell) {
 	control_effects.Remove(CONTROL_EFFECT_TYPE_STUN, spell);
 	if (!control_effects.Has(CONTROL_EFFECT_TYPE_STUN)){
 		if (IsPlayer() && !IsMezzed()){
-			((Player*)this)->SetPlayerControlFlag(1, 16, false);
+			static_cast<Player*>(this)->SetPlayerControlFlag(1, 16, false);
 			if (!IsRooted())
-				((Player*)this)->SetPlayerControlFlag(1, 8, false);
+				static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, false);
 			if (!IsStifled() && !IsFeared())
-				GetZone()->UnlockAllSpells((Player*)this);
+				GetZone()->UnlockAllSpells(static_cast<Player*>(this));
 		}		
 		
 		if(!IsPlayer()) {
-			GetZone()->movementMgr->StopNavigation((Entity*)this);
-			((Spawn*)this)->StopMovement();
+			GetZone()->movementMgr->StopNavigation(this);
+			static_cast<Spawn*>(this)->StopMovement();
 		}
 	}
 }
@@ -2213,12 +2213,12 @@ void Entity::DismissPet(Entity* pet, bool from_death, bool spawnListLocked) {
 
 	if(pet->IsNPC())
 	{
-		((NPC*)pet)->SetDismissing(true);
+		static_cast<NPC*>(pet)->SetDismissing(true);
 
 		// Remove the spell maintained spell
 		Spell* spell = master_spell_list.GetSpell(pet->GetPetSpellID(), pet->GetPetSpellTier());
 		if (spell)
-			GetZone()->GetSpellProcess()->DeleteCasterSpell(this, spell, from_death == true ? (string)"pet_death" : (string)"canceled");
+			GetZone()->GetSpellProcess()->DeleteCasterSpell(this, spell, from_death == true ? std::string("pet_death") : std::string("canceled"));
 	}
 
 	if (pet->GetPetType() == PET_TYPE_CHARMED) {
@@ -2230,7 +2230,7 @@ void Entity::DismissPet(Entity* pet, bool from_death, bool spawnListLocked) {
 			pet->SetPet(false);
 			pet->SetOwner(nullptr);
 			if(pet->IsNPC())
-				((NPC*)pet)->SetBrain(new Brain((NPC*)pet));
+				static_cast<NPC*>(pet)->SetBrain(new Brain(static_cast<NPC*>(pet)));
 
 			pet->SetDismissing(false);
 		}
@@ -2245,7 +2245,7 @@ void Entity::DismissPet(Entity* pet, bool from_death, bool spawnListLocked) {
 	// if owner is player and no combat pets left reset the pet info
 	if (PetOwner && PetOwner->IsPlayer()) {
 		if (!PetOwner->GetPet() && !PetOwner->GetCharmedPet())
-			((Player*)PetOwner)->ResetPetInfo();
+			static_cast<Player*>(PetOwner)->ResetPetInfo();
 	}
 
 	// remove the spawn from the world
@@ -2375,12 +2375,12 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 			// damage to redirect at the source (like intercept)
 			int32 redirectDamage = 0;
 			if (ward->RedirectDamagePercent)
-				redirectDamage = (int32)(double)damage * ((double)ward->RedirectDamagePercent / 100.0);
+				redirectDamage = static_cast<int32>(static_cast<double>(damage)) * (static_cast<double>(ward->RedirectDamagePercent) / 100.0);
 
 			// percentage the spell absorbs of all possible damage
 			int32 damageToAbsorb = 0;
 			if (ward->DamageAbsorptionPercentage > 0)
-				damageToAbsorb = (int32)(double)damage * ((double)ward->DamageAbsorptionPercentage/100.0);
+				damageToAbsorb = static_cast<int32>(static_cast<double>(damage)) * (static_cast<double>(ward->DamageAbsorptionPercentage)/100.0);
 			else
 				damageToAbsorb = damage;
 
@@ -2388,7 +2388,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 
 			// spells like Divine Aura have caps on health, eg. anything more than 50% damage is not absorbed
 			if (ward->DamageAbsorptionMaxHealthPercent > 0)
-				maxDamageAbsorptionAllowed = (int32)(double)GetTotalHP() * ((double)ward->DamageAbsorptionMaxHealthPercent / 100.0);
+				maxDamageAbsorptionAllowed = static_cast<int32>(static_cast<double>(GetTotalHP())) * (static_cast<double>(ward->DamageAbsorptionMaxHealthPercent) / 100.0);
 
 			if (maxDamageAbsorptionAllowed > 0 && damageToAbsorb >= maxDamageAbsorptionAllowed)
 				damageToAbsorb = 0; // its over or equal to 50% of the total hp allowed, thus this damage is not absorbed
@@ -2433,7 +2433,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 
 				spell->damage_remaining = ward->DamageLeft;
 				if (spell->caster->IsPlayer())
-					ClientPacketFunctions::SendMaintainedExamineUpdate(((Player*)spell->caster)->GetClient(), spell->slot_pos, ward->DamageLeft, 1);
+					ClientPacketFunctions::SendMaintainedExamineUpdate(static_cast<Player*>(spell->caster)->GetClient(), spell->slot_pos, ward->DamageLeft, 1);
 
 				if (!redirectDamage)
 					GetZone()->SendHealPacket(ward->Spell->caster, this, HEAL_PACKET_TYPE_ABSORB, damage, spell->spell->GetName());
@@ -2454,7 +2454,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 				}
 				if (spell->caster && spell->caster->IsPlayer())
 				{
-					Client* client = ((Player*)spell->caster)->GetClient();
+					Client* client = static_cast<Player*>(spell->caster)->GetClient();
 					if(client) {
 						client->Message(CHANNEL_COMBAT, "YOU intercept some of the damage intended for %s!", this->GetName());
 					}
@@ -2472,7 +2472,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 			{
 				spell->num_triggers--;
 				if(spell->caster->IsPlayer()) {
-					ClientPacketFunctions::SendMaintainedExamineUpdate(((Player*)spell->caster)->GetClient(), spell->slot_pos, spell->num_triggers, 0);
+					ClientPacketFunctions::SendMaintainedExamineUpdate(static_cast<Player*>(spell->caster)->GetClient(), spell->slot_pos, spell->num_triggers, 0);
 				}
 			}
 			
@@ -2514,9 +2514,9 @@ float Entity::CalculateCastingSpeedMod() {
 	float cast_speed = info_struct.get_casting_speed();
 	
 	if(cast_speed > 0)
-		return 100 * max((float) 0.5, (float) (1 + (1 - (1 / (1 + (cast_speed * .01))))));
+		return 100 * max(static_cast<float>(0.5), static_cast<float>(1 + (1 - (1 / (1 + (cast_speed * .01))))));
 	else if (cast_speed < 0)
-		return 100 * min((float) 1.5, (float) (1 + (1 - (1 / (1 + (cast_speed * -.01))))));
+		return 100 * min(static_cast<float>(1.5), static_cast<float>(1 + (1 - (1 / (1 + (cast_speed * -.01))))));
 	return 0;
 }
 
@@ -2685,7 +2685,7 @@ void Entity::CureDetrimentByType(int8 cure_count, int8 det_type, string cure_nam
 		spell = remove_list.at(i);
 		
 		LogWrite(PLAYER__ERROR, 0, "Debug", "Remove spell %s", remove_list.at(i)->spell->GetName());
-		GetZone()->SendDispellPacket(caster, this, cure_name, (string)remove_list.at(i)->spell->GetName(), DISPELL_TYPE_CURE);
+		GetZone()->SendDispellPacket(caster, this, cure_name, std::string(remove_list.at(i)->spell->GetName()), DISPELL_TYPE_CURE);
 		GetZone()->GetSpellProcess()->DeleteCasterSpell(spell, "cured", false, this);
 	}
 	remove_list.clear();
@@ -2734,7 +2734,7 @@ void Entity::CureDetrimentByControlEffect(int8 cure_count, int8 control_type, st
 
 	for (int32 i = 0; i<remove_list.size(); i++){
 		spell = remove_list.at(i);
-		GetZone()->SendDispellPacket(caster, this, cure_name, (string)remove_list.at(i)->spell->GetName(), DISPELL_TYPE_CURE);
+		GetZone()->SendDispellPacket(caster, this, cure_name, std::string(remove_list.at(i)->spell->GetName()), DISPELL_TYPE_CURE);
 		if (GetZone())
 			GetZone()->RemoveTargetFromSpell(spell, this);
 		RemoveSpellEffect(spell);
@@ -2754,7 +2754,7 @@ void Entity::RemoveDetrimentalSpell(LuaSpell* spell) {
 			det_count_list[(*itr).det_type]--;
 			det_list->erase(itr);
 			if(IsPlayer())
-				((Player*)this)->SetCharSheetChanged(true);
+				static_cast<Player*>(this)->SetCharSheetChanged(true);
 			break;
 		}
 	}
@@ -2867,8 +2867,8 @@ void Entity::CancelAllStealth() {
 		changed = true;
 		AddChangedZoneSpawn();
 		if (IsPlayer()) {
-			((Player*)this)->SetCharSheetChanged(true);
-			GetZone()->SendAllSpawnsForVisChange(((Player*)this)->GetClient());
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
+			GetZone()->SendAllSpawnsForVisChange(static_cast<Player*>(this)->GetClient());
 		}
 	}
 }
@@ -2903,10 +2903,10 @@ void Entity::AddStealthSpell(LuaSpell* spell) {
 		info_changed = true;
 		changed = true;
 		AddChangedZoneSpawn();
-		if (IsPlayer() && ((Player*)this)->GetClient())
+		if (IsPlayer() && static_cast<Player*>(this)->GetClient())
 		{
-			((Player*)this)->SetCharSheetChanged(true);
-			GetZone()->SendAllSpawnsForVisChange(((Player*)this)->GetClient());
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
+			GetZone()->SendAllSpawnsForVisChange(static_cast<Player*>(this)->GetClient());
 		}
 	}
 }
@@ -2920,10 +2920,10 @@ void Entity::AddInvisSpell(LuaSpell* spell) {
 		info_changed = true;
 		changed = true;
 		AddChangedZoneSpawn();
-		if (IsPlayer() && ((Player*)this)->GetClient())
+		if (IsPlayer() && static_cast<Player*>(this)->GetClient())
 		{
-			((Player*)this)->SetCharSheetChanged(true);
-			GetZone()->SendAllSpawnsForVisChange(((Player*)this)->GetClient());
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
+			GetZone()->SendAllSpawnsForVisChange(static_cast<Player*>(this)->GetClient());
 		}
 	}
 }
@@ -2935,10 +2935,10 @@ void Entity::RemoveInvisSpell(LuaSpell* spell) {
 		info_changed = true;
 		changed = true;
 		AddChangedZoneSpawn();
-		if (IsPlayer() && ((Player*)this)->GetClient())
+		if (IsPlayer() && static_cast<Player*>(this)->GetClient())
 		{
-			((Player*)this)->SetCharSheetChanged(true);
-			GetZone()->SendAllSpawnsForVisChange(((Player*)this)->GetClient());
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
+			GetZone()->SendAllSpawnsForVisChange(static_cast<Player*>(this)->GetClient());
 		}
 	}
 }
@@ -2950,10 +2950,10 @@ void Entity::RemoveStealthSpell(LuaSpell* spell) {
 		info_changed = true;
 		changed = true;
 		AddChangedZoneSpawn();
-		if (IsPlayer() && ((Player*)this)->GetClient())
+		if (IsPlayer() && static_cast<Player*>(this)->GetClient())
 		{
-			((Player*)this)->SetCharSheetChanged(true);
-			GetZone()->SendAllSpawnsForVisChange(((Player*)this)->GetClient());
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
+			GetZone()->SendAllSpawnsForVisChange(static_cast<Player*>(this)->GetClient());
 		}
 	}
 }
@@ -2965,7 +2965,7 @@ void Entity::AddRootSpell(LuaSpell* spell) {
 	if (!control_effects.Has(CONTROL_EFFECT_TYPE_ROOT)) {
 		if (IsPlayer()){
 			if (!IsMezzedOrStunned())
-				((Player*)this)->SetPlayerControlFlag(1, 8, true); // heading movement only
+				static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, true); // heading movement only
 		}
 		else
 			SetSpeedMultiplier(0.0f);
@@ -2979,7 +2979,7 @@ void Entity::RemoveRootSpell(LuaSpell* spell) {
 	if (!control_effects.Has(CONTROL_EFFECT_TYPE_ROOT)) {
 		if (IsPlayer()){
 			if (!IsMezzedOrStunned())
-				((Player*)this)->SetPlayerControlFlag(1, 8, false); // heading movement only
+				static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, false); // heading movement only
 		}
 		else {
 			// GetHighestSnare() will return 1.0f if no snares returning the spawn to full speed
@@ -2987,8 +2987,8 @@ void Entity::RemoveRootSpell(LuaSpell* spell) {
 		}
 	
 		if(!IsPlayer()) {
-			GetZone()->movementMgr->StopNavigation((Entity*)this);
-			((Spawn*)this)->StopMovement();
+			GetZone()->movementMgr->StopNavigation(this);
+			static_cast<Spawn*>(this)->StopMovement();
 		}
 	}
 }
@@ -2998,9 +2998,9 @@ void Entity::AddFearSpell(LuaSpell* spell){
 		return;
 
 	if (IsPlayer() && control_effects.Has(CONTROL_EFFECT_TYPE_FEAR)){
-		((Player*)this)->SetPlayerControlFlag(4, 4, true); // feared
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 4, true); // feared
 		if (!IsMezzedOrStunned() && !IsStifled())
-			GetZone()->LockAllSpells((Player*)this);
+			GetZone()->LockAllSpells(static_cast<Player*>(this));
 	}
 
 	if (IsNPC())
@@ -3014,9 +3014,9 @@ void Entity::AddFearSpell(LuaSpell* spell){
 void Entity::RemoveFearSpell(LuaSpell* spell){
 	control_effects.Remove(CONTROL_EFFECT_TYPE_FEAR, spell);
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_FEAR)){
-		((Player*)this)->SetPlayerControlFlag(4, 4, false); // feared disabled
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 4, false); // feared disabled
 		if (!IsMezzedOrStunned() && !IsStifled())
-			GetZone()->LockAllSpells((Player*)this);
+			GetZone()->LockAllSpells(static_cast<Player*>(this));
 	}
 
 	if (IsNPC())
@@ -3074,7 +3074,7 @@ float Entity::GetHighestSnare() {
 		int32 max_weight = GetInfoStruct()->get_max_weight();
 		if(weight > max_weight) {
 			int32 diff = weight - max_weight;
-			weight_diff = (float)diff * weight_pct_impact; // percentage impact rule on weight "per stone", default 1%
+			weight_diff = static_cast<float>(diff) * weight_pct_impact; // percentage impact rule on weight "per stone", default 1%
 			if(weight_diff > weight_pct_cap) // cap weight impact rule
 				weight_diff = weight_pct_cap; // cap weight impact rule
 		}
@@ -3129,26 +3129,26 @@ void Entity::AddWaterwalkSpell(LuaSpell* spell){
 
 	control_effects.Add(CONTROL_EFFECT_TYPE_WALKUNDERWATER, spell);
 	if (control_effects.Has(CONTROL_EFFECT_TYPE_WALKUNDERWATER) && IsPlayer())
-		((Player*)this)->SetPlayerControlFlag(3, 128, true); // enable walking underwater
+		static_cast<Player*>(this)->SetPlayerControlFlag(3, 128, true); // enable walking underwater
 }
 
 void Entity::RemoveWaterwalkSpell(LuaSpell* spell){
 	control_effects.Remove(CONTROL_EFFECT_TYPE_WALKUNDERWATER, spell);
 	if (!control_effects.Has(CONTROL_EFFECT_TYPE_WALKUNDERWATER) && IsPlayer()){
-		((Player*)this)->SetPlayerControlFlag(3, 128, false); // disable walking underwater
+		static_cast<Player*>(this)->SetPlayerControlFlag(3, 128, false); // disable walking underwater
 	}
 }
 
 void Entity::AddWaterjumpSpell(LuaSpell* spell){
 	control_effects.Add(CONTROL_EFFECT_TYPE_JUMPUNDERWATER, spell);
 	if (control_effects.Has(CONTROL_EFFECT_TYPE_JUMPUNDERWATER) && IsPlayer())
-		((Player*)this)->SetPlayerControlFlag(4, 1, true); // enable moonjumps underwater
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 1, true); // enable moonjumps underwater
 }
 
 void Entity::RemoveWaterjumpSpell(LuaSpell* spell){
 	control_effects.Remove(CONTROL_EFFECT_TYPE_JUMPUNDERWATER, spell);
 	if (!control_effects.Has(CONTROL_EFFECT_TYPE_JUMPUNDERWATER) && IsPlayer())
-		((Player*)this)->SetPlayerControlFlag(4, 1, false); // disable moonjumps underwater
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 1, false); // disable moonjumps underwater
 }
 
 void Entity::AddAOEImmunity(LuaSpell* spell){
@@ -3171,9 +3171,9 @@ void Entity::AddStunImmunity(LuaSpell* spell){
 		return;
 	
 	if (IsPlayer() && IsStunned() && !IsMezzed()){
-		((Player*)this)->SetPlayerControlFlag(4, 64, false);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 64, false);
 		if (!IsFeared() && !IsStifled())
-			((Player*)this)->UnlockAllSpells();
+			static_cast<Player*>(this)->UnlockAllSpells();
 	}
 
 	immunities.Add(IMMUNITY_TYPE_STUN, spell);
@@ -3183,9 +3183,9 @@ void Entity::RemoveStunImmunity(LuaSpell* spell){
 	immunities.Remove(IMMUNITY_TYPE_STUN, spell);
 
 	if (IsPlayer() && IsStunned() && !IsMezzed()){
-		((Player*)this)->SetPlayerControlFlag(4, 64, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 64, true);
 		if (!IsFeared() && !IsStifled())
-			((Player*)this)->UnlockAllSpells();
+			static_cast<Player*>(this)->UnlockAllSpells();
 	}
 }
 
@@ -3199,7 +3199,7 @@ void Entity::AddStifleImmunity(LuaSpell* spell){
 	
 	if (IsPlayer() && !immunities.Has(IMMUNITY_TYPE_STIFLE)){
 		if (IsStifled() && !IsMezzedOrStunned() && !IsFeared())
-			((Player*)this)->UnlockAllSpells();
+			static_cast<Player*>(this)->UnlockAllSpells();
 	}
 
 	immunities.Add(IMMUNITY_TYPE_STIFLE, spell);
@@ -3209,7 +3209,7 @@ void Entity::RemoveStifleImmunity(LuaSpell* spell){
 	immunities.Remove(IMMUNITY_TYPE_STIFLE, spell);
 
 	if (IsPlayer() && IsStifled() && !IsMezzedOrStunned() && !IsFeared())
-		((Player*)this)->UnlockAllSpells();
+		static_cast<Player*>(this)->UnlockAllSpells();
 }
 
 bool Entity::IsStifleImmune(){
@@ -3221,9 +3221,9 @@ void Entity::AddMezImmunity(LuaSpell* spell){
 		return;
 	
 	if (IsPlayer() && IsMezzed() && !IsStunned()){
-		((Player*)this)->SetPlayerControlFlag(4, 64, false);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 64, false);
 		if (!IsFeared() && !IsStifled())
-			((Player*)this)->UnlockAllSpells();
+			static_cast<Player*>(this)->UnlockAllSpells();
 	}
 
 	immunities.Add(IMMUNITY_TYPE_MEZ, spell);
@@ -3233,9 +3233,9 @@ void Entity::RemoveMezImmunity(LuaSpell* spell){
 	immunities.Remove(IMMUNITY_TYPE_MEZ, spell);
 
 	if (IsPlayer() && IsMezzed() && !IsStunned()){
-		((Player*)this)->SetPlayerControlFlag(4, 64, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 64, true);
 		if (!IsFeared() && !IsStifled())
-			((Player*)this)->LockAllSpells();
+			static_cast<Player*>(this)->LockAllSpells();
 	}
 }
 
@@ -3248,7 +3248,7 @@ void Entity::AddRootImmunity(LuaSpell* spell){
 		return;
 	
 	if (IsPlayer() && IsRooted())
-		((Player*)this)->SetPlayerControlFlag(1, 8, false);
+		static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, false);
 
 	immunities.Add(IMMUNITY_TYPE_ROOT, spell);
 }
@@ -3257,7 +3257,7 @@ void Entity::RemoveRootImmunity(LuaSpell* spell){
 	immunities.Remove(IMMUNITY_TYPE_ROOT, spell);
 	
 	if (IsPlayer() && IsRooted())
-		((Player*)this)->SetPlayerControlFlag(1, 8, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(1, 8, true);
 }
 
 bool Entity::IsRootImmune(){
@@ -3270,8 +3270,8 @@ void Entity::AddFearImmunity(LuaSpell* spell){
 
 	if (IsPlayer() && IsFeared()){
 		if (!IsMezzedOrStunned() && !IsStifled())
-			((Player*)this)->UnlockAllSpells();
-		((Player*)this)->SetPlayerControlFlag(4, 4, false);
+			static_cast<Player*>(this)->UnlockAllSpells();
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 4, false);
 	}
 
 	immunities.Add(IMMUNITY_TYPE_FEAR, spell);
@@ -3282,8 +3282,8 @@ void Entity::RemoveFearImmunity(LuaSpell* spell){
 
 	if (IsPlayer() && IsFeared()){
 		if (!IsMezzedOrStunned() && !IsStifled())
-			((Player*)this)->LockAllSpells();
-		((Player*)this)->SetPlayerControlFlag(4, 4, true);
+			static_cast<Player*>(this)->LockAllSpells();
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 4, true);
 	}
 }
 
@@ -3388,7 +3388,7 @@ void Entity::AddFlightSpell(LuaSpell* spell){
 		return;
 	
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_FLIGHT))
-		((Player*)this)->SetPlayerControlFlag(5, 32, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(5, 32, true);
 
 	control_effects.Add(CONTROL_EFFECT_TYPE_FLIGHT, spell);
 }
@@ -3396,7 +3396,7 @@ void Entity::AddFlightSpell(LuaSpell* spell){
 void Entity::RemoveFlightSpell(LuaSpell* spell){
 	control_effects.Remove(CONTROL_EFFECT_TYPE_FLIGHT, spell);
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_FLIGHT))
-		((Player*)this)->SetPlayerControlFlag(5, 32, false);
+		static_cast<Player*>(this)->SetPlayerControlFlag(5, 32, false);
 }
 
 void Entity::AddGlideSpell(LuaSpell* spell){
@@ -3404,7 +3404,7 @@ void Entity::AddGlideSpell(LuaSpell* spell){
 		return;
 
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_GLIDE))
-		((Player*)this)->SetPlayerControlFlag(4, 16, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 16, true);
 
 	control_effects.Add(CONTROL_EFFECT_TYPE_GLIDE, spell);
 }
@@ -3412,7 +3412,7 @@ void Entity::AddGlideSpell(LuaSpell* spell){
 void Entity::RemoveGlideSpell(LuaSpell* spell){
 	control_effects.Remove(CONTROL_EFFECT_TYPE_GLIDE, spell);
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_GLIDE))
-		((Player*)this)->SetPlayerControlFlag(4, 16, false);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 16, false);
 }
 
 void Entity::AddSafefallSpell(LuaSpell* spell){
@@ -3420,7 +3420,7 @@ void Entity::AddSafefallSpell(LuaSpell* spell){
 		return;
 
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_SAFEFALL))
-		((Player*)this)->SetPlayerControlFlag(4, 32, true);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 32, true);
 
 	control_effects.Add(CONTROL_EFFECT_TYPE_SAFEFALL, spell);
 }
@@ -3428,7 +3428,7 @@ void Entity::AddSafefallSpell(LuaSpell* spell){
 void Entity::RemoveSafefallSpell(LuaSpell* spell){
 	control_effects.Remove(CONTROL_EFFECT_TYPE_SAFEFALL, spell);
 	if (IsPlayer() && !control_effects.Has(CONTROL_EFFECT_TYPE_SAFEFALL))
-		((Player*)this)->SetPlayerControlFlag(4, 32, false);
+		static_cast<Player*>(this)->SetPlayerControlFlag(4, 32, false);
 }
 
 void Entity::AddIllusionSpell(LuaSpell* spell, int16 model_id){
@@ -3523,8 +3523,8 @@ void Entity::CustomizeAppearance(PacketStruct* packet) {
 	nose[1] = packet->getType_float_ByName("nose", 1) * 100;
 	nose[2] = packet->getType_float_ByName("nose", 2) * 100;
 
-	sint8 body_size = (sint8)(packet->getType_float_ByName("body_size") * 100);
-	sint8 body_age = (sint8)(packet->getType_float_ByName("body_age") * 100);
+	sint8 body_size = static_cast<sint8>(packet->getType_float_ByName("body_size") * 100);
+	sint8 body_age = static_cast<sint8>(packet->getType_float_ByName("body_age") * 100);
 
 	if (is_soga) {
 		appearance.soga_model_type = model_id;
@@ -3844,19 +3844,19 @@ bool Entity::SetInfoStructUInt(std::string field, int64 value)
 	map<string, boost::function<void(int8)>>::const_iterator itr = set_int8_funcs.find(field);
 	if(itr != set_int8_funcs.end())
 	{
-		(itr->second)((int8)value);
+		(itr->second)(static_cast<int8>(value));
 		return true;
 	}
 	map<string, boost::function<void(int16)>>::const_iterator itr2 = set_int16_funcs.find(field);
 	if(itr2 != set_int16_funcs.end())
 	{
-		(itr2->second)((int16)value);
+		(itr2->second)(static_cast<int16>(value));
 		return true;
 	}
 	map<string, boost::function<void(int32)>>::const_iterator itr3 = set_int32_funcs.find(field);
 	if(itr3 != set_int32_funcs.end())
 	{
-		(itr3->second)((int32)value);
+		(itr3->second)(static_cast<int32>(value));
 		return true;
 	}
 	map<string, boost::function<void(int64)>>::const_iterator itr4 = set_int64_funcs.find(field);
@@ -3874,19 +3874,19 @@ bool Entity::SetInfoStructSInt(std::string field, sint64 value)
 	map<string, boost::function<void(sint8)>>::const_iterator itr = set_sint8_funcs.find(field);
 	if(itr != set_sint8_funcs.end())
 	{
-		(itr->second)((sint8)value);
+		(itr->second)(static_cast<sint8>(value));
 		return true;
 	}
 	map<string, boost::function<void(sint16)>>::const_iterator itr2 = set_sint16_funcs.find(field);
 	if(itr2 != set_sint16_funcs.end())
 	{
-		(itr2->second)((sint16)value);
+		(itr2->second)(static_cast<sint16>(value));
 		return true;
 	}
 	map<string, boost::function<void(sint32)>>::const_iterator itr3 = set_sint32_funcs.find(field);
 	if(itr3 != set_sint32_funcs.end())
 	{
-		(itr3->second)((sint32)value);
+		(itr3->second)(static_cast<sint32>(value));
 		return true;
 	}
 	map<string, boost::function<void(sint64)>>::const_iterator itr4 = set_sint64_funcs.find(field);
@@ -3918,7 +3918,7 @@ Entity*	Entity::GetOwner() {
 	}
 	Spawn* spawn = GetZone()->GetSpawnByID(owner);
 	if ( spawn && spawn->IsEntity() )
-		ent = (Entity*)spawn;
+		ent = static_cast<Entity*>(spawn);
 
 	return ent;
 }
@@ -3933,8 +3933,8 @@ bool Entity::IsEngagedInEncounter(Spawn** res) {
 	if(IsPlayer()) {
 		for (itr = HatedBy.begin(); itr != HatedBy.end(); itr++) {
 			Spawn* spawn = GetZone()->GetSpawnByID(*itr);
-			if (spawn && spawn->IsNPC() && ((NPC*)spawn)->Brain() && spawn->Alive() && (spawn->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED || spawn->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED)) {
-				if((ret = ((NPC*)spawn)->Brain()->IsPlayerInEncounter(((Player*)this)->GetCharacterID()))) {
+			if (spawn && spawn->IsNPC() && static_cast<NPC*>(spawn)->Brain() && spawn->Alive() && (spawn->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED || spawn->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED)) {
+				if((ret = static_cast<NPC*>(spawn)->Brain()->IsPlayerInEncounter(static_cast<Player*>(this)->GetCharacterID()))) {
 					if(res)
 						*res = spawn;
 					break;
@@ -3945,8 +3945,8 @@ bool Entity::IsEngagedInEncounter(Spawn** res) {
 	else {
 		for (itr = HatedBy.begin(); itr != HatedBy.end(); itr++) {
 			Spawn* spawn = GetZone()->GetSpawnByID(*itr);
-			if (spawn && spawn->IsNPC() && ((NPC*)spawn)->Brain() && spawn->Alive() && (spawn->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED || spawn->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED)) {
-				if((ret = ((NPC*)spawn)->Brain()->IsEntityInEncounter(GetID()))) {
+			if (spawn && spawn->IsNPC() && static_cast<NPC*>(spawn)->Brain() && spawn->Alive() && (spawn->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED || spawn->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED)) {
+				if((ret = static_cast<NPC*>(spawn)->Brain()->IsEntityInEncounter(GetID()))) {
 					if(res)
 						*res = spawn;
 					break;
@@ -3963,8 +3963,8 @@ bool Entity::IsEngagedInEncounter(Spawn** res) {
 bool Entity::IsEngagedBySpawnID(int32 id) {
 	bool ret = false;
 	Spawn* spawn = GetZone()->GetSpawnByID(id);
-	if (spawn && spawn->IsNPC() && ((NPC*)spawn)->Brain()) {
-		ret = ((NPC*)spawn)->Brain()->IsEntityInEncounter(GetID());
+	if (spawn && spawn->IsNPC() && static_cast<NPC*>(spawn)->Brain()) {
+		ret = static_cast<NPC*>(spawn)->Brain()->IsEntityInEncounter(GetID());
 	}
 	
 	return ret;
@@ -4016,7 +4016,7 @@ void Entity::CalculateMaxReduction() {
 }
 
 bool Entity::IsAggroed() {
-	return (bool)GetInfoStruct()->get_engaged_encounter();
+	return static_cast<bool>(GetInfoStruct()->get_engaged_encounter());
 }
 
 void Entity::SendHatedByList(Client* client) {

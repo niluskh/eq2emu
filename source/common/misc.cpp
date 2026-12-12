@@ -57,9 +57,9 @@ int print_stacktrace()
       if (names != nullptr)
         {
           int i;
-          cerr <<  "called from " << (char*)names[0] << endl;
+          cerr <<  "called from " << names[0] << endl;
           for (i = 1; i < n; ++i)
-            cerr << "            " << (char*)names[i] << endl;
+            cerr << "            " << names[i] << endl;
           free (names);
         }
     }

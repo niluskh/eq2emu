@@ -52,7 +52,7 @@ void ClientPacketFunctions::SendHeroicOPUpdate(Client* client, HeroicOP* ho) {
 			packet->setDataByName("description", spell->GetDescription());
 			packet->setDataByName("order", ho->GetWheel()->order);
 			packet->setDataByName("time_total", ho->GetTotalTime());
-			packet->setDataByName("time_left", max(0.0f, (float)(((ho->GetStartTime() + (ho->GetTotalTime() * 1000)) - Timer::GetCurrentTime2()) / 1000)));
+			packet->setDataByName("time_left", max(0.0f, static_cast<float>(((ho->GetStartTime() + (ho->GetTotalTime() * 1000)) - Timer::GetCurrentTime2()) / 1000)));
 			// This is not displayed in the wheel so set it to 0xFFFF
 			packet->setDataByName("starter_icon", 0xFFFF);
 

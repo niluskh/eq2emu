@@ -130,7 +130,7 @@ public:
 		int    current_speed = 0;
 
 		if (m_move_to_mode == MovementRunning) {
-			current_speed = ((Spawn*)mob)->GetSpeed();
+			current_speed = static_cast<Spawn*>(mob)->GetSpeed();
 		}
 
 		if (!m_started) {
@@ -1228,7 +1228,7 @@ void MobMovementManager::HandleStuckBehavior(Entity *who, float x, float y, floa
 	MobStuckBehavior behavior = RunToTarget;
 
 	if (sb >= 0 && sb < MaxStuckBehavior) {
-		behavior = (MobStuckBehavior) sb;
+		behavior = static_cast<MobStuckBehavior>(sb);
 	}
 
 	auto eiter = _impl->Entries.find(who);

@@ -107,8 +107,8 @@ bool INIReadInt(FILE *f, const char *section, const char *property, int *out);
 static bool IsPrivateAddress(uint32_t ip)
 {
     uint8_t b1, b2;//, b3, b4;
-    b1 = (uint8_t)(ip >> 24);
-    b2 = (uint8_t)((ip >> 16) & 0x0ff);
+    b1 = static_cast<uint8_t>(ip >> 24);
+    b2 = static_cast<uint8_t>((ip >> 16) & 0x0ff);
     //b3 = (uint8_t)((ip >> 8) & 0x0ff);
     //b4 = (uint8_t)(ip & 0x0ff);
 

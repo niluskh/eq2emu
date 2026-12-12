@@ -135,7 +135,7 @@ bool DatabaseNew::Query(const char *query, ...) {
 
 	MMysql.writelock(__FUNCTION__, __LINE__);
 	while (true) {
-		if ((buf = (char *)malloc(size)) == nullptr) {
+		if ((buf = static_cast<char *>(malloc(size))) == nullptr) {
 			LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate database query of %u bytes\n", size);
 			MMysql.releasewritelock(__FUNCTION__, __LINE__);
 			return false;
@@ -145,7 +145,7 @@ bool DatabaseNew::Query(const char *query, ...) {
 		num_chars = vsnprintf(buf, size, query, args);
 		va_end(args);
 
-		if (num_chars > -1 && (size_t)num_chars < size)
+		if (num_chars > -1 && static_cast<size_t>(num_chars) < size)
 			break;
 
 		if (num_chars > -1)
@@ -188,7 +188,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 
 	MMysql.writelock(__FUNCTION__, __LINE__);
 	while (true) {
-		if ((buf = (char *)malloc(size)) == nullptr) {
+		if ((buf = static_cast<char *>(malloc(size))) == nullptr) {
 			LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate database query of %u bytes\n", size);
 			MMysql.releasewritelock(__FUNCTION__, __LINE__);
 			return false;
@@ -198,7 +198,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 		num_chars = vsnprintf(buf, size, query, args);
 		va_end(args);
 
-		if (num_chars > -1 && (size_t)num_chars < size)
+		if (num_chars > -1 && static_cast<size_t>(num_chars) < size)
 			break;
 
 		if (num_chars > -1)
@@ -209,7 +209,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 		free(buf);
 	}
 
-	if (mysql_real_query(&mysql, buf, (unsigned long)num_chars) != 0) {
+	if (mysql_real_query(&mysql, buf, static_cast<unsigned long>(num_chars)) != 0) {
 
 		if (mysql_errno(&mysql) == CR_SERVER_LOST || mysql_errno(&mysql) == CR_SERVER_GONE_ERROR) {
 			LogWrite(DATABASE__ERROR, 0, "Database", "Lost connection, attempting to recover and retry query...");
@@ -218,7 +218,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 			Connect();
 
 			// retry attempt of previous query (1 try and we give up)
-			if (mysql_real_query(&mysql, buf, (unsigned long)num_chars) != 0) {
+			if (mysql_real_query(&mysql, buf, static_cast<unsigned long>(num_chars)) != 0) {
 				ret = false;
 			}
 		}
@@ -253,7 +253,7 @@ bool DatabaseNew::Select(DatabaseResult *result, const char *query, ...) {
 
 int32 DatabaseNew::LastInsertID()
 {
-	return (int32)mysql_insert_id(&mysql);
+	return static_cast<int32>(mysql_insert_id(&mysql));
 }
 
 long DatabaseNew::AffectedRows()
@@ -262,7 +262,7 @@ long DatabaseNew::AffectedRows()
 }
 
 char * DatabaseNew::Escape(const char *str, size_t len) {
-	char *buf = (char *)malloc(len * 2 + 1);
+	char *buf = static_cast<char *>(malloc(len * 2 + 1));
 
 	if (buf == nullptr) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate %u bytes in %s:%u\n", len * 2 + 1, __FUNCTION__, __LINE__);
@@ -278,7 +278,7 @@ char * DatabaseNew::Escape(const char *str) {
 }
 
 string DatabaseNew::EscapeStr(const char *str, size_t len) {
-	char *buf = (char *)malloc(len * 2 + 1);
+	char *buf = static_cast<char *>(malloc(len * 2 + 1));
 	string ret;
 
 	if (buf == nullptr) {
@@ -319,14 +319,14 @@ bool DatabaseNew::QueriesFromFile(const char * file) {
 	size = ftell(f);
 	fseek(f, 0, SEEK_SET);
 
-	buf = (char *)malloc(size + 1);
+	buf = static_cast<char *>(malloc(size + 1));
 	if (buf == nullptr) {
 		fclose(f);
 		LogWrite(DATABASE__ERROR, 0, "Database", "Out of memory trying to allocate %u bytes in %s:%u\n", size + 1, __FUNCTION__, __LINE__);
 		return false;
 	}
 
-	if (fread(buf, sizeof(*buf), size, f) != (size_t)size) {
+	if (fread(buf, sizeof(*buf), size, f) != static_cast<size_t>(size)) {
 		LogWrite(DATABASE__ERROR, 0, "Database", "Failed to read from '%s': %s", file, strerror(errno));
 		fclose(f);
 		free(buf);

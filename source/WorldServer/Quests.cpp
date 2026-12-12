@@ -272,11 +272,11 @@ void QuestStep::SetDescription(string desc){
 }
 
 int16 QuestStep::GetQuestCurrentQuantity(){
-	return (int16)step_progress;
+	return static_cast<int16>(step_progress);
 }
 
 int16 QuestStep::GetQuestNeededQuantity(){
-	return (int16)quantity;
+	return static_cast<int16>(quantity);
 }
 
 Quest::Quest(int32 in_id){
@@ -1018,8 +1018,8 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 		packet->setDataByName("unknown8b", 255);
 
 		if (version >= 1096) {
-			packet->setDataByName("deletable", (int8)CanDeleteQuest());
-			packet->setDataByName("shareable", (int8)CanShareQuestCriteria(player->GetClient(),false));
+			packet->setDataByName("deletable", static_cast<int8>(CanDeleteQuest()));
+			packet->setDataByName("shareable", static_cast<int8>(CanShareQuestCriteria(player->GetClient(),false)));
 		}
 		else {
 			packet->setDataByName("unknown3", 1, 5); // this supposed to be CanDeleteQuest?
@@ -1489,7 +1489,7 @@ void Quest::AddRewardItemVec(vector<Item*>* items, Item* item, bool combine_item
 
 	if(combine_items) {
 		for(int32 i=0;i<items->size();i++) {
-			Item* cur_item = (Item*)items->at(i);
+			Item* cur_item = items->at(i);
 			if(cur_item->stack_count > 1) {
 				if(cur_item->details.item_id == item->details.item_id && cur_item->details.count+1 < cur_item->stack_count) {
 					if(!cur_item->details.count) // sometimes the count is 0, so we want it to be 2 now
@@ -1528,7 +1528,7 @@ void Quest::GetTmpRewardItemsByID(std::vector<Item*>* items) {
 }
 
 void Quest::AddRewardCoins(int32 copper, int32 silver, int32 gold, int32 plat){
-	reward_coins = copper + (silver*100) + (gold*10000) + ((int64)plat*1000000);
+	reward_coins = copper + (silver*100) + (gold*10000) + (static_cast<int64>(plat)*1000000);
 }
 
 void Quest::AddRewardCoinsMax(int64 coins){

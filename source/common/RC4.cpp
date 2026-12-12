@@ -52,7 +52,7 @@ void RC4::Init(int64 nKey)
 		dwStateIndex += pKey[dwKeyIndex] + dwTemp;
 		dwStateIndex &= 0xFF;
 		m_state[i] = m_state[dwStateIndex];
-		m_state[dwStateIndex] = (uchar)dwTemp;
+		m_state[dwStateIndex] = static_cast<uchar>(dwTemp);
 		dwKeyIndex++;
 		dwKeyIndex &= 7;
 	}

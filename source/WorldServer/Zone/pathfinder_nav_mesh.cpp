@@ -408,7 +408,7 @@ void PathfinderNavmesh::Load(const std::string &path)
 			if (!tileHeader.tileRef || !tileHeader.dataSize)
 				break;
 
-			unsigned char* data = (unsigned char*)dtAlloc(tileHeader.dataSize, DT_ALLOC_PERM);
+			unsigned char* data = static_cast<unsigned char*>(dtAlloc(tileHeader.dataSize, DT_ALLOC_PERM));
 			if (!data) break;
 			memset(data, 0, tileHeader.dataSize);
 			readLen = fread(data, tileHeader.dataSize, 1, f);
@@ -470,7 +470,7 @@ dtStatus PathfinderNavmesh::GetPolyHeightNoConnections(dtPolyRef ref, const floa
 	}
 
 	if (poly->getType() != DT_POLYTYPE_OFFMESH_CONNECTION) {
-		const unsigned int ip = (unsigned int)(poly - tile->polys);
+		const unsigned int ip = static_cast<unsigned int>(poly - tile->polys);
 		const dtPolyDetail* pd = &tile->detailMeshes[ip];
 		for (int j = 0; j < pd->triCount; ++j)
 		{

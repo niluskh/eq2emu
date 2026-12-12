@@ -125,7 +125,7 @@ Widget*	Widget::Copy(){
 			tmp_size = 1;
 		else if(tmp_size >= 0xFFFF)
 			tmp_size = 0xFFFF;
-		new_spawn->size = (int16)tmp_size;
+		new_spawn->size = static_cast<int16>(tmp_size);
 	}
 	else
 		new_spawn->size = size;
@@ -382,12 +382,12 @@ void Widget::HandleUse(Client* client, string command, int8 overrideWidgetType){
 		if (!action_spawn && action_spawn_id > 0){
 			Spawn* spawn = GetZone()->GetSpawnByDatabaseID(action_spawn_id);
 			if (spawn && spawn->IsWidget())
-				action_spawn = (Widget*)spawn;
+				action_spawn = static_cast<Widget*>(spawn);
 		}
 		if (!linked_spawn && linked_spawn_id > 0){
 			Spawn* spawn = GetZone()->GetSpawnByDatabaseID(linked_spawn_id);
 			if (spawn && spawn->IsWidget())
-				linked_spawn = (Widget*)spawn;
+				linked_spawn = static_cast<Widget*>(spawn);
 		}
 		if (linked_spawn){
 			widget = linked_spawn;
@@ -398,7 +398,7 @@ void Widget::HandleUse(Client* client, string command, int8 overrideWidgetType){
 			if (!widget->linked_spawn && widget->linked_spawn_id > 0) {
 				Spawn* spawn = GetZone()->GetSpawnByDatabaseID(widget->linked_spawn_id);
 				if (spawn && spawn->IsWidget())
-					widget->linked_spawn = (Widget*)spawn;
+					widget->linked_spawn = static_cast<Widget*>(spawn);
 			}
 
 			if (widget->linked_spawn)

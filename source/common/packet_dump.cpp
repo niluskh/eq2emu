@@ -71,7 +71,7 @@ void DumpPacketHex(const uchar* buf, int32 size, int32 cols, int32 skip) {
 		else if ((i-skip)%(cols/2) == 0) {
 			cout << "- ";
 		}
-		sprintf(output, "%02X ", (unsigned char)buf[i]);
+		sprintf(output, "%02X ", static_cast<unsigned char>(buf[i]));
 		cout << output;
 
 		if (buf[i] >= 32 && buf[i] < 127) {
@@ -119,22 +119,22 @@ void DumpPacketBin(int16 data) {
 }
 
 void DumpPacketBin(int8 data) {
-	DumpPacketBin((uchar*)&data, sizeof(int8));
+	DumpPacketBin(&data, sizeof(int8));
 }
 
 
 void DumpPacketBin(const void* iData, int32 len) {
 	if (!len)
 		return;
-	const int8* data = (const int8*) iData;
+	const int8* data = static_cast<const int8*>(iData);
 	int32 k=0;
 	for (k=0; k<len; k++) {
 		if (k % 4 == 0) {
 			if (k != 0) {
-				cout << " | " << hex << setw(2) << setfill('0') << (int) data[k-4] << dec;
-				cout << " " << hex << setw(2) << setfill('0') << (int) data[k-3] << dec;
-				cout << " " << hex << setw(2) << setfill('0') << (int) data[k-2] << dec;
-				cout << " " << hex << setw(2) << setfill('0') << (int) data[k-1] << dec;
+				cout << " | " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-4]) << dec;
+				cout << " " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-3]) << dec;
+				cout << " " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-2]) << dec;
+				cout << " " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-1]) << dec;
 				cout << endl;
 			}
 			cout << setw(4) << setfill('0') << k << ":";
@@ -184,12 +184,12 @@ void DumpPacketBin(const void* iData, int32 len) {
 		cout << "          ";
 	if (tmp <= 1)
 		cout << "         ";
-	cout << " | " << hex << setw(2) << setfill('0') << (int) data[k-4] << dec;
+	cout << " | " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-4]) << dec;
 	if (tmp > 1)
-		cout << " " << hex << setw(2) << setfill('0') << (int) data[k-3] << dec;
+		cout << " " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-3]) << dec;
 	if (tmp > 2)
-		cout << " " << hex << setw(2) << setfill('0') << (int) data[k-2] << dec;
+		cout << " " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-2]) << dec;
 	if (tmp > 3)
-		cout << " " << hex << setw(2) << setfill('0') << (int) data[k-1] << dec;
+		cout << " " << hex << setw(2) << setfill('0') << static_cast<int>(data[k-1]) << dec;
 	cout << endl;
 }

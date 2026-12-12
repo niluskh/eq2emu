@@ -474,31 +474,31 @@ public:
 		last_heading_angle = heading;
 		if (heading != 180)
 			heading = (heading - 180) * 64;
-		SetHeading((sint16)heading, (sint16)heading, updateFlags);
+		SetHeading(static_cast<sint16>(heading), static_cast<sint16>(heading), updateFlags);
 	}
 	void SetPitch(sint16 pitch1, sint16 pitch2, bool updateFlags = true){
-		SetPos(&appearance.pos.Pitch1, (sint16)pitch1, false);
-		SetPos(&appearance.pos.Pitch2, (sint16)pitch2, updateFlags);
+		SetPos(&appearance.pos.Pitch1, static_cast<sint16>(pitch1), false);
+		SetPos(&appearance.pos.Pitch2, static_cast<sint16>(pitch2), updateFlags);
 	}
 	void SetPitch(float pitch, bool updateFlags = true){
 		if (pitch == 0){
-			SetPos(&appearance.pos.Pitch1, (sint16)0, false);
-			SetPos(&appearance.pos.Pitch2, (sint16)0, updateFlags);
+			SetPos(&appearance.pos.Pitch1, static_cast<sint16>(0), false);
+			SetPos(&appearance.pos.Pitch2, static_cast<sint16>(0), updateFlags);
 			return;
 		}
 		if (pitch != 180)
 			pitch = (pitch - 180) * 64;
-		SetPos(&appearance.pos.Pitch1, (sint16)pitch, false);
-		SetPos(&appearance.pos.Pitch2, (sint16)pitch, updateFlags);
+		SetPos(&appearance.pos.Pitch1, static_cast<sint16>(pitch), false);
+		SetPos(&appearance.pos.Pitch2, static_cast<sint16>(pitch), updateFlags);
 	}
 	void SetRoll(float roll, bool updateFlags = true){
 		if (roll == 0){
-			SetPos(&appearance.pos.Roll, (sint16)0, updateFlags);
+			SetPos(&appearance.pos.Roll, static_cast<sint16>(0), updateFlags);
 			return;
 		}
 		else if (roll != 180)
 			roll = (roll - 180) * 64;
-		SetPos(&appearance.pos.Roll, (sint16)roll, updateFlags);
+		SetPos(&appearance.pos.Roll, static_cast<sint16>(roll), updateFlags);
 	}
 	void SetVisualState(int16 state, bool updateFlags = true){ 
 		SetInfo(&appearance.visual_state, state, updateFlags);
@@ -597,13 +597,13 @@ public:
 		return appearance.icon;
 	}
 	virtual void SetSpeed(float speed){
-		SetPos(&appearance.pos.Speed1, (int8)speed);
+		SetPos(&appearance.pos.Speed1, static_cast<int8>(speed));
 	}
 	virtual float GetSpeed(){
-		return (float)appearance.pos.Speed1;
+		return static_cast<float>(appearance.pos.Speed1);
 	}
 	virtual float GetBaseSpeed(){
-		return (float)appearance.pos.Speed1;
+		return static_cast<float>(appearance.pos.Speed1);
 	}
 	void SetSpawnType(int8 new_type){
 		SetInfo(&spawn_type, new_type);
@@ -692,7 +692,7 @@ public:
 	float GetHeading(){
 		float heading = 0;
 		if(appearance.pos.Dir1 != 0){
-			heading = ((float)appearance.pos.Dir1)/((float)64);
+			heading = (static_cast<float>(appearance.pos.Dir1))/(static_cast<float>(64));
 			if(heading >= 180)
 				heading -= 180;
 			else
@@ -703,7 +703,7 @@ public:
 	float GetPitch(){
 		float pitch = 0;
 		if(appearance.pos.Pitch1 != 0){
-			pitch = ((float)appearance.pos.Pitch1)/((float)64);
+			pitch = (static_cast<float>(appearance.pos.Pitch1))/(static_cast<float>(64));
 			if(pitch >= 180)
 				pitch -= 180;
 			else
@@ -714,7 +714,7 @@ public:
 	float GetRoll(){
 		float roll = 0;
 		if(appearance.pos.Roll != 0){
-			roll = ((float)appearance.pos.Roll)/((float)64);
+			roll = (static_cast<float>(appearance.pos.Roll))/(static_cast<float>(64));
 			if(roll >= 180)
 				roll -= 180;
 			else
@@ -743,7 +743,7 @@ public:
 	sint32 GetTotalHPBaseInstance();
 	sint32 GetTotalPowerBase();
 	sint32 GetTotalPowerBaseInstance();
-	float GetHPRatio() { return GetHP() == 0 || GetTotalHP() == 0 ? 0 : ((float) GetHP() / GetTotalHP() * 100); }
+	float GetHPRatio() { return GetHP() == 0 || GetTotalHP() == 0 ? 0 : (static_cast<float>(GetHP()) / GetTotalHP() * 100); }
 	int GetIntHPRatio() { return GetTotalHP() == 0 ? 0 : static_cast<int>(GetHPRatio()); }
 	
 	sint32 GetTotalSavagery();

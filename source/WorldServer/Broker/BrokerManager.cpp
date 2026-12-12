@@ -565,7 +565,7 @@ vector<Item*>* BrokerManager::GetItems(
 					continue;
 			}
 			if (itemclass>0) {
-				int64 bit = ((int64)2 << (itemclass-1));
+				int64 bit = (static_cast<int64>(2) << (itemclass-1));
 				if (!(def->generic_info.adventure_classes & bit) &&
 					!(def->generic_info.tradeskill_classes & bit))
 					continue;

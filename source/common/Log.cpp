@@ -308,13 +308,13 @@ static void LogQueueAdd(LogType log_type, char *text, int len, const char *cat_t
 	struct tm *tm;
 	time_t now;
 
-	if ((logq = (logq_t *)calloc(1, sizeof(logq_t))) == nullptr) {
+	if ((logq = static_cast<logq_t *>(calloc(1, sizeof(logq_t)))) == nullptr) {
 		free(text);
 		fprintf(stderr, "%s: %u: Unable to allocate %zu bytes\n", __FUNCTION__, __LINE__, sizeof(logq_t));
 		return;
 	}
 
-	if ((logq->text = (char *)calloc(len + 1, sizeof(char))) == nullptr) {
+	if ((logq->text = static_cast<char *>(calloc(len + 1, sizeof(char)))) == nullptr) {
 		free(text);
 		free(logq);
 		fprintf(stderr, "%s: %u: Unable to allocate %i bytes\n", __FUNCTION__, __LINE__, len + 1);
@@ -361,7 +361,7 @@ void LogWrite(LogType type, int8 log_level, const char *cat_text, const char *fm
 		return;
 
 	while (true) {
-		if ((buf = (char *)malloc(size)) == nullptr) {
+		if ((buf = static_cast<char *>(malloc(size))) == nullptr) {
 			fprintf(stderr, "%s: %i: Unable to allocate %i bytes\n", __FUNCTION__, __LINE__, size);
 			return;
 		}

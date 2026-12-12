@@ -76,7 +76,7 @@ ThreadReturnType DBAsyncQueries(void* str)
 {
 	// allow some buffer for multiple queries to collect
 	Sleep(10);
-	DBStruct* data = (DBStruct*)str;
+	DBStruct* data = static_cast<DBStruct*>(str);
 	database.RunAsyncQueries(data->queryid);
 	delete data;
 	THREAD_RETURN(nullptr);
@@ -412,7 +412,7 @@ void Database::RunAsyncQueries(int32 queryid)
 		_beginthread(DBAsyncQueries, 0, (void*)tmp);
 #else
 		pthread_t t1;
-		pthread_create(&t1, nullptr, DBAsyncQueries, (void*)tmp);
+		pthread_create(&t1, nullptr, DBAsyncQueries, tmp);
 		pthread_detach(t1);
 #endif
 	}
@@ -455,7 +455,7 @@ void Database::AddAsyncQuery(Query* query)
 	_beginthread(DBAsyncQueries, 0, (void*)tmp);
 #else
 	pthread_t t1;
-	pthread_create(&t1, nullptr, DBAsyncQueries, (void*)tmp);
+	pthread_create(&t1, nullptr, DBAsyncQueries, tmp);
 	pthread_detach(t1);
 #endif
 	}
@@ -478,7 +478,7 @@ Database* Database::FindFreeInstance()
 	if (!db_inst)
 	{
 		WorldDatabase* tmp = new WorldDatabase();
-		db_inst = (Database*)tmp;
+		db_inst = static_cast<Database*>(tmp);
 		tmp->Init();
 		tmp->ConnectNewDatabase();
 		dbInstances.insert(make_pair(db_inst, true));
@@ -493,7 +493,7 @@ void Database::PurgeDBInstances()
 	map<Database*, bool>::iterator itr;
 	DBInstanceMutex.writelock(__FUNCTION__, __LINE__);
 	for (itr = dbInstances.begin(); itr != dbInstances.end(); itr++) {
-		WorldDatabase* tmpInst = (WorldDatabase*)itr->first;
+		WorldDatabase* tmpInst = static_cast<WorldDatabase*>(itr->first);
 		safe_delete(tmpInst);
 	}
 	dbInstances.clear();

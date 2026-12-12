@@ -826,7 +826,7 @@ bool ZoneList::GetZone(ZoneChangeDetails* zone_details, int32 opt_zone_id, std::
 										 tmp->GetMinimumVersion(), tmp->GetDefaultLockoutTime(), tmp->GetDefaultReenterTime(),
 										 tmp->GetInstanceType(), tmp->NumPlayers(), tmp->IsCityZone(), tmp);
 		if(zone_details) {
-			zone_details->zonePtr = (void*)tmp;
+			zone_details->zonePtr = tmp;
 		}
 	}
 	zone_shutdown_allowed--;
@@ -919,7 +919,7 @@ bool ZoneList::GetZoneByInstance(ZoneChangeDetails* zone_details, int32 instance
 										 tmp->GetZoneLockState(), tmp->GetMinimumStatus(), tmp->GetMinimumLevel(), 
 										 tmp->GetMaximumLevel(), tmp->GetMinimumVersion(), tmp->GetDefaultLockoutTime(), tmp->GetDefaultReenterTime(),
 										 tmp->GetInstanceType(), tmp->NumPlayers(), tmp->IsCityZone(), tmp);
-		zone_details->zonePtr = (void*)tmp;
+		zone_details->zonePtr = tmp;
 	}
 	
 	zone_shutdown_allowed--;
@@ -1539,7 +1539,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 		}
 		else
 			packet->setDataByName("response", 2);
-		packet->setArrayLengthByName("num_characters", (int8)total_results);
+		packet->setArrayLengthByName("num_characters", static_cast<int8>(total_results));
 		packet->setDataByName("display_zone", 1);
 		int i=0;
 		for(spawn_iter = players.begin(); spawn_iter!=players.end(); spawn_iter++, i++){
@@ -2274,8 +2274,8 @@ void World::AddBonuses(Item* item, ItemStatsValues* values, int16 type, float va
 						if(effective_level && effective_level < entity->GetLevel() && item->details.recommended_level > effective_level)
 						{
 							int32 diff = item->details.recommended_level - effective_level;
-							float tmpValue = (float)value;
-							value = (sint32)(float)(tmpValue / (1.0f + ((float)diff * .05f)));
+							float tmpValue = static_cast<float>(value);
+							value = static_cast<sint32>(static_cast<float>(tmpValue / (1.0f + (static_cast<float>(diff) * .05f))));
 						}
 						break;
 					}
@@ -2521,7 +2521,7 @@ void World::PickRandomLottoDigits(int32* digits) {
 			bool found = true;
 			int32 num = 0;
 			while (found) {
-				num = ((int32)rand() % 36) + 1;
+				num = (static_cast<int32>(rand()) % 36) + 1;
 				for (int32 j = 0; j < 6; j++) {
 					if (digits[j] == num)
 						break;
@@ -2775,8 +2775,8 @@ PlayerHouse* World::GetPlayerHouse(Client* client, int32 spawn_id, int64 unique_
 	
 	if(spawn_id) {
 		Spawn* houseWidget = client->GetPlayer()->GetSpawnByIndex(spawn_id);
-		if(houseWidget && houseWidget->IsWidget() && ((Widget*)houseWidget)->GetHouseID()) {
-			hz = world.GetHouseZone(((Widget*)houseWidget)->GetHouseID());
+		if(houseWidget && houseWidget->IsWidget() && static_cast<Widget*>(houseWidget)->GetHouseID()) {
+			hz = world.GetHouseZone(static_cast<Widget*>(houseWidget)->GetHouseID());
 			if (hz) {
 				ph = world.GetPlayerHouseByHouseID(client->GetPlayer()->GetCharacterID(), hz->id);
 			}
@@ -2996,7 +2996,7 @@ sint16 World::GetItemStatKAValue(sint16 subtype) {
 }
 
 int8 World::TranslateSlotSubTypeToClient(Client* client, int8 stat_type, sint16 sub_type) {
-	int8 new_subtype = (int8)sub_type;
+	int8 new_subtype = static_cast<int8>(sub_type);
 	switch(stat_type) {
 		case 2: {
 			if(client->GetVersion() <= 561) {
@@ -3269,7 +3269,7 @@ void ZoneList::WatchdogHeartbeat()
 		if (tmp)
 		{
 			int32 curTime = Timer::GetCurrentTime2();
-			sint64 diff = (sint64)curTime - (sint64)tmp->GetWatchdogTime();
+			sint64 diff = static_cast<sint64>(curTime) - static_cast<sint64>(tmp->GetWatchdogTime());
 			if (diff > 120000)
 			{				
 				LogWrite(WORLD__ERROR, 1, "World", "Zone %s is hung for %i milliseconds.. attempting to cancel threads...", tmp->GetZoneName(), diff);
@@ -3726,7 +3726,7 @@ void ZoneInfoMemory::LoadFromDatabaseRow(MYSQL_ROW row) {
 	maximumLevel = atoi(row[9]);
 	int8 type = (atoi(row[10]) == 0) ? 0 : atoi(row[10]) - 1;
 	shutdownTime = atoul(row[11]);
-	instanceType = (Instance_Type)type;
+	instanceType = static_cast<Instance_Type>(type);
 	zoneMotd = (row[12] != nullptr) ? row[12] : "";
 	defReenterTime = atoi(row[13]);
 	defResetTime = atoi(row[14]);

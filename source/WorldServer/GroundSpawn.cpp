@@ -142,9 +142,9 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 	
 	if(skillID != 0xFFFFFFFF)
 	{
-		((Entity*)client->GetPlayer())->MStats.lock();
-		totalSkill += ((Entity*)client->GetPlayer())->stats[skillID];
-		((Entity*)client->GetPlayer())->MStats.unlock();
+		static_cast<Entity*>(client->GetPlayer())->MStats.lock();
+		totalSkill += static_cast<Entity*>(client->GetPlayer())->stats[skillID];
+		static_cast<Entity*>(client->GetPlayer())->MStats.unlock();
 	}
 
 	for (int8 i = 0; i < num_attempts_per_harvest; i++) {
@@ -280,7 +280,7 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 				if(node_maxskill_multiplier <= 0.0f) {
 					node_maxskill_multiplier = 1.0f;
 				}
-				int16 skillup_max_skill_allowed =  (int16)((float)max_skill_req_groundspawn*node_maxskill_multiplier);
+				int16 skillup_max_skill_allowed =  static_cast<int16>(static_cast<float>(max_skill_req_groundspawn)*node_maxskill_multiplier);
 				if (!is_collection && skill && skill->current_val < skillup_max_skill_allowed) {
 					skill = client->GetPlayer()->GetSkillByName(collection_skill.c_str(), true); // Fix: #576 - skill up after min skill and adv level checks
 				}

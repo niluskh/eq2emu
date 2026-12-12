@@ -153,7 +153,7 @@ IPathfinder::IPath PathfinderWaypoint::FindRoute(const glm::vec3 &start, const g
 			else {
 				auto &node = m_impl->Nodes[v];
 	
-				auto iter = node.edges.find((int)p[v + 1]);
+				auto iter = node.edges.find(static_cast<int>(p[v + 1]));
 				if (iter != node.edges.end()) {
 					auto &edge = iter->second;
 					if (edge.teleport) {
@@ -180,7 +180,7 @@ IPathfinder::IPath PathfinderWaypoint::FindRoute(const glm::vec3 &start, const g
 glm::vec3 PathfinderWaypoint::GetRandomLocation(const glm::vec3 &start)
 {
 	if (m_impl->Nodes.size() > 0) {
-		auto idx = MakeRandomInt(0, (int)m_impl->Nodes.size() - 1);// zone->random.Int(0, (int)m_impl->Nodes.size() - 1);
+		auto idx = MakeRandomInt(0, static_cast<int>(m_impl->Nodes.size()) - 1);// zone->random.Int(0, (int)m_impl->Nodes.size() - 1);
 		auto &node = m_impl->Nodes[idx];
 
 		return node.v;

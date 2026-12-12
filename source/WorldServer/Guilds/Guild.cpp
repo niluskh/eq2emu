@@ -662,10 +662,10 @@ bool Guild::AddNewGuildMember(Client *client, const char *invited_by, int8 rank)
 	player = client->GetPlayer();
 	assert(player);
 
-	if (members.count(player->GetCharacterID()) == 0 && !player->GetGuild() && ((Player*)player)->GetClient()) {
+	if (members.count(player->GetCharacterID()) == 0 && !player->GetGuild() && player->GetClient()) {
 		gm = new GuildMember;
 
-		gm->account_id = ((Player*)player)->GetClient()->GetAccountID();
+		gm->account_id = player->GetClient()->GetAccountID();
 		gm->character_id = player->GetCharacterID();
 		strncpy(gm->name, player->GetName(), sizeof(gm->name));
 		gm->guild_status = 0;
@@ -1487,9 +1487,9 @@ int32 Guild::GetPermissionsPacketValue(int8 rank, int32 start, int32 end) {
 	for (int32 i = start; i <= end; i++) {
 		if (permissions.count(rank) > 0 && permissions.Get(rank)->count(i) > 0 && permissions.Get(rank)->Get(i)) {
 			if (i >= 0 && i <= 31)
-				ret += (int32)pow(2.0, (double)i);
+				ret += static_cast<int32>(pow(2.0, static_cast<double>(i)));
 			else if (i >= 32 && i <= 63)
-				ret += (int32)pow(2.0, (double)(i - 32));
+				ret += static_cast<int32>(pow(2.0, static_cast<double>(i - 32)));
 		}
 	}
 	return ret;
@@ -1501,11 +1501,11 @@ int32 Guild::GetEventFilterPacketValue(int8 category, int32 start, int32 end) {
 	for (int32 i = start; i <= end; i++) {
 		if (event_filters.count(i) > 0 && event_filters.Get(i)->count(category) > 0 && event_filters.Get(i)->Get(category)) {
 			if (i >= 0 && i <= 31)
-				ret += (int32)pow(2.0, (double)i);
+				ret += static_cast<int32>(pow(2.0, static_cast<double>(i)));
 			else if (i >= 32 && i <= 63)
-				ret += (int32)pow(2.0, (double)(i - 32));
+				ret += static_cast<int32>(pow(2.0, static_cast<double>(i - 32)));
 			else if (i >= 64 && i <= 95)
-				ret += (int32)pow(2.0, (double)(i - 64));
+				ret += static_cast<int32>(pow(2.0, static_cast<double>(i - 64)));
 		}
 	}
 	return ret;
@@ -1517,7 +1517,7 @@ int8 Guild::GetRecruitingLookingForPacketValue() {
 	MutexMap<int8, int8>::iterator itr = recruiting_flags.begin();
 	while (itr.Next()) {
 		if (itr.second)
-			ret += (int8)pow(2.0, (double)itr.first);
+			ret += static_cast<int8>(pow(2.0, static_cast<double>(itr.first)));
 	}
 	return ret;
 }

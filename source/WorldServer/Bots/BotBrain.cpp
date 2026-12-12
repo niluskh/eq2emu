@@ -57,8 +57,8 @@ bool BotBrain::ProcessCombat() {
 	SetTarget();
 
 	if (Body->GetTarget() && Body->EngagedInCombat()) {
-		if (Body->GetTarget() && Body->GetTarget()->IsEntity() && Body->AttackAllowed((Entity*)Body->GetTarget())) {
-			Entity* target = (Entity*)Body->GetTarget();
+		if (Body->GetTarget() && Body->GetTarget()->IsEntity() && Body->AttackAllowed(static_cast<Entity*>(Body->GetTarget()))) {
+			Entity* target = static_cast<Entity*>(Body->GetTarget());
 			float distance = Body->GetDistance(target);
 
 			if (!ProcessSpell(target, distance)) {
@@ -66,7 +66,7 @@ bool BotBrain::ProcessCombat() {
 					ProcessMelee(target, distance);
 			}
 
-			NPC* pet = (NPC*)Body->GetPet();
+			NPC* pet = static_cast<NPC*>(Body->GetPet());
 			if (pet) {
 				if (pet->Brain()->GetHate(target) == 0)
 					pet->AddHate(target, 1);
@@ -90,13 +90,13 @@ void BotBrain::SetTarget() {
 	// Assist
 	Entity* owner = Body->GetOwner();
 	if (owner && owner->EngagedInCombat()) {
-		if (owner->GetTarget() && owner->GetTarget()->IsEntity() && owner->GetTarget()->Alive() && owner->AttackAllowed((Entity*)owner->GetTarget())) {
+		if (owner->GetTarget() && owner->GetTarget()->IsEntity() && owner->GetTarget()->Alive() && owner->AttackAllowed(static_cast<Entity*>(owner->GetTarget()))) {
 			Body->SetTarget(owner->GetTarget());
 			Body->InCombat(true);
 			// Add some hate to keep the bot attacking if
 			// the player toggles combat off
-			if (GetHate((Entity*)Body->GetTarget()) == 0)
-				AddHate((Entity*)Body->GetTarget(), 1);
+			if (GetHate(static_cast<Entity*>(Body->GetTarget())) == 0)
+				AddHate(static_cast<Entity*>(Body->GetTarget()), 1);
 			return;
 		}
 	}
@@ -135,7 +135,7 @@ bool BotBrain::ProcessSpell(Entity* target, float distance) {
 		float distance = Body->GetDistance(Body->GetTarget());
 		if (distance > spell->GetSpellData()->range) {
 			if (Body->GetTarget()->IsEntity())
-				MoveCloser((Spawn*)Body->GetTarget());
+				MoveCloser(Body->GetTarget());
 		}
 		else {
 			// stop movement if spell can't be cast while moving
@@ -143,7 +143,7 @@ bool BotBrain::ProcessSpell(Entity* target, float distance) {
 				Body->CalculateRunningLocation(true);
 
 			Body->GetZone()->ProcessSpell(spell, Body, Body->GetTarget());
-			m_spellRecovery = (int32)(Timer::GetCurrentTime2() + (spell->GetSpellData()->cast_time * 10) + (spell->GetSpellData()->recovery * 10) + 2000);
+			m_spellRecovery = static_cast<int32>(Timer::GetCurrentTime2() + (spell->GetSpellData()->cast_time * 10) + (spell->GetSpellData()->recovery * 10) + 2000);
 			// recast time
 			int32 time = Timer::GetCurrentTime2() + (spell->CalculateRecastTimer(Body));
 			Body->SetRecast(spell, time);
@@ -183,11 +183,11 @@ bool BotBrain::ProcessOutOfCombatSpells() {
 		float distance = Body->GetDistance(Body->GetTarget());
 		if (distance > spell->GetSpellData()->range) {
 			if (Body->GetTarget()->IsEntity())
-				MoveCloser((Spawn*)Body->GetTarget());
+				MoveCloser(Body->GetTarget());
 		}
 		else {
 			Body->GetZone()->ProcessSpell(spell, Body, Body->GetTarget());
-			m_spellRecovery = (int32)(Timer::GetCurrentTime2() + (spell->GetSpellData()->cast_time * 10) + (spell->GetSpellData()->recovery * 10) + 2000);
+			m_spellRecovery = static_cast<int32>(Timer::GetCurrentTime2() + (spell->GetSpellData()->cast_time * 10) + (spell->GetSpellData()->recovery * 10) + 2000);
 			// recast time
 			int32 time = Timer::GetCurrentTime2() + (spell->CalculateRecastTimer(Body));
 			Body->SetRecast(spell, time);

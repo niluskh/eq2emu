@@ -111,8 +111,8 @@ MD5* MD5::operator= (const MD5* iMD5) {
 void MD5::byteSwap(uint32 *buf, uint32 words) {
    int8 *p = (int8 *)buf;
    do {
-       *buf++ = (uint32)((uint32)p[3]<<8 | p[2]) << 16 |
-                ((uint32)p[1]<<8 | p[0]);
+       *buf++ = static_cast<uint32>(static_cast<uint32>(p[3])<<8 | p[2]) << 16 |
+                (static_cast<uint32>(p[1])<<8 | p[0]);
        p += 4;
    } while (--words);
 }

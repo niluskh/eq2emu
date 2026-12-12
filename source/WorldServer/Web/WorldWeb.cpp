@@ -698,7 +698,7 @@ void World::Web_worldhandle_startzone(const http::request<http::string_body>& re
 		if (!instanceId) {
 			if ((zone_list.GetZone(&details, zoneId, zoneName, true, false, false, false, false, alwaysLoaded, false, duplicatedZone))) {
 				if(details.zonePtr) {
-					ZoneServer* tmpZone = ((ZoneServer*)details.zonePtr);
+					ZoneServer* tmpZone = (static_cast<ZoneServer*>(details.zonePtr));
 					tmpZone->SetDuplicatedZone(duplicatedZone);
 					tmpZone->SetDuplicatedID(duplicatedID);
 					if(duplicatedZone) {

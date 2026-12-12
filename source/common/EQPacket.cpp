@@ -139,13 +139,13 @@ uint32 EQApplicationPacket::serialize(unsigned char *dest) const
 	uint8 OpCodeBytes = app_opcode_size;
 
 	if (app_opcode_size==1)
-		*(unsigned char *)dest=opcode;
+		*dest=opcode;
 	else
 	{
 		// Application opcodes with a low order byte of 0x00 require an extra 0x00 byte inserting prior to the opcode.
 		if ((opcode & 0x00ff) == 0)
 		{
-			*(uint8*)dest = 0;
+			*dest = 0;
 			*(uint16*)(dest + 1) = opcode;
 			++OpCodeBytes;
 		}
@@ -396,7 +396,7 @@ uint32 offset=0;
 	app_opcode_size=(opcode_size==0) ? EQApplicationPacket::default_opcode_size : opcode_size;
 
 	if (app_opcode_size==1) {
-		opcode=*(const unsigned char *)buf;
+		opcode=*buf;
 		offset++;
 	} else {
 		opcode=*(const uint16 *)buf;
@@ -559,7 +559,7 @@ void EQProtocolPacket::ChatDecode(unsigned char *buffer, int size, int DecodeKey
 {
 	if (buffer[1]!=0x01 && buffer[0]!=0x02 && buffer[0]!=0x1d) {
 		int Key=DecodeKey;
-		unsigned char *test=(unsigned char *)malloc(size);
+		unsigned char *test=static_cast<unsigned char *>(malloc(size));
 		buffer+=2;
 		size-=2;
 
@@ -584,7 +584,7 @@ void EQProtocolPacket::ChatEncode(unsigned char *buffer, int size, int EncodeKey
 {
 	if (buffer[1]!=0x01 && buffer[0]!=0x02 && buffer[0]!=0x1d) {
 		int Key=EncodeKey;
-		char *test=(char*)malloc(size);
+		char *test=static_cast<char*>(malloc(size));
 		int i;
 		buffer+=2;
 		size-=2;

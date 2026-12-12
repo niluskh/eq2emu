@@ -125,7 +125,7 @@ ThreadReturnType RunWebServer (void* tmp) {
 	if(tmp == nullptr) {
 		THREAD_RETURN(nullptr);
 	}
-	WebServer* ws = (WebServer*)tmp;
+	WebServer* ws = static_cast<WebServer*>(tmp);
     ws->start();
 	THREAD_RETURN(nullptr);
 }

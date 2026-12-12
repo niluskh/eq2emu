@@ -543,7 +543,7 @@ ThreadReturnType ItemLoad (void* tmp)
 		ThrowError("ItemLoad(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	World* world = (World*) tmp;
+	World* world = static_cast<World*>(tmp);
 	WorldDatabase db;
 	db.Init();
 	db.ConnectNewDatabase();
@@ -579,7 +579,7 @@ ThreadReturnType SpellLoad (void* tmp)
 		ThrowError("ItemLoad(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	World* world = (World*) tmp;
+	World* world = static_cast<World*>(tmp);
 	WorldDatabase db;
 	db.Init();
 	db.ConnectNewDatabase();
@@ -609,7 +609,7 @@ ThreadReturnType AchievmentLoad (void* tmp)
 		ThrowError("ItemLoad(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	World* world = (World*) tmp;
+	World* world = static_cast<World*>(tmp);
 	WorldDatabase db;
 	db.Init();
 	db.ConnectNewDatabase();

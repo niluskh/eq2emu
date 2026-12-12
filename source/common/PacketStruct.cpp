@@ -491,87 +491,87 @@ void PacketStruct::deleteDataStructs(vector<DataStruct*>* data_structs) {
 
 		switch (data->GetType()) {
 		case DATA_STRUCT_EQ2_8BIT_STRING: {
-			EQ2_8BitString* real_ptr = (EQ2_8BitString*)ptr;
+			EQ2_8BitString* real_ptr = static_cast<EQ2_8BitString*>(ptr);
 			safe_delete(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_EQ2_16BIT_STRING: {
-			EQ2_16BitString* real_ptr = (EQ2_16BitString*)ptr;
+			EQ2_16BitString* real_ptr = static_cast<EQ2_16BitString*>(ptr);
 			safe_delete(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_EQ2_32BIT_STRING: {
-			EQ2_32BitString* real_ptr = (EQ2_32BitString*)ptr;
+			EQ2_32BitString* real_ptr = static_cast<EQ2_32BitString*>(ptr);
 			safe_delete(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_EQUIPMENT: {
-			EQ2_EquipmentItem* real_ptr = (EQ2_EquipmentItem*)ptr;
+			EQ2_EquipmentItem* real_ptr = static_cast<EQ2_EquipmentItem*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_DOUBLE: {
-			double* real_ptr = (double*)ptr;
+			double* real_ptr = static_cast<double*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_FLOAT: {
-			float* real_ptr = (float*)ptr;
+			float* real_ptr = static_cast<float*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_INT8: {
-			int8* real_ptr = (int8*)ptr;
+			int8* real_ptr = static_cast<int8*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_INT16: {
-			int16* real_ptr = (int16*)ptr;
+			int16* real_ptr = static_cast<int16*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_INT32: {
-			int32* real_ptr = (int32*)ptr;
+			int32* real_ptr = static_cast<int32*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_INT64: {
-			int64* real_ptr = (int64*)ptr;
+			int64* real_ptr = static_cast<int64*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_SINT8: {
-			sint8* real_ptr = (sint8*)ptr;
+			sint8* real_ptr = static_cast<sint8*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_SINT16: {
-			sint16* real_ptr = (sint16*)ptr;
+			sint16* real_ptr = static_cast<sint16*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_SINT32: {
-			sint32* real_ptr = (sint32*)ptr;
+			sint32* real_ptr = static_cast<sint32*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_SINT64: {
-			sint64* real_ptr = (sint64*)ptr;
+			sint64* real_ptr = static_cast<sint64*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_ITEM: {
-			uchar* real_ptr = (uchar*)ptr;
+			uchar* real_ptr = static_cast<uchar*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_CHAR: {
-			char* real_ptr = (char*)ptr;
+			char* real_ptr = static_cast<char*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
 		case DATA_STRUCT_COLOR: {
-			EQ2_Color* real_ptr = (EQ2_Color*)ptr;
+			EQ2_Color* real_ptr = static_cast<EQ2_Color*>(ptr);
 			safe_delete_array(real_ptr);
 			break;
 		}
@@ -636,7 +636,7 @@ bool PacketStruct::IsColorValueType(string in_name, int32 index) {
 }
 void PacketStruct::setColor(DataStruct* data, int8 red, int8 green, int8 blue, int32 index = 0) {
 	if (data && data->GetType() == DATA_STRUCT_COLOR) {
-		EQ2_Color* color = (EQ2_Color*)GetStructPointer(data);
+		EQ2_Color* color = static_cast<EQ2_Color*>(GetStructPointer(data));
 		color[index].blue = blue;
 		color[index].red = red;
 		color[index].green = green;
@@ -646,9 +646,9 @@ void PacketStruct::setColor(DataStruct* data, int8 red, int8 green, int8 blue, i
 }
 void PacketStruct::setEquipment(DataStruct* data, int16 type, int8 c_red, int8 c_blue, int8 c_green, int8 h_red, int8 h_blue, int8 h_green, int32 index) {
 	if (data) {
-		EQ2_EquipmentItem* equipment = (EQ2_EquipmentItem*)GetStructPointer(data);
-		EQ2_Color* color = (EQ2_Color*)&equipment[index].color;
-		EQ2_Color* highlight = (EQ2_Color*)&equipment[index].highlight;
+		EQ2_EquipmentItem* equipment = static_cast<EQ2_EquipmentItem*>(GetStructPointer(data));
+		EQ2_Color* color = &equipment[index].color;
+		EQ2_Color* highlight = &equipment[index].highlight;
 		equipment[index].type = type;
 		color->blue = c_blue;
 		color->red = c_red;
@@ -677,7 +677,7 @@ void PacketStruct::SetOpcodeType(const char* in_type) {
 
 void PacketStruct::setDataType(DataStruct* data_struct, sint8 data, int32 index) {
 	if (data_struct) {
-		sint8* ptr = (sint8*)GetStructPointer(data_struct);
+		sint8* ptr = static_cast<sint8*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data != 0 && data != -1)
 			data_struct->SetIsSet(true);
@@ -685,7 +685,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, sint8 data, int32 index)
 }
 void PacketStruct::setDataType(DataStruct* data_struct, sint16 data, int32 index) {
 	if (data_struct) {
-		sint16* ptr = (sint16*)GetStructPointer(data_struct);
+		sint16* ptr = static_cast<sint16*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data != 0 && data != -1)
 			data_struct->SetIsSet(true);
@@ -693,7 +693,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, sint16 data, int32 index
 }
 void PacketStruct::setDataType(DataStruct* data_struct, sint32 data, int32 index) {
 	if (data_struct) {
-		sint32* ptr = (sint32*)GetStructPointer(data_struct);
+		sint32* ptr = static_cast<sint32*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data != 0 && data != -1)
 			data_struct->SetIsSet(true);
@@ -701,7 +701,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, sint32 data, int32 index
 }
 void PacketStruct::setDataType(DataStruct* data_struct, sint64 data, int32 index) {
 	if (data_struct) {
-		sint64* ptr = (sint64*)GetStructPointer(data_struct);
+		sint64* ptr = static_cast<sint64*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -709,7 +709,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, sint64 data, int32 index
 }
 void PacketStruct::setDataType(DataStruct* data_struct, char data, int32 index) {
 	if (data_struct) {
-		char* ptr = (char*)GetStructPointer(data_struct);
+		char* ptr = static_cast<char*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -717,7 +717,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, char data, int32 index) 
 }
 void PacketStruct::setDataType(DataStruct* data_struct, int8 data, int32 index) {
 	if (data_struct) {
-		int8* ptr = (int8*)GetStructPointer(data_struct);
+		int8* ptr = static_cast<int8*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -725,7 +725,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, int8 data, int32 index) 
 }
 void PacketStruct::setDataType(DataStruct* data_struct, int16 data, int32 index) {
 	if (data_struct) {
-		int16* ptr = (int16*)GetStructPointer(data_struct);
+		int16* ptr = static_cast<int16*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -733,7 +733,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, int16 data, int32 index)
 }
 void PacketStruct::setDataType(DataStruct* data_struct, int32 data, int32 index) {
 	if (data_struct) {
-		int32* ptr = (int32*)GetStructPointer(data_struct);
+		int32* ptr = static_cast<int32*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -741,7 +741,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, int32 data, int32 index)
 }
 void PacketStruct::setDataType(DataStruct* data_struct, int64 data, int32 index) {
 	if (data_struct) {
-		int64* ptr = (int64*)GetStructPointer(data_struct);
+		int64* ptr = static_cast<int64*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -749,7 +749,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, int64 data, int32 index)
 }
 void PacketStruct::setDataType(DataStruct* data_struct, float data, int32 index) {
 	if (data_struct) {
-		float* ptr = (float*)GetStructPointer(data_struct);
+		float* ptr = static_cast<float*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -757,7 +757,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, float data, int32 index)
 }
 void PacketStruct::setDataType(DataStruct* data_struct, double data, int32 index) {
 	if (data_struct) {
-		double* ptr = (double*)GetStructPointer(data_struct);
+		double* ptr = static_cast<double*>(GetStructPointer(data_struct));
 		ptr[index] = data;
 		if (data > 0)
 			data_struct->SetIsSet(true);
@@ -765,7 +765,7 @@ void PacketStruct::setDataType(DataStruct* data_struct, double data, int32 index
 }
 void PacketStruct::setData(DataStruct* data_struct, EQ2_8BitString* input_string, int32 index, bool use_second_type) {
 	if (data_struct) {
-		EQ2_8BitString* tmp = (EQ2_8BitString*)GetStructPointer(data_struct);
+		EQ2_8BitString* tmp = static_cast<EQ2_8BitString*>(GetStructPointer(data_struct));
 		tmp->data = input_string->data;
 		tmp->size = input_string->data.length();
 		if (input_string->data.length() > 0)
@@ -774,7 +774,7 @@ void PacketStruct::setData(DataStruct* data_struct, EQ2_8BitString* input_string
 }
 void PacketStruct::setData(DataStruct* data_struct, EQ2_16BitString* input_string, int32 index, bool use_second_type) {
 	if (data_struct) {
-		EQ2_16BitString* tmp = (EQ2_16BitString*)GetStructPointer(data_struct);
+		EQ2_16BitString* tmp = static_cast<EQ2_16BitString*>(GetStructPointer(data_struct));
 		tmp->data = input_string->data;
 		tmp->size = input_string->data.length();
 		if (input_string->data.length() > 0)
@@ -783,7 +783,7 @@ void PacketStruct::setData(DataStruct* data_struct, EQ2_16BitString* input_strin
 }
 void PacketStruct::setData(DataStruct* data_struct, EQ2_32BitString* input_string, int32 index, bool use_second_type) {
 	if (data_struct) {
-		EQ2_32BitString* tmp = (EQ2_32BitString*)GetStructPointer(data_struct);
+		EQ2_32BitString* tmp = static_cast<EQ2_32BitString*>(GetStructPointer(data_struct));
 		tmp->data = input_string->data;
 		tmp->size = input_string->data.length();
 		if (input_string->data.length() > 0)
@@ -796,7 +796,7 @@ void PacketStruct::add(DataStruct* data) {
 	switch (data->GetType()) {
 	case DATA_STRUCT_INT8: {
 		struct_data[data] = new int8[data->GetLength()];
-		int8* ptr = (int8*)GetStructPointer(data);
+		int8* ptr = static_cast<int8*>(GetStructPointer(data));
 		if (data->GetLength() > 1) {
 			int8 default_val = data->GetDefaultValue();
 			memset(ptr, default_val, data->GetLength() * sizeof(int8));
@@ -807,7 +807,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_INT16: {
 		struct_data[data] = new int16[data->GetLength()];
-		int16* ptr = (int16*)GetStructPointer(data);
+		int16* ptr = static_cast<int16*>(GetStructPointer(data));
 		if (data->GetLength() > 1) {
 			int8 default_val = data->GetDefaultValue();
 			memset(ptr, default_val, data->GetLength() * sizeof(int16));
@@ -818,7 +818,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_INT32: {
 		struct_data[data] = new int32[data->GetLength()];
-		int32* ptr = (int32*)GetStructPointer(data);
+		int32* ptr = static_cast<int32*>(GetStructPointer(data));
 		if (data->GetLength() > 1) {
 			int8 default_val = data->GetDefaultValue();
 			memset(ptr, default_val, data->GetLength() * sizeof(int32));
@@ -829,7 +829,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_INT64: {
 		struct_data[data] = new int64[data->GetLength()];
-		int64* ptr = (int64*)GetStructPointer(data);
+		int64* ptr = static_cast<int64*>(GetStructPointer(data));
 		if (data->GetLength() > 1) {
 			int8 default_val = data->GetDefaultValue();
 			memset(ptr, default_val, data->GetLength() * sizeof(int64));
@@ -840,7 +840,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_SINT8: {
 		struct_data[data] = new sint8[data->GetLength()];
-		sint8* ptr = (sint8*)GetStructPointer(data);
+		sint8* ptr = static_cast<sint8*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(sint8));
 		else
@@ -849,7 +849,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_SINT16: {
 		struct_data[data] = new sint16[data->GetLength()];
-		sint16* ptr = (sint16*)GetStructPointer(data);
+		sint16* ptr = static_cast<sint16*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(sint16));
 		else
@@ -858,7 +858,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_SINT32: {
 		struct_data[data] = new sint32[data->GetLength()];
-		sint32* ptr = (sint32*)GetStructPointer(data);
+		sint32* ptr = static_cast<sint32*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(sint32));
 		else
@@ -867,7 +867,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_SINT64: {
 		struct_data[data] = new sint64[data->GetLength()];
-		sint64* ptr = (sint64*)GetStructPointer(data);
+		sint64* ptr = static_cast<sint64*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(sint64));
 		else
@@ -876,7 +876,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_CHAR: {
 		struct_data[data] = new char[data->GetLength()];
-		char* ptr = (char*)GetStructPointer(data);
+		char* ptr = static_cast<char*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(char));
 		else
@@ -885,7 +885,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_FLOAT: {
 		struct_data[data] = new float[data->GetLength()];
-		float* ptr = (float*)GetStructPointer(data);
+		float* ptr = static_cast<float*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(float));
 		else
@@ -894,7 +894,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_DOUBLE: {
 		struct_data[data] = new double[data->GetLength()];
-		double* ptr = (double*)GetStructPointer(data);
+		double* ptr = static_cast<double*>(GetStructPointer(data));
 		if (data->GetLength() > 1)
 			memset(ptr, 0, data->GetLength() * sizeof(double));
 		else
@@ -967,7 +967,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_COLOR: {
 		struct_data[data] = new EQ2_Color[data->GetLength()];
-		EQ2_Color* ptr = (EQ2_Color*)GetStructPointer(data);
+		EQ2_Color* ptr = static_cast<EQ2_Color*>(GetStructPointer(data));
 		for (int16 i = 0; i < data->GetLength(); i++) {
 			ptr[i].red = 0;
 			ptr[i].blue = 0;
@@ -977,7 +977,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_EQUIPMENT: {
 		struct_data[data] = new EQ2_EquipmentItem[data->GetLength()];
-		EQ2_EquipmentItem* ptr = (EQ2_EquipmentItem*)GetStructPointer(data);
+		EQ2_EquipmentItem* ptr = static_cast<EQ2_EquipmentItem*>(GetStructPointer(data));
 		for (int16 i = 0; i < data->GetLength(); i++) {
 			memset(&ptr[i].color, 0, sizeof(ptr[i].color));
 			memset(&ptr[i].highlight, 0, sizeof(ptr[i].highlight));
@@ -987,7 +987,7 @@ void PacketStruct::add(DataStruct* data) {
 	}
 	case DATA_STRUCT_ITEM: {
 		struct_data[data] = new uchar[10000];
-		char* ptr = (char*)GetStructPointer(data);
+		char* ptr = static_cast<char*>(GetStructPointer(data));
 		memset(ptr, 0, 10000);
 		break;
 	}
@@ -1330,102 +1330,102 @@ bool PacketStruct::StructLoadData(DataStruct* data_struct, void* data, int32 len
 
 	switch (type) {
 	case DATA_STRUCT_INT8:
-		LoadData((int8*)data, len);
-		data_struct->SetIsSet(*((int8*)data) > 0);
+		LoadData(static_cast<int8*>(data), len);
+		data_struct->SetIsSet(*(static_cast<int8*>(data)) > 0);
 		break;
 	case DATA_STRUCT_INT16:
 		if (data_struct->GetOversized() > 0) {
-			LoadData((int8*)data, len);
+			LoadData(static_cast<int8*>(data), len);
 			if (getType_int16(data_struct) == data_struct->GetOversizedByte()) {
-				LoadData((int16*)data, len);
+				LoadData(static_cast<int16*>(data), len);
 			}
 		}
 		else {
-			LoadData((int16*)data, len);
+			LoadData(static_cast<int16*>(data), len);
 		}
-		data_struct->SetIsSet(*((int16*)data) > 0);
+		data_struct->SetIsSet(*(static_cast<int16*>(data)) > 0);
 		break;
 	case DATA_STRUCT_INT32:
 		if (data_struct->GetOversized() > 0) {
-			LoadData((int8*)data, len);
+			LoadData(static_cast<int8*>(data), len);
 			if (getType_int32(data_struct) == data_struct->GetOversizedByte()) {
-				LoadData((int32*)data, len);
+				LoadData(static_cast<int32*>(data), len);
 			}
 			else
-				LoadData((int8*)data, len);
+				LoadData(static_cast<int8*>(data), len);
 		}
 		else {
-			LoadData((int32*)data, len);
+			LoadData(static_cast<int32*>(data), len);
 		}
-		data_struct->SetIsSet(*((int32*)data) > 0);
+		data_struct->SetIsSet(*(static_cast<int32*>(data)) > 0);
 		break;
 	case DATA_STRUCT_INT64:
-		LoadData((int64*)data, len);
-		data_struct->SetIsSet(*((int64*)data) > 0);
+		LoadData(static_cast<int64*>(data), len);
+		data_struct->SetIsSet(*(static_cast<int64*>(data)) > 0);
 		break;
 	case DATA_STRUCT_SINT8:
-		LoadData((sint8*)data, len);
-		data_struct->SetIsSet(*((sint8*)data) > 0);
+		LoadData(static_cast<sint8*>(data), len);
+		data_struct->SetIsSet(*(static_cast<sint8*>(data)) > 0);
 		break;
 	case DATA_STRUCT_SINT16:
 		if (data_struct->GetOversized() > 0) {
-			LoadData((sint8*)data, len);
-			sint8 val = (sint8)getType_sint16(data_struct);
+			LoadData(static_cast<sint8*>(data), len);
+			sint8 val = static_cast<sint8>(getType_sint16(data_struct));
 			if (val < 0) //necessary because when using memcpy from a smaller data type to a larger one, the sign is lost
 				setData(data_struct, val, 0);
 			if (getType_sint16(data_struct) == data_struct->GetOversizedByte())
-				LoadData((sint16*)data, len);
+				LoadData(static_cast<sint16*>(data), len);
 		}
 		else
-			LoadData((sint16*)data, len);
-		data_struct->SetIsSet(*((sint16*)data) > 0);
+			LoadData(static_cast<sint16*>(data), len);
+		data_struct->SetIsSet(*(static_cast<sint16*>(data)) > 0);
 		break;
 	case DATA_STRUCT_SINT32:
-		LoadData((sint32*)data, len);
-		data_struct->SetIsSet(*((sint32*)data) > 0);
+		LoadData(static_cast<sint32*>(data), len);
+		data_struct->SetIsSet(*(static_cast<sint32*>(data)) > 0);
 		break;
 	case DATA_STRUCT_SINT64:
-		LoadData((sint64*)data, len);
-		data_struct->SetIsSet(*((sint64*)data) > 0);
+		LoadData(static_cast<sint64*>(data), len);
+		data_struct->SetIsSet(*(static_cast<sint64*>(data)) > 0);
 		break;
 	case DATA_STRUCT_CHAR:
-		LoadData((char*)data, len);
+		LoadData(static_cast<char*>(data), len);
 		data_struct->SetIsSet(true);
 		break;
 	case DATA_STRUCT_FLOAT:
-		LoadData((float*)data, len);
-		data_struct->SetIsSet(*((float*)data) > 0);
+		LoadData(static_cast<float*>(data), len);
+		data_struct->SetIsSet(*(static_cast<float*>(data)) > 0);
 		break;
 	case DATA_STRUCT_DOUBLE:
-		LoadData((double*)data, len);
-		data_struct->SetIsSet(*((double*)data) > 0);
+		LoadData(static_cast<double*>(data), len);
+		data_struct->SetIsSet(*(static_cast<double*>(data)) > 0);
 		break;
 	case DATA_STRUCT_EQ2_8BIT_STRING: {
-		LoadDataString((EQ2_8BitString*)data);
-		data_struct->SetIsSet(((EQ2_8BitString*)data)->data.length() > 0);
+		LoadDataString(static_cast<EQ2_8BitString*>(data));
+		data_struct->SetIsSet(static_cast<EQ2_8BitString*>(data)->data.length() > 0);
 		break;
 	}
 	case DATA_STRUCT_EQ2_16BIT_STRING: {
-		LoadDataString((EQ2_16BitString*)data);
-		data_struct->SetIsSet(((EQ2_16BitString*)data)->data.length() > 0);
+		LoadDataString(static_cast<EQ2_16BitString*>(data));
+		data_struct->SetIsSet(static_cast<EQ2_16BitString*>(data)->data.length() > 0);
 		break;
 	}
 	case DATA_STRUCT_EQ2_32BIT_STRING: {
-		LoadDataString((EQ2_32BitString*)data);
-		data_struct->SetIsSet(((EQ2_32BitString*)data)->data.length() > 0);
+		LoadDataString(static_cast<EQ2_32BitString*>(data));
+		data_struct->SetIsSet(static_cast<EQ2_32BitString*>(data)->data.length() > 0);
 		break;
 	}
 	case DATA_STRUCT_COLOR: {
 			// lets not do this again, DoF behaves differently than AoM, DoF is not compatible with CreateEQ2Color
 			//if (strcmp(GetName(), "CreateCharacter") == 0 || strcmp(GetName(), "WS_SubmitCharCust") == 0)
 		if(create_color)
-			CreateEQ2Color((EQ2_Color*)data);
+			CreateEQ2Color(static_cast<EQ2_Color*>(data));
 		else
-			LoadData((EQ2_Color*)data, len);
+			LoadData(static_cast<EQ2_Color*>(data), len);
 		break;
 	}
 	case DATA_STRUCT_EQUIPMENT: {
-		LoadData((EQ2_EquipmentItem*)data);
+		LoadData(static_cast<EQ2_EquipmentItem*>(data));
 		break;
 	}
 	case DATA_STRUCT_ARRAY: {
@@ -1541,19 +1541,19 @@ int32 PacketStruct::GetArraySize(const char* name, int32 index) {
 	DataStruct* ds = findStruct(name, index);
 	if (ds) {
 		if (ds->GetType() == DATA_STRUCT_INT8) {
-			int8* tmp = (int8*)GetStructPointer(ds);
+			int8* tmp = static_cast<int8*>(GetStructPointer(ds));
 			ret = *tmp;
 		}
 		else if (ds->GetType() == DATA_STRUCT_INT16) {
-			int16* tmp = (int16*)GetStructPointer(ds);
+			int16* tmp = static_cast<int16*>(GetStructPointer(ds));
 			ret = *tmp;
 		}
 		else if (ds->GetType() == DATA_STRUCT_INT32) {
-			int32* tmp = (int32*)GetStructPointer(ds);
+			int32* tmp = static_cast<int32*>(GetStructPointer(ds));
 			ret = *tmp;
 		}
 		else if (ds->GetType() == DATA_STRUCT_INT64) {
-			int64* tmp = (int64*)GetStructPointer(ds);
+			int64* tmp = static_cast<int64*>(GetStructPointer(ds));
 			ret = *tmp;
 		}
 	}
@@ -1847,7 +1847,7 @@ int32 PacketStruct::GetTotalPacketSize() {
 			retSize += (8 * data->GetLength());
 			break;
 		case DATA_STRUCT_EQ2_8BIT_STRING:
-			tmp1 = (EQ2_8BitString*)GetStructPointer(data);
+			tmp1 = static_cast<EQ2_8BitString*>(GetStructPointer(data));
 			if (tmp1) {
 				for (int16 i = 0; i < data->GetLength(); i++)
 					retSize += tmp1[i].data.length();
@@ -1855,7 +1855,7 @@ int32 PacketStruct::GetTotalPacketSize() {
 			retSize += (1 * data->GetLength());
 			break;
 		case DATA_STRUCT_EQ2_16BIT_STRING: {
-			tmp2 = (EQ2_16BitString*)GetStructPointer(data);
+			tmp2 = static_cast<EQ2_16BitString*>(GetStructPointer(data));
 			if (tmp2) {
 				for (int16 i = 0; i < data->GetLength(); i++)
 					retSize += tmp2[i].data.length();
@@ -1864,7 +1864,7 @@ int32 PacketStruct::GetTotalPacketSize() {
 			break;
 		}
 		case DATA_STRUCT_EQ2_32BIT_STRING: {
-			tmp3 = (EQ2_32BitString*)GetStructPointer(data);
+			tmp3 = static_cast<EQ2_32BitString*>(GetStructPointer(data));
 			if (tmp3) {
 				for (int16 i = 0; i < data->GetLength(); i++)
 					retSize += tmp3[i].data.length();
@@ -1898,65 +1898,65 @@ int32 PacketStruct::GetTotalPacketSize() {
 void PacketStruct::AddSerializedData(DataStruct* data, int32 index, string* datastring) {
 	switch (data->GetAddType()) {
 	case DATA_STRUCT_INT8:
-		StructAddData((int8*)GetStructPointer(data), data->GetLength(), sizeof(int8), datastring);
+		StructAddData(static_cast<int8*>(GetStructPointer(data)), data->GetLength(), sizeof(int8), datastring);
 		break;
 	case DATA_STRUCT_INT16:
 		if (data->GetOversized() > 0) {
-			if (*((int16*)GetStructPointer(data)) >= data->GetOversized()) {
+			if (*(static_cast<int16*>(GetStructPointer(data))) >= data->GetOversized()) {
 				StructAddData(data->GetOversizedByte(), sizeof(int8), datastring);
-				StructAddData((int16*)GetStructPointer(data), data->GetLength(), sizeof(int16), datastring);
+				StructAddData(static_cast<int16*>(GetStructPointer(data)), data->GetLength(), sizeof(int16), datastring);
 			}
 			else
-				StructAddData((int8*)GetStructPointer(data), data->GetLength(), sizeof(int8), datastring);
+				StructAddData(static_cast<int8*>(GetStructPointer(data)), data->GetLength(), sizeof(int8), datastring);
 		}
 		else
-			StructAddData((int16*)GetStructPointer(data), data->GetLength(), sizeof(int16), datastring);
+			StructAddData(static_cast<int16*>(GetStructPointer(data)), data->GetLength(), sizeof(int16), datastring);
 		break;
 	case DATA_STRUCT_INT32:
 		if (data->GetOversized() > 0) {
-			if (*((int32*)GetStructPointer(data)) >= data->GetOversized()) {
+			if (*(static_cast<int32*>(GetStructPointer(data))) >= data->GetOversized()) {
 				StructAddData(data->GetOversizedByte(), sizeof(int8), datastring);
-				StructAddData((int32*)GetStructPointer(data), data->GetLength(), sizeof(int32), datastring);
+				StructAddData(static_cast<int32*>(GetStructPointer(data)), data->GetLength(), sizeof(int32), datastring);
 			}
 			else
-				StructAddData((int16*)GetStructPointer(data), data->GetLength(), sizeof(int16), datastring);
+				StructAddData(static_cast<int16*>(GetStructPointer(data)), data->GetLength(), sizeof(int16), datastring);
 		}
 		else
-			StructAddData((int32*)GetStructPointer(data), data->GetLength(), sizeof(int32), datastring);
+			StructAddData(static_cast<int32*>(GetStructPointer(data)), data->GetLength(), sizeof(int32), datastring);
 		break;
 	case DATA_STRUCT_INT64:
-		StructAddData((int64*)GetStructPointer(data), data->GetLength(), sizeof(int64), datastring);
+		StructAddData(static_cast<int64*>(GetStructPointer(data)), data->GetLength(), sizeof(int64), datastring);
 		break;
 	case DATA_STRUCT_SINT8:
-		StructAddData((sint8*)GetStructPointer(data), data->GetLength(), sizeof(sint8), datastring);
+		StructAddData(static_cast<sint8*>(GetStructPointer(data)), data->GetLength(), sizeof(sint8), datastring);
 		break;
 	case DATA_STRUCT_SINT16:
 		if (data->GetOversized() > 0) {
-			sint16 val = *((sint16*)GetStructPointer(data));
+			sint16 val = *(static_cast<sint16*>(GetStructPointer(data)));
 			if (val >= data->GetOversized() || val <= (data->GetOversized() * -1)) {
 				StructAddData(data->GetOversizedByte(), sizeof(sint8), datastring);
-				StructAddData((sint16*)GetStructPointer(data), data->GetLength(), sizeof(sint16), datastring);
+				StructAddData(static_cast<sint16*>(GetStructPointer(data)), data->GetLength(), sizeof(sint16), datastring);
 			}
 			else
-				StructAddData((sint8*)GetStructPointer(data), data->GetLength(), sizeof(sint8), datastring);
+				StructAddData(static_cast<sint8*>(GetStructPointer(data)), data->GetLength(), sizeof(sint8), datastring);
 		}
 		else
-			StructAddData((sint16*)GetStructPointer(data), data->GetLength(), sizeof(sint16), datastring);
+			StructAddData(static_cast<sint16*>(GetStructPointer(data)), data->GetLength(), sizeof(sint16), datastring);
 		break;
 	case DATA_STRUCT_SINT32:
-		StructAddData((sint32*)GetStructPointer(data), data->GetLength(), sizeof(sint32), datastring);
+		StructAddData(static_cast<sint32*>(GetStructPointer(data)), data->GetLength(), sizeof(sint32), datastring);
 		break;
 	case DATA_STRUCT_SINT64:
-		StructAddData((sint64*)GetStructPointer(data), data->GetLength(), sizeof(sint64), datastring);
+		StructAddData(static_cast<sint64*>(GetStructPointer(data)), data->GetLength(), sizeof(sint64), datastring);
 		break;
 	case DATA_STRUCT_CHAR:
-		StructAddData((char*)GetStructPointer(data), data->GetLength(), sizeof(char), datastring);
+		StructAddData(static_cast<char*>(GetStructPointer(data)), data->GetLength(), sizeof(char), datastring);
 		break;
 	case DATA_STRUCT_FLOAT:
-		StructAddData((float*)GetStructPointer(data), data->GetLength(), sizeof(float), datastring);
+		StructAddData(static_cast<float*>(GetStructPointer(data)), data->GetLength(), sizeof(float), datastring);
 		break;
 	case DATA_STRUCT_DOUBLE:
-		StructAddData((double*)GetStructPointer(data), data->GetLength(), sizeof(double), datastring);
+		StructAddData(static_cast<double*>(GetStructPointer(data)), data->GetLength(), sizeof(double), datastring);
 		break;
 	case DATA_STRUCT_EQ2_8BIT_STRING: {
 		const auto length = data->GetLength();
@@ -1999,16 +1999,16 @@ void PacketStruct::AddSerializedData(DataStruct* data, int32 index, string* data
 		break;
 	}
 	case DATA_STRUCT_COLOR: {
-		StructAddData((EQ2_Color*)GetStructPointer(data), data->GetLength(), sizeof(EQ2_Color), datastring);
+		StructAddData(static_cast<EQ2_Color*>(GetStructPointer(data)), data->GetLength(), sizeof(EQ2_Color), datastring);
 		break;
 	}
 	case DATA_STRUCT_EQUIPMENT: {
-		StructAddData((EQ2_EquipmentItem*)GetStructPointer(data), data->GetLength(), sizeof(EQ2_EquipmentItem), datastring);
+		StructAddData(static_cast<EQ2_EquipmentItem*>(GetStructPointer(data)), data->GetLength(), sizeof(EQ2_EquipmentItem), datastring);
 		break;
 	}
 	case DATA_STRUCT_ITEM: {
 		//DumpPacket((uchar*)GetStructPointer(data), data->GetItemSize());
-		AddCharArray((char*)GetStructPointer(data), data->GetItemSize(), datastring);
+		AddCharArray(static_cast<char*>(GetStructPointer(data)), data->GetItemSize(), datastring);
 		break;
 	}
 	}
@@ -2096,84 +2096,84 @@ EQ2_EquipmentItem PacketStruct::getType_EQ2_EquipmentItem_ByName(const char* nam
 
 int8 PacketStruct::getType_int8(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_INT8) || force)) {
-		int8* ptr = (int8*)GetStructPointer(data_struct);
+		int8* ptr = static_cast<int8*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 int16 PacketStruct::getType_int16(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_INT16) || force)) {
-		int16* ptr = (int16*)GetStructPointer(data_struct);
+		int16* ptr = static_cast<int16*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 int32 PacketStruct::getType_int32(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_INT32) || force)) {
-		int32* ptr = (int32*)GetStructPointer(data_struct);
+		int32* ptr = static_cast<int32*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 int64 PacketStruct::getType_int64(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_INT64) || force)) {
-		int64* ptr = (int64*)GetStructPointer(data_struct);
+		int64* ptr = static_cast<int64*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 sint8 PacketStruct::getType_sint8(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_SINT8) || force)) {
-		sint8* ptr = (sint8*)GetStructPointer(data_struct);
+		sint8* ptr = static_cast<sint8*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 sint16 PacketStruct::getType_sint16(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_SINT16) || force)) {
-		sint16* ptr = (sint16*)GetStructPointer(data_struct);
+		sint16* ptr = static_cast<sint16*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 sint32 PacketStruct::getType_sint32(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_SINT32) || force)) {
-		sint32* ptr = (sint32*)GetStructPointer(data_struct);
+		sint32* ptr = static_cast<sint32*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 sint64 PacketStruct::getType_sint64(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_SINT64) || force)) {
-		sint64* ptr = (sint64*)GetStructPointer(data_struct);
+		sint64* ptr = static_cast<sint64*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 float PacketStruct::getType_float(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_FLOAT) || force)) {
-		float* ptr = (float*)GetStructPointer(data_struct);
+		float* ptr = static_cast<float*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 double PacketStruct::getType_double(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_DOUBLE) || force)) {
-		double* ptr = (double*)GetStructPointer(data_struct);
+		double* ptr = static_cast<double*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 char PacketStruct::getType_char(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_CHAR) || force)) {
-		char* ptr = (char*)GetStructPointer(data_struct);
+		char* ptr = static_cast<char*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	return 0;
 }
 EQ2_8BitString PacketStruct::getType_EQ2_8BitString(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_EQ2_8BIT_STRING) || force)) {
-		EQ2_8BitString* ptr = (EQ2_8BitString*)GetStructPointer(data_struct);
+		EQ2_8BitString* ptr = static_cast<EQ2_8BitString*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	EQ2_8BitString ret;
@@ -2182,7 +2182,7 @@ EQ2_8BitString PacketStruct::getType_EQ2_8BitString(DataStruct* data_struct, int
 }
 EQ2_16BitString PacketStruct::getType_EQ2_16BitString(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_EQ2_16BIT_STRING) || force)) {
-		EQ2_16BitString* ptr = (EQ2_16BitString*)GetStructPointer(data_struct);
+		EQ2_16BitString* ptr = static_cast<EQ2_16BitString*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	EQ2_16BitString ret;
@@ -2191,7 +2191,7 @@ EQ2_16BitString PacketStruct::getType_EQ2_16BitString(DataStruct* data_struct, i
 }
 EQ2_32BitString PacketStruct::getType_EQ2_32BitString(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_EQ2_32BIT_STRING) || force)) {
-		EQ2_32BitString* ptr = (EQ2_32BitString*)GetStructPointer(data_struct);
+		EQ2_32BitString* ptr = static_cast<EQ2_32BitString*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	EQ2_32BitString ret;
@@ -2200,7 +2200,7 @@ EQ2_32BitString PacketStruct::getType_EQ2_32BitString(DataStruct* data_struct, i
 }
 EQ2_Color PacketStruct::getType_EQ2_Color(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_COLOR) || force)) {
-		EQ2_Color* ptr = (EQ2_Color*)GetStructPointer(data_struct);
+		EQ2_Color* ptr = static_cast<EQ2_Color*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	EQ2_Color ret;
@@ -2211,7 +2211,7 @@ EQ2_Color PacketStruct::getType_EQ2_Color(DataStruct* data_struct, int32 index, 
 }
 EQ2_EquipmentItem PacketStruct::getType_EQ2_EquipmentItem(DataStruct* data_struct, int32 index, bool force) {
 	if (data_struct && ((data_struct->GetType() == DATA_STRUCT_EQUIPMENT) || force)) {
-		EQ2_EquipmentItem* ptr = (EQ2_EquipmentItem*)GetStructPointer(data_struct);
+		EQ2_EquipmentItem* ptr = static_cast<EQ2_EquipmentItem*>(GetStructPointer(data_struct));
 		return ptr[index];
 	}
 	EQ2_EquipmentItem ret;
@@ -2414,7 +2414,7 @@ void PacketStruct::PrintPacket() {
 			}
 			case DATA_STRUCT_ITEM: {
 				if (ds->GetItemSize() > 0) {
-					DumpPacket((uchar*)GetStructPointer(ds), ds->GetItemSize());
+					DumpPacket(static_cast<uchar*>(GetStructPointer(ds)), ds->GetItemSize());
 				}
 				break;
 			}
@@ -2564,7 +2564,7 @@ void PacketStruct::LoadFromPacketStruct(PacketStruct* packet, char* substruct_na
 void PacketStruct::setItem(DataStruct* ds, Item* item, Player* player, int32 index, sint8 offset, bool loot_item, bool make_empty_item_packet, bool inspect) {
 	if (!ds)
 		return;
-	uchar* ptr = (uchar*)GetStructPointer(ds);
+	uchar* ptr = static_cast<uchar*>(GetStructPointer(ds));
 	
 	if(!item) {
 		if(make_empty_item_packet) {
@@ -2666,19 +2666,19 @@ void PacketStruct::ResetData() {
 		switch (ds->GetType())
 		{
 		case DATA_STRUCT_EQ2_8BIT_STRING: {
-			EQ2_8BitString* real_ptr = (EQ2_8BitString*)ptr;
+			EQ2_8BitString* real_ptr = static_cast<EQ2_8BitString*>(ptr);
 			real_ptr->size = 0;
 			real_ptr->data.clear();
 			break;
 		}
 		case DATA_STRUCT_EQ2_16BIT_STRING: {
-			EQ2_16BitString* real_ptr = (EQ2_16BitString*)ptr;
+			EQ2_16BitString* real_ptr = static_cast<EQ2_16BitString*>(ptr);
 			real_ptr->size = 0;
 			real_ptr->data.clear();
 			break;
 		}
 		case DATA_STRUCT_EQ2_32BIT_STRING: {
-			EQ2_32BitString* real_ptr = (EQ2_32BitString*)ptr;
+			EQ2_32BitString* real_ptr = static_cast<EQ2_32BitString*>(ptr);
 			real_ptr->size = 0;
 			real_ptr->data.clear();
 			break;

@@ -529,9 +529,9 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 	xp = xp - (xp * tsx);
 	if (xp > 0) {
 		int16 level = client->GetPlayer()->GetTSLevel();
-		if (client->GetPlayer()->AddTSXP((int32)xp)) {
-			client->Message(CHANNEL_REWARD, "You gain %u Tradeskill XP!", (int32)xp);
-			LogWrite(PLAYER__DEBUG, 0, "Player", "Player: %s earned %u tradeskill experience.", client->GetPlayer()->GetName(), (int32)xp);
+		if (client->GetPlayer()->AddTSXP(static_cast<int32>(xp))) {
+			client->Message(CHANNEL_REWARD, "You gain %u Tradeskill XP!", static_cast<int32>(xp));
+			LogWrite(PLAYER__DEBUG, 0, "Player", "Player: %s earned %u tradeskill experience.", client->GetPlayer()->GetName(), static_cast<int32>(xp));
 			if(client->GetPlayer()->GetTSLevel() != level)
 				client->ChangeTSLevel(level, client->GetPlayer()->GetTSLevel());
 			client->GetPlayer()->SetCharSheetChanged(true);

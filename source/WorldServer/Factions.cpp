@@ -61,7 +61,7 @@ sint8 PlayerFaction::GetCon(int32 faction_id){
 			return 4;
 		else if(value <= -40000)
 			return -4;
-		return (sint8)(value/10000);
+		return static_cast<sint8>(value/10000);
 	}
 }
 

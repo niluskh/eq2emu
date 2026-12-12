@@ -80,7 +80,7 @@ bool Entity::RangeWeaponReady() {
 	//Ranged can only be ready if no other attack timers are active
 	if(GetRangeLastAttackTime() == 0 || (Timer::GetCurrentTime2() >= (GetRangeLastAttackTime() + GetRangeAttackDelay()))) {
 		if((GetPrimaryLastAttackTime() == 0 || (Timer::GetCurrentTime2() >= (GetPrimaryLastAttackTime() + GetPrimaryAttackDelay()))) && (GetSecondaryLastAttackTime() == 0  || Timer::GetCurrentTime2() >= (GetSecondaryLastAttackTime() + GetSecondaryAttackDelay()))){
-			if(!IsPlayer() || ((Player*)this)->GetRangeAttack()) {
+			if(!IsPlayer() || static_cast<Player*>(this)->GetRangeAttack()) {
 				return true;
 			}
 		}
@@ -97,13 +97,13 @@ bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 		return false;
 	}
 	if (IsPlayer())
-		client = ((Player*)this)->GetClient();
+		client = static_cast<Player*>(this)->GetClient();
 
 	if (IsPet())
-		attacker = ((NPC*)this)->GetOwner();
-	if (target->IsNPC() && ((NPC*)target)->IsPet()){
-		if (((NPC*)target)->GetOwner())
-			target = ((NPC*)target)->GetOwner();
+		attacker = static_cast<NPC*>(this)->GetOwner();
+	if (target->IsNPC() && static_cast<NPC*>(target)->IsPet()){
+		if (static_cast<NPC*>(target)->GetOwner())
+			target = static_cast<NPC*>(target)->GetOwner();
 	}
 
 	if((IsBot() || (client || (attacker && (attacker->IsPlayer() || attacker->IsBot())))) && !target->IsPlayer() && !target->GetAttackable()) {
@@ -156,7 +156,7 @@ bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 			sint32 pvpLevelRange = rule_manager.GetZoneRule(GetZoneID(), R_PVP, LevelRange)->GetSInt32();
 			int32 attackerLevel = attacker->GetLevel();
 			int32 defenderLevel = target->GetLevel();
-			if ((sint32)abs((sint32)attackerLevel - (sint32)defenderLevel) > pvpLevelRange)
+			if (static_cast<sint32>(abs(static_cast<sint32>(attackerLevel) - static_cast<sint32>(defenderLevel))) > pvpLevelRange)
 			{
 				LogWrite(COMBAT__DEBUG, 3, "AttackAllowed", "Failed to attack: pvp range of %i exceeded abs(%i-%i).", pvpLevelRange, attackerLevel, defenderLevel);
 				return false;
@@ -164,7 +164,7 @@ bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 			switch(pvp_type) {
 				// 0 = FFA, skip these checks
 				case 1: {
-					if(((Player*)attacker)->GetPVPAlignment() == ((Player*)target)->GetPVPAlignment())
+					if(static_cast<Player*>(attacker)->GetPVPAlignment() == static_cast<Player*>(target)->GetPVPAlignment())
 						return false;
 					break;
 				}
@@ -186,7 +186,7 @@ bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 		Item* weapon = nullptr;
 		Item* ammo = nullptr;
 		if(attacker->IsPlayer()) {
-				weapon = ((Player*)attacker)->GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
+				weapon = static_cast<Player*>(attacker)->GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
 				ammo = GetAmmoFromSlot(true, true);
 		}
 		if(weapon && weapon->IsRanged() && ammo && ammo->IsAmmo() && ammo->IsThrown()) {
@@ -225,7 +225,7 @@ Item* Entity::GetAmmoFromSlot(bool is_ammo, bool is_thrown) {
 	Item* ammo = GetEquipmentList()->GetItem(EQ2_AMMO_SLOT);
 	if(ammo && ammo->IsBag() && IsPlayer()) {
 		Item* ammo_bag = ammo;
-		vector<Item*>* items = ((Player*)this)->GetPlayerItemList()->GetItemsInBag(ammo_bag);
+		vector<Item*>* items = static_cast<Player*>(this)->GetPlayerItemList()->GetItemsInBag(ammo_bag);
 		
 		vector<Item*>::iterator itr;
 		int16 i = 0;
@@ -274,7 +274,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 	int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, 0, false);
 	
 	if(victim->IsEntity()) {
-		CheckEncounterState((Entity*)victim);
+		CheckEncounterState(static_cast<Entity*>(victim));
 	}
 	
 	CheckProcs(PROC_TYPE_PHYSICAL_ATTEMPT, victim);
@@ -294,7 +294,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 			DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SIMPLE_CRIT_DMG, damage_type, min_damage, max_damage, 0);
 		}
 		else*/
-			DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, min_damage, max_damage, nullptr, 0, false, false, false, false, nullptr, false, true);
+			DamageSpawn(static_cast<Entity*>(victim), DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, min_damage, max_damage, nullptr, 0, false, false, false, false, nullptr, false, true);
 			if (!multi_attack) {
 				CheckProcs(PROC_TYPE_OFFENSIVE, victim);
 				CheckProcs(PROC_TYPE_PHYSICAL_OFFENSIVE, victim);
@@ -304,7 +304,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 
 		GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, hit_result, damage_type, 0, nullptr);
 		if(hit_result == DAMAGE_PACKET_RESULT_RIPOSTE && victim->IsEntity())
-			((Entity*)victim)->MeleeAttack(this, distance, true);
+			static_cast<Entity*>(victim)->MeleeAttack(this, distance, true);
 	}
 
 	//Multi Attack roll
@@ -313,8 +313,8 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 		if(multi_attack > 0){
 			float chance = multi_attack;
 			if (multi_attack > 100){
-				int8 automatic_multi = (int8)floor((float)(multi_attack / 100));
-				chance = (multi_attack - (floor((float) ((multi_attack / 100) * 100))));
+				int8 automatic_multi = static_cast<int8>(floor(static_cast<float>(multi_attack / 100)));
+				chance = (multi_attack - (floor(static_cast<float>((multi_attack / 100) * 100))));
 				while(automatic_multi > 0){
 					MeleeAttack(victim, 100, primary, true);
 					automatic_multi--;
@@ -330,25 +330,25 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 		SetAttackDelay(primary);
 	
 	if(victim->IsNPC() && victim->EngagedInCombat() == false) {
-		CheckEncounterState((Entity*)victim);
-		((NPC*)victim)->AddHate(this, 50);
+		CheckEncounterState(static_cast<Entity*>(victim));
+		static_cast<NPC*>(victim)->AddHate(this, 50);
 	}
 
-	if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
+	if (victim->IsEntity() && victim->GetHP() > 0 && static_cast<Entity*>(victim)->HasPet()) {
 		Entity* pet = nullptr;
 		bool AddHate = false;
 		if (victim->IsPlayer()) {
-			if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
+			if (static_cast<Player*>(victim)->GetInfoStruct()->get_pet_behavior() & 1)
 				AddHate = true;
 		}
 		else
 			AddHate = true;
 		
 		if (AddHate) {
-			pet = ((Entity*)victim)->GetPet();
+			pet = static_cast<Entity*>(victim)->GetPet();
 			if (pet)
 				pet->AddHate(this, 1);
-			pet = ((Entity*)victim)->GetCharmedPet();
+			pet = static_cast<Entity*>(victim)->GetCharmedPet();
 			if (pet)
 				pet->AddHate(this, 1);
 		}
@@ -366,7 +366,7 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 		if(weapon->ranged_info->range_low <= distance && (weapon->ranged_info->range_high + ammo->thrown_info->range) >= distance) {
 			int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, ammo->thrown_info->hit_bonus, false);
 			if(hit_result == DAMAGE_PACKET_RESULT_SUCCESSFUL) {
-				DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, weapon->ranged_info->weapon_info.damage_low3, weapon->ranged_info->weapon_info.damage_high3+ammo->thrown_info->damage_modifier, nullptr);
+				DamageSpawn(static_cast<Entity*>(victim), DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, weapon->ranged_info->weapon_info.damage_low3, weapon->ranged_info->weapon_info.damage_high3+ammo->thrown_info->damage_modifier, nullptr);
 				if (!multi_attack) {
 					CheckProcs(PROC_TYPE_OFFENSIVE, victim);
 					CheckProcs(PROC_TYPE_PHYSICAL_OFFENSIVE, victim);
@@ -386,21 +386,21 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 				}
 				else {
 					if(ammo->details.inv_slot_id >= 6) {
-						((Player*)this)->equipment_list.RemoveItem(ammo->details.slot_id);
-						((Player*)this)->item_list.DestroyItem(ammo->details.index);
+						static_cast<Player*>(this)->equipment_list.RemoveItem(ammo->details.slot_id);
+						static_cast<Player*>(this)->item_list.DestroyItem(ammo->details.index);
 						ammo = nullptr; // item is gone
 						item_deleted = true;
 					}
 					else {
-						((Player*)this)->equipment_list.RemoveItem(ammo->details.slot_id, true);
+						static_cast<Player*>(this)->equipment_list.RemoveItem(ammo->details.slot_id, true);
 						ammo = nullptr;
 						item_deleted = true;
 					}
 				}
 				
-				Client* client = ((Player*)this)->GetClient();
+				Client* client = static_cast<Player*>(this)->GetClient();
 				if(client) {
-					EQ2Packet* outapp = ((Player*)this)->GetEquipmentList()->serialize(client->GetVersion(), (Player*)this);
+					EQ2Packet* outapp = static_cast<Player*>(this)->GetEquipmentList()->serialize(client->GetVersion(), static_cast<Player*>(this));
 					if(outapp)
 						client->QueuePacket(outapp);
 					
@@ -413,25 +413,25 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 			}
 
 			if(victim->IsNPC() && victim->EngagedInCombat() == false) {
-				CheckEncounterState((Entity*)victim);
-				((NPC*)victim)->AddHate(this, 50);
+				CheckEncounterState(static_cast<Entity*>(victim));
+				static_cast<NPC*>(victim)->AddHate(this, 50);
 			}
 
-			if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
+			if (victim->IsEntity() && victim->GetHP() > 0 && static_cast<Entity*>(victim)->HasPet()) {
 				Entity* pet = nullptr;
 				bool AddHate = false;
 				if (victim->IsPlayer()) {
-					if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
+					if (static_cast<Player*>(victim)->GetInfoStruct()->get_pet_behavior() & 1)
 						AddHate = true;
 				}
 				else
 					AddHate = true;
 
 				if (AddHate) {
-					pet = ((Entity*)victim)->GetPet();
+					pet = static_cast<Entity*>(victim)->GetPet();
 					if (pet)
 						pet->AddHate(this, 1);
-					pet = ((Entity*)victim)->GetCharmedPet();
+					pet = static_cast<Entity*>(victim)->GetCharmedPet();
 					if (pet)
 						pet->AddHate(this, 1);
 				}
@@ -441,7 +441,7 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 
 			// Check Ranged defence proc
 			if (victim->IsEntity())
-				((Entity*)victim)->CheckProcs(PROC_TYPE_RANGED_DEFENSE, this);
+				static_cast<Entity*>(victim)->CheckProcs(PROC_TYPE_RANGED_DEFENSE, this);
 
 			SetRangeLastAttackTime(Timer::GetCurrentTime2());
 		}
@@ -452,8 +452,8 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 		if(multi_attack > 0){
 			float chance = multi_attack;
 			if (multi_attack > 100){
-				int8 automatic_multi = (int8)floor((float)(multi_attack / 100));
-				chance = (multi_attack - (floor((float)(multi_attack / 100) * 100)));
+				int8 automatic_multi = static_cast<int8>(floor(static_cast<float>(multi_attack / 100)));
+				chance = (multi_attack - (floor(static_cast<float>(multi_attack / 100) * 100)));
 				while(!item_deleted && automatic_multi > 0){
 					item_deleted = RangeAttack(victim, 100, weapon, ammo, true);
 					automatic_multi--;
@@ -495,7 +495,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 		hit_result = DetermineHit(victim, packet_type, damage_type, 0, true, luaspell);
 	
 	if(victim->IsEntity()) {
-		CheckEncounterState((Entity*)victim);
+		CheckEncounterState(static_cast<Entity*>(victim));
 	}
 	
 	CheckProcs(PROC_TYPE_MAGICAL_ATTEMPT, victim);
@@ -510,7 +510,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 			else
 				crit_mod = 2;
 		}
-		DamageSpawn((Entity*)victim, packet_type, damage_type, low_damage, high_damage, spell->GetName(), crit_mod, is_tick, no_calcs, false, take_power, luaspell);
+		DamageSpawn(static_cast<Entity*>(victim), packet_type, damage_type, low_damage, high_damage, spell->GetName(), crit_mod, is_tick, no_calcs, false, take_power, luaspell);
 		
 		CheckProcs(PROC_TYPE_OFFENSIVE, victim);
 		CheckProcs(PROC_TYPE_MAGICAL_OFFENSIVE, victim);
@@ -520,7 +520,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 		if(hit_result == DAMAGE_PACKET_RESULT_RESIST)
 			luaspell->resisted = true;
 		if(victim->IsNPC())
-			((NPC*)victim)->AddHate(this, 5);
+			static_cast<NPC*>(victim)->AddHate(this, 5);
 		luaspell->last_spellattack_hit = false;
 		GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, hit_result, damage_type, 0, spell->GetName());
 	}
@@ -555,11 +555,11 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 			class1_ == CHANNELER) //note: it would probably be better to add a column to the spells table for "starts autoattack".
 		{
 			if (victim->IsNPC())
-				((NPC*)victim)->AddHate(this, 5);
+				static_cast<NPC*>(victim)->AddHate(this, 5);
 			else {
 				Client* client = nullptr;
 				if(IsPlayer())
-					client = ((Player*)this)->GetClient();
+					client = static_cast<Player*>(this)->GetClient();
 				if(client) {
 					client->GetPlayer()->InCombat(true, client->GetPlayer()->GetRangeAttack());
 				}
@@ -568,21 +568,21 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 		}
 	}
 
-	if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
+	if (victim->IsEntity() && victim->GetHP() > 0 && static_cast<Entity*>(victim)->HasPet()) {
 		Entity* pet = nullptr;
 		bool AddHate = false;
 		if (victim->IsPlayer()) {
-			if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
+			if (static_cast<Player*>(victim)->GetInfoStruct()->get_pet_behavior() & 1)
 				AddHate = true;
 		}
 		else
 			AddHate = true;
 
 		if (AddHate) {
-			pet = ((Entity*)victim)->GetPet();
+			pet = static_cast<Entity*>(victim)->GetPet();
 			if (pet)
 				pet->AddHate(this, 1);
-			pet = ((Entity*)victim)->GetCharmedPet();
+			pet = static_cast<Entity*>(victim)->GetCharmedPet();
 			if (pet)
 				pet->AddHate(this, 1);
 		}
@@ -595,46 +595,46 @@ bool Entity::ProcAttack(Spawn* victim, int8 damage_type, int32 low_damage, int32
 	int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, 0, true);
 
 	if (hit_result == DAMAGE_PACKET_RESULT_SUCCESSFUL) {
-		DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, low_damage, high_damage, name.c_str());
+		DamageSpawn(static_cast<Entity*>(victim), DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, low_damage, high_damage, name.c_str());
 
 		if (success_msg.length() > 0) {
 			Client* client = nullptr;
 			if(IsPlayer())
-				client = ((Player*)this)->GetClient();
+				client = static_cast<Player*>(this)->GetClient();
 			if(client) {
 				std::string castMsg = std::string(success_msg);
-				SpellProcess::ReplaceEffectTokens(castMsg, (Spawn*)this, victim);
+				SpellProcess::ReplaceEffectTokens(castMsg, static_cast<Spawn*>(this), victim);
 				client->Message(CHANNEL_YOU_CAST, castMsg.c_str());
 			}
 		}
 		if (effect_msg.length() > 0) {
 			std::string effectMsg = std::string(effect_msg);
-			SpellProcess::ReplaceEffectTokens(effectMsg, (Spawn*)this, victim);
+			SpellProcess::ReplaceEffectTokens(effectMsg, static_cast<Spawn*>(this), victim);
 			GetZone()->SimpleMessage(CHANNEL_SPELLS, effectMsg.c_str(), victim, 50);
 		}
 	}
 	else {
 		if(victim->IsNPC())
-			((NPC*)victim)->AddHate(this, 5);
+			static_cast<NPC*>(victim)->AddHate(this, 5);
 		GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, hit_result, damage_type, 0, name.c_str());
 	}
 	
 
-	if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
+	if (victim->IsEntity() && victim->GetHP() > 0 && static_cast<Entity*>(victim)->HasPet()) {
 		Entity* pet = nullptr;
 		bool AddHate = false;
 		if (victim->IsPlayer()) {
-			if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
+			if (static_cast<Player*>(victim)->GetInfoStruct()->get_pet_behavior() & 1)
 				AddHate = true;
 		}
 		else
 			AddHate = true;
 
 		if (AddHate) {
-			pet = ((Entity*)victim)->GetPet();
+			pet = static_cast<Entity*>(victim)->GetPet();
 			if (pet)
 				pet->AddHate(this, 1);
-			pet = ((Entity*)victim)->GetCharmedPet();
+			pet = static_cast<Entity*>(victim)->GetCharmedPet();
 			if (pet)
 				pet->AddHate(this, 1);
 		}
@@ -678,9 +678,9 @@ bool Entity::SpellHeal(Spawn* target, float distance, LuaSpell* luaspell, string
 		
 		if (heal_amt > 0){
 			if(target->IsEntity())
-				heal_amt = (int32)CalculateHealAmount((Entity*)target, (sint32)heal_amt, crit_mod, &crit);
+				heal_amt = static_cast<int32>(CalculateHealAmount(static_cast<Entity*>(target), static_cast<sint32>(heal_amt), crit_mod, &crit));
 			else
-				heal_amt = (int32)CalculateHealAmount(nullptr, (sint32)heal_amt, crit_mod, &crit);
+				heal_amt = static_cast<int32>(CalculateHealAmount(nullptr, static_cast<sint32>(heal_amt), crit_mod, &crit));
 		}
 	}
 
@@ -692,7 +692,7 @@ bool Entity::SpellHeal(Spawn* target, float distance, LuaSpell* luaspell, string
 			type = HEAL_PACKET_TYPE_SIMPLE_HEAL;
 		//apply heal
 		
-		if (target->GetHP() + (sint32)heal_amt > target->GetTotalHP())
+		if (target->GetHP() + static_cast<sint32>(heal_amt) > target->GetTotalHP())
 			heal_amt = target->GetTotalHP() - target->GetHP();
 		target->SetHP(target->GetHP() + heal_amt);
 
@@ -709,7 +709,7 @@ bool Entity::SpellHeal(Spawn* target, float distance, LuaSpell* luaspell, string
 		else
 			type = HEAL_PACKET_TYPE_SIMPLE_MANA;
 		//give power
-		if (target->GetPower() + (sint32)heal_amt > target->GetTotalPower())
+		if (target->GetPower() + static_cast<sint32>(heal_amt) > target->GetTotalPower())
 			heal_amt = target->GetTotalPower() - target->GetPower();
 		target->SetPower(GetPower() + heal_amt);
 
@@ -738,7 +738,7 @@ bool Entity::SpellHeal(Spawn* target, float distance, LuaSpell* luaspell, string
 		else
 			type = HEAL_PACKET_TYPE_SIMPLE_HEAL;
 
-		if (target->GetHP() + (sint32)heal_amt > target->GetTotalHP())
+		if (target->GetHP() + static_cast<sint32>(heal_amt) > target->GetTotalHP())
 			heal_amt = target->GetTotalHP() - target->GetHP();
 		target->SetHP(target->GetHP() + heal_amt);
 		/*
@@ -758,14 +758,14 @@ bool Entity::SpellHeal(Spawn* target, float distance, LuaSpell* luaspell, string
 	if (target->IsEntity()) {
 		int32 hate_amt = heal_amt / 2;
 		set<int32>::iterator itr;
-		((Entity*)target)->MHatedBy.lock();
-		set<int32> hatedByCopy(((Entity*)target)->HatedBy);
-		((Entity*)target)->MHatedBy.unlock();
+		static_cast<Entity*>(target)->MHatedBy.lock();
+		set<int32> hatedByCopy(static_cast<Entity*>(target)->HatedBy);
+		static_cast<Entity*>(target)->MHatedBy.unlock();
 		for (itr = hatedByCopy.begin(); itr != hatedByCopy.end(); itr++) {
 			Spawn* spawn = GetZone()->GetSpawnByID(*itr);
 			if (spawn && spawn->IsEntity() && target != this) {
-				CheckEncounterState((Entity*)spawn);
-				((Entity*)spawn)->AddHate(this, hate_amt);
+				CheckEncounterState(static_cast<Entity*>(spawn));
+				static_cast<Entity*>(spawn)->AddHate(this, hate_amt);
 			}
 		}
 	}
@@ -842,8 +842,8 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 			if(master_skill_reduce < 1)
 				master_skill_reduce = 25;
 			if(IsPlayer() && lua_spell->spell->GetSpellData()->spell_book_type == SPELL_BOOK_TYPE_TRADESKILL && 
-			   !((Player*)this)->GetSkills()->HasSkill(lua_spell->spell->GetSpellData()->mastery_skill)) {
-				((Player*)this)->AddSkill(lua_spell->spell->GetSpellData()->mastery_skill, 1, ((Player*)this)->GetLevel() * 5, true);
+			   !static_cast<Player*>(this)->GetSkills()->HasSkill(lua_spell->spell->GetSpellData()->mastery_skill)) {
+				static_cast<Player*>(this)->AddSkill(lua_spell->spell->GetSpellData()->mastery_skill, 1, static_cast<Player*>(this)->GetLevel() * 5, true);
 			}
 			
 			Skill* master_skill = GetSkillByID(lua_spell->spell->GetSpellData()->mastery_skill, true);
@@ -863,12 +863,12 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 	}
 	
 	if (victim->IsEntity())
-		bonus -= ((Entity*)victim)->GetDamageTypeResistPercentage(damage_type);
+		bonus -= static_cast<Entity*>(victim)->GetDamageTypeResistPercentage(damage_type);
 	
 	LogWrite(COMBAT__DEBUG, 9, "Combat", "DamageResistPercent: type %u, bonus %f", damage_type, bonus);
 
 
-	Entity* entity_victim = (Entity*)victim;
+	Entity* entity_victim = static_cast<Entity*>(victim);
 	float chance = 80 + bonus; //80% base chance that the victim will get hit (plus bonus)
 	sint16 roll_chance = 100;
 	if(is_caster_spell) {
@@ -907,7 +907,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 				/* You may only riposte things in the front quadrant.
 				Riposte is based off of parry: a certain % of parries turn into ripostes.
 				*/
-				if(!behind && victim->InFrontSpawn((Spawn*)this, victim->GetX(), victim->GetZ())) { // if the attacker is not behind the victim, and the victim is facing the attacker (in front of spawn) then we can riposte
+				if(!behind && victim->InFrontSpawn(static_cast<Spawn*>(this), victim->GetX(), victim->GetZ())) { // if the attacker is not behind the victim, and the victim is facing the attacker (in front of spawn) then we can riposte
 					float riposteChanceValue = parryChance / 7.0f; //  Riposte is based off of parry: a certain % of parries turn into ripostes. Unknown what the value is divided by, 7 to make it 10% even.
 						if(rand()%100 <= riposteChanceValue) {
 							entity_victim->CheckProcs(PROC_TYPE_RIPOSTE, this);
@@ -941,7 +941,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 			*/
 			float rnd = rand()%roll_chance;	
 			if(rnd >= chanceValue){ //successful block
-				if((victim->GetAdventureClass() == BRAWLER || victim->GetAdventureClass() == MONK) || (!behind && victim->InFrontSpawn((Spawn*)this, victim->GetX(), victim->GetZ()))) { // if the attacker is not behind the victim, and the victim is facing the attacker (in front of spawn) then we can block				
+				if((victim->GetAdventureClass() == BRAWLER || victim->GetAdventureClass() == MONK) || (!behind && victim->InFrontSpawn(static_cast<Spawn*>(this), victim->GetX(), victim->GetZ()))) { // if the attacker is not behind the victim, and the victim is facing the attacker (in front of spawn) then we can block
 					entity_victim->CheckProcs(PROC_TYPE_BLOCK, this);
 					return (victim->GetAdventureClass() == BRAWLER) ? DAMAGE_PACKET_RESULT_DEFLECT : DAMAGE_PACKET_RESULT_BLOCK;
 				}
@@ -1109,7 +1109,7 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 			// Crit Roll
 			else {
 				victim->MStats.lock();
-				float chance = max((float)0, (info_struct.get_crit_chance() - victim->stats[ITEM_STAT_CRITAVOIDANCE]));
+				float chance = max(static_cast<float>(0), (info_struct.get_crit_chance() - victim->stats[ITEM_STAT_CRITAVOIDANCE]));
 				victim->MStats.unlock();
 				if (MakeRandomFloat(0, 100) <= chance)
 					crit = true;
@@ -1154,7 +1154,7 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 		damage = 0;
 		
 		if(victim->IsNPC() && victim->GetHP() > 0)
-			((Entity*)victim)->AddHate(this, damage);
+			victim->AddHate(this, damage);
 	}
 	else{
 		hit_result = DAMAGE_PACKET_RESULT_SUCCESSFUL;
@@ -1173,14 +1173,14 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 		}
 		
 		if(victim->IsNPC() && victim->GetHP() > 0)
-			((Entity*)victim)->AddHate(this, damage);
+			victim->AddHate(this, damage);
 		
 		if(damage) {
 			int32 prevDmg = damage;
 			if(!skip_check_wards)
 				damage = victim->CheckWards(this, damage, damage_type);
 
-			if (damage < (sint64)prevDmg)
+			if (damage < static_cast<sint64>(prevDmg))
 				useWards = true;
 			if(damage > 0 && spell) {
 				has_damaged = true;
@@ -1204,8 +1204,8 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 				case DAMAGE_PACKET_DAMAGE_TYPE_SLASH:
 				case DAMAGE_PACKET_DAMAGE_TYPE_CRUSH:
 				case DAMAGE_PACKET_DAMAGE_TYPE_PIERCE:
-					if (((Player*)this)->GetPlayerStatisticValue(STAT_PLAYER_HIGHEST_MELEE_HIT) < damage)
-						((Player*)this)->UpdatePlayerStatistic(STAT_PLAYER_HIGHEST_MELEE_HIT, damage, true);
+					if (static_cast<Player*>(this)->GetPlayerStatisticValue(STAT_PLAYER_HIGHEST_MELEE_HIT) < damage)
+						static_cast<Player*>(this)->UpdatePlayerStatistic(STAT_PLAYER_HIGHEST_MELEE_HIT, damage, true);
 					victim->CheckProcs(PROC_TYPE_DAMAGED_MELEE, this);
 					break;
 				case DAMAGE_PACKET_DAMAGE_TYPE_HEAT:
@@ -1215,8 +1215,8 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 				case DAMAGE_PACKET_DAMAGE_TYPE_DIVINE:
 				case DAMAGE_PACKET_DAMAGE_TYPE_DISEASE:
 				case DAMAGE_PACKET_DAMAGE_TYPE_POISON:
-					if (((Player*)this)->GetPlayerStatisticValue(STAT_PLAYER_HIGHEST_MAGIC_HIT) < damage)
-						((Player*)this)->UpdatePlayerStatistic(STAT_PLAYER_HIGHEST_MAGIC_HIT, damage, true);
+					if (static_cast<Player*>(this)->GetPlayerStatisticValue(STAT_PLAYER_HIGHEST_MAGIC_HIT) < damage)
+						static_cast<Player*>(this)->UpdatePlayerStatistic(STAT_PLAYER_HIGHEST_MAGIC_HIT, damage, true);
 					victim->CheckProcs(PROC_TYPE_DAMAGED_MAGIC, this);
 					break;
 				}
@@ -1233,7 +1233,7 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 			CancelAllStealth();
 
 		if (victim->IsEntity())
-			((Entity*)victim)->CheckInterruptSpell(this);
+			victim->CheckInterruptSpell(this);
 	}
 	else if (useWards)
 	{
@@ -1262,7 +1262,7 @@ float Entity::CalculateMitigation(int8 type, int8 damage_type, int16 effective_l
 		effective_level_attacker = 1;
 
 	int32 effective_mit_cap = effective_level_victim * rule_manager.GetZoneRule(GetZoneID(), R_Combat, EffectiveMitigationCapLevel)->GetInt32();
-	float max_mit = (float)GetInfoStruct()->get_max_mitigation();
+	float max_mit = static_cast<float>(GetInfoStruct()->get_max_mitigation());
 	if(max_mit == 0.0f)
 		max_mit = effective_level_victim * 100.0f;
 	
@@ -1275,7 +1275,7 @@ float Entity::CalculateMitigation(int8 type, int8 damage_type, int16 effective_l
 		break;
 		case DAMAGE_PACKET_TYPE_SIMPLE_CRIT_DMG:
 			// since critical mitigation is a percentage we will reverse the mit value so we can add skill from specific types of weapons
-			mit_to_use = (int32)((float)GetInfoStruct()->get_max_mitigation() * (float)(GetInfoStruct()->get_critical_mitigation()/100.0f));
+			mit_to_use = static_cast<int32>(static_cast<float>(GetInfoStruct()->get_max_mitigation()) * static_cast<float>(GetInfoStruct()->get_critical_mitigation()/100.0f));
 		break;
 		
 	}
@@ -1305,14 +1305,14 @@ float Entity::CalculateMitigation(int8 type, int8 damage_type, int16 effective_l
 	if(mit_to_use > effective_mit_cap) {
 		mit_to_use = effective_mit_cap;
 	}
-	float level_diff = ((float)effective_level_victim / (float)effective_level_attacker);
+	float level_diff = (static_cast<float>(effective_level_victim) / static_cast<float>(effective_level_attacker));
 	if(level_diff > rule_manager.GetZoneRule(GetZoneID(), R_Combat, MitigationLevelEffectivenessMax)->GetFloat()) {
 		level_diff = rule_manager.GetZoneRule(GetZoneID(), R_Combat, MitigationLevelEffectivenessMax)->GetFloat();
 	}
 	else if(level_diff < rule_manager.GetZoneRule(GetZoneID(), R_Combat, MitigationLevelEffectivenessMax)->GetFloat()) {
 		level_diff = rule_manager.GetZoneRule(GetZoneID(), R_Combat, MitigationLevelEffectivenessMin)->GetFloat();
 	}
-	float mit_percentage = ((float)mit_to_use / max_mit) * level_diff;
+	float mit_percentage = (static_cast<float>(mit_to_use) / max_mit) * level_diff;
 	
 	if(!for_pvp && mit_percentage > rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxMitigationAllowed)->GetFloat()) {
 		mit_percentage = rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxMitigationAllowed)->GetFloat();
@@ -1332,42 +1332,42 @@ void Entity::AddHate(Entity* attacker, sint32 hate, bool ignore_pet_behavior) {
 		return; // can't aggro your own members
 	
 	// If a players pet and protect self is off
-	if (!ignore_pet_behavior && IsPet() && ((NPC*)this)->GetOwner() && ((NPC*)this)->GetOwner()->IsPlayer() && ((((Player*)((NPC*)this)->GetOwner())->GetInfoStruct()->get_pet_behavior() & 2) == 0))
+	if (!ignore_pet_behavior && IsPet() && static_cast<NPC*>(this)->GetOwner() && static_cast<NPC*>(this)->GetOwner()->IsPlayer() && ((static_cast<Player*>((static_cast<NPC*>(this))->GetOwner())->GetInfoStruct()->get_pet_behavior() & 2) == 0))
 		return;
 
 	hate = attacker->CalculateHateAmount(this, hate);
 	
-	if (IsNPC() && ((NPC*)this)->Brain()) {
+	if (IsNPC() && static_cast<NPC*>(this)->Brain()) {
 		LogWrite(COMBAT__DEBUG, 3, "Combat", "Add NPC_AI Hate: Victim '%s', Attacker '%s', Hate: %i", GetName(), attacker->GetName(), hate);
-		((NPC*)this)->Brain()->AddHate(attacker, hate);
-		int8 loot_state = ((NPC*)this)->GetLockedNoLoot();
+		static_cast<NPC*>(this)->Brain()->AddHate(attacker, hate);
+		int8 loot_state = static_cast<NPC*>(this)->GetLockedNoLoot();
 		// if encounter size is 0 then add the attacker to the encounter
-		if ((loot_state != ENCOUNTER_STATE_BROKEN && ((NPC*)this)->Brain()->GetEncounterSize() == 0)) {
-			((NPC*)this)->Brain()->AddToEncounter(attacker);
+		if ((loot_state != ENCOUNTER_STATE_BROKEN && static_cast<NPC*>(this)->Brain()->GetEncounterSize() == 0)) {
+			static_cast<NPC*>(this)->Brain()->AddToEncounter(attacker);
 			AddTargetToEncounter(attacker);
 		}
 	}
 
 	if (attacker->GetThreatTransfer() && hate > 0) {
-		Spawn* transfer_target = (Entity*)GetZone()->GetSpawnByID(attacker->GetThreatTransfer()->Target);
+		Spawn* transfer_target = static_cast<Entity*>(GetZone()->GetSpawnByID(attacker->GetThreatTransfer()->Target));
 		if (transfer_target && transfer_target->IsEntity()) {
 			sint32 transfered_hate = hate * (attacker->GetThreatTransfer()->Amount / 100);
 			hate -= transfered_hate;
-			this->AddHate((Entity*)transfer_target, transfered_hate);
+			this->AddHate(static_cast<Entity*>(transfer_target), transfered_hate);
 		}
 	}
 
 	// If pet is adding hate add some to the pets owner as well
-	if (attacker->IsNPC() && ((NPC*)attacker)->IsPet())
-		AddHate(((NPC*)attacker)->GetOwner(), 1);
+	if (attacker->IsNPC() && static_cast<NPC*>(attacker)->IsPet())
+		AddHate(static_cast<NPC*>(attacker)->GetOwner(), 1);
 
 	// If player and player has a pet and protect master is set add hate to the pet
-	if (IsPlayer() && HasPet() && (((Player*)this)->GetInfoStruct()->get_pet_behavior() & 1)) {
+	if (IsPlayer() && HasPet() && (static_cast<Player*>(this)->GetInfoStruct()->get_pet_behavior() & 1)) {
 		// If we have a combat pet add hate to it
-		if (((Player*)this)->GetPet())
-			AddHate(((Player*)this)->GetPet(), 1);
-		if (((Player*)this)->GetCharmedPet())
-			AddHate(((Player*)this)->GetCharmedPet(), 1);
+		if (static_cast<Player*>(this)->GetPet())
+			AddHate(static_cast<Player*>(this)->GetPet(), 1);
+		if (static_cast<Player*>(this)->GetCharmedPet())
+			AddHate(static_cast<Player*>(this)->GetCharmedPet(), 1);
 	}
 
 	// If this spawn has a spawn group then add the attacker to the hate list of the other
@@ -1378,7 +1378,7 @@ void Entity::AddHate(Entity* attacker, sint32 hate, bool ignore_pet_behavior) {
 		for (itr = group->begin(); itr != group->end(); itr++) {
 			if (!(*itr)->IsNPC())
 				continue;
-			NPC* spawn = (NPC*)(*itr);
+			NPC* spawn = static_cast<NPC*>(*itr);
 			if (spawn->Brain()->GetHate(attacker) == 0)
 				spawn->Brain()->AddHate(attacker, 1);
 		}
@@ -1449,7 +1449,7 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 		return;
 
 	if (IsPlayer()) { // old clients do not support WS_EnterCombat, uses activity_status in spawn info
-		Client* client = ((Player*)this)->GetClient();
+		Client* client = static_cast<Player*>(this)->GetClient();
 		if(client && client->GetVersion() > 561) {
 			PacketStruct* packet = configReader.getStruct("WS_EnterCombat", client->GetVersion());
 			if (packet) {
@@ -1458,7 +1458,7 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 			safe_delete(packet);
 		}
 
-		((Player*)this)->InCombat(false);
+		static_cast<Player*>(this)->InCombat(false);
 	}
 
 	if (IsPlayer() && dead->IsEntity())
@@ -1467,11 +1467,11 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 	/* just for sake of not knowing if we are in a read lock, write lock, or no lock
 	**  say spawnlist is locked (DismissPet arg 3 true), which means RemoveSpawn will remove the id from the spawn_list outside of the potential lock
 	*/
-	if (dead->IsPet() && ((NPC*)dead)->GetOwner())
-		((NPC*)dead)->GetOwner()->DismissPet((NPC*)dead, true, true);
+	if (dead->IsPet() && static_cast<NPC*>(dead)->GetOwner())
+		static_cast<NPC*>(dead)->GetOwner()->DismissPet(static_cast<NPC*>(dead), true, true);
 	else if (dead->IsEntity()) {
 		// remove all pets for this entity
-		((Entity*)dead)->DismissAllPets(false, true);
+		static_cast<Entity*>(dead)->DismissAllPets(false, true);
 	}
 
 	if (IsCasting())
@@ -1480,7 +1480,7 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 	LogWrite(COMBAT__DEBUG, 3, "Combat", "Killing '%s'", dead->GetName());
 
 	// Kill movement for the dead npc so the corpse doesn't move
-	GetZone()->movementMgr->StopNavigation((Entity*)dead);
+	GetZone()->movementMgr->StopNavigation(static_cast<Entity*>(dead));
 	dead->ClearRunningLocations();
 	dead->CalculateRunningLocation(true);
 
@@ -1502,17 +1502,17 @@ void Entity::HandleDeathExperienceDebt(Spawn* killer)
 	if(ruleDebt > 0.0f)
 	{
 		bool groupDebt = rule_manager.GetZoneRule(GetZoneID(), R_Combat, GroupExperienceDebt)->GetBool();
-		if(groupDebt && ((Player*)this)->GetGroupMemberInfo())
+		if(groupDebt && static_cast<Player*>(this)->GetGroupMemberInfo())
 		{
 			world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
-			PlayerGroup* group = world.GetGroupManager()->GetGroup(((Player*)this)->GetGroupMemberInfo()->group_id);
+			PlayerGroup* group = world.GetGroupManager()->GetGroup(static_cast<Player*>(this)->GetGroupMemberInfo()->group_id);
 			if (group)
 			{
 				group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 				deque<GroupMemberInfo*>* members = group->GetMembers();
 
 				int32 size = members->size();
-				float xpDebtPerMember = ruleDebt/(float)size;
+				float xpDebtPerMember = ruleDebt/static_cast<float>(size);
 				deque<GroupMemberInfo*>::iterator itr;
 				for (itr = members->begin(); itr != members->end(); itr++) {
 					GroupMemberInfo* gmi = *itr;
@@ -1527,8 +1527,8 @@ void Entity::HandleDeathExperienceDebt(Spawn* killer)
 		}
 		else
 		{
-			((Player*)this)->GetInfoStruct()->set_xp_debt(((Player*)this)->GetInfoStruct()->get_xp_debt()+ruleDebt);
-			((Player*)this)->SetCharSheetChanged(true);
+			static_cast<Player*>(this)->GetInfoStruct()->set_xp_debt(static_cast<Player*>(this)->GetInfoStruct()->get_xp_debt()+ruleDebt);
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
 		}
 	}
 }
@@ -1576,10 +1576,10 @@ void Player::ProcessCombat() {
 	combat_target = nullptr;
 
 	if (Target->HasTarget()) {
-		if (Target->IsPlayer() || (Target->IsNPC() && Target->IsPet() && ((NPC*)Target)->GetOwner() && ((NPC*)Target)->GetOwner()->IsPlayer())){
+		if (Target->IsPlayer() || (Target->IsNPC() && Target->IsPet() && static_cast<NPC*>(Target)->GetOwner() && static_cast<NPC*>(Target)->GetOwner()->IsPlayer())){
 			Spawn* secondary_target = Target->GetTarget();
 			if (secondary_target->IsNPC() && secondary_target->appearance.attackable) {
-				if (!secondary_target->IsPet() || (secondary_target->IsPet() && ((NPC*)secondary_target)->GetOwner() && ((NPC*)secondary_target)->GetOwner()->IsNPC())) {
+				if (!secondary_target->IsPet() || (secondary_target->IsPet() && static_cast<NPC*>(secondary_target)->GetOwner() && static_cast<NPC*>(secondary_target)->GetOwner()->IsNPC())) {
 					combat_target = secondary_target;
 				}
 			}
@@ -1602,7 +1602,7 @@ void Player::ProcessCombat() {
 		// We are doing ranged auto attacks
 		
 		//check to see if we can attack the target AND the ranged weapon is ready
-		if(AttackAllowed((Entity*)combat_target, distance, true) && RangeWeaponReady()) {
+		if(AttackAllowed(static_cast<Entity*>(combat_target), distance, true) && RangeWeaponReady()) {
 			Item* weapon = nullptr;
 			Item* ammo = nullptr;
 			// Get the currently equiped weapon and ammo for the ranged attack
@@ -1616,7 +1616,7 @@ void Player::ProcessCombat() {
 				RangeAttack(combat_target, distance, weapon, ammo);
 			}
 			else {
-				Client* client = ((Player*)this)->GetClient();
+				Client* client = this->GetClient();
 				if (client) {
 					// Need to get messages from live, made these up so the player knows what is wrong in game if weapon or ammo are not valid
 					if (!ammo)
@@ -1632,7 +1632,7 @@ void Player::ProcessCombat() {
 		// We are doing melee auto attacks and are within range
 
 		// Check to see if we can attack the target
-		if(AttackAllowed((Entity*)combat_target)) {
+		if(AttackAllowed(static_cast<Entity*>(combat_target))) {
 			// Check to see if the primary melee weapon is ready
 			if(PrimaryWeaponReady()) {
 				// Set the time of the last melee attack with the primary weapon and perform the melee attack with primary weapon
@@ -1829,7 +1829,7 @@ bool Entity::CastProc(Proc* proc, int8 type, Spawn* target) {
 					break;
 					   }
 				default:{
-					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Unknown LUA Type '%i' in Entity::CastProc for Spell '%s'", (int)data->at(i)->type, proc->spell->spell->GetName());
+					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Unknown LUA Type '%i' in Entity::CastProc for Spell '%s'", static_cast<int>(data->at(i)->type), proc->spell->spell->GetName());
 					return false;
 						}
 				}
@@ -1879,10 +1879,10 @@ void Entity::CheckProcs(int8 type, Spawn* target) {
 		Proc* proc = m_procList[type].at(i);
 		if (roll <= proc->chance && 
 			((!proc->extended_version || proc->health_ratio == 0) || 
-			(proc->below_health && !proc->target_health && proc->health_ratio < (int8)GetIntHPRatio()) ||
-			(!proc->below_health && !proc->target_health && proc->health_ratio >= (int8)GetIntHPRatio()) ||
-			(target && proc->below_health && proc->target_health && proc->health_ratio < (int8)target->GetIntHPRatio()) ||
-			(target && !proc->below_health && proc->target_health && proc->health_ratio >= (int8)target->GetIntHPRatio()))
+			(proc->below_health && !proc->target_health && proc->health_ratio < static_cast<int8>(GetIntHPRatio())) ||
+			(!proc->below_health && !proc->target_health && proc->health_ratio >= static_cast<int8>(GetIntHPRatio())) ||
+			(target && proc->below_health && proc->target_health && proc->health_ratio < static_cast<int8>(target->GetIntHPRatio())) ||
+			(target && !proc->below_health && proc->target_health && proc->health_ratio >= static_cast<int8>(target->GetIntHPRatio())))
 			)
 		{
 			Proc* tmpProc = new Proc();
@@ -1950,7 +1950,7 @@ sint32 Entity::CalculateHealAmount(Spawn* target, sint32 amt, int8 crit_mod, boo
 	amt = CalculateFormulaByStat(amt, ITEM_STAT_POTENCY);
 	
 	//Ability Mod
-	amt += (int32)min((int32)GetInfoStruct()->get_ability_modifier(), (int32)(amt / 2));
+	amt += static_cast<int32>(min(static_cast<int32>(GetInfoStruct()->get_ability_modifier()), static_cast<int32>(amt / 2)));
 
 	if(!skip_crit_mod){
 		if(!crit_mod || crit_mod == 1){
@@ -1958,7 +1958,7 @@ sint32 Entity::CalculateHealAmount(Spawn* target, sint32 amt, int8 crit_mod, boo
 				*crit = true;
 			else if(!*crit) {
 				// Crit Roll
-				float chance = (float)max((float)0, (float)GetInfoStruct()->get_crit_chance());
+				float chance = static_cast<float>(max(static_cast<float>(0), static_cast<float>(GetInfoStruct()->get_crit_chance())));
 				*crit = (MakeRandomFloat(0, 100) <= chance); 
 			}
 			if(*crit){
@@ -2005,9 +2005,9 @@ sint32 Entity::CalculateDamageAmount(Spawn* target, sint32 damage, int8 base_typ
 		
 		if(target && target->IsEntity() && damage > 0) {
 			int16 effective_level_attacker = GetInfoStruct()->get_effective_level() != 0 ? GetInfoStruct()->get_effective_level() : GetLevel();
-			float resistBase = ((Entity*)target)->GetDamageTypeResistPercentage(damage_type);
+			float resistBase = static_cast<Entity*>(target)->GetDamageTypeResistPercentage(damage_type);
 			if(resistBase > 1.0f) {
-				float dmgReduction = ((Entity*)target)->CalculateSpellDamageReduction((float)damage, resistBase - 1.0f, effective_level_attacker);
+				float dmgReduction = static_cast<Entity*>(target)->CalculateSpellDamageReduction(static_cast<float>(damage), resistBase - 1.0f, effective_level_attacker);
 				float newDamage = static_cast<float>(damage) - dmgReduction;
 				if(newDamage < 0.0f)
 					newDamage = 0.0f;
@@ -2031,7 +2031,7 @@ sint32 Entity::CalculateDamageAmount(Spawn* target, sint32 damage, int8 base_typ
 	}
 
 	// Ability mod can only give up to half of damage after potency
-	int32 mod = (int32)min(info_struct.get_ability_modifier(), (float)(damage / modifier));
+	int32 mod = static_cast<int32>(min(info_struct.get_ability_modifier(), static_cast<float>(damage / modifier)));
 	damage += mod;
 
 	return damage;
@@ -2042,7 +2042,7 @@ sint32 Entity::CalculateFormulaByStat(sint32 value, int16 stat) {
 	MStats.lock();
 	std::map<int16, float>::iterator itr = stats.find(stat);
 	if(itr != stats.end())
-		outValue = (sint32)((float)value * ((itr->second / 100.0f) + 1.0f));
+		outValue = static_cast<sint32>(static_cast<float>(value) * ((itr->second / 100.0f) + 1.0f));
 	MStats.unlock();
 
 	return outValue;
@@ -2053,14 +2053,14 @@ int32 Entity::CalculateFormulaByStat(int32 value, int16 stat) {
 	MStats.lock();
 	std::map<int16, float>::iterator itr = stats.find(stat);
 	if(itr != stats.end())
-		outValue = (int32)((float)value * ((itr->second / 100.0f) + 1.0f));
+		outValue = static_cast<int32>(static_cast<float>(value) * ((itr->second / 100.0f) + 1.0f));
 	MStats.unlock();
 
 	return outValue;
 }
 
 int32 Entity::CalculateFormulaBonus(int32 value, float percent_bonus) {
-	return (int32)((float)value * ((percent_bonus / 100.0f) + 1.0f));
+	return static_cast<int32>(static_cast<float>(value) * ((percent_bonus / 100.0f) + 1.0f));
 }
 
 float Entity::CalculateSpellDamageReduction(float spellDamage, float resistancePercentage, int16 attackerLevel) {

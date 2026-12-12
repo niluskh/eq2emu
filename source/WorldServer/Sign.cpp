@@ -116,7 +116,7 @@ Sign* Sign::Copy(){
 			tmp_size = 1;
 		else if(tmp_size >= 0xFFFF)
 			tmp_size = 0xFFFF;
-		new_spawn->size = (int16)tmp_size;
+		new_spawn->size = static_cast<int16>(tmp_size);
 	}
 	else
 		new_spawn->size = size;

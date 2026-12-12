@@ -831,13 +831,13 @@ struct InfoStruct{
 	void	set_disease(int16 value) { std::lock_guard<std::mutex> lk(classMutex); disease_ = value; }
 	void	set_poison(int16 value) { std::lock_guard<std::mutex> lk(classMutex); poison_ = value; }
 
-	void	add_heat(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)heat_ + value < 0) heat_ = 0; else heat_ += value; }
-	void	add_cold(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)cold_ + value < 0) cold_ = 0; else cold_ += value; }
-	void	add_magic(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)magic_ + value < 0) magic_ = 0; else magic_ += value; }
-	void	add_mental(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)mental_ + value < 0) mental_ = 0; else mental_ += value; }
-	void	add_divine(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)divine_ + value < 0) divine_ = 0; else divine_ += value; }
-	void	add_disease(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)disease_ + value < 0) disease_ = 0; else disease_ += value; }
-	void	add_poison(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)poison_ + value < 0) poison_ = 0; else poison_ += value; }
+	void	add_heat(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(heat_) + value < 0) heat_ = 0; else heat_ += value; }
+	void	add_cold(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(cold_) + value < 0) cold_ = 0; else cold_ += value; }
+	void	add_magic(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(magic_) + value < 0) magic_ = 0; else magic_ += value; }
+	void	add_mental(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(mental_) + value < 0) mental_ = 0; else mental_ += value; }
+	void	add_divine(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(divine_) + value < 0) divine_ = 0; else divine_ += value; }
+	void	add_disease(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(disease_) + value < 0) disease_ = 0; else disease_ += value; }
+	void	add_poison(sint16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(poison_) + value < 0) poison_ = 0; else poison_ += value; }
 
 	void	set_disease_base(int16 value) { std::lock_guard<std::mutex> lk(classMutex); disease_base_ = value; }
 	void	set_cold_base(int16 value) { std::lock_guard<std::mutex> lk(classMutex); cold_base_ = value; }
@@ -892,23 +892,23 @@ struct InfoStruct{
 	void	set_coin_silver(int32 value) { std::lock_guard<std::mutex> lk(classMutex); coin_silver_ = value; }
 	void	set_coin_copper(int32 value) { std::lock_guard<std::mutex> lk(classMutex); coin_copper_ = value; }
 
-	void	add_coin_plat(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)coin_plat_ + value < 0) coin_plat_ = 0; else coin_plat_ += value; }
-	void	add_coin_gold(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)coin_gold_ + value < 0) coin_gold_ = 0; else coin_gold_ += value; }
-	void	add_coin_silver(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)coin_silver_ + value < 0) coin_silver_ = 0; else coin_silver_ += value; }
-	void	add_coin_copper(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)coin_copper_ + value < 0) coin_copper_ = 0; else coin_copper_ += value; }
+	void	add_coin_plat(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(coin_plat_) + value < 0) coin_plat_ = 0; else coin_plat_ += value; }
+	void	add_coin_gold(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(coin_gold_) + value < 0) coin_gold_ = 0; else coin_gold_ += value; }
+	void	add_coin_silver(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(coin_silver_) + value < 0) coin_silver_ = 0; else coin_silver_ += value; }
+	void	add_coin_copper(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(coin_copper_) + value < 0) coin_copper_ = 0; else coin_copper_ += value; }
 
 	void	set_bank_coin_plat(int32 value) { std::lock_guard<std::mutex> lk(classMutex); bank_coin_plat_ = value; }
 	void	set_bank_coin_gold(int32 value) { std::lock_guard<std::mutex> lk(classMutex); bank_coin_gold_ = value; }
 	void	set_bank_coin_silver(int32 value) { std::lock_guard<std::mutex> lk(classMutex); bank_coin_silver_ = value; }
 	void	set_bank_coin_copper(int32 value) { std::lock_guard<std::mutex> lk(classMutex); bank_coin_copper_ = value; }
 
-	void	add_bank_coin_plat(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)bank_coin_plat_ + value < 0) bank_coin_plat_ = 0; else bank_coin_plat_ += value; }
-	void	add_bank_coin_gold(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)bank_coin_gold_ + value < 0) bank_coin_gold_ = 0; else bank_coin_gold_ += value; }
-	void	add_bank_coin_silver(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)bank_coin_silver_ + value < 0) bank_coin_silver_ = 0; else bank_coin_silver_ += value; }
-	void	add_bank_coin_copper(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint64)bank_coin_copper_ + value < 0) bank_coin_copper_ = 0; else bank_coin_copper_ += value; }
+	void	add_bank_coin_plat(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(bank_coin_plat_) + value < 0) bank_coin_plat_ = 0; else bank_coin_plat_ += value; }
+	void	add_bank_coin_gold(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(bank_coin_gold_) + value < 0) bank_coin_gold_ = 0; else bank_coin_gold_ += value; }
+	void	add_bank_coin_silver(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(bank_coin_silver_) + value < 0) bank_coin_silver_ = 0; else bank_coin_silver_ += value; }
+	void	add_bank_coin_copper(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint64>(bank_coin_copper_) + value < 0) bank_coin_copper_ = 0; else bank_coin_copper_ += value; }
 
 	void	set_status_points(int32 value) { std::lock_guard<std::mutex> lk(classMutex); status_points_ = value; }
-	void	add_status_points(int32 value) { std::lock_guard<std::mutex> lk(classMutex);  if((sint64)status_points_ + value < 0) status_points_ = 0; else status_points_ += value; }
+	void	add_status_points(int32 value) { std::lock_guard<std::mutex> lk(classMutex);  if(static_cast<sint64>(status_points_) + value < 0) status_points_ = 0; else status_points_ += value; }
 	bool	subtract_status_points(int32 value) { std::lock_guard<std::mutex> lk(classMutex); if(value > status_points_) return false; status_points_ -= value; return true; }
 	
 	void	set_mitigation_skill1(int16 value) { std::lock_guard<std::mutex> lk(classMutex); mitigation_skill1_ = value; }
@@ -918,9 +918,9 @@ struct InfoStruct{
 	void	set_mitigation_pve(int16 value) { std::lock_guard<std::mutex> lk(classMutex); mitigation_pve_ = value; }
 	void	set_mitigation_pvp(int16 value) { std::lock_guard<std::mutex> lk(classMutex); mitigation_pvp_ = value; }
 
-	void	add_mitigation_skill1(int16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)mitigation_skill1_ + value < 0) mitigation_skill1_ = 0; else mitigation_skill1_ += value; }
-	void	add_mitigation_skill2(int16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)mitigation_skill2_ + value < 0) mitigation_skill2_ = 0; else mitigation_skill2_ += value; }
-	void	add_mitigation_skill3(int16 value) { std::lock_guard<std::mutex> lk(classMutex); if((sint32)mitigation_skill3_ + value < 0) mitigation_skill3_ = 0; else mitigation_skill3_ += value; }
+	void	add_mitigation_skill1(int16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(mitigation_skill1_) + value < 0) mitigation_skill1_ = 0; else mitigation_skill1_ += value; }
+	void	add_mitigation_skill2(int16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(mitigation_skill2_) + value < 0) mitigation_skill2_ = 0; else mitigation_skill2_ += value; }
+	void	add_mitigation_skill3(int16 value) { std::lock_guard<std::mutex> lk(classMutex); if(static_cast<sint32>(mitigation_skill3_) + value < 0) mitigation_skill3_ = 0; else mitigation_skill3_ += value; }
 
 	void	set_ability_modifier(float value) { std::lock_guard<std::mutex> lk(classMutex); ability_modifier_ = value; }
 

@@ -75,7 +75,7 @@ NPC* Entity::DropChest() {
 	chest->SetLootName(this->GetName());
 	int8 highest_tier = 0;
 	vector<Item*>::iterator itr;	
-	for (itr = ((Spawn*)this)->GetLootItems()->begin(); itr != ((Spawn*)this)->GetLootItems()->end(); ) {
+	for (itr = static_cast<Spawn*>(this)->GetLootItems()->begin(); itr != static_cast<Spawn*>(this)->GetLootItems()->end(); ) {
 		if ((*itr)->details.tier >= ITEM_TAG_COMMON && !(*itr)->IsBodyDrop()) {
 			if ((*itr)->details.tier > highest_tier)
 				highest_tier = (*itr)->details.tier;
@@ -83,7 +83,7 @@ NPC* Entity::DropChest() {
 			// Add the item to the chest
 			chest->AddLootItem((*itr)->details.item_id, (*itr)->details.count);
 			// Remove the item from the corpse
-			itr = ((Spawn*)this)->GetLootItems()->erase(itr);
+			itr = static_cast<Spawn*>(this)->GetLootItems()->erase(itr);
 		}
 		else
 			itr++;
@@ -117,7 +117,7 @@ NPC* Entity::DropChest() {
 		chest->SetLocation(GetLocation());
 		chest->SetX(GetX());
 		chest->SetZ(GetZ());
-		((Entity*)chest)->GetInfoStruct()->set_flying_type(false);
+		static_cast<Entity*>(chest)->GetInfoStruct()->set_flying_type(false);
 		chest->is_flying_creature = false;
 		if(GetMap()) {
 			auto loc = glm::vec3(GetX(), GetZ(), GetY());
