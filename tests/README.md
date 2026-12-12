@@ -22,7 +22,7 @@ generator and configuration.
 
 ```bash
 cmake --preset debug -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$PWD/build/catch"
-cmake --build --preset debug --target eq2emu_tests
+cmake --build --preset debug --target eq2emu_tests packet_tests
 ctest --test-dir build/debug --output-on-failure --no-tests=error
 build/debug/eq2emu_tests '[timer]'
 ```
@@ -30,7 +30,7 @@ build/debug/eq2emu_tests '[timer]'
 For Release, substitute `release` for `debug`. In CLion, choose the Ubuntu
 WSL toolchain and add `-DBUILD_TESTING=ON` to the Debug CMake profile.
 For a private prefix, also add `-DCMAKE_PREFIX_PATH=/absolute/linux/path/to/build/catch`.
-Reload CMake, build `eq2emu_tests` and run the target or individual cases
+Reload CMake, build `eq2emu_tests` and `packet_tests` and run the target or individual cases
 from the test gutter. The equivalent terminal profile uses
 `-S . -B cmake-build-wsl-debug -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug`
 instead of the preset. Use the same build directory for CTest.
@@ -40,3 +40,14 @@ Place small isolated tests in `unit/` and behavior snapshots in
 fixtures with explicit setup and teardown. Keep the default suite offline.
 Timer tests leave the application clock fixed. They require no sleeps,
 runtime configuration, game content or database.
+
+## Login payload coverage
+
+`packet_tests` loads the tracked `server/LoginStructs.xml` and requests
+the exact `LS_CreateCharacterReply` layouts 1 and 1189. The byte fixtures
+follow the field order and sizes in the first two definitions. Compare
+the assignments in `source/LoginServer/client.cpp`. The four-byte unknown
+field moves the response from offset 4 to 8. The name starts at 7 or 11
+after its two-byte length. Inputs are synthetic. The fixture covers
+little-endian payloads only. It does not test opcode negotiation, other
+versions, transport or client behavior.
