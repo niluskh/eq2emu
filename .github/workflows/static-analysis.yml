@@ -50,6 +50,7 @@ jobs:
             "$TIDY" --version
           } > build/reports/versions.txt
           cmake --preset debug -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DEQ2EMU_NATIVE_ARCH=OFF \
+            -DCMAKE_POLICY_DEFAULT_CMP0077=NEW \
             -DEQ2EMU_RECAST_SOURCE_DIR="$PWD/build/recastnavigation"
           test -s .clang-tidy
           test -s build/debug/compile_commands.json
