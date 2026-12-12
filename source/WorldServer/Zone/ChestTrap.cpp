@@ -6,7 +6,8 @@
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32) && !defined(__CYGWIN__)
 #include <random>
 #else
-#include <algorithm>    // std::random_shuffle
+#include <algorithm>
+#include <cstdlib>
 #endif
 
 int32 ChestTrapList::Size() {
@@ -265,8 +266,12 @@ void ChestTrapList::shuffleMap(ChestTrapList* list) {
 	std::mt19937 g(rd());
 	std::shuffle(tmp_chests.begin(), tmp_chests.end(),g);
 #else
-	//let linux continue on, with the function as is since it still works.
-	std::random_shuffle(tmp_chests.begin(), tmp_chests.end());
+	// Preserve libstdc++'s forward shuffle and one rand() draw per step.
+	for (std::size_t i = 1; i < tmp_chests.size(); ++i) {
+		const std::size_t j = std::rand() % (i + 1);
+		if (i != j)
+			std::swap(tmp_chests[i], tmp_chests[j]);
+	}
 #endif
 
 	chesttrap_list.clear();

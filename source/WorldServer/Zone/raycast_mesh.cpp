@@ -35,7 +35,9 @@
 //
 // 
 
+#ifdef _MSC_VER
 #pragma warning(disable:4100)
+#endif
 
 namespace RAYCAST_MESH
 {
