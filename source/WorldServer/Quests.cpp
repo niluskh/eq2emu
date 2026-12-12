@@ -1268,7 +1268,7 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 		MQuestSteps.unlock();
 
 
-		string reward_str = "";
+		string reward_str;
 		if (version >= 1096 || version == 546 ||  version == 561)
 			reward_str = "reward_data_";
 		string tmp = reward_str + "reward";

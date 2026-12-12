@@ -53,7 +53,7 @@
 
 ThreadReturnType RunWebServer (void* tmp);
 
-static std::string keypasswd = "";
+static std::string keypasswd;
 
 void web_handle_version(const http::request<http::string_body>& req, http::response<http::string_body>& res) {
     res.set(http::field::content_type, "application/json");

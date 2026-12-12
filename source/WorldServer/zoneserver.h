@@ -51,7 +51,6 @@
 #include "Zone/mob_movement_manager.h"
 #include "Zone/region_map.h"
 
-extern NetConnection net;		// needs to be here or compile errors in commands.cpp
 class SpellProcess;
 class TradeskillMgr;
 class Bot;

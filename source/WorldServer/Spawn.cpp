@@ -2569,7 +2569,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 
 	int16 action_state = appearance.action_state;
 	if(IsEntity()) {
-		std::string actionState = "";
+		std::string actionState;
 		if (GetTempActionState() >= 0) {
 			action_state = GetTempActionState();
 			actionState = ((Entity*)this)->GetInfoStruct()->get_combat_action_state();
@@ -4284,7 +4284,7 @@ void Spawn::AddTempVariable(string var, Quest* val) {
 }
 
 string Spawn::GetTempVariable(string var) {
-	string ret = "";
+	string ret;
 
 	if (m_tempVariables.count(var) > 0)
 		ret = m_tempVariables[var];

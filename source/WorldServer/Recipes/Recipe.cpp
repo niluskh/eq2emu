@@ -28,7 +28,6 @@
 #include "../World.h"
 
 extern ConfigReader configReader;
-extern MasterItemList master_item_list;
 extern World world;
 
 

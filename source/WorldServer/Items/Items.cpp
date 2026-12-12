@@ -45,7 +45,6 @@ extern ConfigReader configReader;
 extern LuaInterface* lua_interface;
 extern RuleManager rule_manager;
 extern Classes classes;
-extern MasterItemList master_item_list;
 extern WorldDatabase database;
 extern BrokerManager broker;
 

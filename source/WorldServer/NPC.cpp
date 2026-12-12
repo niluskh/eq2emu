@@ -426,7 +426,7 @@ void NPC::Randomize(NPC* npc, int32 flags)
 
 	if ((flags & RANDOMIZE_RACE) || (flags & RANDOMIZE_GENDER && old_gender != npc->GetGender()) || (flags & RANDOMIZE_MODEL_TYPE)) 
 	{
-		string race_string = "";
+		string race_string;
 		int8 gender = npc->GetGender();
 
 		if (gender == 1 || gender == 2) 

@@ -29,7 +29,6 @@
 class Item;
 class Player;
 #endif
-extern map<int16, OpcodeManager*>EQOpcodeManager;
 using namespace std;
 
 #define DATA_STRUCT_NONE				0

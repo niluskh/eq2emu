@@ -34,7 +34,6 @@
 #include "WorldDatabase.h"
 
 extern World world;
-extern MasterItemList master_item_list;
 extern MasterSpellList master_spell_list;
 extern MasterSkillList master_skill_list;
 extern RuleManager rule_manager;
@@ -3462,7 +3461,6 @@ void Entity::UpdateGroupMemberInfo(bool inGroupMgrLock, bool groupMembersLocked)
 		world.GetGroupManager()->ReleaseGroupLock(__FUNCTION__, __LINE__);
 }
 
-extern WorldDatabase database;
 void Entity::CustomizeAppearance(PacketStruct* packet) {
 
 	bool		is_soga						= packet->getType_int8_ByName("is_soga") == 1 ? true : false;

@@ -96,12 +96,10 @@ Chat chat;
 extern ConfigReader configReader;
 extern LoginServer loginserver;
 extern World world;
-extern ZoneList zone_list;
 extern RuleManager rule_manager;
 extern LuaInterface* lua_interface;
 extern PeerManager peer_manager;
 extern sint32 numclients;
-extern PeerManager peer_manager;
 extern HTTPSClientPool peer_https_pool;
 
 namespace fs = std::filesystem;
@@ -809,7 +807,7 @@ bool ZoneList::GetZone(ZoneChangeDetails* zone_details, int32 opt_zone_id, std::
 				tmp->SetDuplicatedZone(hadFullZone);
 				if(hadFullZone) {
 					tmp->SetDuplicatedID(zone_list.GetHighestDuplicateID(opt_zone_name, opt_zone_id));
-					std::string desc = "";
+					std::string desc;
 					if(tmp->GetZoneDescription())
 						desc = std::string(tmp->GetZoneDescription());
 					desc += " " + std::to_string(tmp->DuplicatedID());
@@ -3246,7 +3244,7 @@ map<string, int32> World::GetOldestReloadingSubsystem() {
 	int32 current_time = Timer::GetCurrentTime2();
 	map<string, int32>::iterator itr;
 	int32 oldest = current_time;
-	string oldestname = "";
+	string oldestname;
 	for (itr = reloading_subsystems.begin(); itr != reloading_subsystems.end(); itr++) {
 		if (itr->second < oldest) {
 			oldestname = itr->first;

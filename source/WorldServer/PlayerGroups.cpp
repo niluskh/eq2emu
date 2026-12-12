@@ -345,7 +345,7 @@ bool PlayerGroup::MakeLeader(Entity* new_leader) {
 }
 
 std::string PlayerGroup::GetLeaderName() {
-	std::string name("");
+	std::string name;
 	deque<GroupMemberInfo*>::iterator itr;
 	MGroupMembers.readlock(__FUNCTION__, __LINE__);
 	for (itr = m_members.begin(); itr != m_members.end(); itr++) {
@@ -816,7 +816,7 @@ void PlayerGroupManager::ClearPendingInvite(Entity* member) {
 }
 
 std::string PlayerGroupManager::HasPendingInvite(Entity* member) {
-	std::string leader("");
+	std::string leader;
 	MPendingInvites.writelock(__FUNCTION__, __LINE__);
 
 	if (m_pendingInvites.count(member->GetName()) > 0) {
@@ -1645,7 +1645,7 @@ void PlayerGroupManager::SendWhoRaidMembers(Client* client, int32 groupID) {
 int8 PlayerGroupManager::AcceptRaidInvite(std::string acceptorName, int32 groupID) {
 	std::unique_lock lock(MGroups);
 
-	std::string raidLeaderName("");
+	std::string raidLeaderName;
 	MPendingInvites.writelock(__FUNCTION__, __LINE__);
 	bool inviteAccept = true;
 	if (m_raidPendingInvites.count(acceptorName.c_str()) > 0) {

@@ -113,7 +113,6 @@ extern WorldDatabase database;
 extern MasterSpellList master_spell_list;
 extern MasterTraitList master_trait_list;
 extern MasterSkillList master_skill_list;
-extern MasterItemList master_item_list;
 extern GuildList guild_list;
 extern Variables variables;
 extern PeerManager peer_manager;
@@ -733,8 +732,8 @@ bool NetConnection::ReadLoginINI(int argc, char** argv) {
 	
 	for(int i=-1;i<=3;i++) {
 		
-		std::string loginport_str = "";
-		std::string loginaddress_str = "";
+		std::string loginport_str;
+		std::string loginaddress_str;
 		
 		if(i==-1) {
 			loginport_str = parser.getValue("loginserver.loginport");
@@ -813,9 +812,9 @@ bool NetConnection::ReadLoginINI(int argc, char** argv) {
     namespace po = boost::program_options;
 
     // Variables to store parsed options
-    std::string worldAddress("");
-    std::string internalWorldAddress("");
-    std::string webWorldAddress("");
+    std::string worldAddress;
+    std::string internalWorldAddress;
+    std::string webWorldAddress;
     uint16 worldPort = 0;
     uint16 webWorldPort = 0;
     uint16 peerPriority = 0;

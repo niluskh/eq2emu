@@ -1316,7 +1316,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 						clr.blue = atoul(skinsep->arg[2]);
 						Query replaceSkinQuery;
 
-						string fieldName("");
+						string fieldName;
 						switch(type)
 						{
 							case SPAWN_SET_SKIN_COLOR:
@@ -3333,7 +3333,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_FRIEND_ADD:{
-			string name = "";
+			string name;
 			if(sep && sep->arg[0] && strlen(sep->arg[0]) > 1)
 				name = database.GetPlayerName(sep->arg[0]);
 			else if(cmdTarget && cmdTarget->IsPlayer())
@@ -3359,7 +3359,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_FRIEND_REMOVE:{
-			string name = "";
+			string name;
 			if(sep && sep->arg[0] && strlen(sep->arg[0]) > 1)
 				name = database.GetPlayerName(sep->arg[0]);
 			else if(cmdTarget && cmdTarget->IsPlayer())
@@ -3378,7 +3378,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 	    case COMMAND_IGNORE_ADD:{
-			string name = "";
+			string name;
 			if(sep && sep->arg[0] && strlen(sep->arg[0]) > 1)
 				name = database.GetPlayerName(sep->arg[0]);
 			else if(cmdTarget && cmdTarget->IsPlayer())
@@ -3402,7 +3402,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_IGNORE_REMOVE:{
-			string name = "";
+			string name;
 			if(sep && sep->arg[0] && strlen(sep->arg[0]) > 1)
 				name = database.GetPlayerName(sep->arg[0]);
 			else if(cmdTarget && cmdTarget->IsPlayer())

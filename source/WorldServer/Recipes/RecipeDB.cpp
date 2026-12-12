@@ -25,11 +25,11 @@
 #include <assert.h>
 #include "../../common/Log.h"
 #include "../WorldDatabase.h"
+#include "../Items/Items.h"
 #include "Recipe.h"
 
 extern MasterRecipeList master_recipe_list;
 extern MasterRecipeBookList master_recipebook_list;
-extern MasterItemList master_item_list;
 
 void WorldDatabase::LoadRecipes() {
 	DatabaseResult res;
