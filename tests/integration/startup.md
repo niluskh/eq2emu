@@ -62,8 +62,8 @@ If namespace isolation fails, stop. Never fall back to the host network.
    RegionScripts, SpawnScripts, Spells, ZoneScripts, PlayerScripts, Maps and
    Regions directories listed in linux_compile_cmake.sh.
 3. Allow 60 seconds for Login. Verify its bound socket and continued
-   process health. The listening message in source/LoginServer/net.cpp
-   precedes eqsf.Open and cannot establish readiness alone. Allow 180
+   process health. Login reports a successful client listener open,
+   but that alone does not confirm world registration. Allow 180
    seconds for WorldServer to finish data loading and bind its port.
    Check the successful open branch in source/WorldServer/net.cpp,
    registration on Login and 10 seconds of stable operation.

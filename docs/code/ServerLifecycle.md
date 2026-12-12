@@ -2,7 +2,8 @@
 
 [Code index](index.md) · [Login](LoginServer_Index.md) · [World](WorldServer_Index.md) · [Shared code](Common_Index.md)
 
-**Evidence for #29.** This is a source trace at `1b1a078`. The earlier
+**Evidence for #29.** This trace starts at `1b1a078` and includes the
+Login listener update from #68. The earlier
 [isolated startup assessment](../../tests/integration/startup.md) observed
 both Debug programs exit 1 during database initialization with error 2002.
 It did not reach successful loading, registration, gameplay or normal
@@ -18,14 +19,14 @@ with WORLD. [Common CMake](../../source/common/CMakeLists.txt#L15-L56) supplies 
 Login list and a World glob via interface targets. Check both compile
 contexts when changing shared packet or network code.
 
-1. [Login main](../../source/LoginServer/net.cpp#L70-L125) starts logging and calls
-   [ReadLoginConfig](../../source/LoginServer/net.cpp#L207-L283) for settings, database initialization
+1. [Login main](../../source/LoginServer/net.cpp#L71-L115) starts logging and calls
+   [ReadLoginConfig](../../source/LoginServer/net.cpp#L197-L273) for settings, database initialization
    and versioned opcodes. It initializes web support and parses CommonStructs
    and LoginStructs via [ConfigReader](../../source/common/ConfigReader.cpp#L124-L132).
    [LWorldList::Init](../../source/LoginServer/LWorld.cpp#L1335-L1342) opens the world TCP listener.
-   Its return is unchecked here. The client listening message also precedes
-   [EQStreamFactory::Open](../../source/common/EQStreamFactory.cpp#L99). Verify both separately.
-2. [Login's loop](../../source/LoginServer/net.cpp#L128-L159) advances [Timer](../../source/common/timer.cpp#L160),
+   Its return is unchecked here. The [client listener](../../source/LoginServer/LoginListener.h) reports success
+   after [EQStreamFactory::Open](../../source/common/EQStreamFactory.cpp#L99). Verify both separately.
+2. [Login's loop](../../source/LoginServer/net.cpp#L118-L149) advances [Timer](../../source/common/timer.cpp#L160),
    wraps [popped streams](../../source/common/EQStreamFactory.cpp#L158) in clients with initial
    version zero, checks timeouts and stats, then services clients and
    [LWorldList::Process](../../source/LoginServer/LWorld.cpp#L932).
@@ -80,8 +81,8 @@ Assume a scripted damaging spell lands on that NPC and proves lethal.
 
 ## Normal stop
 
-SIGINT reaches [Login CatchSignal](../../source/LoginServer/net.cpp#L204) or [World CatchSignal](../../source/WorldServer/net.cpp#L678-L696)
-and clears the respective RunLoops flag. [Login](../../source/LoginServer/net.cpp#L161-L164) closes
+SIGINT reaches [Login CatchSignal](../../source/LoginServer/net.cpp#L194) or [World CatchSignal](../../source/WorldServer/net.cpp#L678-L696)
+and clears the respective RunLoops flag. [Login](../../source/LoginServer/net.cpp#L151-L154) closes
 the stream factory and [removes worlds and the listener](../../source/LoginServer/LWorld.cpp#L836-L846).
 [World](../../source/WorldServer/net.cpp#L510-L533) stops peer polling, asks
 [ShutDownZones](../../source/WorldServer/World.cpp#L1796-L1812) to signal zones and wait for an empty

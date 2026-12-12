@@ -9,7 +9,7 @@ of an expansion or establishes that a particular client can connect.
 
 ## Three separate decisions
 
-1. **Opcode map.** [Login](../../source/LoginServer/net.cpp#L268-L281) and [World](../../source/WorldServer/net.cpp#L199-L212)
+1. **Opcode map.** [Login](../../source/LoginServer/net.cpp#L258-L271) and [World](../../source/WorldServer/net.cpp#L199-L212)
    each load database version ranges and opcode managers.
    [GetOpcodeVersion](../../source/common/MiscFunctions.cpp#L855-L869) returns the lower bound
    of the first matching inclusive range in map order, otherwise the input.

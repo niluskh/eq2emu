@@ -23,6 +23,7 @@
 #include "client.h"
 
 #include "LoginDatabase.h"
+#include "LoginListener.h"
 #include "LWorld.h"
 #include "../common/packet_functions.h"
 #include "../common/EQStreamFactory.h"
@@ -105,19 +106,8 @@ int main(int argc, char** argv){
 	LogWrite(INIT__INFO, 0, "Init", "Initialize World List..");
 	world_list.Init();
 	
-	if(eqsf.listen_ip_address)
-		LogWrite(INIT__INFO, 0, "Init", "Login server listening on %s port %i", eqsf.listen_ip_address, net.GetPort());
-	else
-		LogWrite(INIT__INFO, 0, "Init", "Login server listening on port %i", net.GetPort());
-	/*}
-	else {
-		cout << "EQNetworkServer.Open() error" << endl;
+	if (!OpenLoginListener(eqsf, net.GetPort(), LogWrite))
 		return 1;
-	}*/
-	if (!eqsf.Open(net.GetPort())) {
-		LogWrite(INIT__ERROR, 0, "Init", "Failed to open port %i.", net.GetPort());
-		return 1;
-	}
 	net.login_running = true;
 	net.login_uptime = getCurrentTimestamp();
 	
