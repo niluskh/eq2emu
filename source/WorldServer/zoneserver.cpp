@@ -3274,7 +3274,7 @@ bool ZoneServer::CallSpawnScript(Spawn* npc, int8 type, Spawn* spawn, const char
 			tmpScript.append(npc->GetZone()->GetZoneName());
 			tmpScript.append("/");
 			int count = 0;
-			for (int s = 0; s < strlen(npc->GetName()); s++)
+			for (int s = 0; static_cast<std::size_t>(s) < strlen(npc->GetName()); s++)
 			{
 				if (isalnum(static_cast<unsigned char>(npc->GetName()[s])))
 				{
@@ -8710,7 +8710,7 @@ void ZoneServer::GetTransporters(vector<TransportDestination*>* returnList, Clie
 	if (transporters.count(transport_id) > 0)
 	{
 		vector<TransportDestination*> list;
-		for (int i = 0; i < transporters[transport_id].size(); i++)
+		for (int i = 0; static_cast<std::size_t>(i) < transporters[transport_id].size(); i++)
 		{
 			if (transporters[transport_id][i]->min_client_version && client->GetVersion() < transporters[transport_id][i]->min_client_version)
 				continue;
@@ -9130,7 +9130,7 @@ void ZoneServer::SendHouseItems(Client* client)
 	// setting this to 1 puts it on the door widget
 	packet->setDataByName("is_widget_door", 1);
 	packet->setArrayLengthByName("num_items", items.size());
-	for (int i = 0; i < items.size(); i++)
+	for (int i = 0; static_cast<std::size_t>(i) < items.size(); i++)
 	{
 		HouseItem tmpItem = items[i];
 		packet->setArrayDataByName("unique_id", tmpItem.unique_id, i); // unique_id is in fact the item_id...

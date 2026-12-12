@@ -3229,7 +3229,7 @@ bool LUASpellWrapper::IsSpell() {
 }
 
 bool LuaSpell::SetSpellDataIndex(int idx, const std::string& value, const std::string& value2) {
-	if (!spell || spell->lua_data.size() <= idx)
+	if (!spell || idx < 0 || spell->lua_data.size() <= static_cast<std::size_t>(idx))
 		return false;
 
 	LUAData* data = spell->lua_data[idx];

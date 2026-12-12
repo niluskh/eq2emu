@@ -2923,10 +2923,10 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 			remove_targets->clear();
 		safe_delete(remove_targets);
 		MRemoveTargetList.releasewritelock(__FUNCTION__, __LINE__);
-		for(int s=0;s<spawnsToRemove.size();s++) {
+		for(int s=0;static_cast<std::size_t>(s)<spawnsToRemove.size();s++) {
 			Spawn* target = spawnsToRemove.at(s);
 			if(target) {
-				bool not_last_itr = (s != spawnsToRemove.size() - 1);
+				bool not_last_itr = (static_cast<std::size_t>(s) != spawnsToRemove.size() - 1);
 				lua_interface->RemoveSpawnFromSpell(spell, target);
 				if(targets_empty && allow_delete) {
 					lua_interface->RemoveSpell(spell, true, false, !target->Alive() ? "target_dead" : "target_removed", false, not_last_itr, target);

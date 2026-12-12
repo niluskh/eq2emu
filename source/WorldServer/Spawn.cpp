@@ -805,7 +805,7 @@ uchar* Spawn::spawn_info_changes(Player* player, int16 version, int16* info_pack
 
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_info_packet[i]) {
 			changed = true;
 			break;
@@ -864,7 +864,7 @@ uchar* Spawn::spawn_vis_changes(Player* player, int16 version, int16* vis_packet
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_vis_packet[i]) {
 			changed = true;
 			break;
@@ -923,7 +923,7 @@ uchar* Spawn::spawn_pos_changes(Player* player, int16 version, int16* pos_packet
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_pos_packet[i]) {
 			changed = true;
 			break;
@@ -1193,7 +1193,7 @@ uchar* Spawn::spawn_info_changes_ex(Player* player, int16 version, int16* info_p
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_info_packet[i]) {
 			changed = true;
 			break;
@@ -1260,7 +1260,7 @@ uchar* Spawn::spawn_vis_changes_ex(Player* player, int16 version, int16* vis_pac
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_vis_packet[i]) {
 			changed = true;
 			break;
@@ -1329,7 +1329,7 @@ uchar* Spawn::spawn_pos_changes_ex(Player* player, int16 version, int16* pos_pac
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_pos_packet[i]) {
 			changed = true;
 			break;

@@ -226,7 +226,7 @@ bool EQStream::HandleEmbeddedPacket(EQProtocolPacket *p, int16 offset, int16 len
 			uint32 data_length = 0;
 			if(length == 0) {
 				// Ensure there are at least 2 bytes after offset.
-				if(p->size < offset + 2) {
+				if(p->size < static_cast<uint32>(offset + 2)) {
 					return false; // Not enough data.
 				}
 				data_length = p->size - offset - 2;
@@ -267,7 +267,7 @@ bool EQStream::HandleEmbeddedPacket(EQProtocolPacket *p, int16 offset, int16 len
 			if(valid)
 				return true;
 		}
-		else if(offset+4 < p->size && ntohl(*(uint32 *)(p->pBuffer+offset)) != 0xffffffff) {
+		else if(static_cast<uint32>(offset+4) < p->size && ntohl(*(uint32 *)(p->pBuffer+offset)) != 0xffffffff) {
 #ifdef DEBUG_EMBEDDED_PACKETS
 			uint16 seq = NextInSeq-1;
 			sint8 check = 0;
@@ -291,11 +291,11 @@ bool EQStream::HandleEmbeddedPacket(EQProtocolPacket *p, int16 offset, int16 len
 			if(valid)
 				return true;
 		}
-		else if(p->pBuffer[offset] != 0xff && p->pBuffer[offset+1] == 0xff && p->size >= offset + 3) {
+		else if(p->pBuffer[offset] != 0xff && p->pBuffer[offset+1] == 0xff && p->size >= static_cast<uint32>(offset + 3)) {
 			// Read the first byte into a wider type to avoid underflow.
 			const uint16 total_length = p->pBuffer[offset]; // promote to uint16
 			// Check that there is enough data: we expect offset+2+total_length == p->size.
-			if(total_length + offset + 2 == p->size && total_length >= 2) {
+			if(static_cast<uint32>(total_length + offset + 2) == p->size && total_length >= 2) {
 				uint32 data_length = total_length - 2;
 				// No additional bounds check needed because equality condition ensures it.
 				EQProtocolPacket *subp = new EQProtocolPacket(p->pBuffer + offset + 2, data_length, OP_Packet);
@@ -416,7 +416,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 					} else
 						offset = 1;
 					
-					if(crypto->getRC4Key()==0 && p && subpacket_length > 8+offset){
+					if(crypto->getRC4Key()==0 && p && subpacket_length > static_cast<uint32>(8+offset)){
 					#ifdef DEBUG_EMBEDDED_PACKETS
 						DumpPacket(p->pBuffer, p->size);
 					#endif

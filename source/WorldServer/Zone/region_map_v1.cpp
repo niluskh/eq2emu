@@ -82,7 +82,7 @@ bool RegionMapV1::Load(FILE* fp, std::string inZoneNameLwr, int32 version) {
 
 	LogWrite(REGION__DEBUG, 0, "RegionMap", "region count = %u", region_size);
 
-	for (int i = 0; i < region_size; i++)
+	for (int i = 0; static_cast<std::size_t>(i) < region_size; i++)
 	{
 		uint32 region_num;
 		if (fread(&region_num, sizeof(uint32), 1, fp) != 1) {
@@ -619,11 +619,11 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 		location.x, location.y, location.z, current_node->splitdistance);
 #endif
 
-	if ((current_node->left == -2) &&
-		(current_node->right == -1 || current_node->right == -2)) {
+	if ((current_node->left == static_cast<int32>(-2)) &&
+		(current_node->right == static_cast<int32>(-1) || current_node->right == static_cast<int32>(-2))) {
 		if (region_node->region_type == ClassWaterOcean || region_node->region_type == ClassWaterOcean2)
 		{
-			if ( region_node->region_type == ClassWaterOcean && current_node->right == -1 &&
+			if ( region_node->region_type == ClassWaterOcean && current_node->right == static_cast<int32>(-1) &&
 			current_node->normal[1] >= 0.9f && distance > 0 )
 				return RegionTypeWater;
 			else
@@ -660,7 +660,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 #ifdef REGIONDEBUG
 		printf("to left node %i\n", current_node->left);
 #endif
-		if (current_node->left == -2)
+		if (current_node->left == static_cast<int32>(-2))
 		{
 			switch(region_node->region_type)
 			{
@@ -682,7 +682,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 				break;
 			}
 		}
-		else if (current_node->left == -1) {
+		else if (current_node->left == static_cast<int32>(-1)) {
 				return RegionTypeNormal;
 		}
 		return BSPReturnRegionTypeNode(region_node, BSP_Root, current_node->left + 1, location, distToNode);
@@ -691,7 +691,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 #ifdef REGIONDEBUG
 	printf("to right node %i, sign bit %i\n", current_node->right, signbit(current_node->normal[1]));
 #endif
-	if (current_node->right == -1) {
+	if (current_node->right == static_cast<int32>(-1)) {
 		if (region_node->region_type == ClassWaterOcean2 && signbit(current_node->normal[1]) == 0 && absDistance < absSplitDist)
 			return RegionTypeWater;
 		else if ((region_node->region_type == ClassWaterOcean || region_node->region_type == ClassWaterOcean2) &&
@@ -736,10 +736,10 @@ WaterRegionType RegionMapV1::BSPReturnRegionWaterRegion(const Region_Node* regio
 #ifdef REGIONDEBUG
 		printf("to left node %i\n", current_node->left);
 #endif
-		if (current_node->left == -1) {
+		if (current_node->left == static_cast<int32>(-1)) {
 			return RegionTypeNormal;
 		}
-		else if (current_node->left == -2) {
+		else if (current_node->left == static_cast<int32>(-2)) {
 			switch(current_node->special)
 			{
 				case SPECIAL_REGION_LAVA_OR_DEATH:
@@ -760,7 +760,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionWaterRegion(const Region_Node* regio
 	printf("to right node %i, sign bit %i\n", current_node->right, signbit(current_node->normal[1]));
 #endif
 
-	if (current_node->right == -1) {
+	if (current_node->right == static_cast<int32>(-1)) {
 		return RegionTypeNormal;
 	}
 

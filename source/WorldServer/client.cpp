@@ -6090,7 +6090,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 		uchar* data = nullptr;
 		vector<Item*> send_items;
 		if (items && items->size() > 0) {
-			for (int i = 0; i < items->size(); i++) {
+			for (int i = 0; static_cast<std::size_t>(i) < items->size(); i++) {
 				Item* item = (*items)[i];
 
 				if (entity->GetLootMethod() > GroupLootMethod::METHOD_FFA && !ignore_loot_tier) {
@@ -6189,7 +6189,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 		else {
 			if (send_items.size() > 0) {
 				packet->setArrayLengthByName("loot_count", send_items.size());
-				for (int i = 0; i < send_items.size(); i++) {
+				for (int i = 0; static_cast<std::size_t>(i) < send_items.size(); i++) {
 					Item* item = send_items[i];
 					packet->setArrayDataByName("name", item->name.c_str(), i);
 					packet->setArrayDataByName("item_id", item->details.item_id, i);
@@ -7664,7 +7664,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 			packet2->setSubstructArrayLengthByName("reward_data", "num_rewards", item_count);
 			int i = 0;
 			if (rewards) {
-				for (i = 0; i < rewards->size(); i++) {
+				for (i = 0; static_cast<std::size_t>(i) < rewards->size(); i++) {
 					Item* item = rewards->at(i);
 					if (item) {
 						packet2->setArrayDataByName("reward_id", item->details.item_id, i);
@@ -7675,7 +7675,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 				}
 			}
 
-			for (int j = 0; j < items.size(); j++) {
+			for (int j = 0; static_cast<std::size_t>(j) < items.size(); j++) {
 				Item* item = items.at(j);
 				if (item) {
 					packet2->setArrayDataByName("reward_id", item->details.item_id, i);
@@ -7689,7 +7689,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 		}
 		if (selectable_rewards) {
 			packet2->setSubstructArrayLengthByName("reward_data", "num_select_rewards", selectable_rewards->size());
-			for (int i = 0; i < selectable_rewards->size(); i++) {
+			for (int i = 0; static_cast<std::size_t>(i) < selectable_rewards->size(); i++) {
 				Item* item = selectable_rewards->at(i);
 				if (item) {
 					packet2->setArrayDataByName("select_reward_id", item->details.item_id, i);
@@ -7736,7 +7736,7 @@ void Client::PopulateQuestRewardItems(vector <Item*>* items, PacketStruct* packe
 	if (items) {
 		int32 total_item_count = 0;
 		if(GetVersion() < 546 || GetVersion() > 561) {
-			for (int s = 0; s < items->size(); s++) {
+			for (int s = 0; static_cast<std::size_t>(s) < items->size(); s++) {
 				Item* tmpItem = items->at(s);
 				if (tmpItem) {
 					if (tmpItem->details.count > 1) {
@@ -11111,9 +11111,9 @@ void Client::ShowClaimWindow() {
 		packet->setArrayLengthByName("num_claim_items", loaded);
 
 		int j = 0; //use this to track skipped vet items.
-		for (int i = 0; i < claim.size(); i++)
+		for (int i = 0; static_cast<std::size_t>(i) < claim.size(); i++)
 		{
-			if (j == claim.size()) {
+			if (static_cast<std::size_t>(j) == claim.size()) {
 				Message(CHANNEL_COLOR_RED, "You have nothing to claim.");
 				return;
 			}
@@ -12071,7 +12071,7 @@ void Client::SavePlayerImages() {
 void Client::AttemptStartAutoMount() {
 	const int32 index = GetCurrentZone()->GetFlightPathIndex(GetPendingFlightPath());
 	if (GetPendingFlightPath() > 0) {
-		if (index != -1) {
+		if (index != static_cast<int32>(-1)) {
 			PacketStruct* packet = configReader.getStruct("WS_ClearForTakeOff", GetVersion());
 			if (packet) {
 				packet->setDataByName("spawn_id", GetPlayer()->GetIDWithPlayerSpawn(GetPlayer()));
@@ -13444,7 +13444,7 @@ void Client::SaveQuestRewardData(bool force_refresh) {
 					query.AddQueryAsync(GetCharacterID(), &database, Q_REPLACE, "delete from character_quest_temporary_rewards where char_id = %u and quest_id = %u",
 						GetCharacterID(), questID);
 				}
-				for (int i = 0; i < items.size(); i++) {
+				for (int i = 0; static_cast<std::size_t>(i) < items.size(); i++) {
 					query.AddQueryAsync(GetCharacterID(), &database, Q_REPLACE, "replace into character_quest_temporary_rewards (char_id, quest_id, item_id, count) values(%u, %u, %u, %u)",
 						GetCharacterID(), questID, items[i]->details.item_id, items[i]->details.count);
 				}
@@ -14165,7 +14165,7 @@ void Client::SendMerchantWindow(Spawn* spawn, bool sell) {
 					auto items = broker.GetActiveForSaleItems(spawn->GetHouseCharacterID());
 					int32 itemCount = 0;
 					for (auto const& itm : items) {
-						if(itm.inv_slot_id != spawn->GetPickupUniqueItemID())
+						if(static_cast<int32>(itm.inv_slot_id) != spawn->GetPickupUniqueItemID())
 							continue;
 						if (!itm.for_sale) {
 							continue;
@@ -14175,7 +14175,7 @@ void Client::SendMerchantWindow(Spawn* spawn, bool sell) {
 					packet->setArrayLengthByName("num_items", itemCount);
 					
 					for (auto const& itm : items) {
-						if(itm.inv_slot_id != spawn->GetPickupUniqueItemID())
+						if(static_cast<int32>(itm.inv_slot_id) != spawn->GetPickupUniqueItemID())
 							continue;
 						if (!itm.for_sale) {
 							continue;

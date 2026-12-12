@@ -5432,7 +5432,7 @@ bool Player::AcceptQuestReward(int32 item_id, int32 selectable_item_id) {
 		vector<Item*> items = client->GetPlayer()->GetPendingItemRewards();
 		if (items.size() > 0) {
 			collectedItems = true;
-			for (int i = 0; i < items.size(); i++) {
+			for (int i = 0; static_cast<std::size_t>(i) < items.size(); i++) {
 				client->GetPlayer()->AddItem(new Item(items[i]));
 			}
 			client->GetPlayer()->ClearPendingItemRewards();
@@ -7197,7 +7197,7 @@ void Player::SaveCustomSpellDataIndex(LuaSpell* luaspell) {
 	auto& vec = luaspell->spell->lua_data;
 
 	Query savedEffects;
-	for (int i = 0; i < vec.size(); ++i) {
+	for (int i = 0; static_cast<std::size_t>(i) < vec.size(); ++i) {
 		LUAData* data = vec[i];
 		if (!data || !data->needs_db_save)
 			continue;
@@ -7241,7 +7241,7 @@ void Player::SaveCustomSpellEffectsDisplay(LuaSpell* luaspell) {
 	auto& vec = luaspell->spell->effects;
 
 	Query savedEffects;
-	for (int i = 0; i < vec.size(); ++i) {
+	for (int i = 0; static_cast<std::size_t>(i) < vec.size(); ++i) {
 		SpellDisplayEffect* eff = vec[i];
 		if (!eff || !eff->needs_db_save)
 			continue;

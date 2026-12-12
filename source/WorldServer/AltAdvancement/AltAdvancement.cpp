@@ -298,7 +298,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 
 
 
-	for (int x = 0; x < TreeNodeList.size(); x++)
+	for (int x = 0; static_cast<std::size_t>(x) < TreeNodeList.size(); x++)
 	{
 		int8 class_id = client->GetPlayer()->GetInfoStruct()->get_class3();
 		
@@ -1501,13 +1501,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot1_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 			
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1 ) {continue;}
 				packet->setArrayDataByName("slot1_tab_typenum", xx, xxx);
 				packet->setArrayDataByName("slot1_tab_unknown2", 1, xxx);
 				packet->setSubArrayLengthByName("slot1_num_items", AAEntryList[tt][xx].size(), xxx);
-				for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+				for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 					packet->setSubArrayDataByName("slot1_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 					packet->setSubArrayDataByName("slot1_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 					packet->setSubArrayDataByName("slot1_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);
@@ -1531,13 +1531,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot2_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1) { continue; }
 			packet->setArrayDataByName("slot2_tab_typenum", xx, xxx);
 			packet->setArrayDataByName("slot2_tab_unknown2", 1, xxx);
 			packet->setSubArrayLengthByName("slot2_num_items", AAEntryList[tt][xx].size(), xxx);
-			for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+			for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 				packet->setSubArrayDataByName("slot2_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 				packet->setSubArrayDataByName("slot2_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 				packet->setSubArrayDataByName("slot2_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);
@@ -1561,13 +1561,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot3_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1) { continue; }
 			packet->setArrayDataByName("slot3_tab_typenum", xx, xxx);
 			packet->setArrayDataByName("slot3_tab_unknown2", 1, xxx);
 			packet->setSubArrayLengthByName("slot3_num_items", AAEntryList[tt][xx].size(), xxx);
-			for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+			for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 				packet->setSubArrayDataByName("slot3_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 				packet->setSubArrayDataByName("slot3_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 				packet->setSubArrayDataByName("slot3_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);
@@ -1591,13 +1591,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot4_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1) { continue; }
 			packet->setArrayDataByName("slot4_tab_typenum", xx, xxx);
 			packet->setArrayDataByName("slot4_tab_unknown2", 1, xxx);
 			packet->setSubArrayLengthByName("slot4_num_items", AAEntryList[tt][xx].size(), xxx);
-			for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+			for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 				packet->setSubArrayDataByName("slot4_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 				packet->setSubArrayDataByName("slot4_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 				packet->setSubArrayDataByName("slot4_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);
@@ -1622,13 +1622,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot5_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1) { continue; }
 			packet->setArrayDataByName("slot5_tab_typenum", xx, xxx);
 			packet->setArrayDataByName("slot5_tab_unknown2", 1, xxx);
 			packet->setSubArrayLengthByName("slot5_num_items", AAEntryList[tt][xx].size(), xxx);
-			for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+			for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 				packet->setSubArrayDataByName("slot5_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 				packet->setSubArrayDataByName("slot5_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 				packet->setSubArrayDataByName("slot5_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);
@@ -1652,13 +1652,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot6_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1) { continue; }
 			packet->setArrayDataByName("slot6_tab_typenum", xx, xxx);
 			packet->setArrayDataByName("slot6_tab_unknown2", 1, xxx);
 			packet->setSubArrayLengthByName("slot6_num_items", AAEntryList[tt][xx].size(), xxx);
-			for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+			for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 				packet->setSubArrayDataByName("slot6_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 				packet->setSubArrayDataByName("slot6_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 				packet->setSubArrayDataByName("slot6_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);
@@ -1682,13 +1682,13 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		packet->setArrayLengthByName("slot7_num_tabs", numtabs);
 		xxx = 0;
-		for (int xx = 0; xx < AAEntryList[tt].size(); xx++) {
+		for (int xx = 0; static_cast<std::size_t>(xx) < AAEntryList[tt].size(); xx++) {
 
 			if (sendblanktabs == false && AAEntryList[tt][xx].size() < 1) { continue; }
 			packet->setArrayDataByName("slot7_tab_typenum", xx, xxx);
 			packet->setArrayDataByName("slot7_tab_unknown2", 1, xxx);
 			packet->setSubArrayLengthByName("slot7_num_items", AAEntryList[tt][xx].size(), xxx);
-			for (int yy = 0; yy < AAEntryList[tt][xx].size(); yy++) {
+			for (int yy = 0; static_cast<std::size_t>(yy) < AAEntryList[tt][xx].size(); yy++) {
 				packet->setSubArrayDataByName("slot7_item_order", AAEntryList[tt][xx][yy].order, xxx, yy);
 				packet->setSubArrayDataByName("slot7_item_treeid", AAEntryList[tt][xx][yy].treeid, xxx, yy);
 				packet->setSubArrayDataByName("slot7_item_id", AAEntryList[tt][xx][yy].aa_id, xxx, yy);

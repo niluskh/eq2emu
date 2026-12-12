@@ -81,7 +81,7 @@ void ClientPacketFunctions::SendHousingList(Client* client) {
 		return;
 	}
 	packet->setArrayLengthByName("num_houses", houses.size());
-	for (int i = 0; i < houses.size(); i++)
+	for (int i = 0; static_cast<std::size_t>(i) < houses.size(); i++)
 	{
 		PlayerHouse* ph = houses[i];
 		HouseZone* hz = world.GetHouseZone(ph->house_id);

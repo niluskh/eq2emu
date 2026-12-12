@@ -511,7 +511,7 @@ uint32 flag_offset=0;
 		newlen=Inflate(const_cast<unsigned char *>(buffer+flag_offset+1),length-(flag_offset+1)-2,newbuf+flag_offset,newbufsize-flag_offset)+2;
 
 		// something went bad with zlib
-		if (newlen == -1)
+		if (newlen == static_cast<uint32>(-1))
 		{
 			LogWrite(PACKET__ERROR, 0, "Packet", "Debug Bad Inflate!");
 			DumpPacket(buffer, length);

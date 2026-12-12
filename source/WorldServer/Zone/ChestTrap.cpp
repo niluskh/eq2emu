@@ -160,7 +160,7 @@ ChestTrapList* ChestTrapList::GetChestListByZone(int32 zoneid) {
 	map<int32, ChestTrap*>::iterator itr;
 	for (itr = chesttrap_list.begin(); itr != chesttrap_list.end(); itr++) {
 		ChestTrap* curTrap = itr->second;
-		if (curTrap->GetApplicableZoneID() == zoneid || curTrap->GetApplicableZoneID() == -1)
+		if (static_cast<int32>(curTrap->GetApplicableZoneID()) == zoneid || curTrap->GetApplicableZoneID() == -1)
 			usedList->AddChestTrap(curTrap);
 	}
 

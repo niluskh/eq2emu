@@ -499,7 +499,7 @@ int EQ2Emu_lua_GetSpawnFromList(lua_State* state) {
 	
 	if(lua_istable(state, 1)) {
         size_t len = lua_rawlen(state, 1);
-        for(int i=1;i <= len; i++)
+        for(int i=1;static_cast<std::size_t>(i) <= len; i++)
         {
             // get the entry to stack
 			lua_rawgeti(state, 1, i);
@@ -540,7 +540,7 @@ int EQ2Emu_lua_GetSpawnListSize(lua_State* state) {
 	
 	if(lua_istable(state, 1)) {
         size_t len = lua_rawlen(state, 1);
-        for(int i=1;i <= len; i++)
+        for(int i=1;static_cast<std::size_t>(i) <= len; i++)
         {
             // get the entry to stack
 			lua_rawgeti(state, 1, i);

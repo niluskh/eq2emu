@@ -100,7 +100,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	
 	packet->setArrayLengthByName("num_mass_production_choices",mpq);
 	packet->setArrayDataByName("mass_qty", 1, 0);
-	for (int x = 1; x < mpq; x++) {
+	for (int x = 1; static_cast<unsigned int>(x) < mpq; x++) {
 		packet->setArrayDataByName("mass_qty", x * 5, x);
 	}
 	// Product info

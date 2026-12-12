@@ -854,7 +854,7 @@ TableDataQuery* LoginDatabase::GetTableDataQuery(int32 server_ip, char* name, in
 		ndx = 0;
 		while((row = mysql_fetch_row(result))){
 			query_data = "";
-			for(int i=0;i<mysql_num_fields(result);i++){
+			for(int i=0;static_cast<unsigned int>(i)<mysql_num_fields(result);i++){
 				if(int_list[i]<2){
 					if(i>0)
 						query_data.append(",");
