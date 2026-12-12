@@ -316,7 +316,6 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 	if (data->maxRank > current_tier) {
 		next_spell = master_spell_list.GetSpell(spell->id, current_tier + 1);
 	}
-	SpellDisplayEffect* effect2;
 
 	//next_spell->effects[1]->description;
 
@@ -1048,7 +1047,6 @@ EQ2Packet* Spell::SerializeAASpell(Client* client, int8 tier, AltAdvanceData* da
 	// This adds the second portion to the spell packet. Could be used for bonuses etc.?
 	string* data1 = packet->serializeString();
 	uchar* data2 = (uchar*)data1->c_str();
-	uchar* ptr2 = data2;
 	int32 size = data1->length();// *2;
 	////uchar* data3 = new uchar[size];
 	////memcpy(data3, data2, data1->length());

@@ -184,8 +184,6 @@ public:
 
 		//mob->SetMoved(true);
 
-		glm::vec2 dir = tar - pos;
-		glm::vec2 ndir = glm::normalize(dir);
 		const double    distance_moved = frame_time * current_speed * 0.4f * 1.45f;
 
 			//mob->SetX(m_move_to_x);
@@ -203,14 +201,6 @@ public:
 			return false;
 		}
 		else {
-			glm::vec2 npos = pos + (ndir * static_cast<float>(distance_moved));
-
-			len -= distance_moved;
-			double total_distance_traveled = m_total_h_dist - len;
-			double start_y = m_move_to_y - m_total_v_dist;
-			double y_at_pos = start_y + (m_total_v_dist * (total_distance_traveled / m_total_h_dist));
-
-			// we use npos.y because higher up that is the equilvaent Z
 			mob->AddRunningLocation(m_move_to_x, m_move_to_y, m_move_to_z, current_speed, distance_moved, true, true, "", true);
 
 		//	mob->SetX(npos.x);
@@ -1035,7 +1025,6 @@ void MobMovementManager::UpdatePathUnderwater(Entity *who, float x, float y, flo
 	bool      first_node = true;
 
 	while (iter != route.end()) {
-		auto &current_node = *iter;
 
 /*		if (!zone->watermap->InLiquid(current_node.pos)) {
 			stuck = true;
@@ -1225,11 +1214,6 @@ void MobMovementManager::HandleStuckBehavior(Entity *who, float x, float y, floa
 
 	MobListMutex.readlock();
 	auto sb = RunToTarget;//who->GetStuckBehavior();
-	MobStuckBehavior behavior = RunToTarget;
-
-	if (sb >= 0 && sb < MaxStuckBehavior) {
-		behavior = static_cast<MobStuckBehavior>(sb);
-	}
 
 	auto eiter = _impl->Entries.find(who);
 

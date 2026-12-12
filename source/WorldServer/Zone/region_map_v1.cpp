@@ -18,7 +18,6 @@ RegionMapV1::RegionMapV1() {
 RegionMapV1::~RegionMapV1() {
     std::unique_lock lock(MRegions);
 	map<Region_Node*, ZBSP_Node*>::const_iterator itr;
-	int region_num = 0;
 	for (itr = Regions.begin(); itr != Regions.end();)
 	{
 		Region_Node* node = itr->first;
@@ -205,7 +204,7 @@ void RegionMapV1::IdentifyRegionsInGrid(Client *client, const glm::vec3 &locatio
 	{
 		auto loc = glm::vec3(location.x, location.z, location.y);
 		
-		float new_z = client->GetPlayer()->FindBestZ(loc, nullptr, &grid, &widget_id);
+		client->GetPlayer()->FindBestZ(loc, nullptr, &grid, &widget_id);
 		
 		std::map<int32, glm::vec3>::iterator itr = client->GetPlayer()->GetMap()->widget_map.find(widget_id);
 		if(itr != client->GetPlayer()->GetMap()->widget_map.end()) {
@@ -545,7 +544,6 @@ WaterRegionType RegionMapV1::BSPReturnRegionType(int32 node_number, const glm::v
 		//if ( gridid > 0 && gridid != node->grid_id)
 		//	continue;
 
-		ZBSP_Node* BSP_Root = itr->second;
 
 		float x1 = node->x - location.x;
 		float y1 = node->y - location.y;

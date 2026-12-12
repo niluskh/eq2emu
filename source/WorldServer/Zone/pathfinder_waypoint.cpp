@@ -259,7 +259,6 @@ void PathfinderWaypoint::LoadV2(FILE *f, const PathFileHeader &header)
 		m_impl->Nodes.push_back(node);
 	}
 	
-	auto weightmap = boost::get(boost::edge_weight, m_impl->Graph);
 	for (uint32 i = 0; i < header.PathNodeCount; ++i) {
 		for (uint32 j = 0; j < 50; ++j)
 		{

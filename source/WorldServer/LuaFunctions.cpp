@@ -4345,7 +4345,6 @@ int EQ2Emu_lua_AddQuestStepZoneLoc(lua_State* state) {
 			taskgroup = str_taskgroup.c_str();
 		vector<Location>* locations = nullptr;
 		int8 i = 7;
-		int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
 		while (true) {
 			Location loc;
 			loc.x = lua_interface->GetFloatValue(state, i);
@@ -4388,7 +4387,6 @@ int EQ2Emu_lua_AddQuestStepLocation(lua_State* state) {
 			taskgroup = str_taskgroup.c_str();
 		vector<Location>* locations = nullptr;
 		int8 i = 7;
-		int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
 		while (true) {
 			Location loc;
 			loc.x = lua_interface->GetFloatValue(state, i);
@@ -14200,7 +14198,6 @@ int EQ2Emu_lua_ReplaceWidgetFromClient(lua_State* state) {
 }
 
 int EQ2Emu_lua_RemoveWidgetFromSpawnMap(lua_State* state) {
-	Client* client = nullptr;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	int32 widget_id = lua_interface->GetInt32Value(state, 2);
 	

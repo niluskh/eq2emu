@@ -394,7 +394,7 @@ EQ2Packet* PlayerSkillList::GetSkillPacket(int16 version){
 			skill = itr->second;
 			if(skill && skill->active_skill){
 				int16 skill_max_with_bonuses = CalculateSkillMaxValue(skill->skill_id, skill->max_val);
-				int16 skill_with_bonuses = int(CalculateSkillValue(skill->skill_id, skill->current_val));
+				CalculateSkillValue(skill->skill_id, skill->current_val);
 				packet->setArrayDataByName("skill_id", skill->skill_id, i);
 				if (version <= 561 && skill->skill_type >= SKILL_TYPE_GENERAL) { //covert it to DOF types
 					packet->setArrayDataByName("type", skill->skill_type-2, i);					

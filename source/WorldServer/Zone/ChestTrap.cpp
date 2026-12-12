@@ -52,7 +52,7 @@ bool ChestTrapList::GetNextTrap(int32 zoneid, int32 chest_difficulty, ChestTrap:
 {
 	MChestListsInUse.writelock(__FUNCTION__, __LINE__);
 	ChestTrapList* zoneTrapList = GetChestListByZone(zoneid);
-	ChestTrapList* zoneDifficultyTrapList = zoneTrapList->GetChestListByDifficulty(chest_difficulty);
+	zoneTrapList->GetChestListByDifficulty(chest_difficulty);
 
 	bool ret = zoneTrapList->GetNextChestTrap(cti);
 	MChestListsInUse.releasewritelock(__FUNCTION__, __LINE__);

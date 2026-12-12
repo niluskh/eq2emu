@@ -2864,10 +2864,9 @@ EQ2Packet* Player::GetRaidUpdatePacket(int16 version) {
 	int8 det_count = 0;
 	int8 total_groups = 0;
 	if (packet) {
-		int16 ptr = 0;
 		// Get the packet size
 		PacketStruct* packet2 = configReader.getStruct("Substruct_RaidMember", version);
-		int32 total_bytes = packet2->GetTotalPacketSize();
+		packet2->GetTotalPacketSize();
 		safe_delete(packet2);
 			world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 			if (GetGroupMemberInfo()) {
@@ -4342,7 +4341,6 @@ bool Player::AddXP(int32 xp_amount){
 		return true;
 	}
 
-	int32 prev_level = GetLevel();
 	float current_xp_percent = (static_cast<float>(GetXP())/static_cast<float>(GetNeededXP()))*100;
 	int32 mini_ding_pct = rule_manager.GetGlobalRule(R_Player, MiniDingPercentage)->GetInt32();
 	float miniding_min_percent = 0.0f;
@@ -6642,7 +6640,6 @@ void Player::SendQuestRequiredSpawns(int32 quest_id){
 			m_playerSpawnQuestsRequired.releasereadlock(__FUNCTION__, __LINE__);
 			return;
 		}
-		int xxx = player_spawn_quests_required.count(quest_id);
 		if (player_spawn_quests_required.count(quest_id) > 0){
 			vector<int32> spawns = *player_spawn_quests_required[quest_id];
 			m_playerSpawnQuestsRequired.releasereadlock(__FUNCTION__, __LINE__);

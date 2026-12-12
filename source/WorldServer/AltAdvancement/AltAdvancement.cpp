@@ -259,7 +259,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	vector<vector<vector<AAEntry> > > AAEntryList ;
 	Query query, query2;
 	MYSQL_ROW row;
-	int32 Pid = client->GetCharacterID();
 
 	AAEntryList.resize(8);   // max number of templates
 	for (int i = 0; i < 8; i++) {
@@ -347,7 +346,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			classid[(*itr_tree3)->treeID] = (*itr_tree3)->AAtreeID;
 		}
 	}
-	int rrr = 0;
 	for (int i =0; i < Size(); i++) {
 		if (AAList[i]->group == node_id[AA_CLASS]) {
 			itr2 = ClassTab.lower_bound(AAList[i]->group);
@@ -503,9 +501,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	int8	dragonclass_num_items = 0;
 	int8	farseas_num_items = 0;
 	int8	index = 0;
-	Spell*	spell = nullptr;
 	int8	current_rank = 0;
-	int32	class_node_id = 0;
 
 	if (client)
 		version = client->GetVersion();
@@ -537,22 +533,17 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	packet->setDataByName("class_tab_title",  classes.GetClassNameCase(classes.GetSecondaryBaseClass(client->GetPlayer()->GetAdventureClass())).c_str());
 	packet->setDataByName("class_tree_node_id",  node_id[AA_CLASS]);
 	packet->setDataByName("class_max_aa",  rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxClassAA)->GetInt32());
-	int32 class_id = TreeNodeList[node_id[AA_CLASS]]->AAtreeID;
-	class_id = classid[node_id[AA_CLASS]];
 	packet->setDataByName("class_id", classid[node_id[AA_CLASS]]);
 	packet->setDataByName("class_kos_req", 0);
 	packet->setArrayLengthByName("class_num_items", class_num_items,0);
 	for (itr2 = ClassTab.begin(); itr2 != ClassTab.end(); itr2++) {
 		for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
-			spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
+			master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 			current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-			if (index == 0)
-				class_node_id = (*itr3)->spellID;
 			//if (spell) {
 			packet->setArrayDataByName("class_parent_id", (*itr3)->rankPrereqID, index);
 			packet->setArrayDataByName("class_req_tier", (*itr3)->rankPrereq, index);
 			packet->setArrayDataByName("class_spell_id", (*itr3)->spellID, index);
-			int myrank = (current_rank == 0 ? 0 : (current_rank >= (*itr3)->maxRank) ? 2 : 1);
 			packet->setArrayDataByName("class_active", (current_rank == 0 ? 0 : (current_rank >= (*itr3)->maxRank) ? 2 : 1), index);  //1= have tier >= 1;  3 = not available for selection; 0 available for selection
 			packet->setArrayDataByName("class_spell_name", (*itr3)->name.c_str(), index);
 			packet->setArrayDataByName("class_spell_description", (*itr3)->description.c_str(), index);
@@ -631,7 +622,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	packet->setDataByName("subclass_tab_title", classes.GetClassNameCase(client->GetPlayer()->GetAdventureClass()).c_str());
 	packet->setDataByName("subclass_tree_node_id",  node_id[AA_SUBCLASS]);
 	packet->setDataByName("subclass_max_aa", rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxSubclassAA)->GetInt32());
-	int32 unknown3 = TreeNodeList[node_id[AA_SUBCLASS]]->AAtreeID;
 		
 	packet->setDataByName("subclass_id", classid[node_id[AA_SUBCLASS]]);
 	packet->setDataByName("subclass_eof_req", 0);
@@ -640,8 +630,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 			//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 			//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-			if (index == 0)
-				class_node_id = (*itr3)->spellID;
 			//if (spell) {
 			packet->setArrayDataByName("subclass_parent_id", (*itr3)->rankPrereqID, index);
 			packet->setArrayDataByName("subclass_req_tier", (*itr3)->rankPrereq, index);
@@ -752,10 +740,8 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	//packet->PrintPacket();
 	for (itr2 = ShadowsTab.begin(); itr2 != ShadowsTab.end(); itr2++) {
 		for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
-			spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
+			master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 			current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-			if (index == 0)
-				class_node_id = (*itr3)->spellID;
 			//if (spell) {
 			packet->setArrayDataByName("shadows_parent_id", (*itr3)->rankPrereqID, index);
 			packet->setArrayDataByName("shadows_req_tier", (*itr3)->rankPrereq, index);
@@ -856,8 +842,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 			//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 			//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-			if (index == 0)
-				class_node_id = (*itr3)->spellID;
 			//if (spell) {
 			packet->setArrayDataByName("heroic_parent_id", (*itr3)->rankPrereqID, index);
 			packet->setArrayDataByName("heroic_req_tier", (*itr3)->rankPrereq, index);
@@ -964,8 +948,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 				//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 				//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-				if (index == 0)
-					class_node_id = (*itr3)->spellID;
 				//if (spell) {
 				packet->setArrayDataByName("tradeskill_parent_id", (*itr3)->rankPrereqID, index);
 				packet->setArrayDataByName("tradeskill_req_tier", (*itr3)->rankPrereq, index);
@@ -1056,8 +1038,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 				//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 				//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-				if (index == 0)
-					class_node_id = (*itr3)->spellID;
 				//if (spell) {
 				packet->setArrayDataByName("prestige_parent_id", (*itr3)->rankPrereqID, index);
 				packet->setArrayDataByName("prestige_req_tier", (*itr3)->rankPrereq, index);
@@ -1159,8 +1139,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 				//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 				//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-				if (index == 0)
-					class_node_id = (*itr3)->spellID;
 				//if (spell) {
 				packet->setArrayDataByName("tradeskillprestige_parent_id", (*itr3)->rankPrereqID, index);
 				packet->setArrayDataByName("tradeskillprestige_req_tier", (*itr3)->rankPrereq, index);
@@ -1253,8 +1231,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 				//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 				//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-				if (index == 0)
-					class_node_id = (*itr3)->spellID;
 					
 				
 				//if (spell) {
@@ -1332,8 +1308,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 				//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 				//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-				if (index == 0)
-					class_node_id = (*itr3)->spellID;
 				//if (spell) {
 				packet->setArrayDataByName("dragonclass_parent_id", (*itr3)->rankPrereqID, index);
 				packet->setArrayDataByName("dragonclass_req_tier", (*itr3)->rankPrereq, index);
@@ -1410,8 +1384,6 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, index++) {
 				//spell = master_spell_list.GetSpell((*itr3)->spellID, (*itr3)->tier);
 				//current_rank = client->GetPlayer()->GetSpellTier((*itr3)->spellID);
-				if (index == 0)
-					class_node_id = (*itr3)->spellID;
 				//if (spell) {
 				packet->setArrayDataByName("farseas_parent_id", (*itr3)->rankPrereqID, index);
 				packet->setArrayDataByName("farseas_req_tier", (*itr3)->rankPrereq, index);
