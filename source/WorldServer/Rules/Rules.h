@@ -265,6 +265,9 @@ enum RuleType {
 	DiscordBotToken,
 	DiscordChannel,
 	DiscordListenChan,
+	ItemDropChanceMultiplier,
+	LegendaryWeightMultiplier,
+	FabledWeightMultiplier,
 	MobCoinAmountMultiplier
 };
 
