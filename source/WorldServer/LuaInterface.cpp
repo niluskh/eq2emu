@@ -896,7 +896,7 @@ bool LuaInterface::CallItemScript(lua_State* state, int8 num_parameters, sint64*
 	
 	if (lua_isnumber(state, -1))
 	{
-		result = (sint64)lua_tonumber(state, -1);
+		result = static_cast<sint64>(lua_tonumber(state, -1));
 		lua_pop(state, 1);
 	}
 	
@@ -936,7 +936,7 @@ bool LuaInterface::CallScriptInt32(lua_State* state, int8 num_parameters, int32*
 	
 	if (lua_isnumber(state, -1))
 	{
-		result = (int32)lua_tonumber(state, -1);
+		result = static_cast<int32>(lua_tonumber(state, -1));
 		lua_pop(state, 1);
 	}
 	
@@ -962,7 +962,7 @@ bool LuaInterface::CallScriptSInt32(lua_State* state, int8 num_parameters, sint3
 	
 	if (lua_isnumber(state, -1))
 	{
-		result = (sint32)lua_tointeger(state, -1);
+		result = static_cast<sint32>(lua_tointeger(state, -1));
 		lua_pop(state, 1);
 	}
 	
@@ -988,7 +988,7 @@ bool LuaInterface::CallRegionScript(lua_State* state, int8 num_parameters, int32
 	
 	if (lua_isnumber(state, -1))
 	{
-		result = (int32)lua_tonumber(state, -1);
+		result = static_cast<int32>(lua_tonumber(state, -1));
 		lua_pop(state, 1);
 	}
 	
@@ -1017,15 +1017,15 @@ lua_State* LuaInterface::LoadLuaFile(const char* name) {
 
 void LuaInterface::RemoveSpawnFromSpell(LuaSpell* spell, Spawn* spawn) {
 	if(spawn->IsEntity()) {
-		((Entity*)spawn)->RemoveProc(nullptr, spell);
-		((Entity*)spawn)->RemoveSpellEffect(spell);
-		((Entity*)spawn)->RemoveSpellBonus(spell);
-		((Entity*)spawn)->RemoveEffectsFromLuaSpell(spell);
-		((Entity*)spawn)->RemoveWard(spell);
-		((Entity*)spawn)->RemoveMaintainedSpell(spell);
+		static_cast<Entity*>(spawn)->RemoveProc(nullptr, spell);
+		static_cast<Entity*>(spawn)->RemoveSpellEffect(spell);
+		static_cast<Entity*>(spawn)->RemoveSpellBonus(spell);
+		static_cast<Entity*>(spawn)->RemoveEffectsFromLuaSpell(spell);
+		static_cast<Entity*>(spawn)->RemoveWard(spell);
+		static_cast<Entity*>(spawn)->RemoveMaintainedSpell(spell);
 		
 		if(spell->spell && spell->spell->GetSpellData() && spell->spell->GetSpellData()->det_type > 0 && (spell->spell->GetSpellDuration() > 0 || spell->spell->GetSpellData()->duration_until_cancel))
-			((Entity*)spawn)->RemoveDetrimentalSpell(spell);
+			static_cast<Entity*>(spawn)->RemoveDetrimentalSpell(spell);
 	}
 }
 
@@ -1084,7 +1084,7 @@ void LuaInterface::RemoveSpell(LuaSpell* spell, bool call_remove_function, bool 
 							break;
 						}
 						default:{
-							LogWrite(SPELL__ERROR, 0, "Spell", "Error: Unknown LUA Type '%i' in SpellProcess::ProcessSpell for Spell '%s'", (int)data->at(i)->type, spell->spell->GetName());
+							LogWrite(SPELL__ERROR, 0, "Spell", "Error: Unknown LUA Type '%i' in SpellProcess::ProcessSpell for Spell '%s'", static_cast<int>(data->at(i)->type), spell->spell->GetName());
 						}
 					}
 				}
@@ -1145,7 +1145,7 @@ void LuaInterface::RemoveSpell(LuaSpell* spell, bool call_remove_function, bool 
 			if(spell->spell && spell->spell->GetSpellData() && spell->caster->IsPlayer() && !removing_all_spells)
 			{
 				int8 spell_type = spell->spell->GetSpellData()->spell_type;
-				Player* player = (Player*)spell->caster;
+				Player* player = static_cast<Player*>(spell->caster);
 				switch(spell_type)
 				{
 					case SPELL_TYPE_FOOD:
@@ -1985,7 +1985,7 @@ Spawn* LuaInterface::GetSpawn(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
 	Spawn* ret = nullptr;
 	if (lua_islightuserdata(state, arg_num)){
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if(!data || !data->IsCorrectlyInitialized()){
 			LogError("%s: GetSpawn error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2005,7 +2005,7 @@ vector<ConversationOption>*	LuaInterface::GetConversation(lua_State* state, int8
 	std::shared_lock lock(MLUAUserData);
 	vector<ConversationOption>* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if(!data || !data->IsCorrectlyInitialized()){
 			LogError("%s: GetConversation error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2025,7 +2025,7 @@ vector<OptionWindowOption>*	LuaInterface::GetOptionWindow(lua_State* state, int8
 	std::shared_lock lock(MLUAUserData);
 	vector<OptionWindowOption>* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if(!data || !data->IsCorrectlyInitialized()){
 			LogError("%s: GetOptionWindow error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2045,7 +2045,7 @@ Quest* LuaInterface::GetQuest(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
 	Quest* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if(!data || !data->IsCorrectlyInitialized()){
 			LogError("%s: GetQuest error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2065,7 +2065,7 @@ Item* LuaInterface::GetItem(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
 	Item* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if(!data || !data->IsCorrectlyInitialized()){
 			LogError("%s: GetItem error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2085,7 +2085,7 @@ Skill* LuaInterface::GetSkill(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
 	Skill* ret = nullptr;
 	if (lua_islightuserdata(state, arg_num)) {
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if (!data || !data->IsCorrectlyInitialized()) {
 			LogError("%s: GetSkill error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2105,7 +2105,7 @@ LuaSpell* LuaInterface::GetSpell(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
 	LuaSpell* ret = nullptr;
 	if (lua_islightuserdata(state, arg_num)) {
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if (!data || !data->IsCorrectlyInitialized()) {
 			LogError("%s: GetSpell error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2125,7 +2125,7 @@ ZoneServer* LuaInterface::GetZone(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
 	ZoneServer* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
-		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
+		LUAUserData* data = static_cast<LUAUserData*>(lua_touserdata(state, arg_num));
 		if(!data || !data->IsCorrectlyInitialized()){
 			LogError("%s: GetZone error while processing %s", GetScriptName(state), lua_tostring(state, -1));
 		}
@@ -2144,7 +2144,7 @@ ZoneServer* LuaInterface::GetZone(lua_State* state, int8 arg_num) {
 sint64 LuaInterface::GetSInt64Value(lua_State* state, int8 arg_num) {
 	sint64 val = 0;
 	if(lua_isnumber(state, arg_num)){
-		val = (sint64)lua_tointeger(state, arg_num);
+		val = static_cast<sint64>(lua_tointeger(state, arg_num));
 	}
 	return val;
 }
@@ -2152,7 +2152,7 @@ sint64 LuaInterface::GetSInt64Value(lua_State* state, int8 arg_num) {
 int64 LuaInterface::GetInt64Value(lua_State* state, int8 arg_num) {
 	int64 val = 0;
 	if(lua_isnumber(state, arg_num)){
-		val = (int64)lua_tonumber(state, arg_num);
+		val = static_cast<int64>(lua_tonumber(state, arg_num));
 	}
 	return val;
 }
@@ -2168,7 +2168,7 @@ sint32 LuaInterface::GetSInt32Value(lua_State* state, int8 arg_num) {
 int32 LuaInterface::GetInt32Value(lua_State* state, int8 arg_num) {
 	int32 val = 0;
 	if(lua_isnumber(state, arg_num)){
-		val = (int32)lua_tonumber(state, arg_num);
+		val = static_cast<int32>(lua_tonumber(state, arg_num));
 	}
 	return val;
 }
@@ -2192,7 +2192,7 @@ int8 LuaInterface::GetInt8Value(lua_State* state, int8 arg_num) {
 float LuaInterface::GetFloatValue(lua_State* state, int8 arg_num) {
 	float val = 0;
 	if(lua_isnumber(state, arg_num))
-		val = (float)lua_tonumber(state, arg_num);
+		val = static_cast<float>(lua_tonumber(state, arg_num));
 	return val;
 }
 

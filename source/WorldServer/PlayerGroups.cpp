@@ -67,7 +67,7 @@ bool PlayerGroup::AddMember(Entity* member, bool is_leader) {
 	gmi->leader = is_leader;
 	if (member->IsPlayer()) {
 		gmi->is_client = true;
-		gmi->client = ((Player*)member)->GetClient();
+		gmi->client = static_cast<Player*>(member)->GetClient();
 	}
 	else {
 		gmi->is_client = false;
@@ -154,7 +154,7 @@ bool PlayerGroup::RemoveMember(Entity* member) {
 		if (gmi == *itr)
 			erase_itr = itr;
 
-		if (member->IsPlayer() && (*itr)->mentor_target_char_id == ((Player*)member)->GetCharacterID() && (*itr)->client)
+		if (member->IsPlayer() && (*itr)->mentor_target_char_id == static_cast<Player*>(member)->GetCharacterID() && (*itr)->client)
 		{
 			(*itr)->mentor_target_char_id = 0;
 			(*itr)->client->GetPlayer()->EnableResetMentorship();
@@ -175,7 +175,7 @@ bool PlayerGroup::RemoveMember(Entity* member) {
 	member->SetGroupMemberInfo(nullptr);
 	safe_delete(gmi);
 	if (member->IsBot())
-		((Bot*)member)->Camp();
+		static_cast<Bot*>(member)->Camp();
 
 	return ret;
 }
@@ -226,7 +226,7 @@ void PlayerGroup::Disband() {
 		if ((*itr)->member) {
 			(*itr)->member->SetGroupMemberInfo(nullptr);
 			if ((*itr)->member->IsBot())
-				((Bot*)(*itr)->member)->Camp();
+				static_cast<Bot*>((*itr)->member)->Camp();
 		}
 		if ((*itr)->mentor_target_char_id && (*itr)->client)
 		{
@@ -449,7 +449,7 @@ bool PlayerGroupManager::RemoveGroupMember(int32 group_id, Entity* member) {
 	{
 		if (member->IsPlayer())
 		{
-			Player* tmpPlayer = (Player*)member;
+			Player* tmpPlayer = static_cast<Player*>(member);
 			member->GetGroupMemberInfo()->mentor_target_char_id = 0;
 			tmpPlayer->EnableResetMentorship();
 		}
@@ -475,7 +475,7 @@ bool PlayerGroupManager::RemoveGroupMember(int32 group_id, Entity* member) {
 	if (client)
 		RemoveGroupBuffs(group_id, client);
 
-	peer_manager.sendPeersRemoveGroupMember(group_id, std::string(member->GetName()), (member->IsPlayer() ? ((Player*)member)->GetCharacterID() : 0), member->IsPlayer());
+	peer_manager.sendPeersRemoveGroupMember(group_id, std::string(member->GetName()), (member->IsPlayer() ? static_cast<Player*>(member)->GetCharacterID() : 0), member->IsPlayer());
 
 	// Call RemoveGroup outside the locks as it uses the same locks
 	if (remove) {
@@ -584,7 +584,7 @@ int8 PlayerGroupManager::Invite(Player* leader, Entity* member) {
 	// Lock the pending invite list so we can work with it
 	MPendingInvites.writelock(__FUNCTION__, __LINE__);
 
-	if (!member || (member->IsBot() && ((Bot*)member)->IsImmediateCamp()))
+	if (!member || (member->IsBot() && static_cast<Bot*>(member)->IsImmediateCamp()))
 		ret = 6; // failure, not a valid target
 	else if (member->IsNPC() && (!member->IsBot() /*|| !member->IsMec()*/))
 		ret = 6;
@@ -1140,7 +1140,7 @@ void PlayerGroupManager::UpdateGroupBuffs() {
 											Spawn* tmpTarget = caster->GetZone()->GetSpawnByID(id);
 											if(tmpTarget && tmpTarget->IsEntity())
 											{
-												((Entity*)tmpTarget)->RemoveEffectsFromLuaSpell(conflictSpell);
+												static_cast<Entity*>(tmpTarget)->RemoveEffectsFromLuaSpell(conflictSpell);
 												caster->GetZone()->RemoveTargetFromSpell(conflictSpell, tmpTarget, false);
 												caster->GetZone()->GetSpellProcess()->CheckRemoveTargetFromSpell(conflictSpell);
 												lua_interface->RemoveSpawnFromSpell(conflictSpell, tmpTarget);
@@ -1176,7 +1176,7 @@ void PlayerGroupManager::UpdateGroupBuffs() {
 								group_member->RemoveSpellBonus(luaspell);
 								group_member->RemoveSkillBonus(spell->GetSpellID());
 								if (client) {
-									packet = ((Player*)group_member)->GetSkills()->GetSkillPacket(client->GetVersion());
+									packet = static_cast<Player*>(group_member)->GetSkills()->GetSkillPacket(client->GetVersion());
 									if (packet)
 										client->QueuePacket(packet);
 								}
@@ -1252,7 +1252,7 @@ void PlayerGroupManager::UpdateGroupBuffs() {
 						}
 
 						if (client) {
-							packet = ((Player*)group_member)->GetSkills()->GetSkillPacket(client->GetVersion());
+							packet = static_cast<Player*>(group_member)->GetSkills()->GetSkillPacket(client->GetVersion());
 							if (packet)
 								client->QueuePacket(packet);
 						}
@@ -1301,7 +1301,7 @@ Entity* PlayerGroupManager::IsPlayerInGroup(int32 group_id, int32 character_id) 
 		m_groups[group_id]->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 		deque<GroupMemberInfo*>* members = m_groups[group_id]->GetMembers();
 		for (int8 i = 0; i < members->size(); i++) {
-			if (members->at(i)->member && members->at(i)->member->IsPlayer() && character_id == ((Player*)members->at(i)->member)->GetCharacterID()) {
+			if (members->at(i)->member && members->at(i)->member->IsPlayer() && character_id == static_cast<Player*>(members->at(i)->member)->GetCharacterID()) {
 				ret = members->at(i)->member;
 				break;
 			}
@@ -1354,7 +1354,7 @@ void PlayerGroup::RemoveClientReference(Client* remove) {
 }
 
 void PlayerGroup::UpdateGroupMemberInfo(Entity* ent, bool groupMembersLocked) {
-	Player* player = (Player*)ent;
+	Player* player = static_cast<Player*>(ent);
 
 	if (!player || !player->GetGroupMemberInfo())
 		return;
@@ -1561,7 +1561,7 @@ void PlayerGroupManager::SendWhoGroupMembers(Client* client, int32 groupID) {
 				}
 			}
 			packet->setDataByName("response", 2);
-			packet->setArrayLengthByName("num_characters", (int8)num_characters);
+			packet->setArrayLengthByName("num_characters", static_cast<int8>(num_characters));
 			for (int8 i = 0; i < members->size(); i++) {
 				GroupMemberInfo* curinfo = members->at(i);
 				if (curinfo && curinfo->name.size() > 0) {
@@ -1612,7 +1612,7 @@ void PlayerGroupManager::SendWhoRaidMembers(Client* client, int32 groupID) {
 				}
 			}
 			packet->setDataByName("response", 2);
-			packet->setArrayLengthByName("num_characters", (int8)num_characters);
+			packet->setArrayLengthByName("num_characters", static_cast<int8>(num_characters));
 			int8 pos = 0;
 			for (group_itr = groups.begin(); group_itr != groups.end(); group_itr++) {
 				if (m_groups.count((*group_itr))) {
@@ -1711,7 +1711,7 @@ bool PlayerGroupManager::SendRaidInvite(Client* sender, Entity* target) {
 	if (!sender || !target)
 		return false;
 
-	if (!target->IsPlayer() || !((Player*)target)->GetClient() || !target->GetGroupMemberInfo() || !sender->GetPlayer()->GetGroupMemberInfo())
+	if (!target->IsPlayer() || !static_cast<Player*>(target)->GetClient() || !target->GetGroupMemberInfo() || !sender->GetPlayer()->GetGroupMemberInfo())
 		return false;
 
 	Player* player = sender->GetPlayer();
@@ -1727,7 +1727,7 @@ bool PlayerGroupManager::SendRaidInvite(Client* sender, Entity* target) {
 	if (m_groups.count(player_group_id))
 		player_group = m_groups[player_group_id];
 	// check if already invited
-	if (spawn_group && !player->IsGroupMember((Player*)target) && !spawn_group->IsGroupRaid() && player_group && player->GetGroupMemberInfo()->leader
+	if (spawn_group && !player->IsGroupMember(static_cast<Player*>(target)) && !spawn_group->IsGroupRaid() && player_group && player->GetGroupMemberInfo()->leader
 		&& (!player_group->IsInRaidGroup(spawn_group_id) || player_group->IsInRaidGroup(player_group_id, true))) {
 		std::string leader = spawn_group->GetLeaderName();
 		std::vector<int32> groups;
@@ -1755,7 +1755,7 @@ bool PlayerGroupManager::SendRaidInvite(Client* sender, Entity* target) {
 		m_raidPendingInvites[leader] = player->GetGroupMemberInfo()->name.c_str();
 		MPendingInvites.releasewritelock(__FUNCTION__, __LINE__);
 
-		sender->SendReceiveOffer(((Player*)target)->GetClient(), 3, std::string(sender->GetPlayer()->GetName()), 1);
+		sender->SendReceiveOffer(static_cast<Player*>(target)->GetClient(), 3, std::string(sender->GetPlayer()->GetName()), 1);
 		return true;
 	}
 	return false;
@@ -1857,16 +1857,16 @@ void PlayerGroupManager::SplitWithGroupOrRaid(Client* client, int32 coin_plat, i
 				int32 coin_recv = 0;
 				if (member == client->GetPlayer() && (split_coin_per_player + coins_remain_after_split) > 0) {
 					coin_recv = split_coin_per_player + coins_remain_after_split;
-					((Player*)member)->AddCoins(split_coin_per_player + coins_remain_after_split);
+					static_cast<Player*>(member)->AddCoins(split_coin_per_player + coins_remain_after_split);
 					if (coins_remain_after_split > 0) // overflow of coin division went to the first player
 						coins_remain_after_split = 0;
 				}
 				else if (split_coin_per_player > 0) {
 					coin_recv = split_coin_per_player;
-					((Player*)member)->AddCoins(split_coin_per_player);
+					static_cast<Player*>(member)->AddCoins(split_coin_per_player);
 				}
-				if (coin_recv && ((Player*)member)->GetClient()) {
-					((Player*)member)->GetClient()->Message(CHANNEL_MONEY_SPLIT, "Your share of the %s split from %s is %s.", client->GetCoinMessage(total_coins).c_str(), client->GetPlayer()->GetName(), client->GetCoinMessage(coin_recv).c_str());
+				if (coin_recv && static_cast<Player*>(member)->GetClient()) {
+					static_cast<Player*>(member)->GetClient()->Message(CHANNEL_MONEY_SPLIT, "Your share of the %s split from %s is %s.", client->GetCoinMessage(total_coins).c_str(), client->GetPlayer()->GetName(), client->GetCoinMessage(coin_recv).c_str());
 				}
 				if (startWithLooter) {
 					startWithLooter = false;
@@ -2094,7 +2094,7 @@ Entity* PlayerGroup::GetGroupMemberByPosition(Entity* seeker, int32 mapped_posit
 		}
 		count++;
 		if (count >= mapped_position) {
-			ret = (Entity*)(*itr)->member;
+			ret = (*itr)->member;
 			break;
 		}
 	}

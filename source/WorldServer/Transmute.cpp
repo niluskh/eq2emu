@@ -285,7 +285,7 @@ void Transmute::CompleteTransmutation(Client* client, Player* player) {
 
 	//Skill up roll
 	int32 max_trans_level = skill->current_val / 5 + 5;
-	sint32 level_dif = (sint32)max_trans_level - (sint32)item_level;
+	sint32 level_dif = static_cast<sint32>(max_trans_level) - static_cast<sint32>(item_level);
 	if (level_dif > 10 || skill->current_val >= skill->max_val) {
 		//No skill up possible
 		LogWrite(SKILL__DEBUG, 7, "Skill", "Transmuting skill up not possible.  level_dif = %u, skill val = %u, skill max val = %u", level_dif, skill->current_val, skill->max_val);

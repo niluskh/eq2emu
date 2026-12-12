@@ -566,7 +566,7 @@ public:
 		MSpawnLocationList.releasewritelock(__FUNCTION__, __LINE__);
 	}
 	
-	void			SetInstanceType(int16 type) { InstanceType = (Instance_Type)type; if(type>0)isInstance=true; else isInstance=false; }
+	void			SetInstanceType(int16 type) { InstanceType = static_cast<Instance_Type>(type); if(type>0)isInstance=true; else isInstance=false; }
 	Instance_Type	GetInstanceType() { return InstanceType; }
 	float			GetSafeX() const { return safe_x; }
 	float			GetSafeY() const { return safe_y; }

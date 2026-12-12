@@ -259,7 +259,7 @@ bool DBcore::RunQuery(const char* query, int32 querylen, char* errbuf, MYSQL_RES
 		char tmp1[200] = {0};
 		char tmp2[200] = {0};
 		if (result && (*result))
-			snprintf(tmp1, sizeof(tmp1), ", %i rows returned", (int) mysql_num_rows(*result));
+			snprintf(tmp1, sizeof(tmp1), ", %i rows returned", static_cast<int>(mysql_num_rows(*result)));
 		if (affected_rows)
 			snprintf(tmp2, sizeof(tmp2), ", %i rows affected", (*affected_rows));
 

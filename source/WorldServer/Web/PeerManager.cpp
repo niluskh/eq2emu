@@ -820,7 +820,7 @@ void PeerManager::sendPeersGuildEventFilter(int32 guild_id, int8 event_id, int8 
 }
 
 void PeerManager::SetPeerErrorState(std::string address, std::string port) {
-	std::string id = isPeer(address, (int16)std::atol(port.c_str()));
+	std::string id = isPeer(address, static_cast<int16>(std::atol(port.c_str())));
 	if (id.size() > 0)
 		updateHealth(id, HealthStatus::ERROR);
 }

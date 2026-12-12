@@ -230,14 +230,14 @@ void Spawn::InitializeHeaderPacketData(Player* player, PacketStruct* header, int
 			if (spellVisualEmote != nullptr && spellVisualEmote->GetMessageString().size() > 0) {
 				spellVisualEmote = visual_states.FindEmote(spellVisualEmote->GetMessageString(), header->GetVersion());
 				if (spellVisualEmote) {
-					spawn_anim = (int32)spellVisualEmote->GetVisualState();
+					spawn_anim = static_cast<int32>(spellVisualEmote->GetVisualState());
 				}
 			}
 		}
 		if (header->GetVersion() >= 57080)
 			header->setDataByName("spawn_anim", spawn_anim);
 		else
-			header->setDataByName("spawn_anim", (int16)spawn_anim);
+			header->setDataByName("spawn_anim", static_cast<int16>(spawn_anim));
 	}
 	else {
 		if (header->GetVersion() >= 57080)
@@ -299,7 +299,7 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 	else if((this->GetRace() && (tag_icon = player->MatchGMVisualFilter(GMTagFilterType::GMFILTERTYPE_RACE, GetRace(), "", true)) > 0));
 	else if(((tmp_id = race_types_list.GetRaceType(GetModelType()) > 0) && (tag_icon = player->MatchGMVisualFilter(GMTagFilterType::GMFILTERTYPE_RACE, tmp_id, "", true)) > 0));
 	else if(((tmp_id = race_types_list.GetRaceBaseType(GetModelType()) > 0) && (tag_icon = player->MatchGMVisualFilter(GMTagFilterType::GMFILTERTYPE_RACE, tmp_id, "", true)) > 0));
-	else if(IsEntity() && (tag_icon = ((Entity*)this)->GetInfoStruct()->get_tag1()) > 0);
+	else if(IsEntity() && (tag_icon = static_cast<Entity*>(this)->GetInfoStruct()->get_tag1()) > 0);
 	
 	vis_packet->setDataByName("tag1", tag_icon);
 
@@ -312,7 +312,7 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 		if(appearance.attackable == 1)
 			vis_packet->setDataByName("attackable_icon", 1); 
 		if (IsPlayer()) {
-			if (((Player*)this)->IsGroupMember(player))
+			if (static_cast<Player*>(this)->IsGroupMember(player))
 				vis_packet->setDataByName("group_member", 1);
 		}
 
@@ -322,9 +322,9 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 			int8 arrow_color = ARROW_COLOR_WHITE;
 			sint8 npc_con = player->GetFactions()->GetCon(faction_id);
 
-			if (IsPlayer() && !((Player*)this)->CanSeeInvis(player))
+			if (IsPlayer() && !static_cast<Player*>(this)->CanSeeInvis(player))
 				npc_con = 0;
-			else if (!IsPlayer() && IsEntity() && !((Entity*)this)->CanSeeInvis(player))
+			else if (!IsPlayer() && IsEntity() && !static_cast<Entity*>(this)->CanSeeInvis(player))
 				npc_con = 0;
 
 			if (appearance.attackable == 1)
@@ -348,16 +348,16 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 					}
 				}
 			}
-			if(IsNPC() && (((Entity*)this)->GetLockedNoLoot() == ENCOUNTER_STATE_BROKEN || 
-					(((Entity*)this)->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED) || 
-					((Entity*)this)->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED && !((NPC*)this)->Brain()->IsEntityInEncounter(player->GetID()))) {
+			if(IsNPC() && (static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_BROKEN ||
+					(static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED) ||
+					static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED && !static_cast<NPC*>(this)->Brain()->IsEntityInEncounter(player->GetID()))) {
 				vis_packet->setDataByName("arrow_color", ARROW_COLOR_GRAY);
 			}
 			else {
 				vis_packet->setDataByName("arrow_color", arrow_color);
 			}
-			if (appearance.attackable == 0 || IsPlayer() || IsBot() || (IsEntity() && ((Entity*)this)->GetOwner() &&
-				(((Entity*)this)->GetOwner()->IsPlayer() || ((Entity*)this)->GetOwner()->IsBot()))) {
+			if (appearance.attackable == 0 || IsPlayer() || IsBot() || (IsEntity() && static_cast<Entity*>(this)->GetOwner() &&
+				(static_cast<Entity*>(this)->GetOwner()->IsPlayer() || static_cast<Entity*>(this)->GetOwner()->IsBot()))) {
 				vis_packet->setDataByName("locked_no_loot", 1);
 				}
 			else {
@@ -367,8 +367,8 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 				if (npc_con == -4)
 					npc_con = -3;
 			vis_packet->setDataByName("npc_con", npc_con);
-			if (appearance.attackable == 1 && IsNPC() && (player->GetFactions()->GetCon(faction_id) <= -4 || ((NPC*)this)->Brain()->GetHate(player) > 1)) {
-				vis_packet->setDataByName("npc_hate", ((NPC*)this)->Brain()->GetHatePercentage(player));
+			if (appearance.attackable == 1 && IsNPC() && (player->GetFactions()->GetCon(faction_id) <= -4 || static_cast<NPC*>(this)->Brain()->GetHate(player) > 1)) {
+				vis_packet->setDataByName("npc_hate", static_cast<NPC*>(this)->Brain()->GetHatePercentage(player));
 				vis_packet->setDataByName("show_difficulty_arrows", 1);
 			}
 			int8 quest_flag = player->CheckQuestFlag(this);
@@ -443,7 +443,7 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 
 void Spawn::InitializeFooterPacketData(Player* player, PacketStruct* footer) {
 	if (IsWidget()){
-		Widget* widget = (Widget*)this;
+		Widget* widget = static_cast<Widget*>(this);
 		if (widget->GetMultiFloorLift()) {
 			footer->setDataByName("widget_x", widget->GetX());
 			footer->setDataByName("widget_y", widget->GetY());
@@ -457,7 +457,7 @@ void Spawn::InitializeFooterPacketData(Player* player, PacketStruct* footer) {
 		footer->setDataByName("widget_id", widget->GetWidgetID());
 	}
 	else if (IsSign()){
-		Sign* sign = (Sign*)this;
+		Sign* sign = static_cast<Sign*>(this);
 		footer->setDataByName("widget_id", sign->GetWidgetID());
 		footer->setDataByName("widget_x", sign->GetWidgetX());
 		footer->setDataByName("widget_y", sign->GetWidgetY());
@@ -641,7 +641,7 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 		//DumpPacket(part2, 885);	
 	if (offset > 0) {
 		if (offset4 > 0 && offset4 >= offset3) {
-			uchar* ptr2 = (uchar*)part2;
+			uchar* ptr2 = part2;
 			ptr2 += offset3;
 			while (offset4 >= offset3) {
 				int8 jumpsize = 1;
@@ -662,7 +662,7 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 			}
 		}
 		if (offset2 > 0 && offset2 >= offset) {
-			uchar* ptr2 = (uchar*)part2;
+			uchar* ptr2 = part2;
 			ptr2 += offset;
 			while (offset2 >= offset) {
 				int8 jumpsize = 1;
@@ -681,7 +681,7 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 			}
 		}
 		else {
-			uchar* ptr2 = (uchar*)part2;
+			uchar* ptr2 = part2;
 			ptr2 += offset;
 			if (value > 0xFFFF)
 				memcpy(ptr2, (uchar*)&value, 4);
@@ -1435,8 +1435,8 @@ bool Spawn::TakeDamage(int32 damage){
 	if(invulnerable)
 		return false;
 	if (IsEntity()) {
-		if (((Entity*)this)->IsMezzed())
-			((Entity*)this)->RemoveAllMezSpells();
+		if (static_cast<Entity*>(this)->IsMezzed())
+			static_cast<Entity*>(this)->RemoveAllMezSpells();
 
 		if (damage == 0)
 			return true;
@@ -1446,8 +1446,8 @@ bool Spawn::TakeDamage(int32 damage){
 	if(damage >= hp) {
 		SetHP(0);
 		if (IsPlayer()) {
-			((Player*)this)->InCombat(false);
-			((Player*)this)->SetRangeAttack(false);	
+			static_cast<Player*>(this)->InCombat(false);
+			static_cast<Player*>(this)->SetRangeAttack(false);
 			GetZone()->TriggerCharSheetTimer(); // force char sheet updates now
 		}
 	}
@@ -1455,7 +1455,7 @@ bool Spawn::TakeDamage(int32 damage){
 		SetHP(hp - damage);
 		// if player flag the char sheet as changed so the ui updates properly
 		if (IsPlayer())
-			((Player*)this)->SetCharSheetChanged(true);
+			static_cast<Player*>(this)->SetCharSheetChanged(true);
 	}
 	return true;
 }
@@ -1512,18 +1512,18 @@ void Spawn::SetHP(sint32 new_val, bool setUpdateFlags){
 	SendGroupUpdate();
 
 	if ( IsPlayer() && new_val == 0 ) // fixes on death not showing hp update for players
-		((Player*)this)->SetCharSheetChanged(true);
+		static_cast<Player*>(this)->SetCharSheetChanged(true);
 
-	if (IsNPC() && ((NPC*)this)->IsPet() && ((NPC*)this)->GetOwner() && ((NPC*)this)->GetOwner()->IsPlayer()) {
-		Player* player = (Player*)((NPC*)this)->GetOwner();
+	if (IsNPC() && static_cast<NPC*>(this)->IsPet() && static_cast<NPC*>(this)->GetOwner() && static_cast<NPC*>(this)->GetOwner()->IsPlayer()) {
+		Player* player = static_cast<Player*>((static_cast<NPC*>(this))->GetOwner());
 		if (player->GetPet() && player->GetCharmedPet()) {
 			if (this == player->GetPet()) {
-				player->GetInfoStruct()->set_pet_health_pct((float)basic_info.cur_hp / (float)basic_info.max_hp);
+				player->GetInfoStruct()->set_pet_health_pct(static_cast<float>(basic_info.cur_hp) / static_cast<float>(basic_info.max_hp));
 				player->SetCharSheetChanged(true);
 			}
 		}
 		else {
-			player->GetInfoStruct()->set_pet_health_pct((float)basic_info.cur_hp / (float)basic_info.max_hp);
+			player->GetInfoStruct()->set_pet_health_pct(static_cast<float>(basic_info.cur_hp) / static_cast<float>(basic_info.max_hp));
 			player->SetCharSheetChanged(true);
 		}
 	}
@@ -1540,16 +1540,16 @@ void Spawn::SetTotalHP(sint32 new_val){
 
 	SendGroupUpdate();
 
-	if (IsNPC() && ((NPC*)this)->IsPet() && ((NPC*)this)->GetOwner() != nullptr && ((NPC*)this)->GetOwner()->IsPlayer()) {
-		Player* player = (Player*)((NPC*)this)->GetOwner();
+	if (IsNPC() && static_cast<NPC*>(this)->IsPet() && static_cast<NPC*>(this)->GetOwner() != nullptr && static_cast<NPC*>(this)->GetOwner()->IsPlayer()) {
+		Player* player = static_cast<Player*>((static_cast<NPC*>(this))->GetOwner());
 		if (basic_info.max_hp && player->GetPet() && player->GetCharmedPet()) {
 			if (this == player->GetPet()) {
-				player->GetInfoStruct()->set_pet_health_pct((float)basic_info.cur_hp / (float)basic_info.max_hp);
+				player->GetInfoStruct()->set_pet_health_pct(static_cast<float>(basic_info.cur_hp) / static_cast<float>(basic_info.max_hp));
 				player->SetCharSheetChanged(true);
 			}
 		}
 		else if(basic_info.max_hp) {
-			player->GetInfoStruct()->set_pet_health_pct((float)basic_info.cur_hp / (float)basic_info.max_hp);
+			player->GetInfoStruct()->set_pet_health_pct(static_cast<float>(basic_info.cur_hp) / static_cast<float>(basic_info.max_hp));
 			player->SetCharSheetChanged(true);
 		}
 	}
@@ -1604,16 +1604,16 @@ void Spawn::SetPower(sint32 power, bool setUpdateFlags){
 
 	SendGroupUpdate();
 
-	if (IsNPC() && ((NPC*)this)->IsPet() && ((NPC*)this)->GetOwner() != nullptr && ((NPC*)this)->GetOwner()->IsPlayer()) {
-		Player* player = (Player*)((NPC*)this)->GetOwner();
+	if (IsNPC() && static_cast<NPC*>(this)->IsPet() && static_cast<NPC*>(this)->GetOwner() != nullptr && static_cast<NPC*>(this)->GetOwner()->IsPlayer()) {
+		Player* player = static_cast<Player*>((static_cast<NPC*>(this))->GetOwner());
 		if (player->GetPet() && player->GetCharmedPet()) {
 			if (this == player->GetPet()) {
-				player->GetInfoStruct()->set_pet_power_pct((float)basic_info.cur_power / (float)basic_info.max_power);
+				player->GetInfoStruct()->set_pet_power_pct(static_cast<float>(basic_info.cur_power) / static_cast<float>(basic_info.max_power));
 				player->SetCharSheetChanged(true);
 			}
 		}
 		else {
-			player->GetInfoStruct()->set_pet_power_pct((float)basic_info.cur_power / (float)basic_info.max_power);
+			player->GetInfoStruct()->set_pet_power_pct(static_cast<float>(basic_info.cur_power) / static_cast<float>(basic_info.max_power));
 			player->SetCharSheetChanged(true);
 		}
 	}
@@ -1631,16 +1631,16 @@ void Spawn::SetTotalPower(sint32 new_val)
 
 	SendGroupUpdate();
 
-	if (IsNPC() && ((NPC*)this)->IsPet() && ((NPC*)this)->GetOwner() != nullptr && ((NPC*)this)->GetOwner()->IsPlayer()) {
-		Player* player = (Player*)((NPC*)this)->GetOwner();
+	if (IsNPC() && static_cast<NPC*>(this)->IsPet() && static_cast<NPC*>(this)->GetOwner() != nullptr && static_cast<NPC*>(this)->GetOwner()->IsPlayer()) {
+		Player* player = static_cast<Player*>((static_cast<NPC*>(this))->GetOwner());
 		if (player->GetPet() && player->GetCharmedPet()) {
 			if (this == player->GetPet()) {
-				player->GetInfoStruct()->set_pet_power_pct((float)basic_info.cur_power / (float)basic_info.max_power);
+				player->GetInfoStruct()->set_pet_power_pct(static_cast<float>(basic_info.cur_power) / static_cast<float>(basic_info.max_power));
 				player->SetCharSheetChanged(true);
 			}
 		}
 		else {
-			player->GetInfoStruct()->set_pet_power_pct((float)basic_info.cur_power / (float)basic_info.max_power);
+			player->GetInfoStruct()->set_pet_power_pct(static_cast<float>(basic_info.cur_power) / static_cast<float>(basic_info.max_power));
 			player->SetCharSheetChanged(true);
 		}
 	}
@@ -2217,9 +2217,9 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	}
 	
 	bool include_heading = true;
-	if (IsWidget() && ((Widget*)this)->GetIncludeHeading() == false)
+	if (IsWidget() && static_cast<Widget*>(this)->GetIncludeHeading() == false)
 		include_heading = false;
-	else if (IsSign() && ((Sign*)this)->GetIncludeHeading() == false)
+	else if (IsSign() && static_cast<Sign*>(this)->GetIncludeHeading() == false)
 		include_heading = false;
 
 	if (include_heading){
@@ -2234,7 +2234,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	
 	sint16 new_size = size;
 	if(IsEntity() && !IsPlayer()) { // doesn't work correctly for Player, only non-Player (NPC/Object/etc)
-		scaled = static_cast<float>(size) + (((Entity*)this)->GetInfoStruct()->get_size_mod() * size);
+		scaled = static_cast<float>(size) + (static_cast<Entity*>(this)->GetInfoStruct()->get_size_mod() * size);
 		// Round and cast to sint16
 		new_size = static_cast<sint16>(std::round(scaled));
 		// Enforce minimum size of 1
@@ -2247,7 +2247,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	}
 	else {
 		packet->setDataByName("pos_collision_radius", appearance.pos.collision_radius > 0 ? appearance.pos.collision_radius : 32);
-		packet->setDataByName("pos_size", new_size > 0 ? (((float)new_size) / 32.0f) : 1.0f); // float not an integer
+		packet->setDataByName("pos_size", new_size > 0 ? ((static_cast<float>(new_size)) / 32.0f) : 1.0f); // float not an integer
 
 		// please do not remove!  This makes it so NPCs for example do not resize large/small when you are in combat with them!
 		packet->setDataByName("pos_size_ratio", 1.0f);
@@ -2255,14 +2255,14 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	packet->setDataByName("pos_state", appearance.pos.state);
 	
 	bool include_location = true;
-	if (IsWidget() && ((Widget*)this)->GetIncludeLocation() == false)
+	if (IsWidget() && static_cast<Widget*>(this)->GetIncludeLocation() == false)
 		include_location = false;
-	else if (IsSign() && ((Sign*)this)->GetIncludeLocation() == false)
+	else if (IsSign() && static_cast<Sign*>(this)->GetIncludeLocation() == false)
 		include_location = false;
 
 	if (include_location){
-		if (IsWidget() && ((Widget*)this)->GetMultiFloorLift()) {
-			Widget* widget = (Widget*)this;
+		if (IsWidget() && static_cast<Widget*>(this)->GetMultiFloorLift()) {
+			Widget* widget = static_cast<Widget*>(this);
 			float x = appearance.pos.X - widget->GetWidgetX();
 			float y = appearance.pos.Y - widget->GetWidgetY();
 			float z = appearance.pos.Z - widget->GetWidgetZ();
@@ -2292,15 +2292,15 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	}
 
 	if (IsPlayer()) {
-		Skill* skill = ((Player*)this)->GetSkillByName("Swimming", false);
+		Skill* skill = static_cast<Player*>(this)->GetSkillByName("Swimming", false);
 		sint16 swim_modifier = rule_manager.GetGlobalRule(R_Player, SwimmingSkillMinSpeed)->GetSInt16();
 		if(skill) {
 			sint16 max_val = 450;
 			if(skill->max_val > 0)
 				max_val = skill->max_val;
 			sint16 max_swim_mod = rule_manager.GetGlobalRule(R_Player, SwimmingSkillMaxSpeed)->GetSInt16();
-			float diff = (float)(skill->current_val + ((Player*)this)->GetStat(ITEM_STAT_SWIMMING)) / (float)max_val;
-			sint16 diff_mod = (sint16)(float)max_swim_mod * diff;
+			float diff = static_cast<float>(skill->current_val + static_cast<Player*>(this)->GetStat(ITEM_STAT_SWIMMING)) / static_cast<float>(max_val);
+			sint16 diff_mod = static_cast<sint16>(static_cast<float>(max_swim_mod)) * diff;
 			if(diff_mod > max_swim_mod)
 				swim_modifier = max_swim_mod;
 			else if(diff_mod > swim_modifier)
@@ -2359,8 +2359,8 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	bool bSendSpeed = true;
 
 	// fixes lifts dropping back to the floor in zones like northfreeport when set as TransportSpawn (Some zones do not support multifloor lifts)
-	if (IsWidget() && (((Widget*)this)->GetMultiFloorLift() || (IsTransportSpawn()))) {
-		Widget* widget = (Widget*)this;
+	if (IsWidget() && (static_cast<Widget*>(this)->GetMultiFloorLift() || (IsTransportSpawn()))) {
+		Widget* widget = static_cast<Widget*>(this);
 
 		float x;
 		float y;
@@ -2435,11 +2435,11 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	else if (bSendSpeed && (!IsNPC() || Alive()) && GetBaseSpeed() != 0.0f) {
 		sint16 side_speed = GetSpeed() * speed_multiplier;
 		packet->setDataByName("pos_speed", side_speed);
-		if(side_speed != 0 && ((IsWidget() && ((Widget*)this)->GetMultiFloorLift()) || IsTransportSpawn())) {
+		if(side_speed != 0 && ((IsWidget() && static_cast<Widget*>(this)->GetMultiFloorLift()) || IsTransportSpawn())) {
 			movement_mode = 2;
 		}
 	}
-	else if(((IsWidget() && ((Widget*)this)->GetMultiFloorLift()) || (!IsNPC() && version <= 561 && !IsRunning()))) {
+	else if(((IsWidget() && static_cast<Widget*>(this)->GetMultiFloorLift()) || (!IsNPC() && version <= 561 && !IsRunning()))) {
 		movement_mode = 2;
 	}
 	if(IsFlyingCreature() || IsWaterCreature() || InWater()) {
@@ -2480,14 +2480,14 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	
 	// radius of 0 is always seen, -1 is never seen (unless items/spells override), larger than 0 is a defined radius to restrict visibility
 	sint32 radius = rule_manager.GetZoneRule(GetZoneID(), R_PVP, InvisPlayerDiscoveryRange)->GetSInt32();
-	if (radius != 0 && (Spawn*)spawn != this && this->IsPlayer() && !spawn->CanSeeInvis((Entity*)this))
+	if (radius != 0 && static_cast<Spawn*>(spawn) != this && this->IsPlayer() && !spawn->CanSeeInvis(static_cast<Entity*>(this)))
 		spawnHiddenFromClient = true;
 
 	if (!spawnHiddenFromClient && (appearance.targetable == 1 || appearance.show_level == 1 || appearance.display_name == 1)) {
 		if (!IsObject() && !IsGroundSpawn() && !IsWidget() && !IsSign()) {
 			int8 percent = 0;
 			if (GetHP() > 0)
-				percent = (int8)(((float)GetHP() / GetTotalHP()) * 100);
+				percent = static_cast<int8>((static_cast<float>(GetHP()) / GetTotalHP()) * 100);
 			
 			if (version >= 373) {
 				if (percent < 100) {
@@ -2502,7 +2502,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 				packet->setDataByName("hp_remaining", percent);
 			}
 			if (GetTotalPower() > 0) {
-				percent = (int8)(((float)GetPower() / GetTotalPower()) * 100);
+				percent = static_cast<int8>((static_cast<float>(GetPower()) / GetTotalPower()) * 100);
 				if (percent > 0)
 					packet->setDataByName("power_percent", percent);
 				else
@@ -2528,9 +2528,9 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	if (GetMerchantID() > 0)
 		packet->setDataByName("merchant", 1);
 
-	packet->setDataByName("effective_level", IsEntity() && ((Entity*)this)->GetInfoStruct()->get_effective_level() != 0 ? (int8)((Entity*)this)->GetInfoStruct()->get_effective_level() : (int8)GetLevel());
-	packet->setDataByName("level", (int8)GetLevel());
-	packet->setDataByName("unknown4", (int8)GetLevel());
+	packet->setDataByName("effective_level", IsEntity() && static_cast<Entity*>(this)->GetInfoStruct()->get_effective_level() != 0 ? static_cast<int8>((static_cast<Entity*>(this))->GetInfoStruct()->get_effective_level()) : static_cast<int8>(GetLevel()));
+	packet->setDataByName("level", static_cast<int8>(GetLevel()));
+	packet->setDataByName("unknown4", static_cast<int8>(GetLevel()));
 	packet->setDataByName("difficulty", GetDifficulty()); //6);
 	packet->setDataByName("unknown6", 1);
 	packet->setDataByName("heroic_flag", appearance.heroic_flag);
@@ -2539,7 +2539,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	int16 model_type = appearance.model_type;
 	if (GetIllusionModel() != 0) {
 		if (IsPlayer()) {
-			if (((Player*)this)->get_character_flag(CF_SHOW_ILLUSION)) {
+			if (static_cast<Player*>(this)->get_character_flag(CF_SHOW_ILLUSION)) {
 				model_type = GetIllusionModel();
 			}
 		}
@@ -2572,10 +2572,10 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		std::string actionState;
 		if (GetTempActionState() >= 0) {
 			action_state = GetTempActionState();
-			actionState = ((Entity*)this)->GetInfoStruct()->get_combat_action_state();
+			actionState = static_cast<Entity*>(this)->GetInfoStruct()->get_combat_action_state();
 		}
 		else {
-			actionState = ((Entity*)this)->GetInfoStruct()->get_action_state();
+			actionState = static_cast<Entity*>(this)->GetInfoStruct()->get_action_state();
 		}
 		
 		Client* client = spawn->GetClient();
@@ -2594,7 +2594,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	if(IsCollector() && spawn->GetCollectionList()->HasCollectionsToHandIn())
 		packet->setDataByName("visual_state", VISUAL_STATE_COLLECTION_TURN_IN);
 	else if(!IsRunning() && IsNPC() && IsScaredByStrongPlayers() && spawn->GetArrowColor(GetLevel()) == ARROW_COLOR_GRAY &&
-	(GetDistance(spawn)) <= ((NPC*)this)->GetAggroRadius() && CheckLoS(spawn)) {
+	(GetDistance(spawn)) <= static_cast<NPC*>(this)->GetAggroRadius() && CheckLoS(spawn)) {
 		packet->setDataByName("visual_state", VISUAL_STATE_IDLE_AFRAID);
 		scaredOfPlayer = true;
 	}
@@ -2605,13 +2605,13 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	
 	if (IsNPC() && !IsPet() && !scaredOfPlayer)
 	{
-		if(((Entity*)this)->GetInfoStruct()->get_interaction_flag()) {
-			if(((Entity*)this)->GetInfoStruct()->get_interaction_flag() == 255) { 
+		if(static_cast<Entity*>(this)->GetInfoStruct()->get_interaction_flag()) {
+			if(static_cast<Entity*>(this)->GetInfoStruct()->get_interaction_flag() == 255) {
 				packet->setDataByName("interaction_flag", 0);
 				classicFlags += INFO_CLASSIC_FLAG_NOLOOK;
 			}
 			else {
-				packet->setDataByName("interaction_flag", ((Entity*)this)->GetInfoStruct()->get_interaction_flag()); //this makes NPCs head turn to look at you (12)
+				packet->setDataByName("interaction_flag", static_cast<Entity*>(this)->GetInfoStruct()->get_interaction_flag()); //this makes NPCs head turn to look at you (12)
 			}
 		}
 		else {
@@ -2623,13 +2623,13 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	packet->setDataByName("gender", appearance.gender);
 	packet->setDataByName("race", appearance.race);
 	if (IsEntity()) {
-		Entity* entity = ((Entity*)this);
+		Entity* entity = (static_cast<Entity*>(this));
 		packet->setDataByName("combat_voice", entity->GetCombatVoice());
 		packet->setDataByName("emote_voice", entity->GetEmoteVoice());
 		for (int i = 0; i < 25; i++) {
 			if (i == 2) { //don't send helm if hidden flag
 				if (IsPlayer()) {
-					if (((Player*)this)->get_character_flag(CF_HIDE_HELM)) {
+					if (static_cast<Player*>(this)->get_character_flag(CF_HIDE_HELM)) {
 						packet->setDataByName("equipment_types", 0, i);
 						packet->setColorByName("equipment_colors", nullptr, i);
 						packet->setColorByName("equipment_highlights", nullptr, i);
@@ -2637,7 +2637,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 					}
 				}
 				if (IsBot()) {
-					if (!((Bot*)this)->ShowHelm) {
+					if (!static_cast<Bot*>(this)->ShowHelm) {
 						packet->setDataByName("equipment_types", 0, i);
 						packet->setColorByName("equipment_colors", nullptr, i);
 						packet->setColorByName("equipment_highlights", nullptr, i);
@@ -2647,7 +2647,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 			}
 			else if (i == 19) { //don't send cloak if hidden
 				if (IsPlayer()) {
-					if (!((Player*)this)->get_character_flag(CF_SHOW_CLOAK)) {
+					if (!static_cast<Player*>(this)->get_character_flag(CF_SHOW_CLOAK)) {
 						packet->setDataByName("equipment_types", 0, i);
 						packet->setColorByName("equipment_colors", nullptr, i);
 						packet->setColorByName("equipment_highlights", nullptr, i);
@@ -2655,7 +2655,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 					}
 				}
 				if (IsBot()) {
-					if (!((Bot*)this)->ShowCloak) {
+					if (!static_cast<Bot*>(this)->ShowCloak) {
 						packet->setDataByName("equipment_types", 0, i);
 						packet->setColorByName("equipment_colors", nullptr, i);
 						packet->setColorByName("equipment_highlights", nullptr, i);
@@ -2694,7 +2694,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		
 		//Hide hood check
 		bool vis_hide_hood = false;
-		if (IsPlayer() && ((Player*)this)->get_character_flag(CF_HIDE_HOOD)) {
+		if (IsPlayer() && static_cast<Player*>(this)->get_character_flag(CF_HIDE_HOOD)) {
 			if(version > 561) {
 				vis_flag += INFO_VIS_FLAG_HIDE_HOOD;
 			}
@@ -2708,7 +2708,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 			vis_flag += INFO_VIS_FLAG_HIDE_HOOD;
 		}
 		
-		if(spawn == this && IsPlayer() && ((Player*)this)->GetClient() && ((Player*)this)->GetClient()->GetOnAutoMount()) {
+		if(spawn == this && IsPlayer() && static_cast<Player*>(this)->GetClient() && static_cast<Player*>(this)->GetClient()->GetOnAutoMount()) {
 			classicFlags += INFO_CLASSIC_FLAG_AUTOMOUNT;
 		}
 		
@@ -2955,7 +2955,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		}
 
 		if (IsPlayer()) {
-			if (((Player*)this)->get_character_flag(CF_AFK))
+			if (static_cast<Player*>(this)->get_character_flag(CF_AFK))
 				packet->setDataByName("afk", 1);
 			if ((appearance.activity_status & ACTIVITY_STATUS_ROLEPLAYING) > 0)
 				packet->setDataByName("roleplaying", 1);
@@ -2984,8 +2984,8 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	** for now disabling this, if DoF needs it enabled for whatever reason then we need a version check added.
 	*/
 	if (IsPlayer()) {
-		if (((Player*)this)->GetFollowTarget())
-			packet->setDataByName("follow_target", version <= 561 ? (((Player*)this)->GetIDWithPlayerSpawn(((Player*)this)->GetFollowTarget())) : ((((Player*)this)->GetIDWithPlayerSpawn(((Player*)this)->GetFollowTarget()) * -1) - 1));
+		if (static_cast<Player*>(this)->GetFollowTarget())
+			packet->setDataByName("follow_target", version <= 561 ? (static_cast<Player*>(this)->GetIDWithPlayerSpawn(static_cast<Player*>(this)->GetFollowTarget())) : ((static_cast<Player*>(this)->GetIDWithPlayerSpawn(static_cast<Player*>(this)->GetFollowTarget()) * -1) - 1));
 		else if(version <= 561) {
 			packet->setDataByName("follow_target", 0xFFFFFFFF);
 		}
@@ -3004,13 +3004,13 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 
 	//Send spell effects for target window
 	if(IsEntity()){
-		InfoStruct* info = ((Entity*)this)->GetInfoStruct();
+		InfoStruct* info = static_cast<Entity*>(this)->GetInfoStruct();
 		int8 i = 0;
 		int16 backdrop = 0;
 		int16 spell_icon = 0;
 		int32 spell_id = 0;
 		LuaSpell* spell = nullptr;
-		((Entity*)this)->GetSpellEffectMutex()->readlock(__FUNCTION__, __LINE__);
+		static_cast<Entity*>(this)->GetSpellEffectMutex()->readlock(__FUNCTION__, __LINE__);
 		while(i < 30){
 			//Change value of spell id for this packet if spell exists
 			spell_id = info->spell_effects[i].spell_id;
@@ -3065,7 +3065,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 				packet->setSubstructDataByName("spell_effects", "spell_triggercount", spell->num_triggers, i);
 			i++;
 		}
-		((Entity*)this)->GetSpellEffectMutex()->releasereadlock(__FUNCTION__, __LINE__);
+		static_cast<Entity*>(this)->GetSpellEffectMutex()->releasereadlock(__FUNCTION__, __LINE__);
 	}
 }
 
@@ -3086,7 +3086,7 @@ void Spawn::MoveToLocation(Spawn* spawn, float distance, bool immediate, bool ma
 		}
 		else if (/*!mapped && */GetZone())
 		{
-			GetZone()->movementMgr->NavigateTo((Entity*)this, spawn->GetX(), spawn->GetY(), spawn->GetZ());
+			GetZone()->movementMgr->NavigateTo(static_cast<Entity*>(this), spawn->GetX(), spawn->GetY(), spawn->GetZ());
 			last_grid_update = Timer::GetCurrentTime2();
 		}
 		else
@@ -3102,12 +3102,12 @@ void Spawn::MoveToLocation(Spawn* spawn, float distance, bool immediate, bool ma
 void Spawn::ProcessMovement(bool isSpawnListLocked){
 	CheckProximities();
 	
-	if(IsBot() && ((Bot*)this)->IsCamping()) {
-		((Bot*)this)->Begin_Camp();
+	if(IsBot() && static_cast<Bot*>(this)->IsCamping()) {
+		static_cast<Bot*>(this)->Begin_Camp();
 	} 
 	if(IsPlayer()){
 		//Check if player is riding a boat, if so update pos (boat's current location + XYZ offsets)
-		Player* player = ((Player*)this);
+		Player* player = (static_cast<Player*>(this));
 		int32 boat_id = player->GetBoatSpawn();
 		Spawn* boat = nullptr;
 		if(boat_id > 0)
@@ -3143,10 +3143,10 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 
 	if (EngagedInCombat())
 	{
-		if(IsEntity() && (((Entity*)this)->IsMezzedOrStunned() || ((Entity*)this)->IsRooted())) {
+		if(IsEntity() && (static_cast<Entity*>(this)->IsMezzedOrStunned() || static_cast<Entity*>(this)->IsRooted())) {
 			SetAppearancePosition(GetX(),GetY(),GetZ());
 			if ( IsEntity() )
-				((Entity*)this)->SetSpeed(0.0f);
+				static_cast<Entity*>(this)->SetSpeed(0.0f);
 			
 			SetSpeed(0.0f);
 			position_changed = true;
@@ -3163,7 +3163,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 		}
 		MMovementLocations.unlock_shared();
 		
-		if (locations < 1 && GetZone() && ((Entity*)this)->IsFeared())
+		if (locations < 1 && GetZone() && static_cast<Entity*>(this)->IsFeared())
 		{
 			CalculateNewFearpoint();
 			ValidateRunning(true, true);
@@ -3173,7 +3173,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 	Spawn* followTarget = GetZone()->GetSpawnByID(m_followTarget, isSpawnListLocked);
 	if (!followTarget && m_followTarget > 0)
 		m_followTarget = 0;
-	if (following && !IsPauseMovementTimerActive() && followTarget && !((Entity*)this)->IsFeared()) {
+	if (following && !IsPauseMovementTimerActive() && followTarget && !static_cast<Entity*>(this)->IsFeared()) {
 
 		// Need to clear m_followTarget before the zoneserver deletes it
 		if (followTarget->GetHP() <= 0) {
@@ -3181,16 +3181,16 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 			return;
 		}
 
-		if (!IsEntity() || (!((Entity*)this)->IsCasting() && !((Entity*)this)->IsMezzedOrStunned() && !((Entity*)this)->IsRooted())) {
+		if (!IsEntity() || (!static_cast<Entity*>(this)->IsCasting() && !static_cast<Entity*>(this)->IsMezzedOrStunned() && !static_cast<Entity*>(this)->IsRooted())) {
 			if (GetBaseSpeed() > 0) {
 				CalculateRunningLocation();
 			}
 			else {
 				float speed = 4.0f;
 				if (IsEntity())
-					speed = ((Entity*)this)->GetMaxSpeed();
+					speed = static_cast<Entity*>(this)->GetMaxSpeed();
 				if (IsEntity())
-					((Entity*)this)->SetSpeed(speed);
+					static_cast<Entity*>(this)->SetSpeed(speed);
 				
 				SetSpeed(speed);
 			}
@@ -3246,7 +3246,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 
 	bool movementCase = false;
 	// Movement loop is only for scripted paths
-	if(!EngagedInCombat() && !IsPauseMovementTimerActive() && !NeedsToResumeMovement() && (!IsNPC() || !((NPC*)this)->m_runningBack)){
+	if(!EngagedInCombat() && !IsPauseMovementTimerActive() && !NeedsToResumeMovement() && (!IsNPC() || !static_cast<NPC*>(this)->m_runningBack)){
 		MMovementLoop.writelock();
 		if(movement_loop.size() > 0 && movement_index < movement_loop.size())
 		{
@@ -3270,7 +3270,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				if(data)
 				{
 					if(IsEntity()) {
-						((Entity*)this)->SetSpeed(data->speed);
+						static_cast<Entity*>(this)->SetSpeed(data->speed);
 					}
 					SetSpeed(data->speed);
 					if(data->use_movement_location_heading)
@@ -3312,7 +3312,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, nullptr, data->lua_function.c_str());
 
 					int16 nextMove;
-					if ((int16)(movement_index + 1) < movement_loop.size())
+					if (static_cast<int16>(movement_index + 1) < movement_loop.size())
 						nextMove = movement_index + 1;
 					else
 						nextMove = 0;
@@ -3333,7 +3333,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 					if(movement_loop.size() > 0)
 					{
 						// Advance the current movement loop index
-						if((int16)(movement_index+1) < movement_loop.size())
+						if(static_cast<int16>(movement_index+1) < movement_loop.size())
 							movement_index++;
 						else
 							movement_index = 0;
@@ -3467,7 +3467,7 @@ bool Spawn::ValidateRunning(bool lockMovementLocation, bool lockMovementLoop) {
 		MMovementLocations.unlock_shared();
 	}
 	
-	if(IsPauseMovementTimerActive() || (IsEntity() && (((Entity*)this)->IsMezzedOrStunned() || ((Entity*)this)->IsRooted()))) {
+	if(IsPauseMovementTimerActive() || (IsEntity() && (static_cast<Entity*>(this)->IsMezzedOrStunned() || static_cast<Entity*>(this)->IsRooted()))) {
 		is_running = false;
 		return false;
 	}
@@ -3500,7 +3500,7 @@ bool Spawn::IsRunning(){
 }
 
 void Spawn::RunToLocation(float x, float y, float z, float following_x, float following_y, float following_z){
-	if(IsPauseMovementTimerActive() || (IsEntity() && (((Entity*)this)->IsMezzedOrStunned() || ((Entity*)this)->IsRooted()))) {
+	if(IsPauseMovementTimerActive() || (IsEntity() && (static_cast<Entity*>(this)->IsMezzedOrStunned() || static_cast<Entity*>(this)->IsRooted()))) {
 		is_running = false;
 		return;
 	}
@@ -3552,7 +3552,7 @@ void Spawn::AddRunningLocation(float x, float y, float z, float speed, float dis
 		return;
 
 	if ( IsEntity() )
-		((Entity*)this)->SetSpeed(speed);
+		static_cast<Entity*>(this)->SetSpeed(speed);
 	else
 		this->SetSpeed(speed);
 
@@ -3797,7 +3797,7 @@ void Spawn::CalculateRunningLocation(bool stop){
 				if (movement_locations->size() > 1) {
 					MovementLocation* data = movement_locations->at(1);
 					if(current_location->use_nav_path) {
-						GetZone()->movementMgr->NavigateTo((Entity*)this, current_location->x, current_location->y, current_location->z);
+						GetZone()->movementMgr->NavigateTo(static_cast<Entity*>(this), current_location->x, current_location->y, current_location->z);
 					}
 					else {
 						RunToLocation(current_location->x, current_location->y, current_location->z, data->x, data->y, data->z);
@@ -3805,7 +3805,7 @@ void Spawn::CalculateRunningLocation(bool stop){
 				}
 				else {
 					if(current_location->use_nav_path) {
-						GetZone()->movementMgr->NavigateTo((Entity*)this, current_location->x, current_location->y, current_location->z);
+						GetZone()->movementMgr->NavigateTo(static_cast<Entity*>(this), current_location->x, current_location->y, current_location->z);
 					}
 					else {
 						RunToLocation(current_location->x, current_location->y, current_location->z, 0, 0, 0);
@@ -3824,10 +3824,10 @@ void Spawn::CalculateRunningLocation(bool stop){
 			if ((IsFlyingCreature() || IsWaterCreature() || InWater()) && CheckLoS(GetTarget()))
 				AddRunningLocation(GetTarget()->GetX(), GetTarget()->GetY(), GetTarget()->GetZ(), GetSpeed(), 0, false);
 			else
-				GetZone()->movementMgr->NavigateTo((Entity*)this, GetTarget()->GetX(), GetTarget()->GetY(), GetTarget()->GetZ());
+				GetZone()->movementMgr->NavigateTo(static_cast<Entity*>(this), GetTarget()->GetX(), GetTarget()->GetY(), GetTarget()->GetZ());
 		}
 		else
-			((Entity*)this)->HaltMovement();
+			static_cast<Entity*>(this)->HaltMovement();
 	}
 	else if (continueElseIf && !following)
 	{
@@ -3906,8 +3906,8 @@ void Spawn::FaceTarget(Spawn* target, bool disable_action_state){
 	if(GetHP() > 0 && target->IsPlayer() && !EngagedInCombat()){
 		if(!IsPet() && disable_action_state) {
 			if(IsNPC()) {
-				((NPC*)this)->StartRunback();
-				((NPC*)this)->PauseMovement(30000);
+				static_cast<NPC*>(this)->StartRunback();
+				static_cast<NPC*>(this)->PauseMovement(30000);
 			}
 			SetTempActionState(0);
 		}
@@ -4028,7 +4028,7 @@ void Spawn::UpdateEncounterState(int8 new_state) {
 		vector<Spawn*>::iterator itr;
 		for (itr = spawn_group_list->begin(); itr != spawn_group_list->end(); itr++) {
 			if ((*itr)->Alive() && (*itr)->IsNPC()) {
-				NPC* npc = (NPC*)(*itr);
+				NPC* npc = static_cast<NPC*>(*itr);
 				(*itr)->SetLockedNoLoot(new_state);
 				if(new_state == ENCOUNTER_STATE_BROKEN && npc->Brain()) {
 					npc->Brain()->ClearEncounter();
@@ -4043,7 +4043,7 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 	if (!IsEntity() || !victim->IsNPC())
 		return;
 
-	Entity* ent = ((Entity*)this);
+	Entity* ent = (static_cast<Entity*>(this));
 	if (victim->GetLockedNoLoot() == ENCOUNTER_STATE_AVAILABLE) {
 		if(IsInSpawnGroup(victim))
 			return; // can't aggro your own members
@@ -4055,9 +4055,9 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 			attacker = ent;
 
 		bool matchedAutoLock = false;
-		if (attacker->IsEntity() && ((Entity*)attacker)->GetGroupMemberInfo()) {
+		if (attacker->IsEntity() && attacker->GetGroupMemberInfo()) {
 			world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
-			GroupMemberInfo* gmi = ((Entity*)attacker)->GetGroupMemberInfo();
+			GroupMemberInfo* gmi = attacker->GetGroupMemberInfo();
 			if (gmi && gmi->group_id)
 			{
 				PlayerGroup* group = world.GetGroupManager()->GetGroup(gmi->group_id);
@@ -4076,9 +4076,9 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 							if (!member->GetInfoStruct()->get_engaged_encounter()) {
 								member->GetInfoStruct()->set_engaged_encounter(1);
 							}
-							if (((NPC*)victim)->Brain()) {
-								((NPC*)victim)->Brain()->AddHate(member, 0);
-								((NPC*)victim)->Brain()->AddToEncounter(member);
+							if (static_cast<NPC*>(victim)->Brain()) {
+								static_cast<NPC*>(victim)->Brain()->AddHate(member, 0);
+								static_cast<NPC*>(victim)->Brain()->AddToEncounter(member);
 								victim->AddTargetToEncounter(member);
 							}
 						}
@@ -4090,9 +4090,9 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 		}
 		else if (attacker->GetInfoStruct()->get_group_solo_autolock()|| attacker->GetInfoStruct()->get_group_autolock()) {
 			matchedAutoLock = true;
-			if (((NPC*)victim)->Brain()) {
-				((NPC*)victim)->Brain()->AddHate(attacker, 0);
-				((NPC*)victim)->Brain()->AddToEncounter(attacker);
+			if (static_cast<NPC*>(victim)->Brain()) {
+				static_cast<NPC*>(victim)->Brain()->AddHate(attacker, 0);
+				static_cast<NPC*>(victim)->Brain()->AddToEncounter(attacker);
 				victim->AddTargetToEncounter(attacker);
 			}
 		}
@@ -4142,7 +4142,7 @@ void Spawn::AddTargetToEncounter(Entity* entity) {
 		vector<Spawn*>::iterator itr;
 		for (itr = spawn_group_list->begin(); itr != spawn_group_list->end(); itr++) {
 			if ((*itr) != this && (*itr)->Alive() && (*itr)->IsNPC()) {
-				((NPC*)(*itr))->Brain()->AddToEncounter(entity);
+				static_cast<NPC*>(*itr)->Brain()->AddToEncounter(entity);
 			}
 		}
 		MSpawnGroup->releasereadlock(__FUNCTION__, __LINE__);
@@ -4375,8 +4375,8 @@ void Spawn::CopySpawnAppearance(Spawn* spawn){
 
 	//This function copies the appearace of the provided spawn to this one
 	if (spawn->IsEntity() && IsEntity()){
-		memcpy(&((Entity*)this)->features, &((Entity*)spawn)->features, sizeof(CharFeatures));
-		memcpy(&((Entity*)this)->equipment, &((Entity*)spawn)->equipment, sizeof(EQ2_Equipment));
+		memcpy(&static_cast<Entity*>(this)->features, &static_cast<Entity*>(spawn)->features, sizeof(CharFeatures));
+		memcpy(&static_cast<Entity*>(this)->equipment, &static_cast<Entity*>(spawn)->equipment, sizeof(EQ2_Equipment));
 	}
 
 	SetSize(spawn->GetSize());
@@ -4848,7 +4848,7 @@ float Spawn::SpawnAngle(Spawn* target, float selfx, float selfz)
 	vectorz = spz + (10.0f * std::sin(heading));	// of spawn length 10
 
 	// length of spawn to player vector
-	lengthb = (float) std::sqrt(((selfx - spx) * (selfx - spx)) + ((-selfz - spz) * (-selfz - spz)));
+	lengthb = static_cast<float>(std::sqrt(((selfx - spx) * (selfx - spx)) + ((-selfz - spz) * (-selfz - spz))));
 
 	// calculate dot product to get angle
 	// Handle acos domain errors due to floating point rounding errors
@@ -4895,7 +4895,7 @@ bool Spawn::IsFlyingCreature()
 	if(!IsEntity())
 		return false;
 
-	return ((Entity*)this)->GetInfoStruct()->get_flying_type();
+	return static_cast<Entity*>(this)->GetInfoStruct()->get_flying_type();
 }
 
 bool Spawn::IsWaterCreature()
@@ -4903,7 +4903,7 @@ bool Spawn::IsWaterCreature()
 	if(!IsEntity())
 		return false;
 
-	return ((Entity*)this)->GetInfoStruct()->get_water_type();
+	return static_cast<Entity*>(this)->GetInfoStruct()->get_water_type();
 }
 
 
@@ -4911,18 +4911,18 @@ void Spawn::SetFlyingCreature() {
 	if(!IsEntity() || !rule_manager.GetZoneRule(GetZoneID(), R_Spawn, UseHardCodeFlyingModelType)->GetInt8())
 		return;
 
-	if(((Entity*)this)->GetInfoStruct()->get_flying_type() > 0) // DB spawn npc flag already set
+	if(static_cast<Entity*>(this)->GetInfoStruct()->get_flying_type() > 0) // DB spawn npc flag already set
 		return;
 
 	switch (GetModelType())
 	{
 	case 260:
 	case 295:
-		((Entity*)this)->GetInfoStruct()->set_flying_type(1);
+		static_cast<Entity*>(this)->GetInfoStruct()->set_flying_type(1);
 		is_flying_creature = true;
 		break;
 	default:
-		((Entity*)this)->GetInfoStruct()->set_flying_type(0);
+		static_cast<Entity*>(this)->GetInfoStruct()->set_flying_type(0);
 		break;
 	}
 }
@@ -4931,7 +4931,7 @@ void Spawn::SetWaterCreature() {
 	if(!IsEntity() || !rule_manager.GetZoneRule(GetZoneID(), R_Spawn, UseHardCodeWaterModelType)->GetInt8())
 		return;
 
-	if(((Entity*)this)->GetInfoStruct()->get_water_type() > 0) // DB spawn npc flag already set
+	if(static_cast<Entity*>(this)->GetInfoStruct()->get_water_type() > 0) // DB spawn npc flag already set
 		return;
 
 	switch (GetModelType())
@@ -4944,10 +4944,10 @@ void Spawn::SetWaterCreature() {
 	case 254:
 	case 10668:
 	case 20828:
-		((Entity*)this)->GetInfoStruct()->set_water_type(1);
+		static_cast<Entity*>(this)->GetInfoStruct()->set_water_type(1);
 		break;
 	default:
-		((Entity*)this)->GetInfoStruct()->set_water_type(0);
+		static_cast<Entity*>(this)->GetInfoStruct()->set_water_type(0);
 		break;
 	}
 }
@@ -4998,8 +4998,8 @@ void Spawn::SetAppearancePosition(float x, float y, float z) {
 	SetSpeedY(0);
 	SetSpeedZ(0);
 	if(IsPlayer()) {
-		((Player*)this)->SetSideSpeed(0);
-		((Player*)this)->pos_packet_speed = 0;
+		static_cast<Player*>(this)->SetSideSpeed(0);
+		static_cast<Player*>(this)->pos_packet_speed = 0;
 	}
 }
 
@@ -5084,9 +5084,9 @@ void Spawn::AddIgnoredWidget(int32 id) {
 }
 
 void Spawn::SendGroupUpdate() {
-	if (IsEntity() && ((Entity*)this)->GetGroupMemberInfo()) {
-		((Entity*)this)->UpdateGroupMemberInfo();
-		world.GetGroupManager()->SendGroupUpdate(((Entity*)this)->GetGroupMemberInfo()->group_id);
+	if (IsEntity() && static_cast<Entity*>(this)->GetGroupMemberInfo()) {
+		static_cast<Entity*>(this)->UpdateGroupMemberInfo();
+		world.GetGroupManager()->SendGroupUpdate(static_cast<Entity*>(this)->GetGroupMemberInfo()->group_id);
 	}
 }
 
@@ -5166,14 +5166,14 @@ void Spawn::GetSpawnLottoEntries(int32 item_id, std::map<int32, int32>* out_entr
 
 	std::map<int32, bool> spawn_matches;
 	for (auto [itr, endrange] = lotto_items.equal_range(item_id); itr != endrange; itr++) {
-		out_entries->insert(std::make_pair(itr->second, (int32)MakeRandomInt(0, 100)));
+		out_entries->insert(std::make_pair(itr->second, static_cast<int32>(MakeRandomInt(0, 100))));
 		spawn_matches[itr->second] = true;
 	}
 
 	// 0xFFFFFFFF represents selecting "All" on the lotto screen
 	for (auto [itr, endrange] = lotto_items.equal_range(0xFFFFFFFF); itr != endrange; itr++) {
 		if (spawn_matches.find(itr->second) == spawn_matches.end()) {
-			out_entries->insert(std::make_pair(itr->second, (int32)MakeRandomInt(0, 100)));
+			out_entries->insert(std::make_pair(itr->second, static_cast<int32>(MakeRandomInt(0, 100))));
 		}
 	}
 }
@@ -5183,7 +5183,7 @@ void Spawn::GetSpawnNeedGreedEntries(int32 item_id, bool need_item, std::map<int
 		return;
 
 	for (auto [itr, rangeEnd] = need_greed_items.equal_range(item_id); itr != rangeEnd; itr++) {
-		out_entries->insert(std::make_pair(itr->second.first, (int32)MakeRandomInt(0, 100)));
+		out_entries->insert(std::make_pair(itr->second.first, static_cast<int32>(MakeRandomInt(0, 100))));
 	}
 }
 
@@ -5234,7 +5234,7 @@ void Spawn::CloseLoot(Spawn* sender) {
 }
 
 void Spawn::SetLootMethod(GroupLootMethod method, int8 item_rarity, int32 group_id) {
-	LogWrite(LOOT__INFO, 0, "Loot", "%s: Set Loot Method : %u, group id : %u", GetName(), (int32)method, group_id);
+	LogWrite(LOOT__INFO, 0, "Loot", "%s: Set Loot Method : %u, group id : %u", GetName(), static_cast<int32>(method), group_id);
 	loot_group_id = group_id;
 	loot_method = method;
 	loot_rarity = item_rarity;
@@ -5433,7 +5433,7 @@ void Spawn::DistributeGroupLoot_RoundRobin(std::vector<int32>* item_list, bool r
 			if (looter->IsPlayer()) {
 				Item* item = LootItem(item_id);
 				bool success = false;
-				success = ((Player*)looter)->GetClient()->HandleLootItem(this, item, ((Player*)looter), roundRobinTrashLoot);
+				success = static_cast<Player*>(looter)->GetClient()->HandleLootItem(this, item, (static_cast<Player*>(looter)), roundRobinTrashLoot);
 
 				if (!success)
 					AddLootItem(item);

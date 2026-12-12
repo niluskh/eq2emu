@@ -88,7 +88,7 @@ void Mutex::readlock(const char* function, int32 line) {
 #ifdef DEBUG
 			CSStack.lock();
 			if (function)
-				stack[(string)function]++;
+				stack[std::string(function)]++;
 			CSStack.unlock();
 #endif
 			return;
@@ -123,7 +123,7 @@ void Mutex::releasereadlock(const char* function, int32 line) {
 #ifdef DEBUG
 	CSStack.lock();
 	if (function) {
-		map<string, int32>::iterator itr = stack.find((string)function);
+		map<string, int32>::iterator itr = stack.find(std::string(function));
 		if (itr != stack.end()) {
 			if (--(itr->second) == 0) {
 				stack.erase(itr);
@@ -149,7 +149,7 @@ bool Mutex::tryreadlock(const char* function) {
 #ifdef DEBUG
 	CSStack.lock();
 	if (function)
-		stack[(string)function]++;
+		stack[std::string(function)]++;
 	CSStack.unlock();
 #endif
 
@@ -184,7 +184,7 @@ void Mutex::writelock(const char* function, int32 line) {
 #ifdef DEBUG
 	CSStack.lock();
 	if (function)
-		stack[(string)function]++;
+		stack[std::string(function)]++;
 	CSStack.unlock();
 #endif
 }
@@ -200,7 +200,7 @@ void Mutex::releasewritelock(const char* function, int32 line) {
 #ifdef DEBUG
 	CSStack.lock();
 	if (function) {
-		map<string, int32>::iterator itr = stack.find((string)function);
+		map<string, int32>::iterator itr = stack.find(std::string(function));
 		if (itr != stack.end()) {
 			if (--(itr->second) == 0) {
 				stack.erase(itr);
@@ -229,7 +229,7 @@ bool Mutex::trywritelock(const char* function) {
 #ifdef DEBUG
 	CSStack.lock();
 	if (function)
-		stack[(string)function]++;
+		stack[std::string(function)]++;
 	CSStack.unlock();
 #endif
 

@@ -23,7 +23,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 				return;
 			}
 
-			Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+			Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 			if (bot->GetOwner() != client->GetPlayer()) {
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You can only camp your own bots.");
 				return;
@@ -34,7 +34,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 		}
 		else if (strncasecmp("attack", sep->arg[0], 6) == 0) {
 			if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity() && client->GetPlayer()->GetTarget()->Alive()) {
-				Entity* target = (Entity*)client->GetPlayer()->GetTarget();
+				Entity* target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 
 				if (client->GetPlayer()->GetDistance(target) <= 50) {
 					if (client->GetPlayer()->AttackAllowed(target)) {
@@ -51,9 +51,9 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 //devn00b compile says this is no good, commenting out for now.
 //if(!member) 
 //  continue;
-									if ((*itr)->member && (*itr)->member->IsBot() && ((Bot*)(*itr)->member)->GetOwner() == client->GetPlayer()) {
+									if ((*itr)->member && (*itr)->member->IsBot() && static_cast<Bot*>((*itr)->member)->GetOwner() == client->GetPlayer()) {
                                       
-										((Bot*)(*itr)->member)->SetCombatTarget(target->GetID());
+										static_cast<Bot*>((*itr)->member)->SetCombatTarget(target->GetID());
 									}
 								}
 								group->MGroupMembers.releasereadlock(__FUNCTION__, __LINE__);
@@ -73,7 +73,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 		}
 		else if (strncasecmp("spells", sep->arg[0], 6) == 0) {
 			if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsBot()) {
-				Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+				Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 
 				map<int32, int8>* spells = bot->GetBotSpells();
 				map<int32, int8>::iterator itr;
@@ -102,7 +102,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 				return;
 			}
 
-			Entity* target = (Entity*)client->GetPlayer()->GetTarget();
+			Entity* target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 			if (!world.GetGroupManager()->IsInGroup(gmi->group_id, target)) {
 				client->SimpleMessage(CHANNEL_COMMAND_TEXT, "Target is not in your group.");
 				return;
@@ -118,8 +118,8 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 					GroupMemberInfo* gmi2 = members->at(i);
 					if(!gmi2 || !gmi2->member)
 						continue;
-					if (gmi2->member->IsBot() && ((Bot*)gmi2->member)->GetOwner() == client->GetPlayer()) {
-						((Bot*)gmi2->member)->SetMainTank(target);
+					if (gmi2->member->IsBot() && static_cast<Bot*>(gmi2->member)->GetOwner() == client->GetPlayer()) {
+						static_cast<Bot*>(gmi2->member)->SetMainTank(target);
 						client->Message(CHANNEL_COMMAND_TEXT, "Setting main tank for %s to %s", gmi2->member->GetName(), target->GetName());
 					}
 				}
@@ -135,7 +135,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 				if (client->GetPlayer()->SpawnedBots.count(index) > 0) {
 					Spawn* bot = client->GetCurrentZone()->GetSpawnByID(client->GetPlayer()->SpawnedBots[index]);
 					if (bot && bot->IsBot())
-						((Bot*)bot)->Camp();
+						static_cast<Bot*>(bot)->Camp();
 				}
 
 				database.DeleteBot(client->GetCharacterID(), index);
@@ -155,7 +155,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 				if (client->GetPlayer()->SpawnedBots.count(index) > 0) {
 					Spawn* bot = client->GetCurrentZone()->GetSpawnByID(client->GetPlayer()->SpawnedBots[index]);
 					if (bot && bot->IsBot())
-						((Bot*)bot)->SetFollowTarget(client->GetPlayer(), 5);
+						static_cast<Bot*>(bot)->SetFollowTarget(client->GetPlayer(), 5);
 				}
 				return;
 			}
@@ -172,7 +172,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 				if (client->GetPlayer()->SpawnedBots.count(index) > 0) {
 					Spawn* bot = client->GetCurrentZone()->GetSpawnByID(client->GetPlayer()->SpawnedBots[index]);
 					if (bot && bot->IsBot())
-						((Bot*)bot)->SetFollowTarget(nullptr);
+						static_cast<Bot*>(bot)->SetFollowTarget(nullptr);
 				}
 				return;
 			}
@@ -197,7 +197,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 							if(!member)
 								continue;
 							
-							if (member->IsBot() && ((Bot*)member)->GetOwner() == player) {
+							if (member->IsBot() && static_cast<Bot*>(member)->GetOwner() == player) {
 								if(member->GetZone() && member->GetLocation() != player->GetLocation()) {
 									member->SetLocation(player->GetLocation());
 								}
@@ -218,7 +218,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 			}
 			else {
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsBot()) {
-					Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+					Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 					Player* player = client->GetPlayer();
 					if (bot && bot->GetOwner() == player) {
 						bot->SetLocation(player->GetLocation());
@@ -241,7 +241,7 @@ void Commands::Command_Bot(Client* client, Seperator* sep) {
 		}
 		else if (strncasecmp("test", sep->arg[0], 4) == 0) {
 			if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsBot()) {
-				((Bot*)client->GetPlayer()->GetTarget())->MessageGroup("Test message");
+				static_cast<Bot*>(client->GetPlayer()->GetTarget())->MessageGroup("Test message");
 				return;
 			}
 		}
@@ -478,7 +478,7 @@ void Commands::Command_Bot_Create(Client* client, Seperator* sep) {
 void Commands::Command_Bot_Customize(Client* client, Seperator* sep) {
 	Bot* bot = nullptr;
 	if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsBot())
-		bot = (Bot*)client->GetPlayer()->GetTarget();
+		bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 	
 	
 	client->Message(CHANNEL_COLOR_RED, "This command is disabled and requires new implementation.");
@@ -585,7 +585,7 @@ void Commands::Command_Bot_Spawn(Client* client, Seperator* sep) {
 			client->GetPlayer()->SpawnedBots[bot_id] = bot->GetID();
 			
 			if(bot->IsNPC()) {
-					((NPC*)bot)->HaltMovement();
+					static_cast<NPC*>(bot)->HaltMovement();
 			}
 		}
 		else {
@@ -617,7 +617,7 @@ void Commands::Command_Bot_Inv(Client* client, Seperator* sep) {
 				return;
 			}
 
-			Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+			Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 			if (bot->trade) {
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Bot is already in a trade...");
 				return;
@@ -638,7 +638,7 @@ void Commands::Command_Bot_Inv(Client* client, Seperator* sep) {
 				return;
 			}
 
-			Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+			Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 			if (bot->GetOwner() != client->GetPlayer()) {
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You can only see the inventory of your own bot.");
 				return;
@@ -668,7 +668,7 @@ void Commands::Command_Bot_Inv(Client* client, Seperator* sep) {
 					return;
 				}
 
-				Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+				Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 				if (bot->GetOwner() != client->GetPlayer()) {
 					client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You can only remove items from your own bot.");
 					return;
@@ -708,7 +708,7 @@ void Commands::Command_Bot_Inv(Client* client, Seperator* sep) {
 void Commands::Command_Bot_Settings(Client* client, Seperator* sep) {
 	if (sep && sep->IsSet(0) && sep->IsSet(1) && sep->IsNumber(1)) {
 		if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsBot()) {
-			Bot* bot = (Bot*)client->GetPlayer()->GetTarget();
+			Bot* bot = static_cast<Bot*>(client->GetPlayer()->GetTarget());
 			if (bot->GetOwner() == client->GetPlayer()) {
 				if (strncasecmp("helm", sep->arg[0], 4) == 0) {
 					bot->ShowHelm = (atoi(sep->arg[1]) == 1) ? true : false;

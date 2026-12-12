@@ -645,7 +645,7 @@ bool LWorld::Process() {
 								   }
 		default:
 			{
-				cout << "Unknown LoginSOPcode: 0x" << hex << (int)pack->opcode << dec;
+				cout << "Unknown LoginSOPcode: 0x" << hex << static_cast<int>(pack->opcode) << dec;
 				cout << " size:" << pack->size << " from " << GetAccount() << endl;
 				DumpPacket(pack->pBuffer, pack->size);
 				//Kick("Possible Hacking Attempt");
@@ -1553,7 +1553,7 @@ ThreadReturnType ServerUpdateLoop(void* tmp) {
 		ThrowError("ServerUpdateLoop(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	LWorldList* worldList = (LWorldList*) tmp;
+	LWorldList* worldList = static_cast<LWorldList*>(tmp);
 	while (worldList->ContinueServerUpdates()) {
 		Sleep(1000);
 		worldList->ProcessServerUpdates();

@@ -133,9 +133,9 @@ EQStream::EQStream(sockaddr_in addr){
     #else
 		bzero(&stream, sizeof(z_stream));
     #endif
-	stream.zalloc = (alloc_func)nullptr;
-	stream.zfree = (free_func)nullptr;
-	stream.opaque = (voidpf)nullptr;
+	stream.zalloc = nullptr;
+	stream.zfree = nullptr;
+	stream.opaque = nullptr;
 	deflateInit2(&stream, 9, Z_DEFLATED, 13, 9, Z_DEFAULT_STRATEGY);
 	//deflateInit(&stream, 5);
 	compressed_offset = 0;
@@ -221,7 +221,7 @@ bool EQStream::HandleEmbeddedPacket(EQProtocolPacket *p, int16 offset, int16 len
 	printf( "Start Packet with offset %u, length %u, p->size %u\n", offset, length, p->size);
 #endif
 	
-	if(p->size >= ((uint32)(offset+2))){	
+	if(p->size >= (static_cast<uint32>(offset+2))){
 		if(p->pBuffer[offset] == 0 && p->pBuffer[offset+1] == 0x19){
 			uint32 data_length = 0;
 			if(length == 0) {
@@ -335,7 +335,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 				DumpPacket(p);
 #endif
 				while(processed<p->size) {
-					if ((subpacket_length=(unsigned char)*(p->pBuffer+processed))==0xff) {
+					if ((subpacket_length=static_cast<unsigned char>(*(p->pBuffer+processed)))==0xff) {
 						subpacket_length = ntohs(*(uint16*)(p->pBuffer + processed + 1));
 						//printf("OP_Combined subpacket_length %u\n",subpacket_length);
 						offset = 3;
@@ -367,7 +367,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 						offset = 1; // 0xFF in this case means it is actually 255 bytes of encrypted data after a 00 09 packet
 						//Garbage packet?
 						if(ntohs(*reinterpret_cast<uint16_t*>(p->pBuffer + processed + offset)) <= 0x1e) {
-							subpacket_length=(unsigned char)*(p->pBuffer+processed);
+							subpacket_length=static_cast<unsigned char>(*(p->pBuffer+processed));
 							LogWrite(PACKET__ERROR, 0, "Packet", "!!!!!!!!!Garbage Packet Unknown Process as OP_Packet!!!!!!!!!!!!!\n");
 							DumpPacket(p->pBuffer + processed + offset, subpacket_length);
 							uchar* newbuf = p->pBuffer;
@@ -410,7 +410,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 				int count = 0;
 				while(processed<p->size) {
 					count++;
-					if ((subpacket_length=(unsigned char)*(p->pBuffer+processed))==0xff) {
+					if ((subpacket_length=static_cast<unsigned char>(*(p->pBuffer+processed)))==0xff) {
 						subpacket_length=ntohs(*(uint16 *)(p->pBuffer+processed+1));
 						offset = 3;
 					} else
@@ -1257,7 +1257,7 @@ EQStream::SeqOrder EQStream::CompareSequence(uint16 expected_seq, uint16 seq)
 		// Curent
 		return SeqInOrder;
 	}
-	else if ((seq > expected_seq && (uint32)seq < ((uint32)expected_seq + EQStream::MaxWindowSize)) || seq < (expected_seq - EQStream::MaxWindowSize)) {
+	else if ((seq > expected_seq && static_cast<uint32>(seq) < (static_cast<uint32>(expected_seq) + EQStream::MaxWindowSize)) || seq < (expected_seq - EQStream::MaxWindowSize)) {
 		// Future
 		return SeqFuture;
 	}
@@ -1290,11 +1290,11 @@ void EQStream::AckPackets(uint16 seq)
 		seq++;	//we stop at the block right after their ack, counting on the wrap of both numbers.
 		while (SequencedBase != seq) {
 			if (SequencedQueue.empty()) {
-				LogWrite(PACKET__DEBUG, 9, "Packet",  "OUT OF PACKETS acked packet with sequence %u. Next send is %u before this", (unsigned long)SequencedBase, SequencedQueue.size());
+				LogWrite(PACKET__DEBUG, 9, "Packet",  "OUT OF PACKETS acked packet with sequence %u. Next send is %u before this", static_cast<unsigned long>(SequencedBase), SequencedQueue.size());
 				SequencedBase = NextOutSeq;
 				break;
 			}
-			LogWrite(PACKET__DEBUG, 9, "Packet",  "Removing acked packet with sequence %u", (unsigned long)SequencedBase);
+			LogWrite(PACKET__DEBUG, 9, "Packet",  "Removing acked packet with sequence %u", static_cast<unsigned long>(SequencedBase));
 			//clean out the acked packet
 			delete SequencedQueue.front();
 			SequencedQueue.pop_front();

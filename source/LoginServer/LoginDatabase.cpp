@@ -151,25 +151,25 @@ void LoginDatabase::SetServerEquipmentAppearances(int32 server_id, map<int32, Lo
 
 		for(equip_itr = equip_updates.begin(); equip_itr != equip_updates.end(); equip_itr++)
 		{
-			char_id = GetLoginCharacterIDFromWorldCharID(server_id, (int32)equip_itr->second.world_char_id);
+			char_id = GetLoginCharacterIDFromWorldCharID(server_id, static_cast<int32>(equip_itr->second.world_char_id));
 
 			if( char_id == 0 ) // invalid character/world match
 				continue;
 
-			LogWrite(LOGIN__DEBUG, 5, "Login", "--Processing character %u, slot %i", char_id, (int32)equip_itr->second.slot);
+			LogWrite(LOGIN__DEBUG, 5, "Login", "--Processing character %u, slot %i", char_id, static_cast<int32>(equip_itr->second.slot));
 
 			if(count > 0)
 				ss << ", ";
 
 			ss << "(" << char_id << ", ";
-			ss << (int32)equip_itr->second.equip_type << ", ";
-			ss << (int32)equip_itr->second.red << ", ";
-			ss << (int32)equip_itr->second.green << ", ";
-			ss << (int32)equip_itr->second.blue << ", ";
-			ss << (int32)equip_itr->second.highlight_red << ", ";
-			ss << (int32)equip_itr->second.highlight_green << ", ";
-			ss << (int32)equip_itr->second.highlight_blue << ", ";
-			ss << (int32)equip_itr->second.slot << ")";
+			ss << static_cast<int32>(equip_itr->second.equip_type) << ", ";
+			ss << static_cast<int32>(equip_itr->second.red) << ", ";
+			ss << static_cast<int32>(equip_itr->second.green) << ", ";
+			ss << static_cast<int32>(equip_itr->second.blue) << ", ";
+			ss << static_cast<int32>(equip_itr->second.highlight_red) << ", ";
+			ss << static_cast<int32>(equip_itr->second.highlight_green) << ", ";
+			ss << static_cast<int32>(equip_itr->second.highlight_blue) << ", ";
+			ss << static_cast<int32>(equip_itr->second.slot) << ")";
 
 			count++;
 		}
@@ -357,7 +357,7 @@ void LoginDatabase::CheckCharacterTimeStamps(LoginAccount* acct){
 void LoginDatabase::SaveCharacterFloats(int32 char_id, const char* type, float float1, float float2, float float3,float multiplier){
 	Query query;
 	string create_char = string("insert into login_char_colors (login_characters_id, type, red, green, blue, signed_value) values(%i,'%s',%i,%i,%i, 1)");
-	query.RunQuery2(Q_INSERT, create_char.c_str(), char_id, type, (sint8)(float1*multiplier), (sint8)(float2*multiplier), (sint8)(float3*multiplier));
+	query.RunQuery2(Q_INSERT, create_char.c_str(), char_id, type, static_cast<sint8>(float1*multiplier), static_cast<sint8>(float2*multiplier), static_cast<sint8>(float3*multiplier));
 }
 
 void LoginDatabase::SaveCharacterColors(int32 char_id, const char* type, EQ2_Color color){
@@ -671,15 +671,15 @@ int32 LoginDatabase::CheckServerAccount(char* name, char* passwd){
 	query.escaped_name = getEscapeString(name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT lower(password), id from login_worldservers where account='%s' and disabled = 0", query.escaped_name);
 
-	LogWrite(LOGIN__INFO, 0, "Login", "WorldServer CheckServerAccount Account=%s\nSHA=%s", (char*)query.escaped_name, passwd);
+	LogWrite(LOGIN__INFO, 0, "Login", "WorldServer CheckServerAccount Account=%s\nSHA=%s", query.escaped_name, passwd);
 	if(result && mysql_num_rows(result) == 1){
 		row = mysql_fetch_row(result);
 
-		LogWrite(LOGIN__INFO, 0, "Login", "WorldServer CheckServerAccountResult Account=%s\nPassword=%s", (char*)query.escaped_name, (row && row[0]) ? row[0] : "(NULL)");
+		LogWrite(LOGIN__INFO, 0, "Login", "WorldServer CheckServerAccountResult Account=%s\nPassword=%s", query.escaped_name, (row && row[0]) ? row[0] : "(NULL)");
 
 		if (memcmp(row[0], passwd, strnlen(row[0], 256)) == 0)
 		{
-			LogWrite(LOGIN__INFO, 0, "Login", "WorldServer CheckServerAccountResultMatch Account=%s", (char*)query.escaped_name);
+			LogWrite(LOGIN__INFO, 0, "Login", "WorldServer CheckServerAccountResultMatch Account=%s", query.escaped_name);
 			id = atoi(row[1]);
 		}
 	}
@@ -691,11 +691,11 @@ bool LoginDatabase::IsServerAccountDisabled(char* name){
 	query.escaped_name = getEscapeString(name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id from login_worldservers where account='%s' and disabled = 1", query.escaped_name);
 
-	LogWrite(LOGIN__DEBUG, 0, "Login", "WorldServer IsServerAccountDisabled Account=%s", (char*)query.escaped_name);
+	LogWrite(LOGIN__DEBUG, 0, "Login", "WorldServer IsServerAccountDisabled Account=%s", query.escaped_name);
 	if(result && mysql_num_rows(result) > 0){
 		mysql_fetch_row(result);
 
-		LogWrite(LOGIN__INFO, 0, "Login", "WorldServer IsServerAccountDisabled Match Account=%s", (char*)query.escaped_name);
+		LogWrite(LOGIN__INFO, 0, "Login", "WorldServer IsServerAccountDisabled Match Account=%s", query.escaped_name);
 
 		return true;
 	}
@@ -710,7 +710,7 @@ bool LoginDatabase::IsIPBanned(char* ipaddr){
 	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT ip from login_bannedips where '%s' LIKE CONCAT(ip ,'%%')", ipaddr);
 
-	LogWrite(LOGIN__DEBUG, 0, "Login", "WorldServer IsServerIPBanned IPPartial=%s", (char*)ipaddr);
+	LogWrite(LOGIN__DEBUG, 0, "Login", "WorldServer IsServerIPBanned IPPartial=%s", ipaddr);
 	if(result && mysql_num_rows(result) > 0){
 		row = mysql_fetch_row(result);
 
@@ -1054,7 +1054,7 @@ void LoginDatabase::SaveCharacterPicture(int32 account_id, int32 character_id, i
 	stringstream ss_query;
 	ss_hex.flags(ios::hex);
 	for (int32 i = 0; i < picture_size; i++)
-		ss_hex << setfill('0') << setw(2) << (int32)picture[i];
+		ss_hex << setfill('0') << setw(2) << static_cast<int32>(picture[i]);
 
 	ss_query << "INSERT INTO `ls_character_picture` (`server_id`, `account_id`, `character_id`, `picture`) VALUES (" << server_id << ", " << account_id << ", " << character_id << ", '" << ss_hex.str() << "') ON DUPLICATE KEY UPDATE `picture` = '" << ss_hex.str() << "'";
 

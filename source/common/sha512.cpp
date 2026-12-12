@@ -51,7 +51,7 @@ void SHA512::transform(const unsigned char *message, unsigned int block_nb)
     uint64 t1, t2;
     const unsigned char *sub_block;
     int i, j;
-    for (i = 0; i < (int) block_nb; i++) {
+    for (i = 0; i < static_cast<int>(block_nb); i++) {
         sub_block = message + (i << 7);
         for (j = 0; j < 16; j++) {
             SHA2_PACK64(&sub_block[j << 3], &w[j]);

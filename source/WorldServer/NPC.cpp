@@ -56,7 +56,7 @@ NPC::NPC(NPC* old_npc){
 				tmp_size = 1;
 			else if(tmp_size >= 0xFFFF)
 				tmp_size = 0xFFFF;
-			size = (int16)tmp_size;
+			size = static_cast<int16>(tmp_size);
 		}
 		else
 			size = old_npc->size;
@@ -262,7 +262,7 @@ void NPC::Runback(float distance, bool stopFollowing){
 	if (!m_runningBack)
 	{
 		ClearRunningLocations();
-		GetZone()->movementMgr->StopNavigation((Entity*)this);
+		GetZone()->movementMgr->StopNavigation(static_cast<Entity*>(this));
 	}
 
 	m_runningBack = true;
@@ -272,13 +272,13 @@ void NPC::Runback(float distance, bool stopFollowing){
 	{
 		FaceTarget(runback->x, runback->z);
 		ClearRunningLocations();
-		GetZone()->movementMgr->DisruptNavigation((Entity*)this);
+		GetZone()->movementMgr->DisruptNavigation(static_cast<Entity*>(this));
 		if (GetRunbackLocation()->gridid > 0)
 			SetLocation(GetRunbackLocation()->gridid);
 		AddRunningLocation(runback->x, runback->y, runback->z, GetSpeed(), 0, true, true, "", true);
 	}
 	else
-		GetZone()->movementMgr->NavigateTo((Entity*)this, runback->x, runback->y, runback->z);
+		GetZone()->movementMgr->NavigateTo(static_cast<Entity*>(this), runback->x, runback->y, runback->z);
 
 	//AddRunningLocation(runback->x, runback->y, runback->z, GetSpeed(), 0, false);	
 	last_movement_update = Timer::GetCurrentTime2();
@@ -852,10 +852,10 @@ Spell* NPC::GetNextSpell(Spawn* target, float distance){
 			if(!tmpSpell)
 				continue;
 			if (tmpSpell->GetSpellData()->friendly_spell > 0) {
-				tmpTarget = (Spawn*)this;
+				tmpTarget = static_cast<Spawn*>(this);
 			}
 			if (tmpSpell->GetSpellData()) {
-				SpellEffects* effect = ((Entity*)tmpTarget)->GetSpellEffect(tmpSpell->GetSpellID());
+				SpellEffects* effect = static_cast<Entity*>(tmpTarget)->GetSpellEffect(tmpSpell->GetSpellID());
 				if (!effect) {
 					ret = tmpSpell;
 							
@@ -933,7 +933,7 @@ Spell* NPC::GetNextBuffSpell(Spawn* target) {
 		return nullptr;
 	
 	if(!target) {
-		target = (Spawn*)this;
+		target = static_cast<Spawn*>(this);
 	}
 	
 	Spell* ret = nullptr;
@@ -948,7 +948,7 @@ Spell* NPC::GetNextBuffSpell(Spawn* target) {
 		for (itr = cast_on_spells[CAST_ON_SPAWN].begin(); itr != cast_on_spells[CAST_ON_SPAWN].end(); itr++) {
 			tmpSpell = master_spell_list.GetSpell((*itr)->spell_id, (*itr)->tier);
 			if (tmpSpell && tmpSpell->GetSpellData()) {
-				SpellEffects* effect = ((Entity*)target)->GetSpellEffect(tmpSpell->GetSpellID());
+				SpellEffects* effect = static_cast<Entity*>(target)->GetSpellEffect(tmpSpell->GetSpellID());
 				if (effect) {
 					if (effect->tier < tmpSpell->GetSpellTier()) {
 						ret = tmpSpell;
@@ -971,7 +971,7 @@ Spell* NPC::GetNextBuffSpell(Spawn* target) {
 				continue;
 			tmpSpell = master_spell_list.GetSpell((*itr)->spell_id, (*itr)->tier);
 			if (tmpSpell && tmpSpell->GetSpellData() && tmpSpell->GetSpellData()->cast_type == SPELL_CAST_TYPE_TOGGLE) {
-				SpellEffects* effect = ((Entity*)target)->GetSpellEffect(tmpSpell->GetSpellID());
+				SpellEffects* effect = static_cast<Entity*>(target)->GetSpellEffect(tmpSpell->GetSpellID());
 				if (effect) {
 					if (effect->tier < tmpSpell->GetSpellTier()) {
 						ret = tmpSpell;
@@ -1027,8 +1027,8 @@ void NPC::AddSkillBonus(int32 spell_id, int32 skill_id, float value) {
 				for (itr = skills->begin(); itr != skills->end(); itr++) {
 					Skill* skill = itr->second;
 					if (skill->skill_id == sbv->skill_id) {
-						skill->current_val += (int16)sbv->value;
-						skill->max_val += (int16)sbv->value;
+						skill->current_val += static_cast<int16>(sbv->value);
+						skill->max_val += static_cast<int16>(sbv->value);
 					}
 				}
 			}
@@ -1048,8 +1048,8 @@ void NPC::RemoveSkillBonus(int32 spell_id) {
 				for (skill_itr = skills->begin(); skill_itr != skills->end(); skill_itr++) {
 					Skill* skill = skill_itr->second;
 					if (sbv->skill_id == skill->skill_id) {
-						skill->current_val -= (int16)sbv->value;
-						skill->max_val -= (int16)sbv->value;
+						skill->current_val -= static_cast<int16>(sbv->value);
+						skill->max_val -= static_cast<int16>(sbv->value);
 					}
 				}
 			}

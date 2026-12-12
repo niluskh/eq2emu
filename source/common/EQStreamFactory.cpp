@@ -52,7 +52,7 @@ using namespace std;
 ThreadReturnType EQStreamFactoryReaderLoop(void *eqfs)
 {
 	if(eqfs){
-		EQStreamFactory *fs=(EQStreamFactory *)eqfs;
+		EQStreamFactory *fs=static_cast<EQStreamFactory *>(eqfs);
 		fs->ReaderLoop();
 	}
 	THREAD_RETURN(nullptr);
@@ -61,7 +61,7 @@ ThreadReturnType EQStreamFactoryReaderLoop(void *eqfs)
 ThreadReturnType EQStreamFactoryWriterLoop(void *eqfs)
 {
 	if(eqfs){
-		EQStreamFactory *fs=(EQStreamFactory *)eqfs;
+		EQStreamFactory *fs=static_cast<EQStreamFactory *>(eqfs);
 		fs->WriterLoop();
 	}
 	THREAD_RETURN(nullptr);
@@ -70,7 +70,7 @@ ThreadReturnType EQStreamFactoryWriterLoop(void *eqfs)
 ThreadReturnType EQStreamFactoryCombinePacketLoop(void *eqfs)
 {
 	if(eqfs){
-		EQStreamFactory *fs=(EQStreamFactory *)eqfs;
+		EQStreamFactory *fs=static_cast<EQStreamFactory *>(eqfs);
 		fs->CombinePacketLoop();
 	}
 	THREAD_RETURN(nullptr);

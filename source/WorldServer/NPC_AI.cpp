@@ -52,7 +52,7 @@ Brain::~Brain() = default;
 
 void Brain::Think() {
 	if (m_body->IsPet() && m_body->GetOwner() && m_body->GetOwner()->IsPlayer()) {
-		Player* player = (Player*)m_body->GetOwner();
+		Player* player = static_cast<Player*>(m_body->GetOwner());
 		if(player->GetInfoStruct()->get_pet_id() == 0) {
 			player->GetInfoStruct()->set_pet_id(player->GetIDWithPlayerSpawn(m_body));
 			player->SetCharSheetChanged(true);
@@ -102,13 +102,13 @@ void Brain::Think() {
 			if (run_back_distance > maxChaseDist || breakWaterPursuit) {
 				LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "Run back distance is greater then max chase distance, run_back_distance = %f", run_back_distance);
 				// Over the max chase distance, Check to see if the target is is a client
-				if (target->IsPlayer() && ((Player*)target)->GetClient())
+				if (target->IsPlayer() && static_cast<Player*>(target)->GetClient())
 				{
 					// Target is a client so send encounter break messages
 					if (m_body->HasSpawnGroup())
-						((Player*)target)->GetClient()->SimpleMessage(CHANNEL_NARRATIVE, "This encounter will no longer give encounter rewards.");
+						static_cast<Player*>(target)->GetClient()->SimpleMessage(CHANNEL_NARRATIVE, "This encounter will no longer give encounter rewards.");
 					else
-						((Player*)target)->GetClient()->Message(CHANNEL_NARRATIVE, "%s is no longer worth any experience or treasure.", m_body->GetName());
+						static_cast<Player*>(target)->GetClient()->Message(CHANNEL_NARRATIVE, "%s is no longer worth any experience or treasure.", m_body->GetName());
 				}
 				
 				// Clear the hate list for this NPC
@@ -160,7 +160,7 @@ void Brain::Think() {
 					switch(m_body->GetRunbackLocation()->stage)
 					{
 						case 0:
-							m_body->GetZone()->movementMgr->StopNavigation((Entity*)m_body);
+							m_body->GetZone()->movementMgr->StopNavigation(static_cast<Entity*>(m_body));
 							m_body->ClearRunningLocations();
 							m_body->SetX(m_body->GetRunbackLocation()->x,false);
 							m_body->SetZ(m_body->GetRunbackLocation()->z,false);
@@ -227,16 +227,16 @@ sint32 Brain::GetHate(Entity* entity) {
 
 void Brain::AddHate(Entity* entity, sint32 hate) {
 	// do not aggro when running back, despite taking damage
-	if (m_body->IsNPC() && ((NPC*)m_body)->m_runningBack)
+	if (m_body->IsNPC() && m_body->m_runningBack)
 		return;
-	else if (m_body->IsPet() && m_body->IsEntity() && ((Entity*)m_body)->GetOwner() == entity)
+	else if (m_body->IsPet() && m_body->IsEntity() && static_cast<Entity*>(m_body)->GetOwner() == entity)
 		return;
 
 	if(m_body->IsImmune(IMMUNITY_TYPE_TAUNT))
 	{
 		LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "%s is immune to taunt from entity %s.", m_body->GetName(), entity ? entity->GetName() : "(null)");
 		if(entity && entity->IsPlayer())
-			((Player*)entity)->GetClient()->GetCurrentZone()->SendDamagePacket((Spawn*)entity, (Spawn*)m_body, DAMAGE_PACKET_TYPE_RANGE_SPELL_DMG, DAMAGE_PACKET_RESULT_IMMUNE, 0, 0, "Hate");
+			static_cast<Player*>(entity)->GetClient()->GetCurrentZone()->SendDamagePacket(static_cast<Spawn*>(entity), static_cast<Spawn*>(m_body), DAMAGE_PACKET_TYPE_RANGE_SPELL_DMG, DAMAGE_PACKET_RESULT_IMMUNE, 0, 0, "Hate");
 		return;
 	}
 	
@@ -326,9 +326,9 @@ void Brain::ClearHate(bool lockSpawnList) {
 		Spawn* spawn = m_body->GetZone()->GetSpawnByID(itr->first, lockSpawnList);
 		if (spawn && spawn->IsEntity())
 		{
-			((Entity*)spawn)->MHatedBy.lock();
-			((Entity*)spawn)->HatedBy.erase(m_body->GetID());
-			((Entity*)spawn)->MHatedBy.unlock();
+			static_cast<Entity*>(spawn)->MHatedBy.lock();
+			static_cast<Entity*>(spawn)->HatedBy.erase(m_body->GetID());
+			static_cast<Entity*>(spawn)->MHatedBy.unlock();
 		}
 	}
 
@@ -377,7 +377,7 @@ Entity* Brain::GetMostHated() {
 	}
 	// Unlock the list
 	MHateList.releasereadlock(__FUNCTION__, __LINE__);
-	Entity* hated = (Entity*)GetBody()->GetZone()->GetSpawnByID(ret);
+	Entity* hated = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID(ret));
 	// Check the reult to see if it is still alive
 	if(hated && hated->GetHP() <= 0) {
 		// Entity we got was dead so remove it from the list
@@ -402,7 +402,7 @@ sint8 Brain::GetHatePercentage(Entity* entity) {
 	}
 	MHateList.releasereadlock(__FUNCTION__, __LINE__);
 
-	return (sint8)(percentage * 100);
+	return static_cast<sint8>(percentage * 100);
 }
 
 void Brain::SendHateList(Client* client) {
@@ -414,7 +414,7 @@ void Brain::SendHateList(Client* client) {
 	if (m_hatelist.size() > 0) {
 		// Loop through the list looking for the entity that this NPC hates the most
 		for(itr = m_hatelist.begin(); itr != m_hatelist.end(); itr++) {
-			Entity* ent = (Entity*)GetBody()->GetZone()->GetSpawnByID(itr->first);
+			Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID(itr->first));
 			// Compare the hate value for the current iteration to our stored highest value
 			if(ent) {
 				client->Message(CHANNEL_COLOR_YELLOW, "%s : %i", ent->GetName(), itr->second);
@@ -436,7 +436,7 @@ vector<Entity*>* Brain::GetHateList() {
 	MHateList.readlock(__FUNCTION__, __LINE__);
 	// Loop over the list storing the values into the new list
 	for (itr = m_hatelist.begin(); itr != m_hatelist.end(); itr++) {
-		Entity* ent = (Entity*)GetBody()->GetZone()->GetSpawnByID(itr->first);
+		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID(itr->first));
 		if (ent)
 			ret->push_back(ent);
 	}
@@ -493,7 +493,7 @@ bool Brain::BrainCastSpell(Spell* spell, Spawn* cast_on, bool calculate_run_loc)
 			m_body->CalculateRunningLocation(true);
 		}
 		m_body->GetZone()->ProcessSpell(spell, m_body, cast_on);
-		m_spellRecovery = (int32)(Timer::GetCurrentTime2() + (spell->GetSpellData()->cast_time * 10) + (spell->GetSpellData()->recovery * 10) + 2000);
+		m_spellRecovery = static_cast<int32>(Timer::GetCurrentTime2() + (spell->GetSpellData()->cast_time * 10) + (spell->GetSpellData()->recovery * 10) + 2000);
 		return true;
 	}
 	return false;
@@ -506,7 +506,7 @@ bool Brain::CheckBuffs() {
 	Spell* spell = m_body->GetNextBuffSpell(m_body);
 	
 	bool casted_on = false;
-	if(!(casted_on = BrainCastSpell(spell, m_body)) && m_body->IsNPC() && ((NPC*)m_body)->HasSpells()) {
+	if(!(casted_on = BrainCastSpell(spell, m_body)) && m_body->IsNPC() && m_body->HasSpells()) {
 		Spawn* target = nullptr;
 	
 		vector<Spawn*>* group = m_body->GetSpawnGroup();
@@ -517,7 +517,7 @@ bool Brain::CheckBuffs() {
 				if(spawn->IsEntity() && spawn != m_body) {
 					if(target) {
 						Spell* spell = m_body->GetNextBuffSpell(spawn);
-						SpellEffects* se = ((Entity*)spawn)->GetSpellEffect(spell->GetSpellData()->id);
+						SpellEffects* se = static_cast<Entity*>(spawn)->GetSpellEffect(spell->GetSpellData()->id);
 						if(!se && BrainCastSpell(spell, spawn)) {
 							casted_on = true;
 							break;
@@ -533,7 +533,7 @@ bool Brain::CheckBuffs() {
 
 void Brain::ProcessMelee(Entity* target, float distance) {
 	if(distance > rule_manager.GetZoneRule(m_body->GetZoneID(), R_Combat, MaxCombatRange)->GetFloat())
-		MoveCloser((Spawn*)target);
+		MoveCloser(static_cast<Spawn*>(target));
 	else {
 		if (target) {
 			LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "%s is within melee range of %s.", m_body->GetName(), target->GetName());
@@ -628,7 +628,7 @@ void Brain::AddToEncounter(Entity* entity) {
 		bool success = AddToEncounter(entity->GetID());
 		if (success && entity->IsPlayer())
 		{
-			Player* plyr = (Player*)entity;
+			Player* plyr = static_cast<Player*>(entity);
 			m_encounter_playerlist.insert(make_pair(plyr->GetCharacterID(), entity->GetID()));
 		}
 	}
@@ -662,7 +662,7 @@ bool Brain::CheckLootAllowed(Entity* entity) {
 	MEncounter.readlock(__FUNCTION__, __LINE__);
 	if (entity->IsPlayer())
 	{
-		Player* plyr = (Player*)entity;
+		Player* plyr = static_cast<Player*>(entity);
 
 		map<int32, int32>::iterator itr = m_encounter_playerlist.find(plyr->GetCharacterID());
 		if (itr != m_encounter_playerlist.end())
@@ -691,7 +691,7 @@ int8 Brain::GetEncounterSize() {
 	int8 ret = 0;
 
 	MEncounter.readlock(__FUNCTION__, __LINE__);
-	ret = (int8)m_encounter.size();
+	ret = static_cast<int8>(m_encounter.size());
 	MEncounter.releasereadlock(__FUNCTION__, __LINE__);
 
 	return ret;
@@ -748,7 +748,7 @@ int32 Brain::CountPlayerBotInEncounter() {
 	vector<int32>::iterator itr;
 	MEncounter.readlock(__FUNCTION__, __LINE__);	
 	for (itr = m_encounter.begin(); itr != m_encounter.end(); itr++) {
-		Entity* ent = (Entity*)GetBody()->GetZone()->GetSpawnByID((*itr));
+		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID((*itr)));
 		if (ent && (ent->IsPlayer() || ent->IsBot())) {
 			count++;
 		}
@@ -785,7 +785,7 @@ void Brain::SendEncounterList(Client* client) {
 	MEncounter.readlock(__FUNCTION__, __LINE__);
 
 	for (itr = m_encounter.begin(); itr != m_encounter.end(); itr++) {
-		Entity* ent = (Entity*)GetBody()->GetZone()->GetSpawnByID((*itr));
+		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID((*itr)));
 			// Compare the hate value for the current iteration to our stored highest value
 			if(ent) {
 				client->Message(CHANNEL_COLOR_YELLOW, "%s", ent->GetName());
@@ -821,7 +821,7 @@ void CombatPetBrain::Think() {
 	LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "Pet AI code called for %s", GetBody()->GetName());
 
 	// If owner is a player and player has stay set then return out
-	if (GetBody()->GetOwner() && GetBody()->GetOwner()->IsPlayer() && ((Player*)GetBody()->GetOwner())->GetInfoStruct()->get_pet_movement() == 1)
+	if (GetBody()->GetOwner() && GetBody()->GetOwner()->IsPlayer() && static_cast<Player*>(GetBody()->GetOwner())->GetInfoStruct()->get_pet_movement() == 1)
 		return;
 
 	// Set target to owner
@@ -833,7 +833,7 @@ void CombatPetBrain::Think() {
 
 	// If out of melee range then move closer
 	if (distance > rule_manager.GetZoneRule(m_body->GetZoneID(), R_Combat, MaxCombatRange)->GetFloat())
-		MoveCloser((Spawn*)target);
+		MoveCloser(static_cast<Spawn*>(target));
 }
 
 /* Example of how to override the default AI */
@@ -863,7 +863,7 @@ void NonCombatPetBrain::Think() {
 
 	// If out of melee range then move closer
 	if (distance > rule_manager.GetZoneRule(m_body->GetZoneID(), R_Combat, MaxCombatRange)->GetFloat())
-		MoveCloser((Spawn*)target);
+		MoveCloser(static_cast<Spawn*>(target));
 }
 
 BlankBrain::BlankBrain(NPC* body) : Brain(body) {

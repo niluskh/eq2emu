@@ -320,7 +320,7 @@ int16 PlayerSkillList::CalculateSkillValue(int32 skill_id, int16 current_val){
 			for (sbv_itr = sb->skills.begin(); sbv_itr != sb->skills.end(); sbv_itr++) {
 				SkillBonusValue* sbv = sbv_itr->second;
 				if (sbv->skill_id == skill_id)
-					new_val += (int16)sbv->value;
+					new_val += static_cast<int16>(sbv->value);
 			}
 		}
 		return new_val;
@@ -338,7 +338,7 @@ int16 PlayerSkillList::CalculateSkillMaxValue(int32 skill_id, int16 max_val) {
 		for (sbv_itr = sb->skills.begin(); sbv_itr != sb->skills.end(); sbv_itr++) {
 			SkillBonusValue* sbv = sbv_itr->second;
 			if (sbv->skill_id == skill_id)
-				new_val += (int16)sbv->value;
+				new_val += static_cast<int16>(sbv->value);
 		}
 	}
 	return new_val;
@@ -444,7 +444,7 @@ bool PlayerSkillList::CheckSkillIncrease(Skill* skill){
 		return false;
 	// Assuming that skills will be used more at higher levels, increase chances are:
 	// skill val of 1 ~ 20% chance, value of 100 ~ 10%, value of 400 ~ 4%
-	int8 percent = (int8)(((float)((float)100/(float)(50 + skill->current_val)))*10);
+	int8 percent = static_cast<int8>((static_cast<float>(static_cast<float>(100)/static_cast<float>(50 + skill->current_val)))*10);
 	if(rand()%100 < percent){ // skill increase
 		IncreaseSkill(skill, 1);
 		return true;
@@ -570,14 +570,14 @@ int Skill::CheckDisarmSkill(int16 targetLevel, int8 chest_difficulty)
 	float fail_threshold = 10.0f;
 
 
-	float chance = ((100.0f - base_difficulty) * ((float)current_val / (float)chest_diff_result));
+	float chance = ((100.0f - base_difficulty) * (static_cast<float>(current_val) / static_cast<float>(chest_diff_result)));
 
 	if (chance > (100.0f - base_difficulty))
 	{
 		chance = 100.0f - base_difficulty;
 	}
 
-	float d100 = (float)MakeRandomFloat(0, 100);
+	float d100 = static_cast<float>(MakeRandomFloat(0, 100));
 
 	if (d100 <= chance)
 		return 1;

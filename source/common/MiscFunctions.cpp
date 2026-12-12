@@ -148,7 +148,7 @@ sint32 filesize(FILE* fp) {
 #else
 	struct stat file_stat;
 	fstat(fileno(fp), &file_stat);
-	return (sint32) file_stat.st_size;
+	return static_cast<sint32>(file_stat.st_size);
 #endif
 }
 
@@ -251,7 +251,7 @@ char * itoa(int value, char *result, int base) {
  */
 int MakeRandomInt(int low, int high)
 {
-	return (int)MakeRandomFloat((double)low, (double)high + 0.999);
+	return static_cast<int>(MakeRandomFloat(static_cast<double>(low), static_cast<double>(high) + 0.999));
 }
 int32 hextoi(char* num) {
 	int len = strlen(num);
@@ -318,9 +318,9 @@ float MakeRandomFloat(float low, float high) {
 
 int32 GenerateEQ2Color(const float* r, const float* g, const float* b){
 	int8 rgb[4] = {0};
-	rgb[0] = (int8)((*r)*255);
-	rgb[1] = (int8)((*b)*255);
-	rgb[2] = (int8)((*g)*255);
+	rgb[0] = static_cast<int8>((*r)*255);
+	rgb[1] = static_cast<int8>((*b)*255);
+	rgb[2] = static_cast<int8>((*g)*255);
 	int32 color = 0;
 	memcpy(&color, rgb, sizeof(int32));
 	return color;
@@ -332,7 +332,7 @@ int8 MakeInt8(const float* input){
 	float input2 = *input;
 	if(input2 < 0)
 		input2 *= -1;
-	return (int8)(input2*255);
+	return static_cast<int8>(input2*255);
 }
 
 vector<string>* SplitString(string str, char delim){
@@ -507,11 +507,11 @@ void Encode(uchar* dst, uchar* src, int16 len) {
 }
 
 float TransformToFloat(sint16 data, int8 bits) {
-	return (float)(data / (float)(1 << bits));
+	return static_cast<float>(data / static_cast<float>(1 << bits));
 }
 
 sint16 TransformFromFloat(float data, int8 bits) {
-	return (sint16)(data * (1 << bits));
+	return static_cast<sint16>(data * (1 << bits));
 }
 
 void	SetColor(EQ2_Color* color, long data){
@@ -680,7 +680,7 @@ static bool INIGoToSection(FILE *f, const char *section) {
 	char line[256], *buf, *tmp;
 	bool found = false;
 
-	if ((buf = (char *)malloc(size)) == nullptr) {
+	if ((buf = static_cast<char *>(malloc(size))) == nullptr) {
 		fprintf(stderr, "%s: %u: Unable to allocate %zu bytes\n", __FUNCTION__, __LINE__, size);
 		return false;
 	}
@@ -904,7 +904,7 @@ strlcpy(char *dst, const char *src, size_t size) noexcept {
 float short_to_float(const ushort x) { // IEEE-754 16-bit floating-point format (without infinity): 1-5-10, exp-15, +-131008.0, +-6.1035156E-5, +-5.9604645E-8, 3.311 digits
 	const uint32 e = (x & 0x7C00) >> 10; // exponent
 	const uint32 m = (x & 0x03FF) << 13; // mantissa
-	const uint32 v = as_uint((float)m) >> 23; // evil log2 bit hack to count leading zeros in denormalized format
+	const uint32 v = as_uint(static_cast<float>(m)) >> 23; // evil log2 bit hack to count leading zeros in denormalized format
 	return as_float((x & 0x8000) << 16 | (e != 0) * ((e + 112) << 23 | m) | ((e == 0) & (m != 0)) * ((v - 37) << 23 | ((m << (150 - v)) & 0x007FE000))); // sign : normalized : denormalized
 }
 

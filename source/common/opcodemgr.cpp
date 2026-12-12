@@ -49,7 +49,7 @@ bool OpcodeManager::LoadOpcodesMap(map<string, uint16>* eq, OpcodeSetStrategy *s
 	//stupid enum wont let me ++ on it...
 
 
-	for(emu_op = (EmuOpcode)(0); emu_op < _maxEmuOpcode; emu_op=(EmuOpcode)(emu_op+1)) {
+	for(emu_op = static_cast<EmuOpcode>(0); emu_op < _maxEmuOpcode; emu_op=static_cast<EmuOpcode>(emu_op+1)) {
 		//get the name of this emu opcode
 		const char *op_name = OpcodeNames[emu_op];
 		if(op_name[0] == '\0') {
@@ -148,7 +148,7 @@ const char *OpcodeManager::EQToName(const uint16 eq_op) {
 EmuOpcode OpcodeManager::NameSearch(const char *name) {
 	EmuOpcode emu_op;
 	//stupid enum wont let me ++ on it...
-	for(emu_op = (EmuOpcode)(0); emu_op < _maxEmuOpcode; emu_op=(EmuOpcode)(emu_op+1)) {
+	for(emu_op = static_cast<EmuOpcode>(0); emu_op < _maxEmuOpcode; emu_op=static_cast<EmuOpcode>(emu_op+1)) {
 		//get the name of this emu opcode
 		const char *op_name = OpcodeNames[emu_op];
 		if(!strcasecmp(op_name, name)) {

@@ -329,7 +329,7 @@ bool LoginServer::Process() {
 					EQ2_16BitString name = packet->getType_EQ2_16BitString_ByName("name");
 					resp = database.CheckNameFilter(name.data.c_str());
 					acct_id = packet->getType_int32_ByName("account_id");
-					LogWrite(WORLD__DEBUG, 0, "World", "Response: %i", (int)resp);
+					LogWrite(WORLD__DEBUG, 0, "World", "Response: %i", static_cast<int>(resp));
 					
 					sint16 lowestStatus = database.GetLowestCharacterAdminStatus(acct_id);
 					if(lowestStatus == -2)
@@ -610,7 +610,7 @@ int32 LoginServer::DetermineCharacterLoginRequest ( UsertoWorldRequest_Struct* u
 		if(status >= loginserver.minLockedStatus)
 			response = 1;
 	}
-	else if(loginserver.maxPlayers > -1 && ((sint16)client_list.Count()) >= loginserver.maxPlayers)
+	else if(loginserver.maxPlayers > -1 && (static_cast<sint16>(client_list.Count())) >= loginserver.maxPlayers)
 	{
 		LogWrite(WORLD__INFO, 0, "World", "Login GameFull Check (MinStatus: %i):, UserStatus: %i, CharID: %i",loginserver.minGameFullStatus,status,utwr->char_id );
 

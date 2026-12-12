@@ -153,9 +153,9 @@ void Bot::MessageGroup(string msg) {
 
 void Bot::GetNewSpells() {
 	vector<Spell*> spells;
-	vector<Spell*>* spells1 = master_spell_list.GetSpellListByAdventureClass(GetAdventureClass(), (double)GetLevel(), 1);
-	vector<Spell*>* spells2 = master_spell_list.GetSpellListByAdventureClass(classes.GetBaseClass(GetAdventureClass()), (double)GetLevel(), 1);
-	vector<Spell*>* spells3 = master_spell_list.GetSpellListByAdventureClass(classes.GetSecondaryBaseClass(GetAdventureClass()), (double)GetLevel(), 1);
+	vector<Spell*>* spells1 = master_spell_list.GetSpellListByAdventureClass(GetAdventureClass(), static_cast<double>(GetLevel()), 1);
+	vector<Spell*>* spells2 = master_spell_list.GetSpellListByAdventureClass(classes.GetBaseClass(GetAdventureClass()), static_cast<double>(GetLevel()), 1);
+	vector<Spell*>* spells3 = master_spell_list.GetSpellListByAdventureClass(classes.GetSecondaryBaseClass(GetAdventureClass()), static_cast<double>(GetLevel()), 1);
 
 	spells.insert(spells.end(), spells1->begin(), spells1->end());
 	spells.insert(spells.end(), spells2->begin(), spells2->end());
@@ -215,7 +215,7 @@ void Bot::GetNewSpells() {
 Entity* Bot::GetCombatTarget() {
 	Spawn* target = GetZone()->GetSpawnByID(combat_target);
 	if (target && target->IsEntity())
-		return (Entity*)target;
+		return static_cast<Entity*>(target);
 
 	combat_target = 0;
 	return nullptr;
@@ -338,7 +338,7 @@ Spell* Bot::GetHealSpell() {
 			if (!member->Alive())
 				continue;
 
-			int8 percent = (int8)(((float)member->GetHP() / member->GetTotalHP()) * 100);
+			int8 percent = static_cast<int8>((static_cast<float>(member->GetHP()) / member->GetTotalHP()) * 100);
 			if (percent <= threshold) {
 				if (spell) {
 					SetTarget(member);
@@ -387,7 +387,7 @@ Spell* Bot::GetDetauntSpell() {
 	if (!GetTarget() || !GetTarget()->IsNPC())
 		return nullptr;
 
-	NPC* target = (NPC*)GetTarget();
+	NPC* target = static_cast<NPC*>(GetTarget());
 	Entity* hated = target->Brain()->GetMostHated();
 	if (hated == this) {
 		Spell* spell = nullptr;
@@ -441,7 +441,7 @@ Spell* Bot::GetHoTWardSpell() {
 			
 			int8 percent = 0;
 			if (member->GetHP() > 0)
-				percent = (int8)(((float)member->GetHP() / member->GetTotalHP()) * 100);
+				percent = static_cast<int8>((static_cast<float>(member->GetHP()) / member->GetTotalHP()) * 100);
 
 			if (percent <= 99 && percent > threshold) {
 				if (spell) {
@@ -469,7 +469,7 @@ Spell* Bot::GetDebuffSpell() {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
 		if (spell && IsSpellReady(spell)) {
 			// If target already has this effect on them then continue to the next spell
-			if (((Entity*)GetTarget())->GetSpellEffect(itr->first))
+			if (static_cast<Entity*>(GetTarget())->GetSpellEffect(itr->first))
 				continue;
 
 			return spell;
@@ -499,7 +499,7 @@ Spell* Bot::GetDoTSpell() {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
 		if (spell && IsSpellReady(spell)) {
 			// If target already has this effect on them then continue to the next spell
-			if (((Entity*)GetTarget())->GetSpellEffect(itr->first))
+			if (static_cast<Entity*>(GetTarget())->GetSpellEffect(itr->first))
 				continue;
 
 			return spell;
@@ -681,7 +681,7 @@ void Bot::ChangeLevel(int16 old_level, int16 new_level) {
 	}
 
 	if (GetPet()) {
-		NPC* pet = (NPC*)GetPet();
+		NPC* pet = static_cast<NPC*>(GetPet());
 		if (pet->GetMaxPetLevel() == 0 || new_level <= pet->GetMaxPetLevel()) {
 			pet->SetLevel(new_level);
 			GetZone()->PlayAnimation(pet, 1753);
@@ -704,7 +704,7 @@ void Bot::ChangeLevel(int16 old_level, int16 new_level) {
 	LogWrite(MISC__TODO, 1, "TODO", "Get new HP/POWER/stat based on default values from DB\n\t(%s, function: %s, line #: %i)", __FILE__, __FUNCTION__, __LINE__);
 
 	SetTotalHPBase(new_level*new_level * 2 + 40);
-	SetTotalPowerBase((sint32)(new_level*new_level*2.1 + 45));
+	SetTotalPowerBase(static_cast<sint32>(new_level*new_level*2.1 + 45));
 	CalculateBonuses();
 	SetHP(GetTotalHP());
 	SetPower(GetTotalPower());
@@ -714,13 +714,13 @@ void Bot::ChangeLevel(int16 old_level, int16 new_level) {
 	GetInfoStruct()->set_wis_base(new_level * 2 + 15);
 	GetInfoStruct()->set_str_base(new_level * 2 + 15);
 	GetInfoStruct()->set_sta_base(new_level * 2 + 15);
-	GetInfoStruct()->set_cold_base((int16)(new_level*1.5 + 10));
-	GetInfoStruct()->set_heat_base((int16)(new_level*1.5 + 10));
-	GetInfoStruct()->set_disease_base((int16)(new_level*1.5 + 10));
-	GetInfoStruct()->set_mental_base((int16)(new_level*1.5 + 10));
-	GetInfoStruct()->set_magic_base((int16)(new_level*1.5 + 10));
-	GetInfoStruct()->set_divine_base((int16)(new_level*1.5 + 10));
-	GetInfoStruct()->set_poison_base((int16)(new_level*1.5 + 10));
+	GetInfoStruct()->set_cold_base(static_cast<int16>(new_level*1.5 + 10));
+	GetInfoStruct()->set_heat_base(static_cast<int16>(new_level*1.5 + 10));
+	GetInfoStruct()->set_disease_base(static_cast<int16>(new_level*1.5 + 10));
+	GetInfoStruct()->set_mental_base(static_cast<int16>(new_level*1.5 + 10));
+	GetInfoStruct()->set_magic_base(static_cast<int16>(new_level*1.5 + 10));
+	GetInfoStruct()->set_divine_base(static_cast<int16>(new_level*1.5 + 10));
+	GetInfoStruct()->set_poison_base(static_cast<int16>(new_level*1.5 + 10));
 	/*UpdateTimeStampFlag(LEVEL_UPDATE_FLAG);
 	GetPlayer()->SetCharSheetChanged(true);
 
@@ -760,5 +760,5 @@ void Bot::Begin_Camp() {
 		return;
 
 	if (GetOwner()->IsPlayer())
-		((Player*)GetOwner())->SpawnedBots.erase(BotIndex);
+		static_cast<Player*>(GetOwner())->SpawnedBots.erase(BotIndex);
 }

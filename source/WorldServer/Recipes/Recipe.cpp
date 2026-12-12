@@ -197,7 +197,7 @@ int32 MasterRecipeList::Size() {
 	int32 ret;
 
 	m_recipes.readlock(__FUNCTION__, __LINE__);
-	ret = (int32)recipes.size();
+	ret = static_cast<int32>(recipes.size());
 	m_recipes.releasereadlock(__FUNCTION__, __LINE__);
 
 	return ret;
@@ -316,7 +316,7 @@ int32 MasterRecipeBookList::Size(){
 	int32 ret = 0;
 
 	m_recipeBooks.readlock(__FUNCTION__, __LINE__);
-	ret = (int32)recipeBooks.size();
+	ret = static_cast<int32>(recipeBooks.size());
 	m_recipeBooks.releasereadlock(__FUNCTION__, __LINE__);
 
 	return ret;

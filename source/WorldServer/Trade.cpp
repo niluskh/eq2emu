@@ -15,13 +15,13 @@ Trade::Trade(Entity* trader1, Entity* trader2) {
 	trade_max_slots = 12;
 	
 	if(trader1->IsPlayer()) {
-		if(((Player*)trader1)->GetClient() && ((Player*)trader1)->GetClient()->GetVersion() <= 561) {
+		if(static_cast<Player*>(trader1)->GetClient() && static_cast<Player*>(trader1)->GetClient()->GetVersion() <= 561) {
 			trade_max_slots = 6;
 		}
 	}
 	
 	if(trader2->IsPlayer()) {
-		if(((Player*)trader2)->GetClient() && ((Player*)trader2)->GetClient()->GetVersion() <= 561) {
+		if(static_cast<Player*>(trader2)->GetClient() && static_cast<Player*>(trader2)->GetClient()->GetVersion() <= 561) {
 			trade_max_slots = 6;
 		}
 	}
@@ -66,7 +66,7 @@ int8 Trade::AddItemToTrade(Entity* character, Item* item, int8 quantity, int8 sl
 			// Only trader2 can be a bot so only
 			// need to do the bot check here
 			if (trader2->IsBot()) {
-				((Bot*)trader2)->TradeItemAdded(item);
+				static_cast<Bot*>(trader2)->TradeItemAdded(item);
 			}
 		}
 		else if (character == trader2)
@@ -111,7 +111,7 @@ int8 Trade::CheckItem(Entity* trader, Item* item, Entity* other) {
 				if (item->CheckFlag(NO_TRADE))
 					ret = 2;
 				if (item->CheckFlag2(HEIRLOOM)) {
-					if(other->IsPlayer() && item->grouped_char_ids.find(((Player*)other)->GetCharacterID()) != item->grouped_char_ids.end()) {
+					if(other->IsPlayer() && item->grouped_char_ids.find(static_cast<Player*>(other)->GetCharacterID()) != item->grouped_char_ids.end()) {
 					double diffInSeconds = 0.0; std::difftime(std::time(nullptr), item->created);
 						if(item->CheckFlag(ATTUNED) || ((diffInSeconds = std::difftime(std::time(nullptr), item->created)) && diffInSeconds >= rule_manager.GetGlobalRule(R_Player, HeirloomItemShareExpiration)->GetFloat())) {
 							ret = 3; // denied heirloom cannot be transferred to outside of group after 48 hours (by rule setting) or if already attuned
@@ -152,14 +152,14 @@ void Trade::AddCoinToTrade(Entity* character, int64 amount) {
 
 	if (character == trader1) {
 		trader1_coins += amount;
-		if (!((Player*)character)->HasCoins(trader1_coins)) {
+		if (!static_cast<Player*>(character)->HasCoins(trader1_coins)) {
 			trader1_coins -= amount;
 			LogWrite(PLAYER__ERROR, 0, "Trade", "Player (%s) tried to add more coins then they had ", character->GetName());
 		}
 	}
 	else if (character == trader2) {
 		trader2_coins += amount;
-		if (!((Player*)character)->HasCoins(trader2_coins)) {
+		if (!static_cast<Player*>(character)->HasCoins(trader2_coins)) {
 			trader2_coins -= amount;
 			LogWrite(PLAYER__ERROR, 0, "Trade", "Player (%s) tried to add more coins then they had ", character->GetName());
 		}
@@ -197,7 +197,7 @@ bool Trade::SetTradeAccepted(Entity* character) {
 	Entity* other = GetTradee(character);
 	if (other) {
 		if (other->IsPlayer()) {
-			Client* client = ((Player*)other)->GetClient();
+			Client* client = static_cast<Player*>(other)->GetClient();
 			if(client) {
 				PacketStruct* packet = configReader.getStruct("WS_PlayerTrade", client->GetVersion());
 				if (packet) {
@@ -209,7 +209,7 @@ bool Trade::SetTradeAccepted(Entity* character) {
 			}
 		}
 		else if (other->IsBot()) {
-			Client* client = ((Player*)character)->GetClient();
+			Client* client = static_cast<Player*>(character)->GetClient();
 			if (trader1_coins > 0) {
 				CancelTrade(other);
 				if (client)
@@ -218,7 +218,7 @@ bool Trade::SetTradeAccepted(Entity* character) {
 				return true;
 			}
 			else {
-				if (!((Bot*)other)->CheckTradeItems(&trader1_items)) {
+				if (!static_cast<Bot*>(other)->CheckTradeItems(&trader1_items)) {
 					CancelTrade(other);
 					if (client)
 						client->SimpleMessage(CHANNEL_ERROR, "There was an item the bot could not equip so the trade was canceled.");
@@ -252,7 +252,7 @@ void Trade::CancelTrade(Entity* character) {
 	Entity* other = GetTradee(character);
 	if (other){
 		if (other->IsPlayer()) {
-			Client* client = ((Player*)other)->GetClient();
+			Client* client = static_cast<Player*>(other)->GetClient();
 			if(client) {
 				PacketStruct* packet = configReader.getStruct("WS_PlayerTrade", client->GetVersion());
 				if (packet) {
@@ -264,7 +264,7 @@ void Trade::CancelTrade(Entity* character) {
 			}
 		}
 		else if (other->IsBot())
-			((Bot*)other)->FinishTrade();
+			static_cast<Bot*>(other)->FinishTrade();
 	}
 
 	trader1->trade = nullptr;
@@ -304,8 +304,8 @@ void Trade::CompleteTrade() {
 	string log_string = "TradeComplete:\n";
 
 	if (trader1->IsPlayer()) {
-		Player* player = (Player*)trader1;
-		Client* client = ((Player*)player)->GetClient();
+		Player* player = static_cast<Player*>(trader1);
+		Client* client = player->GetClient();
 		if (client) {
 			log_string += "Trader1 = ";
 			log_string += trader1->GetName();
@@ -343,8 +343,8 @@ void Trade::CompleteTrade() {
 
 
 	if (trader2->IsPlayer()) {
-		Player* player = (Player*)trader2;
-		Client* client = ((Player*)player)->GetClient();
+		Player* player = static_cast<Player*>(trader2);
+		Client* client = player->GetClient();
 		if (client) {
 			log_string += "Trader2 = ";
 			log_string += trader2->GetName();
@@ -372,7 +372,7 @@ void Trade::CompleteTrade() {
 		}
 	}
 	else if (trader2->IsBot()) {
-		Bot* bot = (Bot*)trader2;
+		Bot* bot = static_cast<Bot*>(trader2);
 		log_string += "Trader2 is a bot";
 		for (itr = trader2_items.begin(); itr != trader2_items.end(); itr++) {
 			bot->RemoveItem(itr->second.item);
@@ -392,7 +392,7 @@ void Trade::CompleteTrade() {
 
 void Trade::OpenTradeWindow() {
 	if (trader1->IsPlayer()) {
-		Client* client = ((Player*)trader1)->GetClient();
+		Client* client = static_cast<Player*>(trader1)->GetClient();
 		if(client) {
 			PacketStruct* packet = configReader.getStruct("WS_PlayerTrade", client->GetVersion());
 			if (packet) {
@@ -405,7 +405,7 @@ void Trade::OpenTradeWindow() {
 	}
 
 	if (trader2->IsPlayer()) {
-		Client* client = ((Player*)trader2)->GetClient();
+		Client* client = static_cast<Player*>(trader2)->GetClient();
 		if(client) {
 			PacketStruct* packet = configReader.getStruct("WS_PlayerTrade", client->GetVersion());
 			if (packet) {
@@ -420,7 +420,7 @@ void Trade::OpenTradeWindow() {
 
 void Trade::SendTradePacket() {
 	if (trader1->IsPlayer()) {
-		Client* client = ((Player*)trader1)->GetClient();
+		Client* client = static_cast<Player*>(trader1)->GetClient();
 		if(!client) {
 			return;
 		}
@@ -430,7 +430,7 @@ void Trade::SendTradePacket() {
 			packet->setDataByName("spawn_id", client->GetPlayer()->GetIDWithPlayerSpawn(trader2));
 			packet->setDataByName("type", 1);
 
-			int8 size = (int8)(trader1_items.size());
+			int8 size = static_cast<int8>(trader1_items.size());
 			int8 i = 0;
 			map<int8, TradeItemInfo>::iterator itr;
 
@@ -458,7 +458,7 @@ void Trade::SendTradePacket() {
 			packet->setDataByName("your_plat", plat);
 			
 
-			size = (int8)(trader2_items.size());
+			size = static_cast<int8>(trader2_items.size());
 			i = 0;
 
 			packet->setArrayLengthByName("their_item_count", size);
@@ -491,7 +491,7 @@ void Trade::SendTradePacket() {
 	}
 
 	if (trader2->IsPlayer()) {
-		Client* client = ((Player*)trader2)->GetClient();
+		Client* client = static_cast<Player*>(trader2)->GetClient();
 		if(!client) {
 			return;
 		}
@@ -500,7 +500,7 @@ void Trade::SendTradePacket() {
 			packet2->setDataByName("spawn_id", client->GetPlayer()->GetIDWithPlayerSpawn(trader1));
 			packet2->setDataByName("type", 1);
 
-			int8 size = (int8)(trader2_items.size());
+			int8 size = static_cast<int8>(trader2_items.size());
 			int8 i = 0;
 			map<int8, TradeItemInfo>::iterator itr;
 
@@ -527,7 +527,7 @@ void Trade::SendTradePacket() {
 			packet2->setDataByName("your_gold", gold);
 			packet2->setDataByName("your_plat", plat);
 
-			size = (int8)(trader1_items.size());
+			size = static_cast<int8>(trader1_items.size());
 			i = 0;
 
 			packet2->setArrayLengthByName("their_item_count", size);

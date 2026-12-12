@@ -389,50 +389,50 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 										   }
 			case SPAWN_SET_VALUE_HAIR_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetHairType());
-					((Entity*)target)->SetHairType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetHairType());
+					static_cast<Entity*>(target)->SetHairType(val, send_update);
 				}
 				break;
 										   }
 			case SPAWN_SET_VALUE_FACIAL_HAIR_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetFacialHairType());
-					((Entity*)target)->SetFacialHairType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetFacialHairType());
+					static_cast<Entity*>(target)->SetFacialHairType(val, send_update);
 				}
 				break;
 												  }
 			case SPAWN_SET_VALUE_WING_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetWingType());
-					((Entity*)target)->SetWingType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetWingType());
+					static_cast<Entity*>(target)->SetWingType(val, send_update);
 				}
 				break;
 										   }
 			case SPAWN_SET_VALUE_CHEST_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetChestType());
-					((Entity*)target)->SetChestType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetChestType());
+					static_cast<Entity*>(target)->SetChestType(val, send_update);
 				}
 				break;
 											}
 			case SPAWN_SET_VALUE_LEGS_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetLegsType());
-					((Entity*)target)->SetLegsType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetLegsType());
+					static_cast<Entity*>(target)->SetLegsType(val, send_update);
 				}
 				break;
 										   }
 			case SPAWN_SET_VALUE_SOGA_HAIR_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetSogaHairType());
-					((Entity*)target)->SetSogaHairType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetSogaHairType());
+					static_cast<Entity*>(target)->SetSogaHairType(val, send_update);
 				}
 				break;
 												}
 			case SPAWN_SET_VALUE_SOGA_FACIAL_HAIR_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->GetSogaFacialHairType());
-					((Entity*)target)->SetSogaFacialHairType(val, send_update);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->GetSogaFacialHairType());
+					static_cast<Entity*>(target)->SetSogaFacialHairType(val, send_update);
 				}
 				break;
 													   }
@@ -520,8 +520,8 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 												  }
 			case SPAWN_SET_VALUE_DEVICE_ID: {
 				if (target->IsObject()) {
-					sprintf(tmp, "%i", ((Object*)target)->GetDeviceID());
-					((Object*)target)->SetDeviceID(val);
+					sprintf(tmp, "%i", static_cast<Object*>(target)->GetDeviceID());
+					static_cast<Object*>(target)->SetDeviceID(val);
 				}
 				break;
 											}
@@ -600,7 +600,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				{
 					zone->RemoveDeadEnemyList(target);
 					if(target->IsNPC())
-						zone->AddEnemyList((NPC*)target);
+						zone->AddEnemyList(static_cast<NPC*>(target));
 				}
 				break;
 			}
@@ -638,64 +638,64 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 						switch(type)
 						{
 							case SPAWN_SET_SKIN_COLOR:
-								((Entity*)target)->SetSkinColor(clr);
+								static_cast<Entity*>(target)->SetSkinColor(clr);
 							break;
 							case SPAWN_SET_HAIR_COLOR1:
-								((Entity*)target)->SetHairColor1(clr);
+								static_cast<Entity*>(target)->SetHairColor1(clr);
 							break;
 							case SPAWN_SET_HAIR_COLOR2:
-								((Entity*)target)->SetHairColor2(clr);
+								static_cast<Entity*>(target)->SetHairColor2(clr);
 							break;
 							case SPAWN_SET_HAIR_TYPE_COLOR:
-								((Entity*)target)->SetHairColor(clr);
+								static_cast<Entity*>(target)->SetHairColor(clr);
 							break;
 							case SPAWN_SET_HAIR_FACE_COLOR:
-								((Entity*)target)->SetFacialHairColor(clr);
+								static_cast<Entity*>(target)->SetFacialHairColor(clr);
 							break;
 							case SPAWN_SET_HAIR_TYPE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetHairTypeHighlightColor(clr);
+								static_cast<Entity*>(target)->SetHairTypeHighlightColor(clr);
 							break;
 							case SPAWN_SET_HAIR_FACE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetFacialHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetFacialHairHighlightColor(clr);
 							break;
 							case SPAWN_SET_HAIR_HIGHLIGHT:
-								((Entity*)target)->SetHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetHairHighlightColor(clr);
 							break;
 							case SPAWN_SET_MODEL_COLOR:
-								((Entity*)target)->SetModelColor(clr);
+								static_cast<Entity*>(target)->SetModelColor(clr);
 							break;
 							case SPAWN_SET_EYE_COLOR:
-								((Entity*)target)->SetEyeColor(clr);
+								static_cast<Entity*>(target)->SetEyeColor(clr);
 							break;
 							case SPAWN_SET_SOGA_SKIN_COLOR:
-								((Entity*)target)->SetSogaSkinColor(clr);
+								static_cast<Entity*>(target)->SetSogaSkinColor(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_COLOR1:
-								((Entity*)target)->SetSogaHairColor1(clr);
+								static_cast<Entity*>(target)->SetSogaHairColor1(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_COLOR2:
-								((Entity*)target)->SetSogaHairColor2(clr);
+								static_cast<Entity*>(target)->SetSogaHairColor2(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_TYPE_COLOR:
-								((Entity*)target)->SetSogaHairColor(clr);
+								static_cast<Entity*>(target)->SetSogaHairColor(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_FACE_COLOR:
-								((Entity*)target)->SetSogaFacialHairColor(clr);
+								static_cast<Entity*>(target)->SetSogaFacialHairColor(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_TYPE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetSogaHairTypeHighlightColor(clr);
+								static_cast<Entity*>(target)->SetSogaHairTypeHighlightColor(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_FACE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetSogaFacialHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetSogaFacialHairHighlightColor(clr);
 							break;
 							case SPAWN_SET_SOGA_HAIR_HIGHLIGHT:
-								((Entity*)target)->SetSogaHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetSogaHairHighlightColor(clr);
 							break;
 							case SPAWN_SET_SOGA_MODEL_COLOR:
-								((Entity*)target)->SetSogaModelColor(clr);
+								static_cast<Entity*>(target)->SetSogaModelColor(clr);
 							break;
 							case SPAWN_SET_SOGA_EYE_COLOR:
-								((Entity*)target)->SetSogaEyeColor(clr);
+								static_cast<Entity*>(target)->SetSogaEyeColor(clr);
 							break;
 						}
 					}
@@ -709,162 +709,162 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			}
 			case SPAWN_SET_CHEEK_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.cheek_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.cheek_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.cheek_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.cheek_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_CHIN_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.chin_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.chin_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.chin_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.chin_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_EAR_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.ear_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.ear_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.ear_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.ear_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_EYE_BROW_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.eye_brow_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.eye_brow_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.eye_brow_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.eye_brow_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_EYE_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.eye_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.eye_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.eye_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.eye_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_LIP_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.lip_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.lip_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.lip_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.lip_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_NOSE_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.nose_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.nose_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.nose_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.nose_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_BODY_SIZE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->features.body_size);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.body_size);
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.body_size = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.body_size = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_BODY_AGE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->features.body_age);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.body_age);
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.body_age = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.body_age = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_CHEEK_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_cheek_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_cheek_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_cheek_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_cheek_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_CHIN_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_chin_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_chin_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_chin_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_chin_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_EAR_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_ear_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_ear_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_ear_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_ear_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_EYE_BROW_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_eye_brow_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_eye_brow_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_eye_brow_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_eye_brow_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_EYE_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_eye_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_eye_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_eye_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_eye_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_LIP_TYPE:{
 				if(target->IsEntity() && index < 3){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_lip_type[index]);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_lip_type[index]);
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_lip_type[index] = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_lip_type[index] = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_BODY_SIZE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_body_size);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_body_size);
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.soga_body_size = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_body_size = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_BODY_AGE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%i", ((Entity*)target)->features.soga_body_age);
+					sprintf(tmp, "%i", static_cast<Entity*>(target)->features.soga_body_age);
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.soga_body_age = new_value;
-					((Entity*)target)->info_changed = true;
+					static_cast<Entity*>(target)->features.soga_body_age = new_value;
+					static_cast<Entity*>(target)->info_changed = true;
 				}
 				break;
 			}
 			case SPAWN_SET_ATTACK_TYPE:{
 				if(target->IsEntity()){
-					sprintf(tmp, "%u", ((Entity*)target)->GetInfoStruct()->get_attack_type());
+					sprintf(tmp, "%u", static_cast<Entity*>(target)->GetInfoStruct()->get_attack_type());
 					int8 new_value = atoul(value);
-					((Entity*)target)->GetInfoStruct()->set_attack_type(new_value);
+					static_cast<Entity*>(target)->GetInfoStruct()->set_attack_type(new_value);
 				}
 				break;
 			}
@@ -1056,37 +1056,37 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 										   }
 			case SPAWN_SET_VALUE_HAIR_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetHairType(val, send_update);
+					static_cast<Entity*>(target)->SetHairType(val, send_update);
 				break;
 										   }
 			case SPAWN_SET_VALUE_FACIAL_HAIR_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetFacialHairType(val, send_update);
+					static_cast<Entity*>(target)->SetFacialHairType(val, send_update);
 				break;
 												  }
 			case SPAWN_SET_VALUE_WING_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetWingType(val, send_update);
+					static_cast<Entity*>(target)->SetWingType(val, send_update);
 				break;
 										   }
 			case SPAWN_SET_VALUE_CHEST_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetChestType(val, send_update);
+					static_cast<Entity*>(target)->SetChestType(val, send_update);
 				break;
 											}
 			case SPAWN_SET_VALUE_LEGS_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetLegsType(val, send_update);
+					static_cast<Entity*>(target)->SetLegsType(val, send_update);
 				break;
 										   }
 			case SPAWN_SET_VALUE_SOGA_HAIR_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetSogaHairType(val, send_update);
+					static_cast<Entity*>(target)->SetSogaHairType(val, send_update);
 				break;
 												}
 			case SPAWN_SET_VALUE_SOGA_FACIAL_HAIR_TYPE:{
 				if(target->IsEntity())
-					((Entity*)target)->SetSogaFacialHairType(val, send_update);
+					static_cast<Entity*>(target)->SetSogaFacialHairType(val, send_update);
 				break;
 													   }
 			case SPAWN_SET_VALUE_SOGA_MODEL_TYPE:{
@@ -1189,13 +1189,13 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				{
 					zone->RemoveDeadEnemyList(target);
 					if(target->IsNPC())
-						zone->AddEnemyList((NPC*)target);
+						zone->AddEnemyList(static_cast<NPC*>(target));
 				}
 				break;
 										 }
 			case SPAWN_SET_VALUE_DEVICE_ID:{
 				if (target->IsObject())
-					((Object*)target)->SetDeviceID(val);
+					static_cast<Object*>(target)->SetDeviceID(val);
 				break;
 										   }
 			case SPAWN_SET_VALUE_PITCH: {
@@ -1320,83 +1320,83 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 						switch(type)
 						{
 							case SPAWN_SET_SKIN_COLOR:
-								((Entity*)target)->SetSkinColor(clr);
+								static_cast<Entity*>(target)->SetSkinColor(clr);
 								fieldName.append("skin_color");
 								break;
 							case SPAWN_SET_HAIR_COLOR1:
-								((Entity*)target)->SetHairColor1(clr);
+								static_cast<Entity*>(target)->SetHairColor1(clr);
 								fieldName.append("hair_color1");
 								break;
 							case SPAWN_SET_HAIR_COLOR2:
-								((Entity*)target)->SetHairColor2(clr);
+								static_cast<Entity*>(target)->SetHairColor2(clr);
 								fieldName.append("hair_color2");
 								break;
 							case SPAWN_SET_HAIR_TYPE_COLOR:
-								((Entity*)target)->SetHairColor(clr);
+								static_cast<Entity*>(target)->SetHairColor(clr);
 								fieldName.append("hair_type_color");
 								break;
 							case SPAWN_SET_HAIR_FACE_COLOR:
-								((Entity*)target)->SetFacialHairColor(clr);
+								static_cast<Entity*>(target)->SetFacialHairColor(clr);
 								fieldName.append("hair_face_color");
 								break;
 							case SPAWN_SET_HAIR_TYPE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetHairTypeHighlightColor(clr);
+								static_cast<Entity*>(target)->SetHairTypeHighlightColor(clr);
 								fieldName.append("hair_type_highlight_color");
 								break;
 							case SPAWN_SET_HAIR_FACE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetFacialHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetFacialHairHighlightColor(clr);
 								fieldName.append("hair_face_highlight_color");
 								break;
 							case SPAWN_SET_HAIR_HIGHLIGHT:
-								((Entity*)target)->SetHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetHairHighlightColor(clr);
 								fieldName.append("hair_highlight");
 								break;
 							case SPAWN_SET_MODEL_COLOR:
-								((Entity*)target)->SetModelColor(clr);
+								static_cast<Entity*>(target)->SetModelColor(clr);
 								fieldName.append("model_color");
 								break;
 							case SPAWN_SET_EYE_COLOR:
-								((Entity*)target)->SetEyeColor(clr);
+								static_cast<Entity*>(target)->SetEyeColor(clr);
 								fieldName.append("eye_color");
 								break;
 							case SPAWN_SET_SOGA_SKIN_COLOR:
-								((Entity*)target)->SetSogaSkinColor(clr);
+								static_cast<Entity*>(target)->SetSogaSkinColor(clr);
 								fieldName.append("soga_skin_color");
 								break;
 							case SPAWN_SET_SOGA_HAIR_COLOR1:
-								((Entity*)target)->SetSogaHairColor1(clr);
+								static_cast<Entity*>(target)->SetSogaHairColor1(clr);
 								fieldName.append("soga_hair_color1");
 								break;
 							case SPAWN_SET_SOGA_HAIR_COLOR2:
-								((Entity*)target)->SetSogaHairColor2(clr);
+								static_cast<Entity*>(target)->SetSogaHairColor2(clr);
 								fieldName.append("soga_hair_color2");
 								break;
 							case SPAWN_SET_SOGA_HAIR_TYPE_COLOR:
-								((Entity*)target)->SetSogaHairColor(clr);
+								static_cast<Entity*>(target)->SetSogaHairColor(clr);
 								fieldName.append("soga_hair_type_color");
 								break;
 							case SPAWN_SET_SOGA_HAIR_FACE_COLOR:
-								((Entity*)target)->SetSogaFacialHairColor(clr);
+								static_cast<Entity*>(target)->SetSogaFacialHairColor(clr);
 								fieldName.append("soga_hair_face_color");
 								break;
 							case SPAWN_SET_SOGA_HAIR_TYPE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetSogaHairTypeHighlightColor(clr);
+								static_cast<Entity*>(target)->SetSogaHairTypeHighlightColor(clr);
 								fieldName.append("soga_hair_type_highlight_color");
 								break;
 							case SPAWN_SET_SOGA_HAIR_FACE_HIGHLIGHT_COLOR:
-								((Entity*)target)->SetSogaFacialHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetSogaFacialHairHighlightColor(clr);
 								fieldName.append("soga_hair_face_highlight_color");
 								break;
 							case SPAWN_SET_SOGA_HAIR_HIGHLIGHT:
-								((Entity*)target)->SetSogaHairHighlightColor(clr);
+								static_cast<Entity*>(target)->SetSogaHairHighlightColor(clr);
 								fieldName.append("soga_hair_highlight");
 								break;
 							case SPAWN_SET_SOGA_MODEL_COLOR:
-								((Entity*)target)->SetSogaModelColor(clr);
+								static_cast<Entity*>(target)->SetSogaModelColor(clr);
 								fieldName.append("soga_model_color");
 								break;
 							case SPAWN_SET_SOGA_EYE_COLOR:
-								((Entity*)target)->SetSogaEyeColor(clr);
+								static_cast<Entity*>(target)->SetSogaEyeColor(clr);
 								fieldName.append("soga_eye_color");
 								break;
 						}
@@ -1411,151 +1411,151 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			case SPAWN_SET_CHEEK_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.cheek_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "cheek_type", ((Entity*)target)->features.cheek_type[0], ((Entity*)target)->features.cheek_type[1], ((Entity*)target)->features.cheek_type[2]);
+					static_cast<Entity*>(target)->features.cheek_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "cheek_type", static_cast<Entity*>(target)->features.cheek_type[0], static_cast<Entity*>(target)->features.cheek_type[1], static_cast<Entity*>(target)->features.cheek_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_CHIN_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.chin_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "chin_type", ((Entity*)target)->features.chin_type[0], ((Entity*)target)->features.chin_type[1], ((Entity*)target)->features.chin_type[2]);
+					static_cast<Entity*>(target)->features.chin_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "chin_type", static_cast<Entity*>(target)->features.chin_type[0], static_cast<Entity*>(target)->features.chin_type[1], static_cast<Entity*>(target)->features.chin_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_EAR_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.ear_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "ear_type", ((Entity*)target)->features.ear_type[0], ((Entity*)target)->features.ear_type[1], ((Entity*)target)->features.ear_type[2]);
+					static_cast<Entity*>(target)->features.ear_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "ear_type", static_cast<Entity*>(target)->features.ear_type[0], static_cast<Entity*>(target)->features.ear_type[1], static_cast<Entity*>(target)->features.ear_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_EYE_BROW_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.eye_brow_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "eye_brow_type", ((Entity*)target)->features.eye_brow_type[0], ((Entity*)target)->features.eye_brow_type[1], ((Entity*)target)->features.eye_brow_type[2]);
+					static_cast<Entity*>(target)->features.eye_brow_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "eye_brow_type", static_cast<Entity*>(target)->features.eye_brow_type[0], static_cast<Entity*>(target)->features.eye_brow_type[1], static_cast<Entity*>(target)->features.eye_brow_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_EYE_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.eye_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "eye_type", ((Entity*)target)->features.eye_type[0], ((Entity*)target)->features.eye_type[1], ((Entity*)target)->features.eye_type[2]);
+					static_cast<Entity*>(target)->features.eye_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "eye_type", static_cast<Entity*>(target)->features.eye_type[0], static_cast<Entity*>(target)->features.eye_type[1], static_cast<Entity*>(target)->features.eye_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_LIP_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.lip_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "lip_type", ((Entity*)target)->features.lip_type[0], ((Entity*)target)->features.lip_type[1], ((Entity*)target)->features.lip_type[2]);
+					static_cast<Entity*>(target)->features.lip_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "lip_type", static_cast<Entity*>(target)->features.lip_type[0], static_cast<Entity*>(target)->features.lip_type[1], static_cast<Entity*>(target)->features.lip_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_NOSE_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.nose_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "nose_type", ((Entity*)target)->features.nose_type[0], ((Entity*)target)->features.nose_type[1], ((Entity*)target)->features.nose_type[2]);
+					static_cast<Entity*>(target)->features.nose_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "nose_type", static_cast<Entity*>(target)->features.nose_type[0], static_cast<Entity*>(target)->features.nose_type[1], static_cast<Entity*>(target)->features.nose_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_BODY_SIZE:{
 				if(target->IsEntity()){
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.body_size = new_value;
-					UpdateDatabaseAppearance(client, target, "body_size", ((Entity*)target)->features.body_size, 0, 0);
+					static_cast<Entity*>(target)->features.body_size = new_value;
+					UpdateDatabaseAppearance(client, target, "body_size", static_cast<Entity*>(target)->features.body_size, 0, 0);
 				}
 				break;
 			}
 			case SPAWN_SET_BODY_AGE:{
 				if(target->IsEntity()){
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.body_age = new_value;
-					UpdateDatabaseAppearance(client, target, "body_age", ((Entity*)target)->features.body_age, 0, 0);
+					static_cast<Entity*>(target)->features.body_age = new_value;
+					UpdateDatabaseAppearance(client, target, "body_age", static_cast<Entity*>(target)->features.body_age, 0, 0);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_CHEEK_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_cheek_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_cheek_type", ((Entity*)target)->features.soga_cheek_type[0], ((Entity*)target)->features.soga_cheek_type[1], ((Entity*)target)->features.soga_cheek_type[2]);
+					static_cast<Entity*>(target)->features.soga_cheek_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_cheek_type", static_cast<Entity*>(target)->features.soga_cheek_type[0], static_cast<Entity*>(target)->features.soga_cheek_type[1], static_cast<Entity*>(target)->features.soga_cheek_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_CHIN_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_chin_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_chin_type", ((Entity*)target)->features.soga_chin_type[0], ((Entity*)target)->features.soga_chin_type[1], ((Entity*)target)->features.soga_chin_type[2]);
+					static_cast<Entity*>(target)->features.soga_chin_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_chin_type", static_cast<Entity*>(target)->features.soga_chin_type[0], static_cast<Entity*>(target)->features.soga_chin_type[1], static_cast<Entity*>(target)->features.soga_chin_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_EAR_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_ear_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_ear_type", ((Entity*)target)->features.soga_ear_type[0], ((Entity*)target)->features.soga_ear_type[1], ((Entity*)target)->features.soga_ear_type[2]);
+					static_cast<Entity*>(target)->features.soga_ear_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_ear_type", static_cast<Entity*>(target)->features.soga_ear_type[0], static_cast<Entity*>(target)->features.soga_ear_type[1], static_cast<Entity*>(target)->features.soga_ear_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_EYE_BROW_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_eye_brow_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_eye_brow_type", ((Entity*)target)->features.soga_eye_brow_type[0], ((Entity*)target)->features.soga_eye_brow_type[1], ((Entity*)target)->features.soga_eye_brow_type[2]);
+					static_cast<Entity*>(target)->features.soga_eye_brow_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_eye_brow_type", static_cast<Entity*>(target)->features.soga_eye_brow_type[0], static_cast<Entity*>(target)->features.soga_eye_brow_type[1], static_cast<Entity*>(target)->features.soga_eye_brow_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_EYE_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_eye_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_eye_type", ((Entity*)target)->features.soga_eye_type[0], ((Entity*)target)->features.soga_eye_type[1], ((Entity*)target)->features.soga_eye_type[2]);
+					static_cast<Entity*>(target)->features.soga_eye_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_eye_type", static_cast<Entity*>(target)->features.soga_eye_type[0], static_cast<Entity*>(target)->features.soga_eye_type[1], static_cast<Entity*>(target)->features.soga_eye_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_LIP_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_lip_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_lip_type", ((Entity*)target)->features.soga_lip_type[0], ((Entity*)target)->features.soga_lip_type[1], ((Entity*)target)->features.soga_lip_type[2]);
+					static_cast<Entity*>(target)->features.soga_lip_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_lip_type", static_cast<Entity*>(target)->features.soga_lip_type[0], static_cast<Entity*>(target)->features.soga_lip_type[1], static_cast<Entity*>(target)->features.soga_lip_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_NOSE_TYPE:{
 				if(target->IsEntity() && index < 3){
 					sint8 new_value = atoi(value);
-					((Entity*)target)->features.soga_nose_type[index] = new_value;
-					UpdateDatabaseAppearance(client, target, "soga_nose_type", ((Entity*)target)->features.soga_nose_type[0], ((Entity*)target)->features.soga_nose_type[1], ((Entity*)target)->features.soga_nose_type[2]);
+					static_cast<Entity*>(target)->features.soga_nose_type[index] = new_value;
+					UpdateDatabaseAppearance(client, target, "soga_nose_type", static_cast<Entity*>(target)->features.soga_nose_type[0], static_cast<Entity*>(target)->features.soga_nose_type[1], static_cast<Entity*>(target)->features.soga_nose_type[2]);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_BODY_SIZE:{
 				if(target->IsEntity()){
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.body_size = new_value;
-					UpdateDatabaseAppearance(client, target, "body_size", ((Entity*)target)->features.body_size, 0, 0);
+					static_cast<Entity*>(target)->features.body_size = new_value;
+					UpdateDatabaseAppearance(client, target, "body_size", static_cast<Entity*>(target)->features.body_size, 0, 0);
 				}
 				break;
 			}
 			case SPAWN_SET_SOGA_BODY_AGE:{
 				if(target->IsEntity()){
 					int8 new_value = atoul(value);
-					((Entity*)target)->features.body_age = new_value;
-					UpdateDatabaseAppearance(client, target, "body_age", ((Entity*)target)->features.body_age, 0, 0);
+					static_cast<Entity*>(target)->features.body_age = new_value;
+					UpdateDatabaseAppearance(client, target, "body_age", static_cast<Entity*>(target)->features.body_age, 0, 0);
 				}
 				break;
 			}
 			case SPAWN_SET_ATTACK_TYPE:{
 				if(target->IsEntity()){
 					int8 new_value = atoul(value);
-					((Entity*)target)->GetInfoStruct()->set_attack_type(new_value);
+					static_cast<Entity*>(target)->GetInfoStruct()->set_attack_type(new_value);
 					if(target->IsNPC()) {
 						if(target->GetDatabaseID()) {
 							Query spawnNPCQuery;					
@@ -1652,14 +1652,14 @@ void Commands::UpdateDatabaseAppearance(Client* client, Spawn* target, string fi
 
 	if(target->IsBot())
 	{
-		Bot* bot = (Bot*)target;
+		Bot* bot = static_cast<Bot*>(target);
 		if(bot->BotID)
 			database.SaveBotFloats(bot->BotID, fieldName.c_str(), r, g, b);
 	}
 	else if(target->IsPlayer())
 	{
-		replaceQuery.AddQueryAsync(0, &database, Q_DELETE, "delete from char_colors where char_id=%u and type='%s'", ((Player*)target)->GetCharacterID(), fieldName.c_str());
-		replaceQuery.AddQueryAsync(0, &database, Q_INSERT, "insert into char_colors set char_id=%u, type='%s', red=%i, green=%i, blue=%i", ((Player*)target)->GetCharacterID(), fieldName.c_str(), r, g, b);
+		replaceQuery.AddQueryAsync(0, &database, Q_DELETE, "delete from char_colors where char_id=%u and type='%s'", static_cast<Player*>(target)->GetCharacterID(), fieldName.c_str());
+		replaceQuery.AddQueryAsync(0, &database, Q_INSERT, "insert into char_colors set char_id=%u, type='%s', red=%i, green=%i, blue=%i", static_cast<Player*>(target)->GetCharacterID(), fieldName.c_str(), r, g, b);
 	}
 	else
 	{
@@ -1667,8 +1667,8 @@ void Commands::UpdateDatabaseAppearance(Client* client, Spawn* target, string fi
 		replaceQuery.AddQueryAsync(0, &database, Q_INSERT, "insert into npc_appearance set spawn_id=%u, type='%s', red=%i, green=%i, blue=%i", target->GetDatabaseID(), fieldName.c_str(), r, g, b);
 	}
 
-	((Entity*)target)->changed = true;
-	((Entity*)target)->info_changed = true;
+	static_cast<Entity*>(target)->changed = true;
+	static_cast<Entity*>(target)->info_changed = true;
 	if(target->GetZone())
 		target->GetZone()->AddChangedSpawn(target);
 }
@@ -2115,7 +2115,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}
 			else if (cmdTarget && cmdTarget->IsWidget())
 			{
-				Widget* widget = (Widget*)cmdTarget;
+				Widget* widget = static_cast<Widget*>(cmdTarget);
 				widget->HandleUse(client, "use", WIDGET_TYPE_DOOR);
 			}
 			else
@@ -2141,7 +2141,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 							}
 							else {
 								// otherwise the slot has to be mapped out depending on the amount of new items + index sent in
-								item_index = client->GetPlayer()->item_list.GetNewItemByIndex((int16)item_index - 255);
+								item_index = client->GetPlayer()->item_list.GetNewItemByIndex(static_cast<int16>(item_index) - 255);
 							}
 						}
 					}
@@ -2257,7 +2257,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						if (ent)
 							tier = ent->tier;
 					}
-					EQ2Packet* outapp = master_spell_list.GetSpellPacket(spell_id, (int8)tier, client, true, 0x2A);
+					EQ2Packet* outapp = master_spell_list.GetSpellPacket(spell_id, static_cast<int8>(tier), client, true, 0x2A);
 					if (outapp)
 						client->QueuePacket(outapp);
 					else
@@ -2386,7 +2386,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					}
 					else {
 						// otherwise the slot has to be mapped out depending on the amount of new items + index sent in
-						item_index = client->GetPlayer()->item_list.GetNewItemByIndex((int16)item_index - 255);
+						item_index = client->GetPlayer()->item_list.GetNewItemByIndex(static_cast<int16>(item_index) - 255);
 					}
 				}
 			}
@@ -2622,7 +2622,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					show_bubble = false;
 				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_SAY, greeting.c_str(), HEAR_SPAWN_DISTANCE, nullptr, show_bubble, client->GetPlayer()->GetCurrentLanguage());
 				if(spawn->IsPlayer() == false && spawn->Alive() && spawn->GetDistance(client->GetPlayer()) < rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Spawn, HailDistance)->GetInt32()){
-					if(spawn->IsNPC() && ((NPC*)spawn)->EngagedInCombat())
+					if(spawn->IsNPC() && static_cast<NPC*>(spawn)->EngagedInCombat())
 						spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_HAILED_BUSY, client->GetPlayer());
 					else
 					{
@@ -2630,14 +2630,14 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						// prime runback as the heading or anything can be altered when hailing succeeds
 						if(spawn->IsNPC() && (spawn->HasMovementLoop() || spawn->HasMovementLocations()))
 						{
-							((NPC*)spawn)->StartRunback();
+							static_cast<NPC*>(spawn)->StartRunback();
 							pauseRunback = true;
 						}
 
 						if(spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_HAILED, client->GetPlayer()) && pauseRunback)
 							spawn->PauseMovement(rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Spawn, HailMovementPause)->GetInt32());
 						else if(spawn->IsNPC() && pauseRunback)
-							((NPC*)spawn)->ClearRunback();
+							static_cast<NPC*>(spawn)->ClearRunback();
 					}
 				}
 			}
@@ -2872,11 +2872,11 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}else{
 				dead= cmdTarget;
 				if(dead && dead->IsPlayer() == false){
-					if(dead->IsNPC() && ((NPC*)dead)->Brain()) {
-						client->GetPlayer()->CheckEncounterState((Entity*)dead);
-						((NPC*)dead)->Brain()->AddToEncounter(client->GetPlayer());
-						((NPC*)dead)->AddTargetToEncounter(client->GetPlayer());
-						((NPC*)dead)->Brain()->AddHate(client->GetPlayer(), 1);
+					if(dead->IsNPC() && static_cast<NPC*>(dead)->Brain()) {
+						client->GetPlayer()->CheckEncounterState(static_cast<Entity*>(dead));
+						static_cast<NPC*>(dead)->Brain()->AddToEncounter(client->GetPlayer());
+						static_cast<NPC*>(dead)->AddTargetToEncounter(client->GetPlayer());
+						static_cast<NPC*>(dead)->Brain()->AddHate(client->GetPlayer(), 1);
 					}
 					dead->SetHP(0);
 					if(sep && sep->arg[0] && sep->IsNumber(0) && atoi(sep->arg[0]) == 1)
@@ -3023,10 +3023,10 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 							database.LoadSpawnLoot(spawn->GetZone(), spawn);
 							if (spawn->IsNPC())
 							{
-								Entity* ent = (Entity*)spawn;
+								Entity* ent = static_cast<Entity*>(spawn);
 								ent->SetLootCoins(0);
 								ent->ClearLoot();
-								spawn->GetZone()->AddLoot((NPC*)spawn);
+								spawn->GetZone()->AddLoot(static_cast<NPC*>(spawn));
 								client->Message(CHANNEL_COLOR_YELLOW, "Spawn %u active loot purged and reloaded.", spawn->GetDatabaseID());
 							}
 					}
@@ -3100,7 +3100,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_LOOT_CORPSE:
 		case COMMAND_DISARM:
 		case COMMAND_LOOT:{
-			if (cmdTarget && ((Entity*)cmdTarget)->IsNPC() && cmdTarget->Alive())
+			if (cmdTarget && static_cast<Entity*>(cmdTarget)->IsNPC() && cmdTarget->Alive())
 			{
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Your target is not dead.");
 				break;
@@ -3113,7 +3113,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					else
 						client->LootSpawnRequest(cmdTarget, rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Loot, AutoDisarmChest)->GetBool());
 					if (!(cmdTarget)->HasLoot()){
-						if (((Entity*)cmdTarget)->IsNPC())
+						if (static_cast<Entity*>(cmdTarget)->IsNPC())
 							client->GetCurrentZone()->RemoveDeadSpawn(cmdTarget);
 					}
 				}
@@ -3272,9 +3272,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 			// if name was not provided use the players target, npc or player supported here
 			if (!target && client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity()) {
-				target = (Entity*)client->GetPlayer()->GetTarget();
+				target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 				if (target->IsPlayer()) {
-					target_client = ((Player*)target)->GetClient();
+					target_client = static_cast<Player*>(target)->GetClient();
 				}
 			}
 
@@ -3432,7 +3432,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					kicked = kicked_client->GetPlayer();
 			}
 			else if (cmdTarget && cmdTarget->IsEntity()) {
-				kicked = (Entity*)cmdTarget;
+				kicked = static_cast<Entity*>(cmdTarget);
 			}
 
 			group_id = client->GetPlayer()->GetGroupMemberInfo()->group_id;
@@ -3470,8 +3470,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				else
 					client->SimpleMessage(CHANNEL_COMMANDS, "Unable to find the given player.");
 			}
-			else if (cmdTarget && cmdTarget->IsPlayer() && ((Player*)cmdTarget)->GetGroupMemberInfo() && ((Player*)cmdTarget)->GetGroupMemberInfo()->group_id == client->GetPlayer()->GetGroupMemberInfo()->group_id) {
-				if(client->GetPlayer()->IsGroupMember((Player*)cmdTarget) && world.GetGroupManager()->MakeLeader(client->GetPlayer()->GetGroupMemberInfo()->group_id, (Entity*)cmdTarget)) {
+			else if (cmdTarget && cmdTarget->IsPlayer() && static_cast<Player*>(cmdTarget)->GetGroupMemberInfo() && static_cast<Player*>(cmdTarget)->GetGroupMemberInfo()->group_id == client->GetPlayer()->GetGroupMemberInfo()->group_id) {
+				if(client->GetPlayer()->IsGroupMember(static_cast<Player*>(cmdTarget)) && world.GetGroupManager()->MakeLeader(client->GetPlayer()->GetGroupMemberInfo()->group_id, static_cast<Entity*>(cmdTarget))) {
 					world.GetGroupManager()->GroupMessage(client->GetPlayer()->GetGroupMemberInfo()->group_id, "%s is now leader of the group.", cmdTarget->GetName());
 				}
 			}
@@ -3652,18 +3652,18 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 					if(sep->IsNumber(1)) {
 						if(sep->IsNumber(2) && zone_list.GetDuplicateZoneDetails(&zone_details, "", atoul(sep->arg[1]), atoul(sep->arg[2]))) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 						else if(zone_list.GetZone(&zone_details, atoul(sep->arg[1]), "", false, false, false, false)) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 					}
 					else {
 						if(sep->IsNumber(2) && zone_list.GetDuplicateZoneDetails(&zone_details, std::string(sep->arg[1]), 0, atoul(sep->arg[2]))) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 						else if(zone_list.GetZone(&zone_details, 0, std::string(sep->arg[1]), false, false, false, false)) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 					}
 
@@ -3683,18 +3683,18 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 					if(sep->IsNumber(1)) {
 						if(sep->IsNumber(2) && zone_list.GetDuplicateZoneDetails(&zone_details, "", atoul(sep->arg[1]), atoul(sep->arg[2]))) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 						else if(zone_list.GetZone(&zone_details, atoul(sep->arg[1]), "", false, false, false, false)) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 					}
 					else {
 						if(sep->IsNumber(2) && zone_list.GetDuplicateZoneDetails(&zone_details, std::string(sep->arg[1]), 0, atoul(sep->arg[2]))) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 						else if(zone_list.GetZone(&zone_details, 0, std::string(sep->arg[1]), false, false, false, false)) {
-							zsZone = (ZoneServer*)zone_details.zonePtr;
+							zsZone = static_cast<ZoneServer*>(zone_details.zonePtr);
 						}
 					}
 
@@ -3746,10 +3746,10 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						{
 							client->Message(CHANNEL_COLOR_YELLOW,"Zoning to %s...", zonestr);
 							if(isInstance)
-								client->Zone(&zone_details,(ZoneServer*)zone_details.zonePtr,true,false);
+								client->Zone(&zone_details,static_cast<ZoneServer*>(zone_details.zonePtr),true,false);
 							else {
 								if(sep->IsNumber(2) && zone_list.GetDuplicateZoneDetails(&zone_details, zone, 0, atoul(sep->arg[2]))) {
-									client->Zone(&zone_details,(ZoneServer*)zone_details.zonePtr,true,false);
+									client->Zone(&zone_details,static_cast<ZoneServer*>(zone_details.zonePtr),true,false);
 								}
 								else 
 									client->Zone(zonestr);
@@ -3800,13 +3800,13 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_USE: {
 			Spawn* target = cmdTarget;
 			if (target && target->IsWidget())
-				((Widget*)target)->HandleUse(client, "use");
+				static_cast<Widget*>(target)->HandleUse(client, "use");
 			break;
 		}
 		case COMMAND_OPEN: {
 			Spawn* target = cmdTarget;
 			if (target && target->IsWidget())
-				((Widget*)target)->HandleUse(client, "Open", WIDGET_TYPE_DOOR);
+				static_cast<Widget*>(target)->HandleUse(client, "Open", WIDGET_TYPE_DOOR);
 			break;
 		}
 		case COMMAND_CASTSPELL: {
@@ -3837,7 +3837,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					// Get the current zones spell process
 					spellProcess = client->GetCurrentZone()->GetSpellProcess();
 
-					spellProcess->CastInstant(spell, (!cmdTarget || self == 1) ? (Entity*)client->GetPlayer() : (Entity*)cmdTarget, (cmdTarget && cmdTarget->IsEntity()) ? (Entity*)cmdTarget : (Entity*)client->GetPlayer());
+					spellProcess->CastInstant(spell, (!cmdTarget || self == 1) ? static_cast<Entity*>(client->GetPlayer()) : static_cast<Entity*>(cmdTarget), (cmdTarget && cmdTarget->IsEntity()) ? static_cast<Entity*>(cmdTarget) : static_cast<Entity*>(client->GetPlayer()));
 				}
 				else
 				{
@@ -4091,7 +4091,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					
 
 					Object* obj = new Object();
-					Spawn* spawn = (Spawn*)obj;
+					Spawn* spawn = static_cast<Spawn*>(obj);
 					memset(&spawn->appearance, 0, sizeof(spawn->appearance));
 					strcpy(spawn->appearance.name, item->name.c_str());
 					spawn->SetX(client->GetPlayer()->GetX());
@@ -4245,7 +4245,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				else if (strcmp(sep->arg[0], "controleffects") == 0)
 				{
 					if(cmdTarget && cmdTarget->IsEntity()) {
-						((Entity*)cmdTarget)->SendControlEffectDetailsToClient(client);
+						static_cast<Entity*>(cmdTarget)->SendControlEffectDetailsToClient(client);
 					}
 					else {
 						client->GetPlayer()->SendControlEffectDetailsToClient(client);
@@ -4298,7 +4298,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				// get the first int32, the item id
 				//int32 item_id = (int32)id;
 				// get the second int32, the unique id
-				int32 unique_id = (int32)(id>>32);
+				int32 unique_id = static_cast<int32>(id>>32);
 				int8 quantity = atoi(sep->arg[1]);
 				if(quantity == 255)
 					quantity = 1;
@@ -4321,9 +4321,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				// Item ID and Unique ID get combined in this command so we need to get the number as an int64 and break it into 2 int32's
 				int64 id = atoi64(sep->arg[0]);
 				// get the first int32, the item id
-				int32 item_id = (int32)id;
+				int32 item_id = static_cast<int32>(id);
 				// get the second int32, the unique id
-				int32 unique_id = (int32)(id>>32);
+				int32 unique_id = static_cast<int32>(id>>32);
 
 				int8 quantity = atoi(sep->arg[1]);
 				LogWrite(MERCHANT__DEBUG, 0, "Merchant", "Selling Item: Item Id = %ul, unique id = %ul, Quantity = %i", item_id, unique_id, quantity);
@@ -4692,13 +4692,13 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			
 			if(spawn->IsSign())
 			{
-				((Sign*)spawn)->SetSignType(SIGN_TYPE_GENERIC);
-				((Sign*)spawn)->SetSignDistance(20.0f);
-				((Sign*)spawn)->SetIncludeLocation(1);
-				((Sign*)spawn)->SetIncludeHeading(1);
-				((Sign*)spawn)->SetInitialState(1);
-				((Sign*)spawn)->SetSignTitle(sep->arg[4]);
-				((Sign*)spawn)->SetActivityStatus(64);
+				static_cast<Sign*>(spawn)->SetSignType(SIGN_TYPE_GENERIC);
+				static_cast<Sign*>(spawn)->SetSignDistance(20.0f);
+				static_cast<Sign*>(spawn)->SetIncludeLocation(1);
+				static_cast<Sign*>(spawn)->SetIncludeHeading(1);
+				static_cast<Sign*>(spawn)->SetInitialState(1);
+				static_cast<Sign*>(spawn)->SetSignTitle(sep->arg[4]);
+				static_cast<Sign*>(spawn)->SetActivityStatus(64);
 				spawn->appearance.race = 0;
 				spawn->SetLevel(0);
 				spawn->SetHP(0);
@@ -4709,9 +4709,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				spawn->SetTargetable(0);
 				spawn->SetSogaModelType(0);
 				spawn->SetCollisionRadius(19);
-				((Sign*)spawn)->SetWidgetX(client->GetPlayer()->GetX());
-				((Sign*)spawn)->SetWidgetY(client->GetPlayer()->GetY());
-				((Sign*)spawn)->SetWidgetZ(client->GetPlayer()->GetZ());
+				static_cast<Sign*>(spawn)->SetWidgetX(client->GetPlayer()->GetX());
+				static_cast<Sign*>(spawn)->SetWidgetY(client->GetPlayer()->GetY());
+				static_cast<Sign*>(spawn)->SetWidgetZ(client->GetPlayer()->GetZ());
 				spawn->SetLocation(client->GetPlayer()->GetLocation());
 				spawn->appearance.model_type = atoul(sep->arg[1]);
 			}
@@ -4764,7 +4764,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					h_green = atoi(sep->arg[6]);
 				if(sep->arg[7])
 					h_blue = atoi(sep->arg[7]);
-				((Entity*)spawn)->SetEquipment(slot, type, red, green, blue, h_red, h_green, h_blue);
+				static_cast<Entity*>(spawn)->SetEquipment(slot, type, red, green, blue, h_red, h_green, h_blue);
 				database.SaveNPCAppearanceEquipment(spawn->GetDatabaseID() , slot, type, red, green, blue, h_red, h_green, h_blue);
 			}
 			else{
@@ -4851,9 +4851,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					}
 					else if (ToLower(string(sep->arg[0])) == "aggro")
 					{
-						if(cmdTarget->IsNPC() && ((NPC*)cmdTarget)->Brain()) {
-							((NPC*)cmdTarget)->Brain()->SendEncounterList(client);
-							((NPC*)cmdTarget)->Brain()->SendHateList(client);
+						if(cmdTarget->IsNPC() && static_cast<NPC*>(cmdTarget)->Brain()) {
+							static_cast<NPC*>(cmdTarget)->Brain()->SendEncounterList(client);
+							static_cast<NPC*>(cmdTarget)->Brain()->SendHateList(client);
 						}
 						else {
 							client->SimpleMessage(CHANNEL_COLOR_RED, "/spawn details aggro is for NPCs only!");
@@ -4870,7 +4870,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					else if (ToLower(string(sep->arg[0])) == "hated")
 					{
 						if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity()) {
-							Entity* target = (Entity*)client->GetPlayer()->GetTarget();
+							Entity* target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 							target->SendHatedByList(client);
 						}
 						else {
@@ -4916,8 +4916,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				client->Message(CHANNEL_COLOR_YELLOW, "Targetable: %i, Show Name: %i, Attackable: %i, Show Level: %i", spawn->GetTargetable(), spawn->GetShowName(), spawn->GetAttackable(), spawn->GetShowLevel());
 				client->Message(CHANNEL_COLOR_YELLOW, "Show Command Icon: %i, Display Hand Icon: %i", spawn->GetShowCommandIcon(), spawn->GetShowHandIcon());
 				if (spawn->IsEntity()) {
-					client->Message(CHANNEL_COLOR_YELLOW, "Facial Hair Type: %i, Hair Type: %i, Chest Type: %i, Legs Type: %i", ((Entity*)spawn)->GetFacialHairType(), ((Entity*)spawn)->GetHairType(), ((Entity*)spawn)->GetChestType(), ((Entity*)spawn)->GetLegsType());
-					client->Message(CHANNEL_COLOR_YELLOW, "Soga Facial Hair Type: %i, Soga Hair Type: %i, Wing Type: %i", ((Entity*)spawn)->GetSogaFacialHairType(), ((Entity*)spawn)->GetSogaHairType(), ((Entity*)spawn)->GetWingType());
+					client->Message(CHANNEL_COLOR_YELLOW, "Facial Hair Type: %i, Hair Type: %i, Chest Type: %i, Legs Type: %i", static_cast<Entity*>(spawn)->GetFacialHairType(), static_cast<Entity*>(spawn)->GetHairType(), static_cast<Entity*>(spawn)->GetChestType(), static_cast<Entity*>(spawn)->GetLegsType());
+					client->Message(CHANNEL_COLOR_YELLOW, "Soga Facial Hair Type: %i, Soga Hair Type: %i, Wing Type: %i", static_cast<Entity*>(spawn)->GetSogaFacialHairType(), static_cast<Entity*>(spawn)->GetSogaHairType(), static_cast<Entity*>(spawn)->GetWingType());
 				}
 
 				client->Message(CHANNEL_COLOR_YELLOW, "Model Type: %i, Soga Race Type: %i, Race Type: %u, Race Base Type: %u, Race Category: %s (subcategory: %s), Model Name: %s.", spawn->GetModelType(), spawn->GetSogaModelType(), race_type, race_base_type, category, subcategory, modelname);
@@ -4925,15 +4925,15 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				client->Message(CHANNEL_COLOR_YELLOW, "Visual State: %i, Action State: %i, Mood State: %i, Initial State: %i, Activity Status: %i", spawn->GetVisualState(), spawn->GetActionState(), spawn->GetMoodState(), spawn->GetInitialState(), spawn->GetActivityStatus());
 				client->Message(CHANNEL_COLOR_YELLOW, "Emote State: %i, Pitch: %f, Roll: %f, Hide Hood: %i", spawn->GetEmoteState(), spawn->GetPitch(), spawn->GetRoll(), spawn->appearance.hide_hood);
 				if (spawn->IsNPC())
-					client->Message(CHANNEL_COLOR_YELLOW, "Randomize: %u", ((NPC*)spawn)->GetRandomize());
+					client->Message(CHANNEL_COLOR_YELLOW, "Randomize: %u", static_cast<NPC*>(spawn)->GetRandomize());
 				if (spawn->IsNPC()){
-				client->Message(CHANNEL_COLOR_YELLOW, "Heat Resist/Base: %u/%u",((NPC*)spawn)->GetHeatResistance(), ((NPC*)spawn)->GetHeatResistanceBase());					
-				client->Message(CHANNEL_COLOR_YELLOW, "Cold Resist/Base: %u/%u",((NPC*)spawn)->GetColdResistance(), ((NPC*)spawn)->GetColdResistanceBase());
-				client->Message(CHANNEL_COLOR_YELLOW, "Magic Resist/Base: %u/%u",((NPC*)spawn)->GetMagicResistance(), ((NPC*)spawn)->GetMagicResistanceBase());
-				client->Message(CHANNEL_COLOR_YELLOW, "Mental Resist/Base: %u/%u",((NPC*)spawn)->GetMentalResistance(), ((NPC*)spawn)->GetMentalResistanceBase());
-				client->Message(CHANNEL_COLOR_YELLOW, "Divine Resist/Base: %u/%u",((NPC*)spawn)->GetDivineResistance(), ((NPC*)spawn)->GetDivineResistanceBase());
-				client->Message(CHANNEL_COLOR_YELLOW, "Disease Resist/Base: %u/%u",((NPC*)spawn)->GetDiseaseResistance(), ((NPC*)spawn)->GetDiseaseResistanceBase());
-				client->Message(CHANNEL_COLOR_YELLOW, "Poison Resist/Base: %u/%u",((NPC*)spawn)->GetPoisonResistance(), ((NPC*)spawn)->GetPoisonResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Heat Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetHeatResistance(), static_cast<NPC*>(spawn)->GetHeatResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Cold Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetColdResistance(), static_cast<NPC*>(spawn)->GetColdResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Magic Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetMagicResistance(), static_cast<NPC*>(spawn)->GetMagicResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Mental Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetMentalResistance(), static_cast<NPC*>(spawn)->GetMentalResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Divine Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetDivineResistance(), static_cast<NPC*>(spawn)->GetDivineResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Disease Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetDiseaseResistance(), static_cast<NPC*>(spawn)->GetDiseaseResistanceBase());
+				client->Message(CHANNEL_COLOR_YELLOW, "Poison Resist/Base: %u/%u",static_cast<NPC*>(spawn)->GetPoisonResistance(), static_cast<NPC*>(spawn)->GetPoisonResistanceBase());
 				}
 				
 				string details;
@@ -5000,12 +5000,12 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				details3 += "BaseSpeed:	" + to_string(spawn->GetBaseSpeed()) + "\n";
 
 				if(spawn->IsSign()) {
-					details3 += "Sign Language: " + to_string(((Sign*)spawn)->GetLanguage()) + "\n";
+					details3 += "Sign Language: " + to_string(static_cast<Sign*>(spawn)->GetLanguage()) + "\n";
 				}
 				
 				if(spawn->IsEntity())
 				{
-					Entity* ent = (Entity*)spawn;
+					Entity* ent = static_cast<Entity*>(spawn);
 					details3 += "STR / STRBase:	" + to_string(ent->GetInfoStruct()->get_str()) + " / " + to_string(ent->GetInfoStruct()->get_str_base()) + "\n";
 					details3 += "AGI / AGIBase:	" + to_string(ent->GetInfoStruct()->get_agi()) + " / " + to_string(ent->GetInfoStruct()->get_agi_base()) + "\n";
 					details3 += "STA / STABase:	" + to_string(ent->GetInfoStruct()->get_sta()) + " / " + to_string(ent->GetInfoStruct()->get_sta_base()) + "\n";
@@ -5017,15 +5017,15 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 				string details4;
 				if (spawn->IsEntity()) {
-					details4 += "Facial Hair Type:	" + to_string(((Entity*)spawn)->GetFacialHairType()) + "\n";
-					details4 += "Hair Type:		" + to_string(((Entity*)spawn)->GetHairType()) + "\n";
-					details4 += "Chest Type:		" + to_string(((Entity*)spawn)->GetChestType()) + "\n";
-					details4 += "Legs Type:		" + to_string(((Entity*)spawn)->GetLegsType()) + "\n";
-					details4 += "Soga Facial Hair Type:	" + to_string(((Entity*)spawn)->GetSogaFacialHairType()) + "\n";
-					details4 += "Soga Hair Type:	" + to_string(((Entity*)spawn)->GetSogaHairType()) + "\n";
-					details4 += "Wing Type:		" + to_string(((Entity*)spawn)->GetWingType()) + "\n";
+					details4 += "Facial Hair Type:	" + to_string(static_cast<Entity*>(spawn)->GetFacialHairType()) + "\n";
+					details4 += "Hair Type:		" + to_string(static_cast<Entity*>(spawn)->GetHairType()) + "\n";
+					details4 += "Chest Type:		" + to_string(static_cast<Entity*>(spawn)->GetChestType()) + "\n";
+					details4 += "Legs Type:		" + to_string(static_cast<Entity*>(spawn)->GetLegsType()) + "\n";
+					details4 += "Soga Facial Hair Type:	" + to_string(static_cast<Entity*>(spawn)->GetSogaFacialHairType()) + "\n";
+					details4 += "Soga Hair Type:	" + to_string(static_cast<Entity*>(spawn)->GetSogaHairType()) + "\n";
+					details4 += "Wing Type:		" + to_string(static_cast<Entity*>(spawn)->GetWingType()) + "\n";
 					if (spawn->IsNPC()) {
-						details4 += "\nRandomize:		" + to_string(((NPC*)spawn)->GetRandomize()) + "\n";
+						details4 += "\nRandomize:		" + to_string(static_cast<NPC*>(spawn)->GetRandomize()) + "\n";
 					}
 				}
 				const char* spawnScriptMsg = (spawn->GetSpawnScript() && strlen(spawn->GetSpawnScript())>0) ? spawn->GetSpawnScript() : "Not Set";
@@ -5379,7 +5379,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 			client->GetCurrentZone()->AddSpawn(spawn);
 			if(spawn->IsNPC())
-				spawn->GetZone()->AddLoot((NPC*)spawn);
+				spawn->GetZone()->AddLoot(static_cast<NPC*>(spawn));
 			spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_SPAWN);
 			LogWrite(COMMAND__INFO, 0, "Command", "Received spawn command - Parms: %s", command_parms->data.c_str());
 			break;
@@ -6578,7 +6578,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 
 			if (pgi && pgi->guild && pgi->invited_by && pgi->invited_by->IsPlayer())
 			{
-				Client* client_inviter = ((Player*)pgi->invited_by)->GetClient();
+				Client* client_inviter = pgi->invited_by->GetClient();
 
 				if (client_inviter) {
 					client_inviter->Message(CHANNEL_NARRATIVE, "%s has declined your invitation to join %s.", client->GetPlayer()->GetName(), pgi->guild->GetName());
@@ -6781,7 +6781,7 @@ void Commands::Command_GuildsAdd(Client* client, Seperator* sep)
 			if (sep->arg[1] && strlen(sep->arg[1]) > 0)
 				to_client = zone_list.GetClientByCharName(string(sep->arg[1]));
 			else if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer())
-				to_client = ((Player*)client->GetPlayer()->GetTarget())->GetClient();
+				to_client = static_cast<Player*>(client->GetPlayer()->GetTarget())->GetClient();
 
 			if (to_client)
 				guild->InvitePlayer(client, to_client->GetPlayer()->GetName());
@@ -6860,7 +6860,7 @@ void Commands::Command_GuildsCreate(Client* client, Seperator* sep, bool prompte
 			}
 			else if (!prompted_dialog && client->GetAdminStatus() > 0 && client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) 
 			{
-				Client* to_client = ((Player*)client->GetPlayer()->GetTarget())->GetClient();
+				Client* to_client = static_cast<Player*>(client->GetPlayer()->GetTarget())->GetClient();
 
 				if (to_client && !to_client->GetPlayer()->GetGuild()) 
 				{
@@ -7029,7 +7029,7 @@ void Commands::Command_GuildsRemove(Client* client, Seperator* sep)
 			if(sep->arg[1][0])
 				charName = sep->arg[1];
 			else if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer())
-				charName = ((Player*)client->GetPlayer()->GetTarget())->GetName();
+				charName = static_cast<Player*>(client->GetPlayer()->GetTarget())->GetName();
 			else
 			{
 				client->Message(CHANNEL_COLOR_YELLOW, "Missing player name or not a valid target to remove from the guild.");
@@ -7067,7 +7067,7 @@ void Commands::Command_InspectPlayer(Client* client, Seperator* sep)
 		Spawn* target = client->GetPlayer()->GetTarget();
 
 		if (target && target->IsPlayer())
-			client->InspectPlayer((Player*)target);
+			client->InspectPlayer(static_cast<Player*>(target));
 	}
 }
 
@@ -7186,7 +7186,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 			}
 
 			bool item_deleted = false;
-			EQ2Packet* outapp = client->GetPlayer()->MoveInventoryItem(bag_id, from_index, (int8)to_slot, charges, 0, &item_deleted, client->GetVersion());
+			EQ2Packet* outapp = client->GetPlayer()->MoveInventoryItem(bag_id, from_index, static_cast<int8>(to_slot), charges, 0, &item_deleted, client->GetVersion());
 			client->QueuePacket(outapp);
 
 			if(item_deleted)
@@ -7436,8 +7436,8 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 		{
 			sint64 data = strtoull(sep->arg[1], nullptr, 0);
 			
-			int32 character_item_id = (int32) (data >> 32);
-			int32 item_id = (int32) (data & 0xffffffffL);
+			int32 character_item_id = static_cast<int32>(data >> 32);
+			int32 item_id = static_cast<int32>(data & 0xffffffffL);
 
 			int8 sale_setting = atoi(sep->arg[2]);
 			Item* item = client->GetPlayer()->item_list.GetItemFromUniqueID(character_item_id);
@@ -7581,7 +7581,7 @@ void Commands::Command_LastName(Client* client, Seperator* sep)
 			return;
 		}
 
-		string last_name = (string)sep->arg[0];
+		string last_name = std::string(sep->arg[0]);
 		int8 max_length = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxLastNameLength)->GetInt8();
 		int8 min_length = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MinLastNameLength)->GetInt8();
 		if (last_name.length() <= max_length && last_name.length() >= min_length){
@@ -7875,7 +7875,7 @@ void Commands::Command_ModifyCharacter(Client* client, Seperator* sep)
 	Player* player = client->GetPlayer();
 	Client* targetClient = client;
 	if (player->HasTarget() && player->GetTarget()->IsPlayer()) {
-		player = (Player*)player->GetTarget();
+		player = static_cast<Player*>(player->GetTarget());
 		targetClient = player->GetClient();
 	}
 
@@ -8134,7 +8134,7 @@ void Commands::Command_ModifyQuest(Client* client, Seperator* sep)
 	Player* player = client->GetPlayer();
 	Client* targetClient = client;
 	if (player->HasTarget() && player->GetTarget()->IsPlayer()) {
-		player = (Player*)player->GetTarget();
+		player = static_cast<Player*>(player->GetTarget());
 		targetClient = player->GetClient();
 	}
 
@@ -8297,7 +8297,7 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 				Client* to_client = nullptr;
 
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) {
-					player = (Player*)client->GetPlayer()->GetTarget();
+					player = static_cast<Player*>(client->GetPlayer()->GetTarget());
 					to_client = player->GetClient();
 				}
 				else {
@@ -8334,7 +8334,7 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 				Client* to_client = nullptr;
 
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) {
-					player = (Player*)client->GetPlayer()->GetTarget();
+					player = static_cast<Player*>(client->GetPlayer()->GetTarget());
 					to_client = player->GetClient();
 				}
 				else {
@@ -8382,7 +8382,7 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 				Client* to_client = nullptr;
 
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) {
-					player = (Player*)client->GetPlayer()->GetTarget();
+					player = static_cast<Player*>(client->GetPlayer()->GetTarget());
 					to_client = player->GetClient();
 				}
 				else {
@@ -8545,7 +8545,7 @@ void Commands::Command_Pet(Client* client, Seperator* sep)
 	else if (strcmp(sep->arg[0], "backoff") == 0) {
 		client->Message(CHANNEL_COLOR_YELLOW, "You command your pet to back down.");
 		if (client->GetPlayer()->GetPet()) {
-			((NPC*)client->GetPlayer()->GetPet())->Brain()->ClearHate();
+			static_cast<NPC*>(client->GetPlayer()->GetPet())->Brain()->ClearHate();
 					
 			client->GetPlayer()->GetPet()->SetFollowTarget(nullptr);
 			client->GetPlayer()->GetZone()->movementMgr->StopNavigation(client->GetPlayer()->GetPet());
@@ -8553,7 +8553,7 @@ void Commands::Command_Pet(Client* client, Seperator* sep)
 			client->GetPlayer()->GetPet()->StopMovement();
 		}
 		if (client->GetPlayer()->GetCharmedPet()) {
-			((NPC*)client->GetPlayer()->GetCharmedPet())->Brain()->ClearHate();
+			static_cast<NPC*>(client->GetPlayer()->GetCharmedPet())->Brain()->ClearHate();
 					
 			client->GetPlayer()->GetCharmedPet()->SetFollowTarget(nullptr);
 			client->GetPlayer()->GetZone()->movementMgr->StopNavigation(client->GetPlayer()->GetCharmedPet());
@@ -8565,12 +8565,12 @@ void Commands::Command_Pet(Client* client, Seperator* sep)
 	}
 	else if (strcmp(sep->arg[0], "attack") == 0) {
 		if (client->GetPlayer()->HasTarget() && client->GetPlayer()->GetTarget()->IsEntity()) {
-			if (client->GetPlayer()->AttackAllowed((Entity*)client->GetPlayer()->GetTarget())){
+			if (client->GetPlayer()->AttackAllowed(static_cast<Entity*>(client->GetPlayer()->GetTarget()))){
 				client->Message(CHANNEL_COLOR_YELLOW, "You command your pet to attack your target.");
 				if (client->GetPlayer()->GetPet())
-					client->GetPlayer()->GetPet()->AddHate((Entity*)client->GetPlayer()->GetTarget(), 1, true);
+					client->GetPlayer()->GetPet()->AddHate(static_cast<Entity*>(client->GetPlayer()->GetTarget()), 1, true);
 				if (client->GetPlayer()->GetCharmedPet())
-					client->GetPlayer()->GetCharmedPet()->AddHate((Entity*)client->GetPlayer()->GetTarget(), 1, true);
+					client->GetPlayer()->GetCharmedPet()->AddHate(static_cast<Entity*>(client->GetPlayer()->GetTarget()), 1, true);
 			}
 			else
 				client->Message(CHANNEL_COLOR_YELLOW, "You can not attack that.");
@@ -8580,8 +8580,8 @@ void Commands::Command_Pet(Client* client, Seperator* sep)
 
 	}
 	else if (strcmp(sep->arg[0], "getlost") == 0) {
-		client->GetPlayer()->DismissPet((NPC*)client->GetPlayer()->GetPet());
-		client->GetPlayer()->DismissPet((NPC*)client->GetPlayer()->GetCharmedPet());
+		client->GetPlayer()->DismissPet(static_cast<NPC*>(client->GetPlayer()->GetPet()));
+		client->GetPlayer()->DismissPet(static_cast<NPC*>(client->GetPlayer()->GetCharmedPet()));
 
 		client->Message(CHANNEL_COLOR_YELLOW, "You tell your pet to get lost.");
 	}
@@ -8707,7 +8707,7 @@ void Commands::Command_Random(Client* client, Seperator* sep)
 */ 
 void Commands::Command_Randomize(Client* client, Seperator* sep)
 {
-	NPC* target = (NPC*)client->GetPlayer()->GetTarget();
+	NPC* target = static_cast<NPC*>(client->GetPlayer()->GetTarget());
 	if (target) 
 	{
 		if (target->IsNPC()) 
@@ -8835,7 +8835,7 @@ void Commands::Command_Randomize(Client* client, Seperator* sep)
 										client->Message(CHANNEL_COLOR_YELLOW, "'%s' is already set to randomly generate their %s.", target->GetName(), feature_text);
 									else {
 										target->AddRandomize(feature);
-										((NPC*)client->GetCurrentZone()->GetSpawn(target->GetDatabaseID()))->AddRandomize(feature);
+										static_cast<NPC*>(client->GetCurrentZone()->GetSpawn(target->GetDatabaseID()))->AddRandomize(feature);
 										database.UpdateRandomize(target->GetDatabaseID(), feature);
 										client->Message(CHANNEL_COLOR_YELLOW, "'%s' will now generate their %s randomly.", target->GetName(), feature_text);
 									}
@@ -8843,7 +8843,7 @@ void Commands::Command_Randomize(Client* client, Seperator* sep)
 								else {
 									if (target->GetRandomize() & feature) {
 										target->AddRandomize(-feature);
-										((NPC*)client->GetCurrentZone()->GetSpawn(target->GetDatabaseID()))->AddRandomize(-feature);
+										static_cast<NPC*>(client->GetCurrentZone()->GetSpawn(target->GetDatabaseID()))->AddRandomize(-feature);
 										database.UpdateRandomize(target->GetDatabaseID(), -feature);
 										client->Message(CHANNEL_COLOR_YELLOW, "'%s' will no longer generate their %s randomly.", target->GetName(), feature_text);
 									}
@@ -9049,7 +9049,7 @@ void Commands::Command_Skills(Client* client, Seperator* sep, int handler)
 	Client* to_client = nullptr;
 
 	if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer())
-		to_client = ((Player*)client->GetPlayer()->GetTarget())->GetClient();
+		to_client = static_cast<Player*>(client->GetPlayer()->GetTarget())->GetClient();
 
 	switch(handler)
 	{
@@ -9238,7 +9238,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 
 	else if (strncasecmp(template_cmd, "save", strlen(template_cmd)) == 0) 
 	{
-		NPC* target = (NPC*)client->GetPlayer()->GetTarget();
+		NPC* target = static_cast<NPC*>(client->GetPlayer()->GetTarget());
 		if ( target && (target->IsNPC() || target->IsObject() || target->IsSign() || target->IsWidget() || target->IsGroundSpawn()) ) 
 		{
 			if (sep && sep->arg[1][0] && !sep->IsNumber(1))
@@ -9816,12 +9816,12 @@ void Commands::Command_TradeStart(Client* client, Seperator* sep)
 		Spawn* spawn = client->GetPlayer()->GetSpawnWithPlayerID(atoi(sep->arg[0]));
 		if (spawn) {
 			if (spawn->IsEntity())
-				trader2 = (Entity*)spawn;
+				trader2 = static_cast<Entity*>(spawn);
 		}
 	}
 	else if (client->GetPlayer()->GetTarget()) {
 		if (client->GetPlayer()->GetTarget()->IsEntity())
-			trader2 = (Entity*)client->GetPlayer()->GetTarget();
+			trader2 = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 	}
 
 	// can only trade with player or bots
@@ -10299,7 +10299,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 			if (!spawn)
 				spawn = client->GetPlayer();
 			else if (spawn->IsEntity())
-				((Entity*)spawn)->SetSpeed(atof(sep->arg[4]));
+				static_cast<Entity*>(spawn)->SetSpeed(atof(sep->arg[4]));
 			spawn->RunToLocation(atof(sep->arg[1]), atof(sep->arg[2]), atof(sep->arg[3]));
 		}
 		else if (atoi(sep->arg[0]) == 7) {
@@ -10407,7 +10407,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 					}
 					else {
 						int8 len = strlen(sep->arg[2]);
-						memcpy(ptr2, (uchar*)&len, 1);
+						memcpy(ptr2, &len, 1);
 						ptr2 += 1;
 						memcpy(ptr2, sep->arg[2], len);
 					}
@@ -10453,7 +10453,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 					}
 					else {
 						int8 len = strlen(sep->arg[2]);
-						memcpy(ptr2, (uchar*)&len, 1);
+						memcpy(ptr2, &len, 1);
 						ptr2 += 1;
 						memcpy(ptr2, sep->arg[2], len);
 					}
@@ -10927,7 +10927,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 					}
 					else {
 						int8 len = strlen(sep->arg[2]);
-						memcpy(ptr2, (uchar*)&len, 1);
+						memcpy(ptr2, &len, 1);
 						ptr2 += 1;
 						memcpy(ptr2, sep->arg[2], len);
 					}
@@ -10986,7 +10986,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 						}
 						else {
 							int8 len = strlen(sep->arg[2]);
-							memcpy(ptr2, (uchar*)&len, 1);
+							memcpy(ptr2, &len, 1);
 							ptr2 += 1;
 							memcpy(ptr2, sep->arg[2], len);
 						}
@@ -11108,7 +11108,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 		}
 		else if(atoi(sep->arg[0]) == 35) {
 			if(client->GetPlayer()->GetGroupMemberInfo() && client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity()) {
-				Entity* target = (Entity*)client->GetPlayer()->GetTarget();
+				Entity* target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 				if(target->GetGroupMemberInfo()) {
 					PlayerGroup* group = world.GetGroupManager()->GetGroup(client->GetPlayer()->GetGroupMemberInfo()->group_id);
 					PlayerGroup* group2 = world.GetGroupManager()->GetGroup(target->GetGroupMemberInfo()->group_id);
@@ -11382,9 +11382,9 @@ void Commands::Command_WeaponStats(Client* client)
 	Item* ranged = player->GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
 	const char* charName = player->GetName();
 	if(target && target->IsEntity()) {
-		primary = ((Entity*)target)->GetEquipmentList()->GetItem(EQ2_PRIMARY_SLOT);
-		secondary = ((Entity*)target)->GetEquipmentList()->GetItem(EQ2_SECONDARY_SLOT);
-		ranged = ((Entity*)target)->GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
+		primary = static_cast<Entity*>(target)->GetEquipmentList()->GetItem(EQ2_PRIMARY_SLOT);
+		secondary = static_cast<Entity*>(target)->GetEquipmentList()->GetItem(EQ2_SECONDARY_SLOT);
+		ranged = static_cast<Entity*>(target)->GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
 		charName = target->GetName();
 	}
 	else {
@@ -11403,19 +11403,19 @@ void Commands::Command_WeaponStats(Client* client)
 			client->Message(0, "WARNING: WeaponInfo not assigned to primary item");
 		}
 		
-		client->Message(0, "Actual Damage: %u - %u", target ? ((Entity*)target)->GetPrimaryWeaponMinDamage() : player->GetPrimaryWeaponMinDamage(),
-													target ? ((Entity*)target)->GetPrimaryWeaponMaxDamage() : player->GetPrimaryWeaponMaxDamage());
-		client->Message(0, "Actual Delay: %u", target ? ((Entity*)target)->GetPrimaryWeaponDelay() : player->GetPrimaryWeaponDelay());
+		client->Message(0, "Actual Damage: %u - %u", target ? static_cast<Entity*>(target)->GetPrimaryWeaponMinDamage() : player->GetPrimaryWeaponMinDamage(),
+													target ? static_cast<Entity*>(target)->GetPrimaryWeaponMaxDamage() : player->GetPrimaryWeaponMaxDamage());
+		client->Message(0, "Actual Delay: %u", target ? static_cast<Entity*>(target)->GetPrimaryWeaponDelay() : player->GetPrimaryWeaponDelay());
 		client->Message(0, "Proc Percent: %d%%", 0);
 		client->Message(0, "Procs Per Minute: %d", 0);
 	}
 	else {
 		client->SimpleMessage(0, "Name: fist");
-		client->Message(0, "Base Damage: %u - %u", target ? ((Entity*)target)->GetPrimaryWeaponMinDamage() : player->GetPrimaryWeaponMinDamage(),
-												   target ? ((Entity*)target)->GetPrimaryWeaponMaxDamage() : player->GetPrimaryWeaponMaxDamage());
-		client->Message(0, "Actual Damage: %u - %u", target ? ((Entity*)target)->GetPrimaryWeaponMinDamage() : player->GetPrimaryWeaponMinDamage(), 
-													 target ? ((Entity*)target)->GetPrimaryWeaponMaxDamage() : player->GetPrimaryWeaponMaxDamage());
-		client->Message(0, "Actual Delay: %d", target ? ((Entity*)target)->GetPrimaryWeaponDelay() : player->GetPrimaryWeaponDelay() * 0.1);
+		client->Message(0, "Base Damage: %u - %u", target ? static_cast<Entity*>(target)->GetPrimaryWeaponMinDamage() : player->GetPrimaryWeaponMinDamage(),
+												   target ? static_cast<Entity*>(target)->GetPrimaryWeaponMaxDamage() : player->GetPrimaryWeaponMaxDamage());
+		client->Message(0, "Actual Damage: %u - %u", target ? static_cast<Entity*>(target)->GetPrimaryWeaponMinDamage() : player->GetPrimaryWeaponMinDamage(),
+													 target ? static_cast<Entity*>(target)->GetPrimaryWeaponMaxDamage() : player->GetPrimaryWeaponMaxDamage());
+		client->Message(0, "Actual Delay: %d", target ? static_cast<Entity*>(target)->GetPrimaryWeaponDelay() : player->GetPrimaryWeaponDelay() * 0.1);
 		client->Message(0, "Proc Percent: %d%%", 0);
 		client->Message(0, "Procs Per Minute: %d", 0);
 	}
@@ -11432,9 +11432,9 @@ void Commands::Command_WeaponStats(Client* client)
 		else {
 			client->Message(0, "WARNING: WeaponInfo not assigned to secondary item");
 		}
-		client->Message(0, "Actual Damage: %u - %u", target ? ((Entity*)target)->GetSecondaryWeaponMinDamage() : player->GetSecondaryWeaponMinDamage(), 
-													 target ? ((Entity*)target)->GetSecondaryWeaponMaxDamage() : player->GetSecondaryWeaponMaxDamage());
-		client->Message(0, "Actual Delay: %d", target ? ((Entity*)target)->GetSecondaryWeaponDelay() : player->GetSecondaryWeaponDelay() * 0.1);
+		client->Message(0, "Actual Damage: %u - %u", target ? static_cast<Entity*>(target)->GetSecondaryWeaponMinDamage() : player->GetSecondaryWeaponMinDamage(),
+													 target ? static_cast<Entity*>(target)->GetSecondaryWeaponMaxDamage() : player->GetSecondaryWeaponMaxDamage());
+		client->Message(0, "Actual Delay: %d", target ? static_cast<Entity*>(target)->GetSecondaryWeaponDelay() : player->GetSecondaryWeaponDelay() * 0.1);
 		client->Message(0, "Proc Percent: %d%%", 0);
 		client->Message(0, "Procs Per Minute: %d", 0);
 		client->SimpleMessage(0, " ");
@@ -11452,9 +11452,9 @@ void Commands::Command_WeaponStats(Client* client)
 		else {
 			client->Message(0, "WARNING: RangedInfo not assigned to ranged item");
 		}
-		client->Message(0, "Actual Damage: %u - %u", target ? ((Entity*)target)->GetRangedWeaponMinDamage() : player->GetRangedWeaponMinDamage(), 
-													 target ? ((Entity*)target)->GetRangedWeaponMaxDamage() : player->GetRangedWeaponMaxDamage());
-		client->Message(0, "Actual Delay: %d",  target ? ((Entity*)target)->GetRangeWeaponDelay() : player->GetRangeWeaponDelay() * 0.1);
+		client->Message(0, "Actual Damage: %u - %u", target ? static_cast<Entity*>(target)->GetRangedWeaponMinDamage() : player->GetRangedWeaponMinDamage(),
+													 target ? static_cast<Entity*>(target)->GetRangedWeaponMaxDamage() : player->GetRangedWeaponMaxDamage());
+		client->Message(0, "Actual Delay: %d",  target ? static_cast<Entity*>(target)->GetRangeWeaponDelay() : player->GetRangeWeaponDelay() * 0.1);
 		client->Message(0, "Proc Percent: %d%%", 0);
 		client->Message(0, "Procs Per Minute: %d", 0);
 	}
@@ -11488,7 +11488,7 @@ void Commands::Command_ZoneSafeCoords(Client *client, Seperator *sep)
 	{
 		ZoneChangeDetails zone_details;
 		if(zone_list.GetZone(&zone_details, zone_id, "", false, false, false)) {
-			zone = (ZoneServer*)zone_details.zonePtr;
+			zone = static_cast<ZoneServer*>(zone_details.zonePtr);
 		}
 		if (zone)
 		{
@@ -11563,7 +11563,7 @@ void Commands::Command_ZoneSet(Client* client, Seperator* sep)
 		{
 			zone_id = atoul(sep->arg[0]);
 			if(zone_list.GetZone(&zone_details, zone_id, "", false, false, false, false)) {
-				zone = (ZoneServer*)zone_details.zonePtr;
+				zone = static_cast<ZoneServer*>(zone_details.zonePtr);
 			}
 		}
 		else 
@@ -11571,7 +11571,7 @@ void Commands::Command_ZoneSet(Client* client, Seperator* sep)
 			zone_id = database.GetZoneID(sep->arg[0]);
 
 			if(zone_list.GetZone(&zone_details, zone_id, "", false, false, false, false)) {
-				zone = (ZoneServer*)zone_details.zonePtr;
+				zone = static_cast<ZoneServer*>(zone_details.zonePtr);
 			}
 		}
 
@@ -11728,7 +11728,7 @@ void Commands::Command_ConsumeFood(Client* client, Seperator* sep) {
 					}
 					else {
 						// otherwise the slot has to be mapped out depending on the amount of new items + index sent in
-						slot = client->GetPlayer()->item_list.GetNewItemByIndex((int16)slot - 255);
+						slot = client->GetPlayer()->item_list.GetNewItemByIndex(static_cast<int16>(slot) - 255);
 					}
 				}
 			}
@@ -11892,7 +11892,7 @@ void Commands::Command_Player_Coins(Client* client, Seperator* sep) {
 	Player* player = client->GetPlayer();
 	Client* targetClient = client;
 	if (player->HasTarget() && player->GetTarget()->IsPlayer()) {
-		player = (Player*)player->GetTarget();
+		player = static_cast<Player*>(player->GetTarget());
 		targetClient = player->GetClient();
 	}
 
@@ -12388,11 +12388,11 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 		}
 		
 		if(strlen(sep->arg[0]) > 1 && isdigit(sep->arg[0][1])) {
-			int32 mapped_position = (int32)(sep->arg[0][1]) - 48;
+			int32 mapped_position = static_cast<int32>(sep->arg[0][1]) - 48;
 			
 			// TODO: RAID Support ('r' argument)
 			if(sep->arg[0][0] == 'g' && !mapped_position) {
-				target = (Entity*)client->GetPlayer();
+				target = static_cast<Entity*>(client->GetPlayer());
 			}
 			else if(sep->arg[0][0] == 'r') {
 				std::vector<int32> raidGroups;
@@ -12426,7 +12426,7 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 		else {
 				Client* target_client = zone_list.GetClientByCharName(sep->arg[0]);
 				if(target_client && target_client->GetPlayer() && target_client->GetPlayer()->GetZone() == client->GetPlayer()->GetZone()) {
-					target = (Entity*)target_client->GetPlayer();
+					target = static_cast<Entity*>(target_client->GetPlayer());
 				}
 		}
 		
@@ -12478,7 +12478,7 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 					
 					if(entry && entry->spell_id) {
 						Spell* spell = master_spell_list.GetSpell(entry->spell_id, entry->tier);
-						target->GetZone()->ProcessSpell(spell, (Entity*)client->GetPlayer(), target, true, false);
+						target->GetZone()->ProcessSpell(spell, static_cast<Entity*>(client->GetPlayer()), target, true, false);
 						successful_spell = true;
 					}
 				}
@@ -12541,7 +12541,7 @@ void Commands::Command_ShareQuest(Client* client, Seperator* sep)
 	* Uses self target, encounter target or no target
 */ 
 void Commands::Command_Yell(Client* client, Seperator* sep) {
-	Entity* player = (Entity*)client->GetPlayer();
+	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	Spawn* res = nullptr;
 	Spawn* prev = nullptr;
 	bool cycleAll = false;
@@ -12586,7 +12586,7 @@ void Commands::Command_Yell(Client* client, Seperator* sep) {
 			return;
 		}
 
-		if (res->IsNPC() && ((NPC*)res)->Brain()) {
+		if (res->IsNPC() && static_cast<NPC*>(res)->Brain()) {
 			if (!alreadyYelled) {
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You yell for help!");
 				string yellMsg = std::string(client->GetPlayer()->GetName()) + " yelled for help!";
@@ -12595,7 +12595,7 @@ void Commands::Command_Yell(Client* client, Seperator* sep) {
 			}
 			alreadyYelled = true;
 
-			NPC* npc = (NPC*)res;
+			NPC* npc = static_cast<NPC*>(res);
 			npc->Brain()->ClearEncounter();
 			npc->SetLockedNoLoot(ENCOUNTER_STATE_BROKEN);
 			npc->UpdateEncounterState(ENCOUNTER_STATE_BROKEN);
@@ -12708,7 +12708,7 @@ void Commands::Command_AutoAttack(Client* client, Seperator* sep) {
 	* Uses target or character name
 */ 
 void Commands::Command_Assist(Client* client, Seperator* sep) {
-	Entity* player = (Entity*)client->GetPlayer();
+	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	Spawn* res = nullptr;
 	if(sep && sep->arg[0]) {
 		if(!stricmp(sep->arg[0], "on")) {
@@ -12748,7 +12748,7 @@ void Commands::Command_Assist(Client* client, Seperator* sep) {
 	* Uses target or character name
 */ 
 void Commands::Command_Target(Client* client, Seperator* sep) {
-	Entity* player = (Entity*)client->GetPlayer();
+	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	Spawn* res = nullptr;
 	if(sep && sep->arg[0] && player->GetZone()) {
 		float max_distance = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxTargetCommandDistance)->GetFloat();
@@ -12769,7 +12769,7 @@ void Commands::Command_Target(Client* client, Seperator* sep) {
 	* Use to target pet
 */ 
 void Commands::Command_Target_Pet(Client* client, Seperator* sep) {
-	Entity* player = (Entity*)client->GetPlayer();
+	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	Spawn* res = client->GetPlayer()->GetPet();
 
 	if(res) {
@@ -12784,7 +12784,7 @@ void Commands::Command_Target_Pet(Client* client, Seperator* sep) {
 	Example	: /whogroup
 */ 
 void Commands::Command_WhoGroup(Client* client, Seperator* sep) {
-	Entity* player = (Entity*)client->GetPlayer();
+	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	if(player->GetGroupMemberInfo()) {
 		world.GetGroupManager()->SendWhoGroupMembers(client, player->GetGroupMemberInfo()->group_id);
 	}
@@ -12799,7 +12799,7 @@ void Commands::Command_WhoGroup(Client* client, Seperator* sep) {
 	Example	: /whoraid
 */ 
 void Commands::Command_WhoRaid(Client* client, Seperator* sep) {
-	Entity* player = (Entity*)client->GetPlayer();
+	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	if(player->GetGroupMemberInfo()) {
 		world.GetGroupManager()->SendWhoRaidMembers(client, player->GetGroupMemberInfo()->group_id);
 	}
@@ -12818,11 +12818,11 @@ void Commands::Command_RaidInvite(Client* client, Seperator* sep) {
 	if( sep && sep->arg[0] ) {
 		Client* target_client = zone_list.GetClientByCharName(sep->arg[0]);
 		if(target_client)
-			target = (Entity*)target_client->GetPlayer();
+			target = static_cast<Entity*>(target_client->GetPlayer());
 	}
 	if(!target) {
 		if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity())
-			target = (Entity*)client->GetPlayer()->GetTarget();
+			target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 	}
 	world.GetGroupManager()->SendRaidInvite(client, target);
 }
@@ -12839,23 +12839,23 @@ void Commands::Command_Raid_Looter(Client* client, Seperator* sep) {
 	if( sep && sep->arg[0] ) {
 		Client* target_client = zone_list.GetClientByCharName(sep->arg[0]);
 		if(target_client)
-			target = (Entity*)target_client->GetPlayer();
+			target = static_cast<Entity*>(target_client->GetPlayer());
 	}
 	if(!target) {
 		if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity())
-			target = (Entity*)client->GetPlayer()->GetTarget();
+			target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 	}
 	
 	bool isLeaderRaid = world.GetGroupManager()->IsInRaidGroup(client->GetPlayer()->GetGroupMemberInfo()->group_id, client->GetPlayer()->GetGroupMemberInfo()->group_id, true);
 	if(isLeaderRaid && target && target->IsEntity()) {
-		if(((Entity*)target)->GetGroupMemberInfo() && world.GetGroupManager()->IsInRaidGroup(client->GetPlayer()->GetGroupMemberInfo()->group_id, ((Entity*)target)->GetGroupMemberInfo()->group_id, false)) {
-			if(((Entity*)target)->GetGroupMemberInfo()->is_raid_looter) {
+		if(target->GetGroupMemberInfo() && world.GetGroupManager()->IsInRaidGroup(client->GetPlayer()->GetGroupMemberInfo()->group_id, target->GetGroupMemberInfo()->group_id, false)) {
+			if(target->GetGroupMemberInfo()->is_raid_looter) {
 				client->Message(CHANNEL_COLOR_YELLOW, "%s removed as a raid looter.", target->GetName());
-				((Entity*)target)->GetGroupMemberInfo()->is_raid_looter = false;
+				target->GetGroupMemberInfo()->is_raid_looter = false;
 			}
 			else {
 				client->Message(CHANNEL_COLOR_YELLOW, "%s added as a raid looter.", target->GetName());
-				((Entity*)target)->GetGroupMemberInfo()->is_raid_looter = true;
+				target->GetGroupMemberInfo()->is_raid_looter = true;
 			}
 		}
 	}
@@ -12877,10 +12877,10 @@ void Commands::Command_KickFromGroup(Client* client, Seperator* sep) {
 	}
 	if(!target) {
 		if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity())
-			target = (Entity*)client->GetPlayer()->GetTarget();
+			target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 		
 		if(target && target->IsPlayer())
-			target_client = ((Player*)target)->GetClient();
+			target_client = static_cast<Player*>(target)->GetClient();
 	}
 	GroupMemberInfo* gmi = client->GetPlayer()->GetGroupMemberInfo();
 
@@ -12915,10 +12915,10 @@ void Commands::Command_KickFromRaid(Client* client, Seperator* sep) {
 	}
 	if(!target) {
 		if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsEntity())
-			target = (Entity*)client->GetPlayer()->GetTarget();
+			target = static_cast<Entity*>(client->GetPlayer()->GetTarget());
 		
 		if(target && target->IsPlayer())
-			target_client = ((Player*)target)->GetClient();
+			target_client = static_cast<Player*>(target)->GetClient();
 	}
 	GroupMemberInfo* gmi = client->GetPlayer()->GetGroupMemberInfo();
 	if(gmi && gmi->leader && target && target->GetGroupMemberInfo() && world.GetGroupManager()->IsInRaidGroup(gmi->group_id, target->GetGroupMemberInfo()->group_id, false) && 

@@ -261,7 +261,7 @@ uint32 GenerateCRC(int32 b, int32 bufsize, uchar *buf) {
 	uchar* bufptr = buf;
 	
 	while (bufremain--) {
-		CRC = CRCLookup((uchar)(*(bufptr++)^ (CRC&0xFF))) ^ (CRC >> 8);
+		CRC = CRCLookup(static_cast<uchar>(*(bufptr++)^ (CRC&0xFF))) ^ (CRC >> 8);
 	}
 	
 	return (htonl (CRC ^ 0xFFFFFFFF));

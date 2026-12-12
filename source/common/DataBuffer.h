@@ -56,7 +56,7 @@ public:
 		float* tmp = nullptr;
 		for(int i=0;i<3;i++){
 			tmp = (float*)(load_buffer + load_pos);
-			rgb[i] = (int8)((*tmp)*255);
+			rgb[i] = static_cast<int8>((*tmp)*255);
 			load_pos += sizeof(float);
 		}
 		color->red = rgb[0];
@@ -71,7 +71,7 @@ public:
 		float* tmp = (float*)(load_buffer + load_pos);
 		if(*tmp < 0)
 			*tmp *= -1;
-		sint8 result = (sint8)((*tmp)*100);
+		sint8 result = static_cast<sint8>((*tmp)*100);
 		memcpy(output, &result, sizeof(sint8));
 		load_pos += sizeof(float);
 	}

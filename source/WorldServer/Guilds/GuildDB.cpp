@@ -213,12 +213,12 @@ void WorldDatabase::LoadGuildRanks(Guild* guild) {
 			for (int32 i = 0; i <= 44; i++) {
 				int32 bitwise_val;
 				if (i < 32) {
-					bitwise_val = (int32)pow(2.0, (double)(i));
+					bitwise_val = static_cast<int32>(pow(2.0, static_cast<double>(i)));
 					guild->SetPermission(rank_id, i, permission1 & bitwise_val ? 1 : 0, false);
 					LogWrite(GUILD__DEBUG, 5, "Guilds", "\tSetting Permission %u to %u", i, permission1 & bitwise_val ? 1 : 0);
 				}
 				else {
-					bitwise_val = (int32)pow(2.0, (double)(i - 32));
+					bitwise_val = static_cast<int32>(pow(2.0, static_cast<double>(i - 32)));
 					guild->SetPermission(rank_id, i, permission2 & bitwise_val ? 1 : 0, false);
 					LogWrite(GUILD__DEBUG, 5, "Guilds", "\tSetting Permission %u to %u", i, permission2 & bitwise_val ? 1 : 0);
 				}
@@ -271,7 +271,7 @@ void WorldDatabase::LoadGuildRecruiting(Guild* guild) {
 			guild->SetRecruitingMinLevel(atoi(row[2]), false);
 			guild->SetRecruitingPlayStyle(atoi(row[3]), false);
 			for (int32 i = 0; i <= 5; i++) {
-				int32 bitwise_val = (int32)pow(2.0, (double)i);
+				int32 bitwise_val = static_cast<int32>(pow(2.0, static_cast<double>(i)));
 				guild->SetRecruitingFlag(i, atoi(row[4]) & bitwise_val ? 1 : 0, false);
 			}
 			guild->SetRecruitingDescTag(0, atoi(row[5]), false);
@@ -325,7 +325,7 @@ void WorldDatabase::SaveGuildMembers(Guild* guild) {
 			stringstream ss_query;
 			ss_hex.flags(ios::hex);
 			for (int16 i = 0; i < gm->recruiter_picture_data_size; i++)
-				ss_hex << setfill('0') << setw(2) << (int)gm->recruiter_picture_data[i];
+				ss_hex << setfill('0') << setw(2) << static_cast<int>(gm->recruiter_picture_data[i]);
 			ss_query << "UPDATE `guild_members` SET `recruiter_picture_data`='" << ss_hex.str() << "' WHERE `char_id`=" << gm->character_id;
 			query2.RunQuery2(ss_query.str(), Q_UPDATE);
 		}
@@ -367,9 +367,9 @@ void WorldDatabase::SaveGuildRanks(Guild* guild) {
 			for (int32 i = 0; i <= 44; i++) {
 				if (permissions->count(ranks_itr.first) > 0 && permissions->Get(ranks_itr.first)->count(i) > 0 && permissions->Get(ranks_itr.first)->Get(i)) {
 					if (i < 32)
-						permission1 += (int32)pow(2.0, (double)i);
+						permission1 += static_cast<int32>(pow(2.0, static_cast<double>(i)));
 					else
-						permission2 += (int32)pow(2.0, (double)(i - 32));
+						permission2 += static_cast<int32>(pow(2.0, static_cast<double>(i - 32)));
 				}
 			}
 			LogWrite(GUILD__DEBUG, 5, "Guilds", "Saving Guild Ranks for guild '%s' (%u)...", guild->GetName(), guild->GetID());
@@ -522,11 +522,11 @@ void WorldDatabase::LoadGuildDefaultRanks(Guild* guild) {
 			for (int32 i = 0; i <= 44; i++) {
 				int32 bitwise_val;
 				if (i < 32) {
-					bitwise_val = (int32)pow(2.0, (double)i);
+					bitwise_val = static_cast<int32>(pow(2.0, static_cast<double>(i)));
 					guild->SetPermission(rank_id, i, permission1 & bitwise_val ? 1 : 0, false);
 				}
 				else {
-					bitwise_val = (int32)pow(2.0, (double)(i - 32));
+					bitwise_val = static_cast<int32>(pow(2.0, static_cast<double>(i - 32)));
 					guild->SetPermission(rank_id, i, permission2 & bitwise_val ? 1 : 0, false);
 				}
 			}

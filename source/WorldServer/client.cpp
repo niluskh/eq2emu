@@ -1530,7 +1530,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			{
 				if (spawn && spawn->IsWidget())
 				{
-					Widget* widget = (Widget*)spawn;
+					Widget* widget = static_cast<Widget*>(spawn);
 					widget->SetOpenHeading(newHeading);
 					widget->SetIncludeHeading(true);
 
@@ -1548,7 +1548,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			{
 				if (spawn && spawn->IsWidget())
 				{
-					Widget* widget = (Widget*)spawn;
+					Widget* widget = static_cast<Widget*>(spawn);
 					widget->SetClosedHeading(newHeading);
 					widget->SetIncludeHeading(true);
 
@@ -1743,7 +1743,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 				safe_height += (1 + safe_skill_with_bonus) / 5;
 
 			if (height > safe_height) {
-				int16 damage = (int16)ceil((height - safe_height) * 125);
+				int16 damage = static_cast<int16>(ceil((height - safe_height) * 125));
 				if (height >= 80)
 					damage = 30000;
 				//cout << "Detected fall height:" << height << " damage:" << damage << endl;
@@ -2042,13 +2042,13 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 				{
 					if (EntityCommandPrecheck(spawn, command.c_str())) {
 						if (spawn->IsGroundSpawn())
-							((GroundSpawn*)spawn)->HandleUse(this, command);
+							static_cast<GroundSpawn*>(spawn)->HandleUse(this, command);
 						else if (spawn->IsObject())
-							((Object*)spawn)->HandleUse(this, command);
+							static_cast<Object*>(spawn)->HandleUse(this, command);
 						else if (spawn->IsWidget())
-							((Widget*)spawn)->HandleUse(this, command);
+							static_cast<Widget*>(spawn)->HandleUse(this, command);
 						else if (spawn->IsSign())
-							((Sign*)spawn)->HandleUse(this, command);
+							static_cast<Sign*>(spawn)->HandleUse(this, command);
 					}
 				}
 			}
@@ -2082,14 +2082,14 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					else {
 						if (spawn && spawn->IsNPC()) {
 							if (EntityCommandPrecheck(spawn, command.data.c_str())) {
-								if (!((NPC*)spawn)->HandleUse(this, command.data)) {
+								if (!static_cast<NPC*>(spawn)->HandleUse(this, command.data)) {
 									command_name = command.data;
 									string::size_type pos = command_name.find(" ");
 									while (pos != string::npos) {
 										command_name.replace(pos, 1, "_");
 										pos = command_name.find(" ");
 									}
-									if (!((NPC*)spawn)->HandleUse(this, command_name)) { //convert the spaces to underscores and see if that makes a difference
+									if (!static_cast<NPC*>(spawn)->HandleUse(this, command_name)) { //convert the spaces to underscores and see if that makes a difference
 										LogWrite(WORLD__ERROR, 0, "World", "Unhandled command in OP_EntityVerbsVerbMsg: %s", command.data.c_str());
 									}
 								}
@@ -2509,7 +2509,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 				}
 				ZoneChangeDetails zone_details;
 				if (GetHouseZoneServer(&zone_details, spawn_index, house_id)) {
-					Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, true);
+					Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), true);
 				}
 			}
 		}
@@ -2544,7 +2544,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					}
 
 					int32 upkeep_due = Timer::GetUnixTimeStamp() + 604800;
-					if (((sint64)ph->upkeep_due - (sint64)Timer::GetUnixTimeStamp()) > 0)
+					if ((static_cast<sint64>(ph->upkeep_due) - static_cast<sint64>(Timer::GetUnixTimeStamp())) > 0)
 					{
 						upkeep_due = ph->upkeep_due + 604800; // 604800 = 7 days
 
@@ -2674,7 +2674,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 						GetPlayer()->SetY(hz->exit_y);
 						GetPlayer()->SetZ(hz->exit_z);
 						GetPlayer()->SetHeading(hz->exit_heading);
-						Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false, true);
+						Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false, true);
 					}
 					else {
 						if (zone_list.GetZone(&zone_details, hz->exit_zone_id)) {
@@ -2682,7 +2682,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 							GetPlayer()->SetY(hz->exit_y);
 							GetPlayer()->SetZ(hz->exit_z);
 							GetPlayer()->SetHeading(hz->exit_heading);
-							Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false);
+							Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false);
 						}
 						else {
 							LogWrite(CCLIENT__ERROR, 0, "Client", "Failed to OP_ExitHouseMsg(exit_zone_id = %u) for Player %s.", hz->exit_zone_id, GetPlayer()->GetName());
@@ -2908,7 +2908,7 @@ bool Client::HandleLootItem(Spawn* entity, Item* item, Spawn* target, bool overr
 	Player* lootingPlayer = player;
 	Client* lootingClient = this;
 	if (target != nullptr && target != lootingPlayer && target->IsPlayer()) {
-		lootingPlayer = (Player*)target;
+		lootingPlayer = static_cast<Player*>(target);
 		lootingClient = lootingPlayer->GetClient();
 	}
 
@@ -2982,7 +2982,7 @@ bool Client::HandleLootItem(Spawn* entity, Item* item, Spawn* target, bool overr
 									continue;
 
 								if (member->IsPlayer()) {
-									item->grouped_char_ids.insert(std::make_pair(((Player*)member)->GetCharacterID(), true));
+									item->grouped_char_ids.insert(std::make_pair(static_cast<Player*>(member)->GetCharacterID(), true));
 									item->save_needed = true;
 								}
 							}
@@ -3118,7 +3118,7 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 
 			spawn->LockLoot();
 			bool unlockedLoot = false;
-			if (spawn && !spawn->Alive() && spawn->IsNPC() && ((NPC*)spawn)->Brain()->CheckLootAllowed(player)) {
+			if (spawn && !spawn->Alive() && spawn->IsNPC() && static_cast<NPC*>(spawn)->Brain()->CheckLootAllowed(player)) {
 				if (loot_all) {
 					switch (spawn->GetLootMethod()) {
 					case GroupLootMethod::METHOD_LOTTO: {
@@ -3155,9 +3155,9 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 						if (target_id != 0xFFFFFFFF && GetPlayer()->GetGroupMemberInfo()) {
 							Spawn* destTarget = GetPlayer()->GetSpawnWithPlayerID(target_id);
 							std::vector<int32> raidGroups;
-							if (destTarget && destTarget->IsEntity() && ((Entity*)destTarget)->GetGroupMemberInfo())
-								world.GetGroupManager()->GetRaidGroups(((Entity*)destTarget)->GetGroupMemberInfo()->group_id, &raidGroups);
-							if (destTarget && (!destTarget->IsPlayer() || (std::find(raidGroups.begin(), raidGroups.end(), GetPlayer()->GetGroupMemberInfo()->group_id) == raidGroups.end() && !world.GetGroupManager()->IsInGroup(GetPlayer()->GetGroupMemberInfo()->group_id, ((Player*)destTarget))))) {
+							if (destTarget && destTarget->IsEntity() && static_cast<Entity*>(destTarget)->GetGroupMemberInfo())
+								world.GetGroupManager()->GetRaidGroups(static_cast<Entity*>(destTarget)->GetGroupMemberInfo()->group_id, &raidGroups);
+							if (destTarget && (!destTarget->IsPlayer() || (std::find(raidGroups.begin(), raidGroups.end(), GetPlayer()->GetGroupMemberInfo()->group_id) == raidGroups.end() && !world.GetGroupManager()->IsInGroup(GetPlayer()->GetGroupMemberInfo()->group_id, (static_cast<Player*>(destTarget)))))) {
 								SimpleMessage(CHANNEL_COMMAND_TEXT, "HACKS!!");
 								safe_delete(packet);
 								spawn->UnlockLoot();
@@ -3312,7 +3312,7 @@ void Client::HandleSkillInfoRequest(EQApplicationPacket* app) {
 		break;
 	}
 	default: {
-		LogWrite(WORLD__ERROR, 0, "World", "Unknown SkillInfoRequest type of %i", (int)app->pBuffer[0]);
+		LogWrite(WORLD__ERROR, 0, "World", "Unknown SkillInfoRequest type of %i", static_cast<int>(app->pBuffer[0]));
 	}
 	}
 	safe_delete(request);
@@ -3687,7 +3687,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 		//}
 	}
 	else {
-		LogWrite(CCLIENT__ERROR, 0, "World", "Client::HandleExamineInfoRequest from %s: Unknown examine request: %i", GetPlayer()->GetName(), (int)type);
+		LogWrite(CCLIENT__ERROR, 0, "World", "Client::HandleExamineInfoRequest from %s: Unknown examine request: %i", GetPlayer()->GetName(), static_cast<int>(type));
 		//DumpPacket(app);
 	}
 	safe_delete(request);
@@ -4089,7 +4089,7 @@ void ClientList::CheckPlayersInvisStatus(Client* owner) {
 		if (client == owner || client->GetPlayer() == nullptr)
 			continue;
 
-		if (client->GetPlayer()->CheckChangeInvisHistory((Entity*)owner->GetPlayer()))
+		if (client->GetPlayer()->CheckChangeInvisHistory(static_cast<Entity*>(owner->GetPlayer())))
 			client->GetPlayer()->GetZone()->SendSpawnChanges(owner->GetPlayer(), client, true, true);
 	}
 	MClients.releasereadlock(__FUNCTION__, __LINE__);
@@ -4274,7 +4274,7 @@ void Client::SetCurrentZone(int32 id, int32 duplicate_zone_id) {
 		duplicate_zoning_id = duplicate_zone_id;
 	
 	if (foundDupeZone || zone_list.GetZone(&zone_details, id, "", true, false, true, false)) {
-		SetCurrentZone((ZoneServer*)zone_details.zonePtr);
+		SetCurrentZone(static_cast<ZoneServer*>(zone_details.zonePtr));
 	}
 }
 
@@ -4288,7 +4288,7 @@ void Client::SetCurrentZoneByInstanceID(int32 id, int32 zoneid) {
 	int32 minLevel = 0, maxLevel = 0, avgLevel = 0, firstLevel = 0;
 	 world.GetGroupManager()->EstablishRaidLevelRange(this, &minLevel, &maxLevel, &avgLevel, &firstLevel);
 	if (zone_list.GetZoneByInstance(&zone_details, id, zoneid, true, false, true, false, minLevel, maxLevel, avgLevel, firstLevel)) {
-		SetCurrentZone((ZoneServer*)zone_details.zonePtr);
+		SetCurrentZone(static_cast<ZoneServer*>(zone_details.zonePtr));
 	}
 	else {
 		LogWrite(CCLIENT__ERROR, 0, "Client", "Failed to Client::SetCurrentZoneByInstanceID(id = %u, zoneid = %u) for Player %s.", id, zoneid, GetPlayer()->GetName());
@@ -4686,7 +4686,7 @@ bool Client::Summon(const char* search_name) {
 			}
 			target->SetLocation(GetPlayer()->GetLocation());
 			if (target->IsNPC()) {
-				((NPC*)target)->HaltMovement();
+				static_cast<NPC*>(target)->HaltMovement();
 			}
 		}
 		else if (target)
@@ -4941,7 +4941,7 @@ bool Client::TryZoneInstance(int32 zoneID, bool zone_coords_valid) {
 		}
 
 		if (foundZone)
-			Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, zone_coords_valid);
+			Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), zone_coords_valid);
 	}
 
 
@@ -5086,7 +5086,7 @@ void Client::Zone(int32 instanceid, bool set_coords, bool byInstanceID, bool is_
 	int32 minLevel = 0, maxLevel = 0, avgLevel = 0, firstLevel = 0;
 	 world.GetGroupManager()->EstablishRaidLevelRange(this, &minLevel, &maxLevel, &avgLevel, &firstLevel);
 	if (zone_list.GetZoneByInstance(&zone_details, instanceid, 0, true, false, true, true, minLevel, maxLevel, avgLevel, firstLevel)) {
-		Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, set_coords, is_spell);
+		Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), set_coords, is_spell);
 	}
 
 }
@@ -5144,7 +5144,7 @@ void Client::Zone(ZoneChangeDetails* new_zone, ZoneServer* opt_zone, bool set_co
 
 	ResetSendMail();
 	// Remove players pet from zone if there is one
-	((Entity*)player)->DismissAllPets();
+	static_cast<Entity*>(player)->DismissAllPets();
 
 	LogWrite(CCLIENT__DEBUG, 0, "Client", "%s: Removing player from current zone...", __FUNCTION__);
 	GetCurrentZone()->RemoveSpawn(player, false, true, true, true, !is_spell);
@@ -5252,7 +5252,7 @@ void Client::Zone(const char* new_zone, bool set_coords, bool is_spell)
 	world.GetGroupManager()->EstablishRaidLevelRange(this, &minLevel, &maxLevel, &avgLevel, &firstLevel);
 	 
 	if ((data && zone_list.GetZoneByInstance(&zone_details, data->instance_id, zone_id, true, false, true, true, minLevel, maxLevel, avgLevel, firstLevel)) || zone_list.GetZone(&zone_details, 0, camelCaseName)) {
-		Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, set_coords, is_spell);
+		Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), set_coords, is_spell);
 	}
 }
 
@@ -5436,14 +5436,14 @@ void Client::HandleVerbRequest(EQApplicationPacket* app) {
 						delete_commands.push_back(player->CreateEntityCommand("add to ignore list", 10000, "ignore_add", "", 0, 0));
 						delete_commands.push_back(player->CreateEntityCommand("Trade", 10, "start_trade", "", 0, 0));
 					}
-					if (((Player*)spawn)->GetGroupMemberInfo()) {
-						if (player->IsGroupMember((Player*)spawn) && player->GetGroupMemberInfo()->leader) { //group leader
+					if (static_cast<Player*>(spawn)->GetGroupMemberInfo()) {
+						if (player->IsGroupMember(static_cast<Player*>(spawn)) && player->GetGroupMemberInfo()->leader) { //group leader
 							delete_commands.push_back(player->CreateEntityCommand("kick from group", 10000, "kickfromgroup", "", 0, 0));
 							delete_commands.push_back(player->CreateEntityCommand("make group leader", 10000, "makeleader", "", 0, 0));
 						}
 
 						world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
-						int32 spawn_group_id = ((Player*)spawn)->GetGroupMemberInfo()->group_id;
+						int32 spawn_group_id = static_cast<Player*>(spawn)->GetGroupMemberInfo()->group_id;
 						PlayerGroup* spawn_group = world.GetGroupManager()->GetGroup(spawn_group_id);
 
 						int32 player_group_id = player->GetGroupMemberInfo() ? player->GetGroupMemberInfo()->group_id : 0;
@@ -5451,12 +5451,12 @@ void Client::HandleVerbRequest(EQApplicationPacket* app) {
 						if (player_group_id)
 							player_group = world.GetGroupManager()->GetGroup(player_group_id);
 
-						if (spawn_group && !player->IsGroupMember((Player*)spawn) && !spawn_group->IsGroupRaid() && player_group && player->GetGroupMemberInfo()->leader
+						if (spawn_group && !player->IsGroupMember(static_cast<Player*>(spawn)) && !spawn_group->IsGroupRaid() && player_group && player->GetGroupMemberInfo()->leader
 							&& (!player_group->IsInRaidGroup(spawn_group_id) || player_group->IsInRaidGroup(player_group_id, true))) {
 							delete_commands.push_back(player->CreateEntityCommand("invite to raid", 10000, "raidinvite", "", 0, 0));
 						}
 						else if (spawn_group && player_group && player_group->IsInRaidGroup(player_group_id, true) && player->GetGroupMemberInfo()->leader && player_group->IsInRaidGroup(spawn_group_id)) {
-							if (((Player*)spawn)->GetGroupMemberInfo()->is_raid_looter) {
+							if (static_cast<Player*>(spawn)->GetGroupMemberInfo()->is_raid_looter) {
 								delete_commands.push_back(player->CreateEntityCommand("remove looter", 10000, "raid_looter", "", 0, 0));
 							}
 							else {
@@ -5468,7 +5468,7 @@ void Client::HandleVerbRequest(EQApplicationPacket* app) {
 
 						if (spawn->IsPlayer() && player->GetGroupMemberInfo() && !player->GetGroupMemberInfo()->mentor_target_char_id && player_group_id == spawn_group_id)
 							delete_commands.push_back(player->CreateEntityCommand("Mentor", 10000, "mentor", "", 0, 0));
-						else if (spawn->IsPlayer() && player->GetGroupMemberInfo() && player->GetGroupMemberInfo()->mentor_target_char_id == ((Player*)spawn)->GetCharacterID())
+						else if (spawn->IsPlayer() && player->GetGroupMemberInfo() && player->GetGroupMemberInfo()->mentor_target_char_id == static_cast<Player*>(spawn)->GetCharacterID())
 							delete_commands.push_back(player->CreateEntityCommand("Stop Mentoring", 10000, "unmentor", "", 0, 0));
 					}
 					else if (!player->GetGroupMemberInfo() || (player->GetGroupMemberInfo()->leader && world.GetGroupManager()->GetGroupSize(player->GetGroupMemberInfo()->group_id) < 6))
@@ -5576,7 +5576,7 @@ bool Client::ChangeLevel(int16 old_level, int16 new_level, int32 xp_earned) {
 	}
 
 	if (player->GetPet()) {
-		NPC* pet = (NPC*)player->GetPet();
+		NPC* pet = static_cast<NPC*>(player->GetPet());
 		if (pet->GetMaxPetLevel() == 0 || new_level <= pet->GetMaxPetLevel()) {
 			pet->SetLevel(new_level);
 			pet->UpdateWeapons();
@@ -5748,7 +5748,7 @@ bool Client::ChangeLevel(int16 old_level, int16 new_level, int32 xp_earned) {
 		for (itr = GetPlayer()->SpawnedBots.begin(); itr != GetPlayer()->SpawnedBots.end(); itr++) {
 			Spawn* bot = GetCurrentZone()->GetSpawnByID(itr->second);
 			if (bot && bot->IsBot())
-				((Bot*)bot)->ChangeLevel(old_level, new_level);
+				static_cast<Bot*>(bot)->ChangeLevel(old_level, new_level);
 		}
 	}
 
@@ -6049,7 +6049,7 @@ string Client::GetCoinMessage(int32 total_coins) {
 		memset(tmp, 0, 64);
 	}
 	if (total_coins > 0) {
-		sprintf(tmp, " %u Copper", (int32)total_coins);
+		sprintf(tmp, " %u Copper", static_cast<int32>(total_coins));
 		message.append(tmp);
 	}
 
@@ -6314,14 +6314,14 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 							coin_recv = split_coin_per_player;
 							player->AddCoins(split_coin_per_player);
 						}
-						if (coin_recv && ((Player*)member)->GetClient()) {
-							((Player*)member)->GetClient()->Message(CHANNEL_MONEY_SPLIT, "Your share of %s from the corpse of %s is %s.", GetCoinMessage(total_coins).c_str(), entity->GetLootName(), GetCoinMessage(coin_recv).c_str());
+						if (coin_recv && static_cast<Player*>(member)->GetClient()) {
+							static_cast<Player*>(member)->GetClient()->Message(CHANNEL_MONEY_SPLIT, "Your share of %s from the corpse of %s is %s.", GetCoinMessage(total_coins).c_str(), entity->GetLootName(), GetCoinMessage(coin_recv).c_str());
 						}
 					}
 					switch (entity->GetLootMethod()) {
 					case GroupLootMethod::METHOD_LOTTO:
 					case GroupLootMethod::METHOD_NEED_BEFORE_GREED: {
-						if (((Player*)member)->GetClient()) {
+						if (static_cast<Player*>(member)->GetClient()) {
 							switch (member->GetInfoStruct()->get_group_auto_loot_method()) {
 							case 1: { // lotto, need
 								if (entity->GetLootMethod() == GroupLootMethod::METHOD_LOTTO) {
@@ -6342,7 +6342,7 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 								break;
 							}
 							default: { // presume 0 or higher than 2	
-								((Player*)member)->GetClient()->SendLootResponsePacket((!auto_split_coin && member == GetPlayer()) ? entity->GetLootCoins() : 0, entity->GetLootItems(), entity, true);
+								static_cast<Player*>(member)->GetClient()->SendLootResponsePacket((!auto_split_coin && member == GetPlayer()) ? entity->GetLootCoins() : 0, entity->GetLootItems(), entity, true);
 								break;
 							}
 							}
@@ -6357,12 +6357,12 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 					}
 					case GroupLootMethod::METHOD_LEADER: {
 						if ((!isInRaid || (isInRaid && isLeadGroup)) && member->GetGroupMemberInfo()->leader)
-							((Player*)member)->GetClient()->SendLootResponsePacket((!auto_split_coin && member == GetPlayer()) ? entity->GetLootCoins() : 0, entity->GetLootItems(), entity);
+							static_cast<Player*>(member)->GetClient()->SendLootResponsePacket((!auto_split_coin && member == GetPlayer()) ? entity->GetLootCoins() : 0, entity->GetLootItems(), entity);
 						break;
 					}
 					case GroupLootMethod::METHOD_FFA: {
 						if (member == GetPlayer()) {
-							((Player*)member)->GetClient()->SendLootResponsePacket((!auto_split_coin && member == GetPlayer()) ? entity->GetLootCoins() : 0, entity->GetLootItems(), entity);
+							static_cast<Player*>(member)->GetClient()->SendLootResponsePacket((!auto_split_coin && member == GetPlayer()) ? entity->GetLootCoins() : 0, entity->GetLootItems(), entity);
 						}
 						break;
 					}
@@ -6395,7 +6395,7 @@ void Client::LootSpawnRequest(Spawn* entity, bool attemptDisarm) {
 	std::vector<int32> item_list;
 	if (entity->IsNPC()) {
 		entity->LockLoot();
-		lootAllowed = ((NPC*)entity)->Brain()->CheckLootAllowed(GetPlayer());
+		lootAllowed = static_cast<NPC*>(entity)->Brain()->CheckLootAllowed(GetPlayer());
 		entity->UnlockLoot();
 
 		if (lootAllowed) {
@@ -6407,7 +6407,7 @@ void Client::LootSpawnRequest(Spawn* entity, bool attemptDisarm) {
 		}
 
 		entity->LockLoot();
-		if (((NPC*)entity)->Brain()->CheckLootAllowed(GetPlayer())) {
+		if (static_cast<NPC*>(entity)->Brain()->CheckLootAllowed(GetPlayer())) {
 			lootAllowed = true;
 			if ((sentLoot = LootSpawnByMethod(entity))) {
 				entity->GetLootItemsList(&item_list);
@@ -6476,7 +6476,7 @@ void Client::OpenChest(Spawn* entity, bool attemptDisarm)
 			{
 				if (disarmSkill->CheckDisarmSkill(entity->GetLevel(), chest_difficulty) < 1)
 				{
-					CastGroupOrSelf(entity && entity->IsEntity() ? (Entity*)entity : nullptr, nextTrap.spell_id, nextTrap.spell_tier,
+					CastGroupOrSelf(entity && entity->IsEntity() ? static_cast<Entity*>(entity) : nullptr, nextTrap.spell_id, nextTrap.spell_tier,
 						rule_manager.GetZoneRule(GetCurrentZoneID(), R_Loot, ChestTriggerRadiusGroup)->GetFloat());
 					Message(CHANNEL_NARRATIVE, "You trigger the trap on %s!", modelName.c_str());
 				}
@@ -6490,7 +6490,7 @@ void Client::OpenChest(Spawn* entity, bool attemptDisarm)
 			}
 			else // no disarm skill, always fail
 			{
-				CastGroupOrSelf(entity && entity->IsEntity() ? (Entity*)entity : nullptr, nextTrap.spell_id, nextTrap.spell_tier,
+				CastGroupOrSelf(entity && entity->IsEntity() ? static_cast<Entity*>(entity) : nullptr, nextTrap.spell_id, nextTrap.spell_tier,
 					rule_manager.GetZoneRule(GetCurrentZoneID(), R_Loot, ChestTriggerRadiusGroup)->GetFloat());
 				Message(CHANNEL_NARRATIVE, "You trigger the trap on %s!", modelName.c_str());
 			}
@@ -6515,7 +6515,7 @@ void Client::CastGroupOrSelf(Entity* source, uint32 spellID, uint32 spellTier, f
 	Spell* spell = master_spell_list.GetSpell(spellID, spellTier);
 	SpellProcess* spellProcess = GetCurrentZone()->GetSpellProcess();
 	if (source == nullptr)
-		source = (Entity*)GetPlayer();
+		source = static_cast<Entity*>(GetPlayer());
 	if (spell)
 	{
 		GroupMemberInfo* gmi = GetPlayer()->GetGroupMemberInfo();
@@ -6538,13 +6538,13 @@ void Client::CastGroupOrSelf(Entity* source, uint32 spellID, uint32 spellTier, f
 					if (restrictiveRadius > 0.0f && member->GetDistance(source) > restrictiveRadius)
 						continue;
 
-					spellProcess->CastInstant(spell, source, (Entity*)GetPlayer());
+					spellProcess->CastInstant(spell, source, static_cast<Entity*>(GetPlayer()));
 				}
 				group->MGroupMembers.releasereadlock(__FUNCTION__, __LINE__);
 			}
 		}
 		else
-			spellProcess->CastInstant(spell, source, (Entity*)GetPlayer());
+			spellProcess->CastInstant(spell, source, static_cast<Entity*>(GetPlayer()));
 	}
 }
 
@@ -6566,7 +6566,7 @@ void Client::Bank(Spawn* banker, bool cancel) {
 		if (packet) {
 			packet->setDataByName("spawn_id", GetPlayer()->GetIDWithPlayerSpawn(banker));
 			int64 coins = GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + GetPlayer()->GetInfoStruct()->get_bank_coin_silver() * 100 +
-				GetPlayer()->GetInfoStruct()->get_bank_coin_gold() * 10000 + (int64)GetPlayer()->GetInfoStruct()->get_bank_coin_plat() * 1000000;
+				GetPlayer()->GetInfoStruct()->get_bank_coin_gold() * 10000 + static_cast<int64>(GetPlayer()->GetInfoStruct()->get_bank_coin_plat()) * 1000000;
 			int32 coins1, coins2;
 			coins1 = ((int32*)&coins)[0];
 			coins2 = ((int32*)&coins)[1];
@@ -6640,7 +6640,7 @@ bool Client::BankWithdrawalNoBanker(int64 amount) {
 			else {
 				GetPlayer()->GetInfoStruct()->set_bank_coin_plat(bank_coins_plat - tmp);
 				GetPlayer()->GetInfoStruct()->add_coin_plat(tmp);
-				amount -= (int64)tmp * 1000000;
+				amount -= static_cast<int64>(tmp) * 1000000;
 				sprintf(withdrawal_data, "%u Platinum ", tmp);
 				withdrawal.append(withdrawal_data);
 				memset(withdrawal_data, 0, sizeof(withdrawal_data));
@@ -6686,7 +6686,7 @@ bool Client::BankWithdrawalNoBanker(int64 amount) {
 		}
 		if (!cheater) {
 			if (amount > 0) {
-				sprintf(withdrawal_data, "%u Copper ", (int32)amount);
+				sprintf(withdrawal_data, "%u Copper ", static_cast<int32>(amount));
 				withdrawal.append(withdrawal_data);
 				int32 bank_coin_copper = GetPlayer()->GetInfoStruct()->get_bank_coin_copper();
 
@@ -6729,7 +6729,7 @@ void Client::BankWithdrawal(int64 amount) {
 			else {
 				GetPlayer()->GetInfoStruct()->set_bank_coin_plat(bank_coins_plat - tmp);
 				GetPlayer()->GetInfoStruct()->add_coin_plat(tmp);
-				amount -= (int64)tmp * 1000000;
+				amount -= static_cast<int64>(tmp) * 1000000;
 				sprintf(withdrawal_data, "%u Platinum ", tmp);
 				withdrawal.append(withdrawal_data);
 				memset(withdrawal_data, 0, sizeof(withdrawal_data));
@@ -6775,7 +6775,7 @@ void Client::BankWithdrawal(int64 amount) {
 		}
 		if (!cheater) {
 			if (amount > 0) {
-				sprintf(withdrawal_data, "%u Copper ", (int32)amount);
+				sprintf(withdrawal_data, "%u Copper ", static_cast<int32>(amount));
 				withdrawal.append(withdrawal_data);
 				int32 bank_coin_copper = GetPlayer()->GetInfoStruct()->get_bank_coin_copper();
 
@@ -6817,7 +6817,7 @@ void Client::BankDeposit(int64 amount) {
 			else {
 				GetPlayer()->GetInfoStruct()->add_bank_coin_plat(tmp);
 				GetPlayer()->GetInfoStruct()->set_coin_plat(GetPlayer()->GetInfoStruct()->get_coin_plat() - tmp);
-				amount -= (int64)tmp * 1000000;
+				amount -= static_cast<int64>(tmp) * 1000000;
 				sprintf(deposit_data, "%u Platinum ", tmp);
 				deposit.append(deposit_data);
 				memset(deposit_data, 0, sizeof(deposit_data));
@@ -6861,7 +6861,7 @@ void Client::BankDeposit(int64 amount) {
 		}
 		if (!cheater) {
 			if (amount > 0) {
-				sprintf(deposit_data, "%u Copper ", (int32)amount);
+				sprintf(deposit_data, "%u Copper ", static_cast<int32>(amount));
 				deposit.append(deposit_data);
 				if ((GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + amount) > 100) {
 					GetPlayer()->GetInfoStruct()->set_bank_coin_copper((GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + amount) - 100);
@@ -7799,7 +7799,7 @@ void Client::DisplayQuestComplete(Quest* quest, bool tempReward, std::string cus
 		packet->setDataByName("level", quest->GetLevel());
 		packet->setDataByName("encounter_level", quest->GetEncounterLevel());
 		int8 difficulty = 0;
-		if ((string)quest->GetType() == "Tradeskill")
+		if (std::string(quest->GetType()) == "Tradeskill")
 			difficulty = player->GetTSArrowColor(quest->GetLevel());
 		else
 			difficulty = player->GetArrowColor(quest->GetLevel());
@@ -7950,7 +7950,7 @@ void Client::GiveQuestReward(Quest* quest, bool has_displayed) {
 			int8 ts_level = player->GetTSLevel();
 			int32 xp = quest->GetTSExpReward();
 			if (player->AddTSXP(xp)) {
-				Message(CHANNEL_REWARD, "You gain %u tradeskill experience!", (int32)xp);
+				Message(CHANNEL_REWARD, "You gain %u tradeskill experience!", static_cast<int32>(xp));
 				if (player->GetTSLevel() != ts_level)
 					ChangeTSLevel(ts_level, player->GetTSLevel());
 				player->SetCharSheetChanged(true);
@@ -8469,7 +8469,7 @@ void Client::SellItem(int32 item_id, int16 quantity, int32 unique_id) {
 				}
 			}
 
-			int32 sell_price = (int32)(master_item->sell_price * multiplier);
+			int32 sell_price = static_cast<int32>(master_item->sell_price * multiplier);
 			if (sell_price > item->sell_price)
 				sell_price = item->sell_price;
 			if (quantity > item->details.count)
@@ -8477,7 +8477,7 @@ void Client::SellItem(int32 item_id, int16 quantity, int32 unique_id) {
 			total_sell_price = sell_price * quantity;
 
 			//------------------------------For Selling Status Items
-			status_sell_price = (int32)(master_item->sell_status * multiplier);
+			status_sell_price = static_cast<int32>(master_item->sell_status * multiplier);
 			if (status_sell_price > item->sell_status)
 				status_sell_price = item->sell_status;
 			if (quantity > item->details.count)
@@ -8658,7 +8658,7 @@ void Client::BuyItem(int32 item_id, int16 quantity) {
 			}
 			else {
 				total_available = world.GetMerchantItemQuantity(spawn->GetMerchantID(), item_id);
-				sell_price = (int32)(master_item->sell_price * multiplier);
+				sell_price = static_cast<int32>(master_item->sell_price * multiplier);
 				if (quantity > total_available)
 					quantity = total_available;
 			}
@@ -8835,7 +8835,7 @@ void Client::RepairItem(int32 item_id) {
 			}
 			else {
 				int32 repair_cost = item->CalculateRepairCost();
-				if (player->RemoveCoins((int32)repair_cost)) {
+				if (player->RemoveCoins(static_cast<int32>(repair_cost))) {
 					item->generic_info.condition = 100;
 					item->save_needed = true;
 					QueuePacket(player->GetEquipmentList()->serialize(GetVersion(), player));
@@ -8872,8 +8872,8 @@ void Client::RepairAllItems() {
 			int64 total_cost = 0;
 			for (itr = repairable_items->begin(); itr != repairable_items->end(); itr++)
 				total_cost += (*itr)->CalculateRepairCost();
-			if (player->RemoveCoins((int32)total_cost)) {
-				Message(CHANNEL_MERCHANT, "You give %s to repair all of your items.", GetCoinMessage((int32)total_cost).c_str());
+			if (player->RemoveCoins(static_cast<int32>(total_cost))) {
+				Message(CHANNEL_MERCHANT, "You give %s to repair all of your items.", GetCoinMessage(static_cast<int32>(total_cost)).c_str());
 				for (itr = repairable_items->begin(); itr != repairable_items->end(); itr++) {
 					Item* item = *itr;
 					if (item) {
@@ -9054,7 +9054,7 @@ void Client::SendBuyMerchantList(bool sell) {
 
 					sint64 overrideValue = 0;
 					if (item->GetItemScript() && lua_interface && lua_interface->RunItemScript(item->GetItemScript(), "item_difficulty", item, player, nullptr, &overrideValue))
-						item_difficulty = (sint8)overrideValue;
+						item_difficulty = static_cast<sint8>(overrideValue);
 
 					item_difficulty -= 6;
 					if (item_difficulty < 0)
@@ -9067,7 +9067,7 @@ void Client::SendBuyMerchantList(bool sell) {
 
 					sint64 dispFlags = 0;
 					if (item->GetItemScript() && lua_interface && lua_interface->RunItemScript(item->GetItemScript(), "buy_display_flags", item, player, nullptr, &dispFlags))
-						packet->setArrayDataByName("display_flags", (int8)dispFlags, i);
+						packet->setArrayDataByName("display_flags", static_cast<int8>(dispFlags), i);
 
 					std::string overrideValueStr;
 					// classic client isn't properly tracking this field, DoF we don't have it identified yet, but no field to cause any issues (can add later if identified)
@@ -9076,7 +9076,7 @@ void Client::SendBuyMerchantList(bool sell) {
 
 					// If no price set in the merchant_inventory table then use the old method
 					if (ItemInfo.price_item_id == 0 && ItemInfo.price_item2_id == 0 && ItemInfo.price_coins == 0 && ItemInfo.price_status == 0 && ItemInfo.price_stationcash == 0) {
-						sell_price = (int32)(item->sell_price * multiplier);
+						sell_price = static_cast<int32>(item->sell_price * multiplier);
 						packet->setArrayDataByName("price", sell_price, i);
 					}
 					else {
@@ -9199,7 +9199,7 @@ void Client::SendSellMerchantList(bool sell) {
 					item = *itr;
 					master_item = master_item_list.GetItem(item->details.item_id);
 					if (master_item)
-						sell_price = (int32)(master_item->sell_price * multiplier);
+						sell_price = static_cast<int32>(master_item->sell_price * multiplier);
 					else
 						sell_price = 0;
 					if (sell_price > item->sell_price)
@@ -9254,7 +9254,7 @@ void Client::SendSellMerchantList(bool sell) {
 
 					sint64 overrideValue = 0;
 					if (item->GetItemScript() && lua_interface && lua_interface->RunItemScript(item->GetItemScript(), "item_difficulty", item, player, nullptr, &overrideValue))
-						item_difficulty = (sint8)overrideValue;
+						item_difficulty = static_cast<sint8>(overrideValue);
 
 					item_difficulty -= 6;
 					if (item_difficulty < 0)
@@ -9336,7 +9336,7 @@ void Client::SendBuyBackList(bool sell) {
 
 					sint64 overrideValue = 0;
 					if (master_item->GetItemScript() && lua_interface && lua_interface->RunItemScript(master_item->GetItemScript(), "item_difficulty", master_item, player, nullptr, &overrideValue))
-						item_difficulty = (sint8)overrideValue;
+						item_difficulty = static_cast<sint8>(overrideValue);
 
 					item_difficulty -= 6;
 					if (item_difficulty < 0)
@@ -9345,7 +9345,7 @@ void Client::SendBuyBackList(bool sell) {
 
 					sint64 dispFlags = 0;
 					if (master_item->GetItemScript() && lua_interface && lua_interface->RunItemScript(master_item->GetItemScript(), "buyback_display_flags", master_item, player, nullptr, &dispFlags))
-						packet->setArrayDataByName("display_flags", (int8)dispFlags, i);
+						packet->setArrayDataByName("display_flags", static_cast<int8>(dispFlags), i);
 
 					if (buyback->quantity == 1)
 						packet->setArrayDataByName("quantity", 0xFFFF, i);
@@ -9711,7 +9711,7 @@ void Client::SendMailList() {
 			MutexMap<int32, Mail*>::iterator itr = mail_list->begin();
 			int32 i = 0;
 			p->setDataByName("kiosk_id", kiosk_id);
-			p->setArrayLengthByName("num_messages", (int16)mail_list->size());
+			p->setArrayLengthByName("num_messages", static_cast<int16>(mail_list->size()));
 			while (itr.Next()) {
 				Mail* mail = itr->second;
 				p->setArrayDataByName("mail_id", mail->mail_id, i);
@@ -10281,7 +10281,7 @@ bool Client::Gate(bool is_spell) {
 		player->SetY(player->GetPlayerInfo()->GetBindZoneY());
 		player->SetZ(player->GetPlayerInfo()->GetBindZoneZ());
 		player->SetHeading(player->GetPlayerInfo()->GetBindZoneHeading());
-		Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false, is_spell);
+		Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false, is_spell);
 
 		return true;
 	}
@@ -10328,7 +10328,7 @@ void Client::ProcessTeleport(Spawn* spawn, vector<TransportDestination*>* destin
 				GetPlayer()->SetY(destination->destination_y);
 				GetPlayer()->SetZ(destination->destination_z);
 				GetPlayer()->SetHeading(destination->destination_heading);
-				Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false, is_spell);
+				Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false, is_spell);
 			}
 			else {
 				bool isZone = zone_list.GetZone(&zone_details, destination->destination_zone_id);
@@ -10337,7 +10337,7 @@ void Client::ProcessTeleport(Spawn* spawn, vector<TransportDestination*>* destin
 					GetPlayer()->SetY(destination->destination_y);
 					GetPlayer()->SetZ(destination->destination_z);
 					GetPlayer()->SetHeading(destination->destination_heading);
-					Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false, is_spell);
+					Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false, is_spell);
 				}
 				else {
 					SimpleMessage(CHANNEL_COLOR_RED, "Error establishing a zone destination");
@@ -10500,7 +10500,7 @@ void Client::ProcessTeleportLocation(EQApplicationPacket* app) {
 							}
 							
 							if (foundDupeZone || zone_list.GetZone(&zone_details, destination->destination_zone_id)) {
-								Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false);
+								Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false);
 							}
 						}
 					}
@@ -10518,8 +10518,8 @@ void Client::ProcessTeleportLocation(EQApplicationPacket* app) {
 
 void Client::SendNewSpells(int8 class_id) {
 	if (class_id > 0 && player) {
-		double current_xp_percent = ((double)player->GetXP()/(double)player->GetNeededXP());
-		vector<Spell*>* spells = master_spell_list.GetSpellListByAdventureClass(class_id, (double)player->GetLevel()+current_xp_percent, 1);
+		double current_xp_percent = (static_cast<double>(player->GetXP())/static_cast<double>(player->GetNeededXP()));
+		vector<Spell*>* spells = master_spell_list.GetSpellListByAdventureClass(class_id, static_cast<double>(player->GetLevel())+current_xp_percent, 1);
 		AddSendNewSpells(spells);
 		safe_delete(spells);
 	}
@@ -11198,7 +11198,7 @@ void Client::ShowDressingRoom(Item* item, sint32 crc) {
 		if (version >= 1188)
 			slots = *itr;
 		else
-			slots += (int8)pow(2.0, *itr);
+			slots += static_cast<int8>(pow(2.0, *itr));
 	}
 
 	packet->setDataByName("slot", slots);
@@ -11610,7 +11610,7 @@ void Client::AcceptCollectionRewards(Collection* collection, int32 selectable_it
 	assert(collection);
 
 	reward_items = collection->GetRewardItems();
-	num_slots_needed = (int16)reward_items->size();
+	num_slots_needed = static_cast<int16>(reward_items->size());
 	if (selectable_item_id > 0)
 		num_slots_needed++;
 
@@ -11639,7 +11639,7 @@ void Client::AcceptCollectionRewards(Collection* collection, int32 selectable_it
 		}
 	}
 	if (collection->GetRewardXP() > 0) {
-		player->AddXP((int32)collection->GetRewardXP());
+		player->AddXP(static_cast<int32>(collection->GetRewardXP()));
 	}
 	if (collection->GetRewardCoin() > 0) {
 		player->AddCoins(collection->GetRewardCoin());
@@ -11767,7 +11767,7 @@ void Client::ShowRecipeBook() {
 		SimpleMessage(CHANNEL_COLOR_YELLOW, "You do not have a tradeskill device targeted");
 		return;
 	}
-	if (!target->IsObject() || !((Object*)target)->GetDeviceID()) {
+	if (!target->IsObject() || !static_cast<Object*>(target)->GetDeviceID()) {
 		SimpleMessage(CHANNEL_COLOR_YELLOW, "You do not have a tradeskill device targeted");
 		return;
 	}
@@ -12057,7 +12057,7 @@ void Client::SavePlayerImages() {
 			CharPictureUpdate_Struct* pic = (CharPictureUpdate_Struct*)packet->pBuffer;
 			pic->account_id = GetAccountID();
 			pic->char_id = GetCharacterID();
-			pic->pic_size = (int16)incoming_paperdoll.current_size_bytes;
+			pic->pic_size = static_cast<int16>(incoming_paperdoll.current_size_bytes);
 			memcpy(pic->pic, incoming_paperdoll.image_bytes, incoming_paperdoll.current_size_bytes);
 
 			loginserver.SendPacket(packet);
@@ -12133,7 +12133,7 @@ void Client::EndAutoMount() {
 	}
 	on_auto_mount = false;
 
-	player->SetMount(((Player*)player)->GetTempMount());
+	player->SetMount(player->GetTempMount());
 	EQ2_Color mount_color = player->GetTempMountColor();
 	EQ2_Color saddle_color = player->GetTempMountSaddleColor();
 	player->SetMountColor(&mount_color);
@@ -12756,7 +12756,7 @@ bool Client::PopulateHouseSpawn(PacketStruct* place_object)
 		if (!spawnDBID)
 		{
 			// we need to copy as to not delete the ZoneServer object_list entry this on house item pickup
-			GetCurrentZone()->AddObject(tmp->GetDatabaseID(), ((Object*)tmp)->Copy());
+			GetCurrentZone()->AddObject(tmp->GetDatabaseID(), static_cast<Object*>(tmp)->Copy());
 		}
 
 		return true;
@@ -12834,9 +12834,9 @@ void Client::SendMoveObjectMode(Spawn* spawn, uint8 placementMode, float unknown
 void Client::SendFlightAutoMount(int32 path_id, int16 mount_id, int8 mount_red_color, int8 mount_green_color, int8 mount_blue_color)
 {
 	SetPendingFlightPath(path_id);
-	((Player*)player)->SetTempMount(((Entity*)player)->GetMount());
-	((Player*)player)->SetTempMountColor(((Entity*)player)->GetMountColor());
-	((Player*)player)->SetTempMountSaddleColor(((Entity*)player)->GetMountSaddleColor());
+	player->SetTempMount(static_cast<Entity*>(player)->GetMount());
+	player->SetTempMountColor(static_cast<Entity*>(player)->GetMountColor());
+	player->SetTempMountSaddleColor(static_cast<Entity*>(player)->GetMountSaddleColor());
 
 	int32 index = GetCurrentZone()->GetFlightPathIndex(GetPendingFlightPath());
 	if(GetVersion() <= 561) {
@@ -12849,7 +12849,7 @@ void Client::SendFlightAutoMount(int32 path_id, int16 mount_id, int8 mount_red_c
 	}
 
 	if (mount_id)
-		((Entity*)GetPlayer())->SetMount(mount_id, mount_red_color, mount_green_color, mount_blue_color);
+		static_cast<Entity*>(GetPlayer())->SetMount(mount_id, mount_red_color, mount_green_color, mount_blue_color);
 	
 	
 	if(GetVersion() <= 561) {
@@ -13251,7 +13251,7 @@ void Client::AwardCoins(int64 total_coins, std::string reason)
 			memset(tmp, 0, 64);
 		}
 		if (total_coins > 0) {
-			sprintf(tmp, "%u Copper ", (int32)total_coins);
+			sprintf(tmp, "%u Copper ", static_cast<int32>(total_coins));
 			message.append(tmp);
 		}
 		message.append(reason);
@@ -13946,7 +13946,7 @@ int32 Client::GetRecipeCRC(Recipe* recipe) {
 	uchar* out_data = new uchar[size + 1];
 	uchar* out_ptr = out_data;
 	memcpy(out_ptr, (uchar*)generic_string_data->c_str() + 4, generic_string_data->length() - 4);
-	uint32 out_crc = GenerateCRCRecipe(0, (void*)out_ptr, size - 4);
+	uint32 out_crc = GenerateCRCRecipe(0, out_ptr, size - 4);
 	safe_delete(packet);
 	safe_delete_array(out_data);
 
@@ -13995,8 +13995,8 @@ bool Client::GetHouseZoneServer(ZoneChangeDetails* zone_details, int32 spawn_id,
 	HouseZone* hz = nullptr;
 	if (spawn_id) {
 		Spawn* houseWidget = GetPlayer()->GetSpawnByIndex(spawn_id);
-		if (houseWidget && houseWidget->IsWidget() && ((Widget*)houseWidget)->GetHouseID()) {
-			hz = world.GetHouseZone(((Widget*)houseWidget)->GetHouseID());
+		if (houseWidget && houseWidget->IsWidget() && static_cast<Widget*>(houseWidget)->GetHouseID()) {
+			hz = world.GetHouseZone(static_cast<Widget*>(houseWidget)->GetHouseID());
 			if (hz) {
 				ph = world.GetPlayerHouseByHouseID(GetPlayer()->GetCharacterID(), hz->id);
 			}
@@ -14014,8 +14014,8 @@ bool Client::GetHouseZoneServer(ZoneChangeDetails* zone_details, int32 spawn_id,
 	}
 	if(!ph) {
 		Spawn* houseWidget = GetPlayer()->GetSpawnByIndex(house_id);
-		if (houseWidget && houseWidget->IsWidget() && ((Widget*)houseWidget)->GetHouseID()) {
-			hz = world.GetHouseZone(((Widget*)houseWidget)->GetHouseID());
+		if (houseWidget && houseWidget->IsWidget() && static_cast<Widget*>(houseWidget)->GetHouseID()) {
+			hz = world.GetHouseZone(static_cast<Widget*>(houseWidget)->GetHouseID());
 			if (hz) {
 				ph = world.GetPlayerHouseByHouseID(GetPlayer()->GetCharacterID(), hz->id);
 			}
@@ -14068,7 +14068,7 @@ int32 Client::GetSpellVisualOverride(int32 spell_visual) {
 		if (spellVisualEmote != nullptr && spellVisualEmote->GetMessageString().size() > 0) {
 			spellVisualEmote = visual_states.FindSpellVisual(spellVisualEmote->GetMessageString(), GetVersion());
 			if (spellVisualEmote) {
-				visual = (int32)spellVisualEmote->GetVisualState();
+				visual = static_cast<int32>(spellVisualEmote->GetVisualState());
 			}
 		}
 	}
@@ -14205,7 +14205,7 @@ void Client::SendMerchantWindow(Spawn* spawn, bool sell) {
 
 						sint64 overrideValue = 0;
 						if (item->GetItemScript() && lua_interface && lua_interface->RunItemScript(item->GetItemScript(), "item_difficulty", item, player, nullptr, &overrideValue))
-							item_difficulty = (sint8)overrideValue;
+							item_difficulty = static_cast<sint8>(overrideValue);
 
 						item_difficulty -= 6;
 						if (item_difficulty < 0)
@@ -14218,7 +14218,7 @@ void Client::SendMerchantWindow(Spawn* spawn, bool sell) {
 
 						sint64 dispFlags = 0;
 						if (item->GetItemScript() && lua_interface && lua_interface->RunItemScript(item->GetItemScript(), "buy_display_flags", item, player, nullptr, &dispFlags))
-							packet->setArrayDataByName("display_flags", (int8)dispFlags, i);
+							packet->setArrayDataByName("display_flags", static_cast<int8>(dispFlags), i);
 
 						std::string overrideValueStr;
 						// classic client isn't properly tracking this field, DoF we don't have it identified yet, but no field to cause any issues (can add later if identified)

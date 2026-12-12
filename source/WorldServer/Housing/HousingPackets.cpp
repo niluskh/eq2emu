@@ -83,7 +83,7 @@ void ClientPacketFunctions::SendHousingList(Client* client) {
 	packet->setArrayLengthByName("num_houses", houses.size());
 	for (int i = 0; i < houses.size(); i++)
 	{
-		PlayerHouse* ph = (PlayerHouse*)houses[i];
+		PlayerHouse* ph = houses[i];
 		HouseZone* hz = world.GetHouseZone(ph->house_id);
 		string name;
 		name = ph->player_name;
@@ -103,7 +103,7 @@ void ClientPacketFunctions::SendHousingList(Client* client) {
 		
 		int32 upkeep_due = 0;
 
-		if (((sint64)ph->upkeep_due - (sint64)Timer::GetUnixTimeStamp()) > 0)
+		if ((static_cast<sint64>(ph->upkeep_due) - static_cast<sint64>(Timer::GetUnixTimeStamp())) > 0)
 			upkeep_due = ph->upkeep_due - Timer::GetUnixTimeStamp();
 		
 		if ( client->GetVersion() >= 63119 )
@@ -133,7 +133,7 @@ void ClientPacketFunctions::SendBaseHouseWindow(Client* client, HouseZone* hz, P
 
 	int32 upkeep_due = 0;
 
-	if (((sint64)ph->upkeep_due - (sint64)Timer::GetUnixTimeStamp()) > 0)
+	if ((static_cast<sint64>(ph->upkeep_due) - static_cast<sint64>(Timer::GetUnixTimeStamp())) > 0)
 		upkeep_due = ph->upkeep_due - Timer::GetUnixTimeStamp();
 		
 	// need this to enable the "enter house" button

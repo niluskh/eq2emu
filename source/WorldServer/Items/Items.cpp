@@ -703,7 +703,7 @@ vector<Item*>* MasterItemList::GetItems(string name, int64 itype, int64 ltype, i
 			}
 			
 			if(itemclass > 0){
-				int64 tmpVal = ((int64)2) << (itemclass-1);
+				int64 tmpVal = (static_cast<int64>(2)) << (itemclass-1);
 				should_add = (item->generic_info.adventure_classes & tmpVal);			
 				if(!should_add && !(item->generic_info.tradeskill_classes & tmpVal))
 					continue;
@@ -771,17 +771,17 @@ vector<Item*>* MasterItemList::GetItems(map<string, string> criteria, Client* cl
 			name = criteria["ITEM"];
 	}
 	if(criteria.count("MINSKILL") > 0)
-		minskill = (int8)ParseIntValue(criteria["MINSKILL"]);
+		minskill = static_cast<int8>(ParseIntValue(criteria["MINSKILL"]));
 	if(criteria.count("MAXSKILL") > 0)
-		maxskill = (int8)ParseIntValue(criteria["MAXSKILL"]);
+		maxskill = static_cast<int8>(ParseIntValue(criteria["MAXSKILL"]));
 	if(criteria.count("MINTIER") > 0)
-		mintier = (int8)ParseIntValue(criteria["MINTIER"]);
+		mintier = static_cast<int8>(ParseIntValue(criteria["MINTIER"]));
 	if(criteria.count("MAXTIER") > 0)
-		maxtier = (int8)ParseIntValue(criteria["MAXTIER"]);
+		maxtier = static_cast<int8>(ParseIntValue(criteria["MAXTIER"]));
 	if(criteria.count("MINLEVEL") > 0)
-		minlevel = (int16)ParseIntValue(criteria["MINLEVEL"]);
+		minlevel = static_cast<int16>(ParseIntValue(criteria["MINLEVEL"]));
 	if(criteria.count("MAXLEVEL") > 0)
-		maxlevel = (int16)ParseIntValue(criteria["MAXLEVEL"]);
+		maxlevel = static_cast<int16>(ParseIntValue(criteria["MAXLEVEL"]));
 	if(criteria.count("ITYPE") > 0)
 		itype = ParseLongLongValue(criteria["ITYPE"]);
 	if(criteria.count("LTYPE") > 0)
@@ -876,8 +876,8 @@ ItemStatsValues* MasterItemList::CalculateItemBonuses(Item* item, Entity* entity
 				if(effective_level && effective_level < entity->GetLevel() && item->details.recommended_level > effective_level)
 				{
 					int32 diff = item->details.recommended_level - effective_level;
-					float tmpValue = (float)value;
-					value = (sint32)(float)(tmpValue / (1.0f + ((float)diff * rule_manager.GetZoneRule(entity->GetZoneID(), R_Player, MentorItemDecayRate)->GetFloat())));
+					float tmpValue = static_cast<float>(value);
+					value = static_cast<sint32>(static_cast<float>(tmpValue / (1.0f + (static_cast<float>(diff) * rule_manager.GetZoneRule(entity->GetZoneID(), R_Player, MentorItemDecayRate)->GetFloat()))));
 				}
 			}
 			
@@ -1261,7 +1261,7 @@ bool Item::CheckArchetypeAdvSubclass(int8 adventure_class, map<int8, int16>* adv
 					}
 				}
 				else {
-					adv_classes = ((int64)2) << (i - 1);
+					adv_classes = (static_cast<int64>(2)) << (i - 1);
 					if (!(generic_info.adventure_classes & adv_classes))
 						return false;
 				}
@@ -1298,8 +1298,8 @@ bool Item::CheckArchetypeAdvClass(int8 adventure_class, map<int8, int16>* adv_cl
 }
 
 bool Item::CheckClass(int8 adventure_class, int8 tradeskill_class) {
-	int64 adv_classes = ((int64)2) << (adventure_class - 1);
-	int64 ts_classes = ((int64)2) << (tradeskill_class - 1);
+	int64 adv_classes = (static_cast<int64>(2)) << (adventure_class - 1);
+	int64 ts_classes = (static_cast<int64>(2)) << (tradeskill_class - 1);
 	if( ((generic_info.adventure_classes & adv_classes) || generic_info.adventure_classes == 0) && ((generic_info.tradeskill_classes & ts_classes) || generic_info.tradeskill_classes == 0) )
 		return true;
 	//check arechtype classes as last resort
@@ -1372,7 +1372,7 @@ bool Item::IsDualWieldAble(Client* client, Item* item, int8 slot) {
 
 	//map out classes that can dw vs those that cant (did it this way so its easier to expand should we need to add classes later
 	int8 can_dw;
-	switch ((int)base_class) {
+	switch (static_cast<int>(base_class)) {
 	case 1:
 		can_dw = 1;
 		break;
@@ -1885,7 +1885,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 	int8 tmp_subtype = 0;
 	if (!packet || !player)
 		return;
-	client = ((Player*)player)->GetClient();
+	client = player->GetClient();
 	if (!client)
 		return;
 	if(creator.length() > 0){
@@ -1976,8 +1976,8 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 				if(effective_level && effective_level < player->GetLevel() && details.recommended_level > effective_level)
 				{
 					int32 diff = details.recommended_level - effective_level;
-					float tmpValue = (float)statValue;
-					statValue = (sint32)(float)(tmpValue / (1.0f + ((float)diff * rule_manager.GetZoneRule(player->GetZoneID(), R_Player, MentorItemDecayRate)->GetFloat())));
+					float tmpValue = static_cast<float>(statValue);
+					statValue = static_cast<sint32>(static_cast<float>(tmpValue / (1.0f + (static_cast<float>(diff) * rule_manager.GetZoneRule(player->GetZoneID(), R_Player, MentorItemDecayRate)->GetFloat()))));
 				}
 			}	
 			
@@ -1993,8 +1993,8 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 				if(client->GetVersion() <= 561 && stat_type == 5) {
 					valueSet = true;
 					// DoF client has to be goofy about this junk, stat_subtype is the stat value, value is always "9" and we set the stat_name to the appropriate stat (but power=mana)
-					packet->setArrayDataByName("stat_subtype", (sint16)statValue , i - dropstat);
-					packet->setArrayDataByName("value", (sint16)9 , i - dropstat);
+					packet->setArrayDataByName("stat_subtype", static_cast<sint16>(statValue) , i - dropstat);
+					packet->setArrayDataByName("value", static_cast<sint16>(9) , i - dropstat);
 					switch(tmp_subtype) {
 						case 0: {
 							packet->setArrayDataByName("stat_name", "health", i - dropstat);
@@ -2025,7 +2025,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 						packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value (this is the unmodified stat
 					}
 					else	{
-						packet->setArrayDataByName("value", (sint16)statValue , i - dropstat, 0U, true);
+						packet->setArrayDataByName("value", static_cast<sint16>(statValue) , i - dropstat, 0U, true);
 						packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value
 					}
 				}
@@ -2035,13 +2035,13 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 						packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value (this is the unmodified stat
 					}
 					else {
-						packet->setArrayDataByName("value", (sint16)statValue , i - dropstat, 0U, true);
+						packet->setArrayDataByName("value", static_cast<sint16>(statValue) , i - dropstat, 0U, true);
 						packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value
 					}
 					
 				}
 				else{
-					packet->setArrayDataByName("value", (sint16)statValue , i - dropstat);
+					packet->setArrayDataByName("value", static_cast<sint16>(statValue) , i - dropstat);
 					packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value
 				}
 			}
@@ -2158,7 +2158,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 			temp += 2;
 
 		for (int32 i = 0; i <= temp; i++) {
-			tmpVal = (int64)pow(2.0, (double)i);
+			tmpVal = static_cast<int64>(pow(2.0, static_cast<double>(i)));
 			if ((generic_info.adventure_classes & tmpVal)) {
 				//classes += 2 << (i - 1);
 				classes += tmpVal;
@@ -2181,7 +2181,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 		}
 		for (int i = ALCHEMIST + 1 - ARTISAN; i >= 0; i--) {
 			//tmpVal = 2 << i;
-			tmpVal = (int64)pow(2.0, (double)i);
+			tmpVal = static_cast<int64>(pow(2.0, static_cast<double>(i)));
 			if ((generic_info.tradeskill_classes & tmpVal)) {
 				classes += pow(2, (i + ARTISAN));
 				//classes += 2 << (i+ARTISAN-1);
@@ -2872,7 +2872,7 @@ PacketStruct* Item::PrepareItem(int16 version, bool merchant_item, bool loot_ite
 			packet->AddFlag("loot");
 	}
 	if(!packet){
-		LogWrite(ITEM__ERROR, 0, "Item", "Unhandled Item type: %i", (int)generic_info.item_type);
+		LogWrite(ITEM__ERROR, 0, "Item", "Unhandled Item type: %i", static_cast<int>(generic_info.item_type));
 		return nullptr;
 	}
 	return packet;
@@ -3009,14 +3009,14 @@ const char* Item::GetItemScript(){
 int32 Item::CalculateRepairCost() {
 	if (generic_info.condition == 100)
 		return 0;
-	float repair_cost = (float)generic_info.adventure_default_level * (10.0 - ((float)generic_info.condition * 0.1));
+	float repair_cost = static_cast<float>(generic_info.adventure_default_level) * (10.0 - (static_cast<float>(generic_info.condition) * 0.1));
 	if (details.tier == ITEM_TAG_LEGENDARY)
 		repair_cost *= 4;
 	else if (details.tier == ITEM_TAG_FABLED)
 		repair_cost *= 8;
 	else if (details.tier == ITEM_TAG_MYTHICAL)
 		repair_cost *= 12;
-	return (int32)repair_cost;
+	return static_cast<int32>(repair_cost);
 }
 
 PlayerItemList::PlayerItemList(){
@@ -3512,8 +3512,8 @@ void PlayerItemList::DestroyItem(int16 index){
 	MPlayerItems.writelock(__FUNCTION__, __LINE__);
 	Item* item = indexed_items[index];
 	map<int16, Item*>::iterator itr;
-	if(item && item->IsBag() && item->details.inv_slot_id == 0 && item->details.slot_id < NUM_INV_SLOTS && items.count((sint32)item->details.bag_id) > 0){ //inventory
-		map<int16, Item*>* tmp_map = &(items[(sint32)item->details.bag_id][item->details.appearance_type]);
+	if(item && item->IsBag() && item->details.inv_slot_id == 0 && item->details.slot_id < NUM_INV_SLOTS && items.count(static_cast<sint32>(item->details.bag_id)) > 0){ //inventory
+		map<int16, Item*>* tmp_map = &(items[static_cast<sint32>(item->details.bag_id)][item->details.appearance_type]);
 		for(itr = tmp_map->begin(); itr != tmp_map->end(); itr++){
 			indexed_items[itr->second->details.index] = nullptr;
 			if(itr->second != item){
@@ -3837,7 +3837,7 @@ void PlayerItemList::AddItemToPacket(PacketStruct* packet, Player* player, Item*
 	Client *client;
 	if (!packet || !player)
 		return;
-	client = ((Player*)player)->GetClient();
+	client = player->GetClient();
 	if (!client)
 		return;
 	
@@ -3991,7 +3991,7 @@ void PlayerItemList::AddItemToPacket(PacketStruct* packet, Player* player, Item*
 	packet->setSubstructArrayDataByName("items", "icon", item->GetIcon(client->GetVersion()), 0, i);
 	packet->setSubstructArrayDataByName("items", "slot_id", item->details.slot_id, 0, i); // inventory doesn't convert slots
 	if (client->GetVersion() <= 1208) {
-		packet->setSubstructArrayDataByName("items", "count", (std::min)(item->details.count, (int16)255), 0, i);
+		packet->setSubstructArrayDataByName("items", "count", (std::min)(item->details.count, static_cast<int16>(255)), 0, i);
 	}
 	else
 		packet->setSubstructArrayDataByName("items", "count", item->details.count, 0, i);

@@ -266,7 +266,7 @@ void HandleNewGroup(boost::property_tree::ptree tree) {
 				if (client_leader && client_leader->GetPlayer()->GetZone()) {
 					Spawn* spawn = client_leader->GetPlayer()->GetZone()->GetSpawnByID(member_entity_id);
 					if (spawn && spawn->IsEntity()) {
-						world.GetGroupManager()->AcceptInvite((Entity*)spawn, &group_id);
+						world.GetGroupManager()->AcceptInvite(static_cast<Entity*>(spawn), &group_id);
 					}
 					else {
 						LogWrite(PEERING__ERROR, 0, "Peering", "%s: Failed Adding New Group %u, entity %s (%u) did not exist.", __FUNCTION__, group_id, member.c_str(), member_entity_id);

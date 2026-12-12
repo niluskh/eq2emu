@@ -80,10 +80,10 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	Item* item_player = nullptr;
 	Spawn* target = client->GetPlayer()->GetTarget();
 	int32 device_id = GetDeviceID(std::string(recipe->GetDevice()));
-	if (!target || !target->IsObject() || device_id == 0 || (device_id != 0xFFFFFFFF && ((Object*)target)->GetDeviceID() != device_id)) {
+	if (!target || !target->IsObject() || device_id == 0 || (device_id != 0xFFFFFFFF && static_cast<Object*>(target)->GetDeviceID() != device_id)) {
 		client->GetPlayer()->SetCurrentRecipe(0);
 		client->Message(CHANNEL_COLOR_YELLOW, "You must be at a %s in order to craft this recipe", recipe->GetDevice());
-		LogWrite(TRADESKILL__ERROR, 0, "Recipes", "Failed to begin crafting with recipe id %u, recipe device_id is %u (%s), target object is %u.", recipe->GetID(), device_id, recipe->GetDevice(), (target && target->IsObject()) ? ((Object*)target)->GetDeviceID() : 0);
+		LogWrite(TRADESKILL__ERROR, 0, "Recipes", "Failed to begin crafting with recipe id %u, recipe device_id is %u (%s), target object is %u.", recipe->GetID(), device_id, recipe->GetDevice(), (target && target->IsObject()) ? static_cast<Object*>(target)->GetDeviceID() : 0);
 		return;
 	}
 
@@ -179,7 +179,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				}
 				int16 qty = 0;
 				if (item) {
-					qty = (int8)item->details.count;
+					qty = static_cast<int8>(item->details.count);
 					if (qty > 0 && firstID == primary_comp_id)
 						qty -= 1;
 				}
@@ -293,7 +293,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			}
 			int16 qty = 0;
 			if (item) {
-				qty = (int16)item->details.count;
+				qty = static_cast<int16>(item->details.count);
 				if (qty > 0 && firstID == primary_comp_id)
 					qty -= 1;
 			}
@@ -384,7 +384,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				packet->setDataByName("fuel_selected_item_id", itemss[0]->details.unique_id);
 				int16 qty = 0;
 				if (item) {
-					qty = (int8)item->details.count;
+					qty = static_cast<int8>(item->details.count);
 					if (qty > 0 && firstID == primary_comp_id)
 						qty -= 1;
 				}

@@ -484,11 +484,11 @@ void ZoneServer::DeleteSpellProcess(){
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
 		if(spawn && spawn->IsNPC())
-			((NPC*)spawn)->SetSpells(nullptr);
+			static_cast<NPC*>(spawn)->SetSpells(nullptr);
 		
 		if(spawn->IsEntity()) {
-			((Entity*)spawn)->RemoveSpellBonus(nullptr, true);
-			((Entity*)spawn)->DeleteSpellEffects(true);
+			static_cast<Entity*>(spawn)->RemoveSpellBonus(nullptr, true);
+			static_cast<Entity*>(spawn)->DeleteSpellEffects(true);
 		}
 	}
 	MSpawnList.releasereadlock(__FUNCTION__, __LINE__);
@@ -511,14 +511,14 @@ void ZoneServer::LoadSpellProcess(){
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
 		if(spawn && spawn->IsNPC())
-			((NPC*)spawn)->SetSpells(world.GetNPCSpells(((NPC*)spawn)->GetPrimarySpellList(), ((NPC*)spawn)->GetSecondarySpellList()));
+			static_cast<NPC*>(spawn)->SetSpells(world.GetNPCSpells(static_cast<NPC*>(spawn)->GetPrimarySpellList(), static_cast<NPC*>(spawn)->GetSecondarySpellList()));
 	}
 	MSpawnList.releasereadlock(__FUNCTION__, __LINE__);
 }
 
 void ZoneServer::LockAllSpells(Player* player) {
 	if (player && spellProcess) {
-		Client* client = ((Player*)player)->GetClient();
+		Client* client = player->GetClient();
 		if (client)
 			spellProcess->LockAllSpells(client);
 	}
@@ -526,7 +526,7 @@ void ZoneServer::LockAllSpells(Player* player) {
 	
 void ZoneServer::UnlockAllSpells(Player* player) {
 	if (player && spellProcess) {
-		Client* client = ((Player*)player)->GetClient();
+		Client* client = player->GetClient();
 		if (client)
 			spellProcess->UnlockAllSpells(client);
 	}
@@ -571,7 +571,7 @@ void ZoneServer::DeleteData(bool boot_clients){
 			if(!boot_clients && (spawn->IsPlayer() || spawn->IsBot()))
 				tmp_player_list.push_back(spawn);
 			else if(spawn->IsPlayer()){
-				Client* client = ((Player*)spawn)->GetClient();
+				Client* client = static_cast<Player*>(spawn)->GetClient();
 				if(client)
 					client->Disconnect();
 			}
@@ -769,9 +769,9 @@ void ZoneServer::RegenUpdate(){
 		spawn = GetSpawnByID(spawn_iter->value);
 		if(spawn && (((spawn->GetHP() < spawn->GetTotalHP()) && spawn->GetHP()>0) ||  (spawn->GetPower() < spawn->GetTotalPower()))){
 			if(spawn->IsEntity())
-				((Entity*)spawn)->DoRegenUpdate();
+				static_cast<Entity*>(spawn)->DoRegenUpdate();
 			if(spawn->IsPlayer()){
-				Client* client = ((Player*)spawn)->GetClient();
+				Client* client = static_cast<Player*>(spawn)->GetClient();
 				if(client && client->IsReadyForUpdates())
 					client->QueuePacket(client->GetPlayer()->GetPlayerInfo()->serialize(client->GetVersion()));
 			}
@@ -825,10 +825,10 @@ void ZoneServer::ProcessDepop(bool respawns_allowed, bool repop) {
 				bool dispatched = false;
 				if(spawn->IsPet())
 				{
-					Entity* owner = ((Entity*)spawn)->GetOwner();
+					Entity* owner = static_cast<Entity*>(spawn)->GetOwner();
 					if(owner)
 					{
-						owner->DismissPet((Entity*)spawn);
+						owner->DismissPet(static_cast<Entity*>(spawn));
 						dispatched = true;
 					}
 				}
@@ -946,10 +946,10 @@ void ZoneServer::RepopSpawns(Client* client, Spawn* in_spawn){
 bool ZoneServer::AggroVictim(NPC* npc, Spawn* victim, Client* client)
 {
 	bool isEntity = victim->IsEntity();
-	if(isEntity && !npc->AttackAllowed((Entity*)victim))
+	if(isEntity && !npc->AttackAllowed(static_cast<Entity*>(victim)))
 		return false;
 	
-	victim->CheckEncounterState((Entity*)npc, true);
+	victim->CheckEncounterState(static_cast<Entity*>(npc), true);
 	
 	if (npc->HasSpawnGroup()) {
 		vector<Spawn*>* groupVec = npc->GetSpawnGroup();
@@ -958,9 +958,9 @@ bool ZoneServer::AggroVictim(NPC* npc, Spawn* victim, Client* client)
 			if (group_member && !group_member->EngagedInCombat() && group_member->Alive()) {
 				CallSpawnScript(group_member, SPAWN_SCRIPT_AGGRO, victim);
 				if (isEntity)
-					((NPC*)group_member)->AddHate((Entity*)victim, 50);
+					static_cast<NPC*>(group_member)->AddHate(static_cast<Entity*>(victim), 50);
 				else
-					((NPC*)group_member)->InCombat(true);
+					static_cast<NPC*>(group_member)->InCombat(true);
 			}
 		}
 		safe_delete(groupVec);
@@ -970,7 +970,7 @@ bool ZoneServer::AggroVictim(NPC* npc, Spawn* victim, Client* client)
 		if (isEntity)
 		{
 			CallSpawnScript(victim, SPAWN_SCRIPT_AGGRO, victim);
-			npc->AddHate((Entity*)victim, 50);
+			npc->AddHate(static_cast<Entity*>(victim), 50);
 		}
 		else
 			npc->InCombat(true);
@@ -984,7 +984,7 @@ bool ZoneServer::CheckNPCAttacks(NPC* npc, Spawn* victim, Client* client){
 
 	if (client) {
 		int8 arrow = 0;
-		if (client->IsReadyForUpdates() && npc->CanSeeInvis(client->GetPlayer()) && client->GetPlayer()->GetFactions()->ShouldAttack(npc->GetFactionID()) && npc->AttackAllowed((Entity*)victim, false)) {
+		if (client->IsReadyForUpdates() && npc->CanSeeInvis(client->GetPlayer()) && client->GetPlayer()->GetFactions()->ShouldAttack(npc->GetFactionID()) && npc->AttackAllowed(static_cast<Entity*>(victim), false)) {
 			if (!npc->EngagedInCombat()) {
 				if(client->GetPlayer()->GetArrowColor(npc->GetLevel()) != ARROW_COLOR_GRAY) {
 					AggroVictim(npc, victim, client);
@@ -1069,7 +1069,7 @@ bool ZoneServer::CheckEnemyList(NPC* npc) {
 	}
 	if (reverse_attack_spawns.size() > 0) {
 		for (itr = reverse_attack_spawns.begin(); itr != reverse_attack_spawns.end(); itr++)
-			CheckNPCAttacks((NPC*)itr->second, npc);
+			CheckNPCAttacks(static_cast<NPC*>(itr->second), npc);
 	}
 
 	return attack_spawns.size() == 0;
@@ -1164,8 +1164,8 @@ void ZoneServer::CheckSpawnRange(Client* client, Spawn* spawn, bool initial_logi
 			spawn_range_map.Get(client)->Put(spawn->GetID(), curDist);
 
 			if(!initial_login && client && spawn->IsNPC() && (!spawn->IsPrivateSpawn() || spawn->AllowedAccess(client->GetPlayer())) 
-					&& curDist <= ((NPC*)spawn)->GetAggroRadius() && !client->GetPlayer()->GetInvulnerable())
-				CheckNPCAttacks((NPC*)spawn, client->GetPlayer(), client);
+					&& curDist <= static_cast<NPC*>(spawn)->GetAggroRadius() && !client->GetPlayer()->GetInvulnerable())
+				CheckNPCAttacks(static_cast<NPC*>(spawn), client->GetPlayer(), client);
 		} 
 
 		if(!initial_login)
@@ -1305,7 +1305,7 @@ bool ZoneServer::CombatProcess(Spawn* spawn) {
 	bool ret = true;
 
 	if (spawn && spawn->IsEntity())
-		((Entity*)spawn)->ProcessCombat();
+		static_cast<Entity*>(spawn)->ProcessCombat();
 	if (spawn && !spawn->Alive() && !spawn->IsLootDispensed()) {
 		LootProcess(spawn);
 	}
@@ -1353,7 +1353,7 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 
 							Item* item = spawn->LootItem(item_id);
 							bool success = false;
-							success = ((Player*)looter)->GetClient()->HandleLootItem(spawn, item, ((Player*)looter));
+							success = static_cast<Player*>(looter)->GetClient()->HandleLootItem(spawn, item, (static_cast<Player*>(looter)));
 
 							if (!success)
 								spawn->AddLootItem(item);
@@ -1456,7 +1456,7 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 					if (looter->IsPlayer()) {
 						Item* item = spawn->LootItem(item_id);
 						bool success = false;
-						success = ((Player*)looter)->GetClient()->HandleLootItem(spawn, item, ((Player*)looter));
+						success = static_cast<Player*>(looter)->GetClient()->HandleLootItem(spawn, item, (static_cast<Player*>(looter)));
 
 						if (!success)
 							spawn->AddLootItem(item);
@@ -1494,9 +1494,9 @@ void ZoneServer::CloseSpawnLootWindow(Spawn* spawn) {
 
 			itr->second = true;
 			Spawn* looter = GetSpawnByID(itr->first, true);
-			if (looter && looter->IsPlayer() && ((Player*)looter)->GetClient()) {
+			if (looter && looter->IsPlayer() && static_cast<Player*>(looter)->GetClient()) {
 				LogWrite(LOOT__DEBUG, 0, "Loot", "%s: Close loot for player %s.", spawn->GetName(), looter->GetName());
-				((Player*)looter)->GetClient()->CloseLoot(spawn->GetID());
+				static_cast<Player*>(looter)->GetClient()->CloseLoot(spawn->GetID());
 			}
 		}
 	}
@@ -1540,12 +1540,12 @@ void ZoneServer::DeleteSpawns(bool delete_all) {
 
 			MSpawnList.writelock(__FUNCTION__, __LINE__);
 			if(spawn->IsEntity() && movementMgr != nullptr) {
-				movementMgr->RemoveMob((Entity*)spawn);
+				movementMgr->RemoveMob(static_cast<Entity*>(spawn));
 			}
 
 			// delete brain if it has one
 			if(spawn->IsNPC()) {
-				NPC* tmpNPC = (NPC*)spawn;
+				NPC* tmpNPC = static_cast<NPC*>(spawn);
 				if(tmpNPC->Brain())
 					tmpNPC->SetBrain(nullptr);
 			}
@@ -2083,7 +2083,7 @@ void ZoneServer::AddSpawnExpireTimer(Spawn* spawn, int32 expire_time, int32 expi
 			if (expire_offset < expire_time)
 				low = expire_time - expire_offset;
 			int32 range = (high - low) + 1;
-			actual_expire_time = (low + (int32)((range * rand()) / (RAND_MAX + 1.0)));
+			actual_expire_time = (low + static_cast<int32>((range * rand()) / (RAND_MAX + 1.0)));
 		}
 		actual_expire_time *= 1000;
 		spawn_expire_timers.Put(spawn->GetID(), Timer::GetCurrentTime2() + actual_expire_time);
@@ -2193,7 +2193,7 @@ Spawn* ZoneServer::FindSpawn(Player* searcher, const char* name){
 }
 
 void ZoneServer::AddChangedSpawn(Spawn* spawn) {
-	if (!spawn || (spawn->IsPlayer() && !spawn->info_changed && !spawn->vis_changed) || (spawn->IsPlayer() && ((Player*)spawn)->GetClient() && ((Player*)spawn)->GetClient()->IsReadyForUpdates() == false))
+	if (!spawn || (spawn->IsPlayer() && !spawn->info_changed && !spawn->vis_changed) || (spawn->IsPlayer() && static_cast<Player*>(spawn)->GetClient() && static_cast<Player*>(spawn)->GetClient()->IsReadyForUpdates() == false))
 		return;
 	
     MChangedSpawns.lock_shared();
@@ -2223,19 +2223,19 @@ void ZoneServer::RemoveChangedSpawn(Spawn* spawn){
 }
 
 void ZoneServer::AddDrowningVictim(Player* player){
-	Client* client = ((Player*)player)->GetClient();
+	Client* client = player->GetClient();
 	if(client && drowning_victims.count(client) == 0)
 		drowning_victims.Put(client, Timer::GetCurrentTime2());
 }
 
 void ZoneServer::RemoveDrowningVictim(Player* player){
-	Client* client = ((Player*)player)->GetClient();
+	Client* client = player->GetClient();
 	if(client)
 		drowning_victims.erase(client);
 }
 
 Client* ZoneServer::GetDrowningVictim(Player* player){
-	Client* client = ((Player*)player)->GetClient();
+	Client* client = player->GetClient();
 	if(client && drowning_victims.count(client) > 0)
 		return(client);
 	return nullptr;
@@ -2345,7 +2345,7 @@ void ZoneServer::SendRaidSheetChanges(){
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (client_itr = clients.begin(); client_itr != clients.end(); client_itr++) {
-		Client* client = (Client*)(*client_itr);
+		Client* client = (*client_itr);
 		if(client && client->IsConnected() && client->GetPlayer()->GetRaidSheetChanged()) {
 			client->GetPlayer()->SetRaidSheetChanged(false);
 			EQ2Packet* packet = client->GetPlayer()->GetRaidUpdatePacket(client->GetVersion());
@@ -2416,12 +2416,12 @@ int32 ZoneServer::CalculateSpawnGroup(SpawnLocation* spawnlocation, bool respawn
 			for(itr2 = tmp_chances.begin(); itr2 != tmp_chances.end(); itr2++){
 				if(itr2->second == 0){
 					total_chance += 100/tmp_chances.size();
-					tmp_chances[itr2->first] = (float)(100 / tmp_chances.size());
+					tmp_chances[itr2->first] = static_cast<float>(100 / tmp_chances.size());
 				}
 			}
 		}
 		if(tmp_chances.size() > 1){
-			float roll = (float)(rand()%((int32)total_chance));
+			float roll = static_cast<float>(rand()%(static_cast<int32>(total_chance)));
 			map<int32, float>::iterator itr3;
 			for (itr3 = tmp_chances.begin(); itr3 != tmp_chances.end(); itr3++){
 				if(itr3->second >= roll){
@@ -2812,11 +2812,11 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 		if(skip_loot_gray_mob_flag) {
 			Player* player = nullptr;
 			if(killer->IsPlayer())
-				player = (Player*)killer;
+				player = static_cast<Player*>(killer);
 			else if(killer->IsPet()) {
-				Spawn* owner = ((Entity*)killer)->GetOwner();
+				Spawn* owner = static_cast<Entity*>(killer)->GetOwner();
 				if(owner->IsPlayer())
-					player = (Player*)owner;
+					player = static_cast<Player*>(owner);
 			}
 			if(player) {
 				int8 difficulty = player->GetArrowColor(npc->GetLevel());
@@ -2897,7 +2897,7 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 									Player* player = nullptr;
 									if(killer->IsPlayer())
 									{
-										player = (Player*)killer;
+										player = static_cast<Player*>(killer);
 										// player has already completed the quest
 										if(player->HasQuestBeenCompleted(drop->no_drop_quest_completed_id) && !player->GetGroupMemberInfo())
 										{
@@ -2960,22 +2960,22 @@ void ZoneServer::DeterminePosition(SpawnLocation* spawnlocation, Spawn* spawn){
 	int offset = 0;
 	if(spawnlocation->x_offset > 0){
 		//since rand() deals with integers only, we are going to divide by 1000 later so that we can use fractions of integers
-		offset = (int)((spawnlocation->x_offset*1000)+1); 
-		spawn->SetX(spawnlocation->x + ((float)(rand()%offset - rand()%offset))/1000);
+		offset = static_cast<int>((spawnlocation->x_offset*1000)+1);
+		spawn->SetX(spawnlocation->x + (static_cast<float>(rand()%offset - rand()%offset))/1000);
 	}
 	else
 		spawn->SetX(spawnlocation->x);
 	if(spawnlocation->y_offset > 0){
 		//since rand() deals with integers only, we are going to divide by 1000 later so that we can use fractions of integers
-		offset = (int)((spawnlocation->y_offset*1000)+1); 
-		spawn->SetY(spawnlocation->y + ((float)(rand()%offset - rand()%offset))/1000);
+		offset = static_cast<int>((spawnlocation->y_offset*1000)+1);
+		spawn->SetY(spawnlocation->y + (static_cast<float>(rand()%offset - rand()%offset))/1000);
 	}
 	else
 		spawn->SetY(spawnlocation->y, true, true);
 	if(spawnlocation->z_offset > 0){
 		//since rand() deals with integers only, we are going to divide by 1000 later so that we can use fractions of integers
-		offset = (int)((spawnlocation->z_offset*1000)+1); 
-		spawn->SetZ(spawnlocation->z + ((float)(rand()%offset - rand()%offset))/1000);
+		offset = static_cast<int>((spawnlocation->z_offset*1000)+1);
+		spawn->SetZ(spawnlocation->z + (static_cast<float>(rand()%offset - rand()%offset))/1000);
 	}
 	else
 		spawn->SetZ(spawnlocation->z);
@@ -3236,7 +3236,7 @@ bool ZoneServer::CallSpawnScript(Spawn* npc, int8 type, Spawn* spawn, const char
 			int count = 0;
 			for (int s = 0; s < strlen(npc->GetName()); s++)
 			{
-				if (isalnum((unsigned char)npc->GetName()[s]))
+				if (isalnum(static_cast<unsigned char>(npc->GetName()[s])))
 				{
 					tmpScript += npc->GetName()[s];
 					count++;
@@ -3401,7 +3401,7 @@ void ZoneServer::CheckTransporters(Client* client) {
 						client->GetPlayer()->SetY(loc->destination_y, false, true);
 						client->GetPlayer()->SetZ(loc->destination_z);
 						client->GetPlayer()->SetHeading(loc->destination_heading);
-						client->Zone(&zone_details, (ZoneServer*)zone_details.zonePtr, false);
+						client->Zone(&zone_details, static_cast<ZoneServer*>(zone_details.zonePtr), false);
 					}
 				}
 				break;
@@ -3573,16 +3573,16 @@ void ZoneServer::AddSpawn(Spawn* spawn) {
 	}
 
 	if(spawn->IsNPC())
-		AddEnemyList((NPC*)spawn);
-	if(spawn->IsPlayer() && ((Player*)spawn)->GetGroupMemberInfo())
+		AddEnemyList(static_cast<NPC*>(spawn));
+	if(spawn->IsPlayer() && static_cast<Player*>(spawn)->GetGroupMemberInfo())
 		spawn->SendGroupUpdate();
 	if (spawn->IsPlayer()) {
-		((Player*)spawn)->GetInfoStruct()->set_rain(rain);
-		((Player*)spawn)->SetCharSheetChanged(true);
+		static_cast<Player*>(spawn)->GetInfoStruct()->set_rain(rain);
+		static_cast<Player*>(spawn)->SetCharSheetChanged(true);
 	}
 	
 	if (movementMgr != nullptr && spawn->IsEntity()) {
-		movementMgr->AddMob((Entity*)spawn);
+		movementMgr->AddMob(static_cast<Entity*>(spawn));
 	}
 
 	AddSpawnProximities(spawn);
@@ -3669,13 +3669,13 @@ void ZoneServer::RemoveClient(Client* client)
 		for (itr = client->GetPlayer()->SpawnedBots.begin(); itr != client->GetPlayer()->SpawnedBots.end(); itr++) {
 			Spawn* spawn = GetSpawnByID(itr->second);
 			if (spawn && spawn->IsBot()) {
-				((Entity*)spawn)->SetOwner(nullptr);
-				((Bot*)spawn)->Camp();
+				static_cast<Entity*>(spawn)->SetOwner(nullptr);
+				static_cast<Bot*>(spawn)->Camp();
 			}
 		}
 		
 		if(dismissPets) {
-				((Entity*)client->GetPlayer())->DismissAllPets();
+				static_cast<Entity*>(client->GetPlayer())->DismissAllPets();
 		}
 		
 		GetSpellProcess()->RemoveClientHO(client);
@@ -4312,7 +4312,7 @@ void ZoneServer::CheckWidgetTimers(){
 	for (int32 i = 0; i < remove_list.size(); i++) {
 		Spawn* widget = GetSpawnByID(remove_list[i]);
 		if (widget && widget->IsWidget())
-			((Widget*)widget)->HandleTimerUpdate();
+			static_cast<Widget*>(widget)->HandleTimerUpdate();
 	}
 
 	MWidgetTimers.writelock(__FUNCTION__, __LINE__);
@@ -4324,7 +4324,7 @@ void ZoneServer::CheckWidgetTimers(){
 void ZoneServer::AddWidgetTimer(Spawn* widget, float time) {
 	if (widget && widget->IsWidget()) {
 		MWidgetTimers.writelock(__FUNCTION__, __LINE__);
-		widget_timers[widget->GetID()] = ((int32)(time * 1000)) + Timer::GetCurrentTime2();
+		widget_timers[widget->GetID()] = (static_cast<int32>(time * 1000)) + Timer::GetCurrentTime2();
 		MWidgetTimers.releasewritelock(__FUNCTION__, __LINE__);
 	}
 }
@@ -4620,7 +4620,7 @@ void ZoneServer::CheckSpawnScriptTimers(){
 	if(call_timers.size() > 0){
 		vector<SpawnScriptTimer>::iterator itr;
 		for(itr = call_timers.begin(); itr != call_timers.end(); itr++){
-			SpawnScriptTimer tmpTimer = (SpawnScriptTimer)*itr;
+			SpawnScriptTimer tmpTimer = *itr;
 			Spawn* callSpawn = GetSpawnByID(tmpTimer.spawn);
 			Spawn* target = nullptr;
 			if(tmpTimer.player) {
@@ -4763,7 +4763,7 @@ void ZoneServer::RemoveSpawn(Spawn* spawn, bool delete_spawn, bool respawn, bool
 	RemoveSpawnProximities(spawn);
 
 	if (movementMgr != nullptr && spawn->IsEntity()) {
-		movementMgr->RemoveMob((Entity*)spawn);
+		movementMgr->RemoveMob(static_cast<Entity*>(spawn));
 	}
 
 	RemoveSpawnSupportFunctions(spawn, lock_spell_process);
@@ -4887,7 +4887,7 @@ void ZoneServer::SendAllSpawnsForSeeInvisChange(Client* client) {
 		MutexMap<int32, float >::iterator itr = spawn_range_map.Get(client)->begin();
 		while (itr.Next()) {
 			spawn = GetSpawnByID(itr->first);
-			if (spawn && spawn->IsEntity() && (((Entity*)spawn)->IsInvis() || ((Entity*)spawn)->IsStealthed()) && client->GetPlayer()->WasSentSpawn(spawn->GetID())) {
+			if (spawn && spawn->IsEntity() && (static_cast<Entity*>(spawn)->IsInvis() || static_cast<Entity*>(spawn)->IsStealthed()) && client->GetPlayer()->WasSentSpawn(spawn->GetID())) {
 				SendSpawnChanges(spawn, client, true, true);
 			}
 		}
@@ -4965,7 +4965,7 @@ void ZoneServer::SendCalculatedXP(Player* player, Spawn* victim){
 						if(group_member) {
 							float xp = group_member->CalculateXP(victim) / members->size();
 							if (xp > 0) {
-								group_member->AddXP((int32)xp);
+								group_member->AddXP(static_cast<int32>(xp));
 							}
 						}
 					}
@@ -4978,10 +4978,10 @@ void ZoneServer::SendCalculatedXP(Player* player, Spawn* victim){
 		else {
 			float xp = player->CalculateXP(victim);
 			if (xp > 0) {
-				Client* client = ((Player*)player)->GetClient();
+				Client* client = player->GetClient();
 				if(!client)
 					return;
-				player->AddXP((int32)xp);
+				player->AddXP(static_cast<int32>(xp));
 			}
 		}
 	}
@@ -5079,12 +5079,12 @@ void ZoneServer::ProcessFaction(Spawn* spawn, Client* client)
 
 void ZoneServer::Despawn(Spawn* spawn, int32 timer){
 	if (spawn && spawn->IsEntity() && movementMgr != nullptr) {
-		movementMgr->RemoveMob((Entity*)spawn);
+		movementMgr->RemoveMob(static_cast<Entity*>(spawn));
 	}
 	if(!spawn || spawn->IsPlayer())
 		return;
 	if(spawn->IsEntity())
-		((Entity*)spawn)->InCombat(false);
+		static_cast<Entity*>(spawn)->InCombat(false);
 	if(timer == 0)
 		timer = 1;
 	AddDeadSpawn(spawn, timer);
@@ -5113,12 +5113,12 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	if(dead->IsEntity())
 	{
 		// add any special quest related loot (no_drop_quest_completed)
-		if(dead->IsNPC() && ((NPC*)dead)->Brain()) {
-			if(!((NPC*)dead)->Brain()->PlayerInEncounter() || (loot_state != ENCOUNTER_STATE_LOCKED && loot_state != ENCOUNTER_STATE_OVERMATCHED)) {
-				LogWrite(LOOT__DEBUG, 0, "Loot", "NPC %s bypassed loot drop due to no player in encounter, or encounter state not locked.", ((NPC*)dead)->GetName());
+		if(dead->IsNPC() && static_cast<NPC*>(dead)->Brain()) {
+			if(!static_cast<NPC*>(dead)->Brain()->PlayerInEncounter() || (loot_state != ENCOUNTER_STATE_LOCKED && loot_state != ENCOUNTER_STATE_OVERMATCHED)) {
+				LogWrite(LOOT__DEBUG, 0, "Loot", "NPC %s bypassed loot drop due to no player in encounter, or encounter state not locked.", static_cast<NPC*>(dead)->GetName());
 			}
 			else {
-				Entity* hated = ((NPC*)dead)->Brain()->GetMostHated();
+				Entity* hated = static_cast<NPC*>(dead)->Brain()->GetMostHated();
 				if(hated) {
 					GroupLootMethod loot_method = GroupLootMethod::METHOD_FFA;
 					int8 item_rarity = 0;
@@ -5126,17 +5126,17 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 						world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 						PlayerGroup* group = world.GetGroupManager()->GetGroup(hated->GetGroupMemberInfo()->group_id);
 						if (group) {
-							loot_method = (GroupLootMethod)group->GetGroupOptions()->loot_method;
+							loot_method = static_cast<GroupLootMethod>(group->GetGroupOptions()->loot_method);
 							item_rarity = group->GetGroupOptions()->loot_items_rarity;
 							LogWrite(LOOT__DEBUG, 0, "Loot", "%s: Loot method set to %u.", dead->GetName(), loot_method);
 						}
 						world.GetGroupManager()->ReleaseGroupLock(__FUNCTION__, __LINE__);
 					}
-					AddLoot((NPC*)dead, hated, loot_method, item_rarity, hated->GetGroupMemberInfo() ? hated->GetGroupMemberInfo()->group_id : 0);
+					AddLoot(static_cast<NPC*>(dead), hated, loot_method, item_rarity, hated->GetGroupMemberInfo() ? hated->GetGroupMemberInfo()->group_id : 0);
 				}
 			}
 		}
-		((Entity*)dead)->InCombat(false);
+		static_cast<Entity*>(dead)->InCombat(false);
 		dead->SetInitialState(16512, false); // This will make aerial npc's fall after death
 		dead->SetHP(0);
 		dead->SetSpawnType(3);
@@ -5144,14 +5144,14 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 
 
 		// Remove hate towards dead from all npc's in the zone
-		ClearHate((Entity*)dead);
+		ClearHate(static_cast<Entity*>(dead));
 		
 		// Check kill and death procs
 		if (killer && dead != killer){
 			if (dead->IsEntity())
-				((Entity*)dead)->CheckProcs(PROC_TYPE_DEATH, killer);
+				static_cast<Entity*>(dead)->CheckProcs(PROC_TYPE_DEATH, killer);
 			if (killer->IsEntity())
-				((Entity*)killer)->CheckProcs(PROC_TYPE_KILL, dead);
+				static_cast<Entity*>(killer)->CheckProcs(PROC_TYPE_KILL, dead);
 		}
 
 		//Check if caster is alive after death proc called, incase of deathsave
@@ -5159,14 +5159,14 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 			return;
 		
 		RemoveSpellTimersFromSpawn(dead, true, !dead->IsPlayer(), true, !isSpell);
-		((Entity*)dead)->IsCasting(false);
+		static_cast<Entity*>(dead)->IsCasting(false);
 		
 		if(dead->IsPlayer()) 
 		{
-			((Player*)dead)->UpdatePlayerStatistic(STAT_PLAYER_TOTAL_DEATHS, 1);
-			client = ((Player*)dead)->GetClient();
+			static_cast<Player*>(dead)->UpdatePlayerStatistic(STAT_PLAYER_TOTAL_DEATHS, 1);
+			client = static_cast<Player*>(dead)->GetClient();
 
-			((Entity*)dead)->HandleDeathExperienceDebt(killer);
+			static_cast<Entity*>(dead)->HandleDeathExperienceDebt(killer);
 
 			if(client) {
 
@@ -5177,8 +5177,8 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 			}
 		}
 		else if (dead->IsNPC()) {
-			encounter = ((NPC*)dead)->Brain()->GetEncounter();
-			encounter_player_bot_count = ((NPC*)dead)->Brain()->CountPlayerBotInEncounter();
+			encounter = static_cast<NPC*>(dead)->Brain()->GetEncounter();
+			encounter_player_bot_count = static_cast<NPC*>(dead)->Brain()->CountPlayerBotInEncounter();
 			if(encounter_player_bot_count < 1)
 				encounter_player_bot_count = 1;
 		}
@@ -5191,7 +5191,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	// Needs npc to have access to the encounter list for who is allowed to loot
 	NPC* chest = nullptr;
 	
-	if (dead->IsNPC() && !((NPC*)dead)->Brain()->PlayerInEncounter()) {
+	if (dead->IsNPC() && !static_cast<NPC*>(dead)->Brain()->PlayerInEncounter()) {
 		dead->SetLootCoins(0);
 		dead->ClearLoot();
 	}
@@ -5200,7 +5200,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	// If dead has loot attempt to drop a chest
 	if (dead->HasLoot()) {
 		if(!(groupMemberAlive = dead->IsSpawnGroupMembersAlive(dead))) {
-			chest = ((Entity*)dead)->DropChest();
+			chest = static_cast<Entity*>(dead)->DropChest();
 		}
 		else {
 			switch(dead->GetLootDropType()) {
@@ -5210,7 +5210,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 				break;
 				case 1:
 					// this is a primary mob it drops its own loot
-					chest = ((Entity*)dead)->DropChest();
+					chest = static_cast<Entity*>(dead)->DropChest();
 				break;
 			}
 		}
@@ -5227,19 +5227,19 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 				killer_in_encounter = true;
 
 			if (spawn && spawn->IsPlayer()) {
-				((Player*)spawn)->RefreshRegen();
+				static_cast<Player*>(spawn)->RefreshRegen();
 				// Update players total kill count
-				((Player*)spawn)->UpdatePlayerStatistic(STAT_PLAYER_TOTAL_NPC_KILLS, 1);
+				static_cast<Player*>(spawn)->UpdatePlayerStatistic(STAT_PLAYER_TOTAL_NPC_KILLS, 1);
 
 				// If this was an epic mob kill send the announcement for this player
 				if (dead->GetDifficulty() >= 10)
-					SendEpicMobDeathToGuild((Player*)spawn, dead);
+					SendEpicMobDeathToGuild(static_cast<Player*>(spawn), dead);
 
 				// Clear hostile spells from the players spell queue
-				spellProcess->RemoveSpellFromQueue((Player*)spawn, true);
+				spellProcess->RemoveSpellFromQueue(static_cast<Player*>(spawn), true);
 
 				// Get the client of the player
-				client = ((Player*)spawn)->GetClient();
+				client = static_cast<Player*>(spawn)->GetClient();
 				// valid client?
 				if (client) {
 					// Check for quest kill updates
@@ -5251,12 +5251,12 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 						ProcessFaction(dead, client);
 
 					// Send xp...this is currently wrong fix it
-					if (spawn != dead && ((Player*)spawn)->GetArrowColor(dead->GetLevel()) >= ARROW_COLOR_GREEN) {
+					if (spawn != dead && static_cast<Player*>(spawn)->GetArrowColor(dead->GetLevel()) >= ARROW_COLOR_GREEN) {
 						//SendCalculatedXP((Player*)spawn, dead);
 
-						float xp = ((Player*)spawn)->CalculateXP(dead) / encounter_player_bot_count;
+						float xp = static_cast<Player*>(spawn)->CalculateXP(dead) / encounter_player_bot_count;
 						if (xp > 0) {
-							((Player*)spawn)->AddXP((int32)xp);
+							static_cast<Player*>(spawn)->AddXP(static_cast<int32>(xp));
 						}
 					}
 				}
@@ -5264,7 +5264,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 
 			// If a chest is being dropped add this spawn to the chest's encounter so they can loot it
 			if (chest && spawn && spawn->IsEntity())
-				chest->Brain()->AddToEncounter((Entity*)spawn);
+				chest->Brain()->AddToEncounter(static_cast<Entity*>(spawn));
 		}
 	}
 	
@@ -5283,13 +5283,13 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 		// make sure the killer is a player and the dead spawn had a faction and wasn't a player
 		if (killer && killer->IsPlayer()) {
 			if (!dead->IsPlayer() && dead->GetFactionID() > 10) {
-			client = ((Player*)killer)->GetClient();
+			client = static_cast<Player*>(killer)->GetClient();
 			if (client)
 				ProcessFaction(dead, client);
 			}
 
 			// Clear hostile spells from the killers spell queue
-			spellProcess->RemoveSpellFromQueue((Player*)killer, true);
+			spellProcess->RemoveSpellFromQueue(static_cast<Player*>(killer), true);
 		}
 	}
 
@@ -5394,10 +5394,10 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 
 	// if dead was a player clear hostile spells from its spell queue
 	if (dead->IsPlayer())
-		spellProcess->RemoveSpellFromQueue((Player*)dead, true);
+		spellProcess->RemoveSpellFromQueue(static_cast<Player*>(dead), true);
 
 	if (dead->IsNPC())
-		((NPC*)dead)->Brain()->ClearHate(spawnListLocked);
+		static_cast<NPC*>(dead)->Brain()->ClearHate(spawnListLocked);
 
 	safe_delete(encounter);
 	
@@ -5437,7 +5437,7 @@ void ZoneServer::SendDamagePacket(Spawn* attacker, Spawn* victim, int8 type1, in
 	PacketStruct* packet = nullptr;
 	Client* client = nullptr;
 	if (attacker && victim && victim->IsPlayer() && victim->GetTarget() == nullptr) {
-		client = ((Player*)victim)->GetClient();
+		client = static_cast<Player*>(victim)->GetClient();
 		if (client)
 			client->TargetSpawn(attacker);
 	}
@@ -6525,7 +6525,7 @@ void ZoneServer::SendUpdateDefaultCommand(Spawn* spawn, const char* command, flo
 		if (!toPlayer->IsPlayer())
 			return;
 
-		Client* client = ((Player*)toPlayer)->GetClient();
+		Client* client = static_cast<Player*>(toPlayer)->GetClient();
 		if (client)
 		{
 			client->SendDefaultCommand(spawn, command, distance);
@@ -6812,7 +6812,7 @@ void ZoneServer::ProcessEntityCommand(EntityCommand* entity_command, Entity* cas
 	if (target && target->GetSpawnScript()) {
 		Player* player = nullptr;
 		if (caster && caster->IsPlayer())
-			player = (Player*)caster;
+			player = static_cast<Player*>(caster);
 		CallSpawnScript(target, SPAWN_SCRIPT_CUSTOM, player, entity_command->command.c_str());
 	}
 	if (spellProcess)
@@ -6825,24 +6825,24 @@ void ZoneServer::RemoveSpawnSupportFunctions(Spawn* spawn, bool lock_spell_proce
 	
 	// remove entity* in trade class
 	if(spawn->IsEntity()) {
-		((Entity*)spawn)->TerminateTrade();
+		static_cast<Entity*>(spawn)->TerminateTrade();
 	}
 	
 	if(spawn->IsPlayer() && spawn->GetZone()) {
-		spawn->GetZone()->RemovePlayerPassenger(((Player*)spawn)->GetCharacterID());
-		if(((Player*)spawn)->GetClient()) {
-			GetTradeskillMgr()->StopCrafting(((Player*)spawn)->GetClient());
+		spawn->GetZone()->RemovePlayerPassenger(static_cast<Player*>(spawn)->GetCharacterID());
+		if(static_cast<Player*>(spawn)->GetClient()) {
+			GetTradeskillMgr()->StopCrafting(static_cast<Player*>(spawn)->GetClient());
 		}
 	}
 	if(spawn->IsEntity())
-		RemoveSpellTimersFromSpawn((Entity*)spawn, true, true, true, lock_spell_process);
+		RemoveSpellTimersFromSpawn(static_cast<Entity*>(spawn), true, true, true, lock_spell_process);
 	
 	if(!shutdown) { // in case of shutdown, DeleteData(true) handles the cleanup later via DeleteSpawnScriptTimers
 		StopSpawnScriptTimer(spawn, "");
 	}
 	
 	if(spawn->IsEntity()) {
-		ClearHate((Entity*)spawn);
+		ClearHate(static_cast<Entity*>(spawn));
 	}
 
 	RemoveDamagedSpawn(spawn);
@@ -6900,7 +6900,7 @@ void ZoneServer::HandleEmote(Spawn* originator, string name, Spawn* opt_target, 
 	if(no_target) // override having a target
 		target = nullptr;
 		
-	Client* orig_client = (originator->IsPlayer() && ((Player*)originator)->GetClient()) ? ((Player*)originator)->GetClient() : nullptr;
+	Client* orig_client = (originator->IsPlayer() && static_cast<Player*>(originator)->GetClient()) ? static_cast<Player*>(originator)->GetClient() : nullptr;
 	Client* client = nullptr;
 	int32 cur_client_version = orig_client ? orig_client->GetVersion() : 546;
 	Emote* origEmote = visual_states.FindEmote(name, cur_client_version);
@@ -7040,21 +7040,21 @@ bool ZoneServer::SendRadiusSpawnInfo(Client* client, float radius) {
 			int32 specialID = 0, spawnEntryID = spawn->GetSpawnEntryID();
 			if (spawn->IsObject())
 			{
-				Object* obj = (Object*)spawn;
+				Object* obj = static_cast<Object*>(spawn);
 				specialID = obj->GetID();
 				specialTypeID = "GetID";
 				type = "Object";
 			}
 			else if (spawn->IsSign())
 			{
-				Sign* sign = (Sign*)spawn;
+				Sign* sign = static_cast<Sign*>(spawn);
 				specialID = sign->GetWidgetID();
 				specialTypeID = "WidgetID";
 				type = "Sign";
 			}
 			else if (spawn->IsWidget())
 			{
-				Widget* widget = (Widget*)spawn;
+				Widget* widget = static_cast<Widget*>(spawn);
 				specialID = widget->GetWidgetID();
 				specialTypeID = "WidgetID";
 				if ( specialID == 0xFFFFFFFF )
@@ -7064,7 +7064,7 @@ bool ZoneServer::SendRadiusSpawnInfo(Client* client, float radius) {
 			}
 			else if (spawn->IsGroundSpawn())
 			{
-				GroundSpawn* gs = (GroundSpawn*)spawn;
+				GroundSpawn* gs = static_cast<GroundSpawn*>(spawn);
 				specialID = gs->GetGroundSpawnEntryID();
 				specialTypeID = "GroundSpawnEntryID";
 				type = "GroundSpawn";
@@ -7148,7 +7148,7 @@ void ZoneServer::FindSpawn(Client* client, char* regSearchStr)
 
 void ZoneServer::AddPlayerTracking(Player* player) {
 	if (player && !player->GetIsTracking() && players_tracking.count(player->GetDatabaseID()) == 0) {
-		Client* client = ((Player*)player)->GetClient();
+		Client* client = player->GetClient();
 		if (client) {
 			PacketStruct* packet = configReader.getStruct("WS_TrackingUpdate", client->GetVersion());
 			if (packet) {
@@ -7165,7 +7165,7 @@ void ZoneServer::AddPlayerTracking(Player* player) {
 
 void ZoneServer::RemovePlayerTracking(Player* player, int8 mode) {
 	if (player && player->GetIsTracking()) {
-		Client* client = ((Player*)player)->GetClient();
+		Client* client = player->GetClient();
 		if (client) {
 			PacketStruct* packet = configReader.getStruct("WS_TrackingUpdate", client->GetVersion());
 			if (packet) {
@@ -7313,7 +7313,7 @@ void ZoneServer::ProcessAggroChecks(Spawn* spawn) {
 		return;
 
 	if (spawn && spawn->IsNPC() && spawn->Alive())
-		CheckEnemyList((NPC*)spawn);
+		CheckEnemyList(static_cast<NPC*>(spawn));
 }
 
 void ZoneServer::SendUpdateTitles(Client* client, Title* suffix, Title* prefix) {
@@ -7604,7 +7604,7 @@ void ZoneServer::PlayAnimation(Spawn* spawn, int32 visual_state, Spawn* spawn2, 
 	if (spawn2){
 		if(hide_type == 1){
 			if(spawn2->IsPlayer()) {
-				client = ((Player*)spawn2)->GetClient();
+				client = static_cast<Player*>(spawn2)->GetClient();
 				if(client){
 					packet = configReader.getStruct("WS_CannedEmote", client->GetVersion());
 					packet->setDataByName("spawn_id", client->GetPlayer()->GetIDWithPlayerSpawn(spawn));
@@ -7731,7 +7731,7 @@ bool ZoneServer::SetPlayerTargetByName(Client* originator, char* targetName, flo
 				bool inSameGroup = false;
 				if(spawn->IsEntity()) {
 					GroupMemberInfo* gmi = originator->GetPlayer()->GetGroupMemberInfo();
-					inSameGroup = (((Entity*)spawn)->GetGroupMemberInfo() && originator->GetPlayer()->GetGroupMemberInfo() && ((Entity*)spawn)->GetGroupMemberInfo()->group_id == originator->GetPlayer()->GetGroupMemberInfo()->group_id);
+					inSameGroup = (static_cast<Entity*>(spawn)->GetGroupMemberInfo() && originator->GetPlayer()->GetGroupMemberInfo() && static_cast<Entity*>(spawn)->GetGroupMemberInfo()->group_id == originator->GetPlayer()->GetGroupMemberInfo()->group_id);
 				}
 				if (spawn && spawn->appearance.targetable > 0 && !strncasecmp(spawn->GetName(), targetName, name_size) && (inSameGroup || (((tmp_dist = spawn->GetDistance(originator->GetPlayer(), true)) <= distance) && tmp_dist < spawn_dist && originator->GetPlayer()->CheckLoS(spawn)))) {
 					spawn_dist = tmp_dist;
@@ -7879,7 +7879,7 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 		power_amt = (spawn->GetTotalPower() * (power_perc / 100));
 
 	if(caster_spawn->IsEntity()){
-		caster = ((Entity*)caster_spawn);
+		caster = (static_cast<Entity*>(caster_spawn));
 		info = caster->GetInfoStruct();
 	}
 
@@ -7906,7 +7906,7 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 		spawn->SetPower(power_amt);
 
 	if(client && caster){
-		EQ2Packet* move = ((Player*)spawn)->Move(caster->GetX(), caster->GetY(), caster->GetZ(), client->GetVersion());
+		EQ2Packet* move = static_cast<Player*>(spawn)->Move(caster->GetX(), caster->GetY(), caster->GetZ(), client->GetVersion());
 		if(move)
 			client->QueuePacket(move);
 	}
@@ -7930,7 +7930,7 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 
 	if(spawn->IsPlayer()){
 		spawn->SetSpawnType(4);
-		client = ((Player*)spawn)->GetClient();
+		client = static_cast<Player*>(spawn)->GetClient();
 		if(client){
 			packet = configReader.getStruct("WS_Resurrected", client->GetVersion());
 			if(packet){
@@ -7958,7 +7958,7 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 
 		if (spell)
 		{
-			GetSpellProcess()->CastInstant(spell, caster ? caster : (Entity*)client->GetPlayer(), (Entity*)client->GetPlayer());
+			GetSpellProcess()->CastInstant(spell, caster ? caster : static_cast<Entity*>(client->GetPlayer()), static_cast<Entity*>(client->GetPlayer()));
 		}
 	}
 }
@@ -8005,7 +8005,7 @@ void ZoneServer::DismissAllPets() {
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
 		if (spawn && spawn->IsEntity())
-			((Entity*)spawn)->DismissAllPets();
+			static_cast<Entity*>(spawn)->DismissAllPets();
 	}
 	MSpawnList.releasereadlock(__FUNCTION__, __LINE__);
 }
@@ -8021,8 +8021,8 @@ void ZoneServer::ClearHate(Entity* entity) {
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
-		if (spawn && spawn->IsNPC() && ((NPC*)spawn)->Brain())
-			((NPC*)spawn)->Brain()->ClearHate(entity);
+		if (spawn && spawn->IsNPC() && static_cast<NPC*>(spawn)->Brain())
+			static_cast<NPC*>(spawn)->Brain()->ClearHate(entity);
 	}
 	MSpawnList.releasereadlock(__FUNCTION__, __LINE__);
 }
@@ -8035,7 +8035,7 @@ ThreadReturnType ZoneLoop(void* tmp) {
 		ThrowError("ZoneLoop(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	ZoneServer* zs = (ZoneServer*) tmp;
+	ZoneServer* zs = static_cast<ZoneServer*>(tmp);
 	while (zs->Process()) {
 		if(zs->GetClientCount() == 0)
 			Sleep(1000);
@@ -8055,7 +8055,7 @@ ThreadReturnType SpawnLoop(void* tmp) {
 		ThrowError("SpawnLoop(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	ZoneServer* zs = (ZoneServer*) tmp;
+	ZoneServer* zs = static_cast<ZoneServer*>(tmp);
 #ifndef NO_CATCH
 	try {
 #endif
@@ -8094,7 +8094,7 @@ ThreadReturnType SendInitialSpawns(void* tmp) {
 		ThrowError("SendInitialSpawns(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	Client* client = (Client*) tmp;
+	Client* client = static_cast<Client*>(tmp);
 	client->GetCurrentZone()->SendZoneSpawns(client);
 	THREAD_RETURN(nullptr);
 }
@@ -8107,7 +8107,7 @@ ThreadReturnType SendLevelChangedSpawns(void* tmp) {
 		ThrowError("SendLevelChangedSpawns(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	Client* client = (Client*)tmp;
+	Client* client = static_cast<Client*>(tmp);
 	client->GetCurrentZone()->SendAllSpawnsForLevelChange(client);
 	THREAD_RETURN(nullptr);
 }

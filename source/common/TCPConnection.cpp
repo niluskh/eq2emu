@@ -419,7 +419,7 @@ char* TCPConnection::PopLine() {
 	char* ret;
 	if (!MOutQueueLock.trylock())
 		return nullptr;
-	ret = (char*) LineOutQueue.pop();
+	ret = LineOutQueue.pop();
 	MOutQueueLock.unlock();
 	return ret;
 }
@@ -1357,7 +1357,7 @@ bool TCPConnection::SendData(char* errbuf) {
 #endif
 #endif
 			keepalive_timer->Start();
-			if (status < (signed)size) {
+			if (status < static_cast<signed>(size)) {
 #if TCPN_LOG_RAW_DATA_OUT >= 1
 				struct in_addr	in;
 				in.s_addr = GetrIP();
@@ -1371,7 +1371,7 @@ bool TCPConnection::SendData(char* errbuf) {
 				// what we tried to give it... Push the extra back on the queue for later
 				ServerSendQueuePushFront(&data[status], size - status);
 			}
-			else if (status > (signed)size) {
+			else if (status > static_cast<signed>(size)) {
 				ThrowError("TCPConnection::SendData(): WTF! status > size");
 				return false;
 			}
@@ -1419,7 +1419,7 @@ ThreadReturnType TCPConnectionLoop(void* tmp) {
 		ThrowError("TCPConnectionLoop(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	TCPConnection* tcpc = (TCPConnection*) tmp;
+	TCPConnection* tcpc = static_cast<TCPConnection*>(tmp);
 	tcpc->MLoopRunning.lock();
 	while (tcpc->RunLoop()) {
 		Sleep(LOOP_GRANULARITY);
@@ -1498,7 +1498,7 @@ ThreadReturnType TCPServerLoop(void* tmp) {
 		ThrowError("TCPServerLoop(): tmp = 0!");
 		THREAD_RETURN(nullptr);
 	}
-	TCPServer* tcps = (TCPServer*) tmp;
+	TCPServer* tcps = static_cast<TCPServer*>(tmp);
 	tcps->MLoopRunning.lock();
 	while (tcps->RunLoop()) {
 		Sleep(SERVER_LOOP_GRANULARITY);
@@ -1659,7 +1659,7 @@ void TCPServer::Close() {
 
 bool TCPServer::IsOpen() {
 	MSock.lock();
-	bool ret = (bool) (sock != 0);
+	bool ret = (sock != 0);
 	MSock.unlock();
 	return ret;
 }

@@ -37,7 +37,7 @@ inline bool file_exists(const std::string& name) {
 
 ThreadReturnType LoadMapAsync(void* mapToLoad)
 {
-	Map* map = (Map*)mapToLoad;
+	Map* map = static_cast<Map*>(mapToLoad);
 	map->SetMapLoaded(false);
 
 	
@@ -101,7 +101,7 @@ float Map::FindBestZ(glm::vec3 &start, glm::vec3 *result, std::map<int32, bool>*
 	float hit_distance;
 	bool hit = false;
 
-	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, (RmUint32*)GridID, (RmUint32*)WidgetID, (RmMap*)ignored_widgets);
+	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, GridID, WidgetID, ignored_widgets);
 	if(hit) {
 		return result->z;
 	}
@@ -109,7 +109,7 @@ float Map::FindBestZ(glm::vec3 &start, glm::vec3 *result, std::map<int32, bool>*
 	// Find nearest Z above us
 	
 	to.z = -BEST_Z_INVALID;
-	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, (RmUint32*)GridID, (RmUint32*)WidgetID, (RmMap*)ignored_widgets);
+	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, GridID, WidgetID, ignored_widgets);
 	if (hit)
 	{
 		return result->z;
@@ -137,7 +137,7 @@ float Map::FindClosestZ(glm::vec3 &start, glm::vec3 *result, std::map<int32, boo
 	float hit_distance;
 	bool hit = false;
 	// first check is below us
-	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, (RmUint32*)GridID, (RmUint32*)WidgetID, (RmMap*)ignored_widgets);
+	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, GridID, WidgetID, ignored_widgets);
 	if (hit) {
 		ClosestZ = result->z;
 		
@@ -145,7 +145,7 @@ float Map::FindClosestZ(glm::vec3 &start, glm::vec3 *result, std::map<int32, boo
 	
 	// Find nearest Z above us
 	to.z = -BEST_Z_INVALID;
-	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, (RmUint32*)GridID, (RmUint32*)WidgetID, (RmMap*)ignored_widgets);
+	hit = imp->rm->raycast((const RmReal*)&from, (const RmReal*)&to, (RmReal*)result, nullptr, &hit_distance, GridID, WidgetID, ignored_widgets);
 	if (hit) {
 		if (std::abs(from.z - result->z) < std::abs(ClosestZ - from.z))
 			return result->z;
@@ -159,7 +159,7 @@ bool Map::LineIntersectsZone(glm::vec3 start, glm::vec3 end, float step, std::ma
 		return false;
 	if(!imp)
 		return false;
-	return imp->rm->raycast((const RmReal*)&start, (const RmReal*)&end, (RmReal*)result, nullptr, nullptr, nullptr, nullptr, (RmMap*)ignored_widgets);
+	return imp->rm->raycast((const RmReal*)&start, (const RmReal*)&end, (RmReal*)result, nullptr, nullptr, nullptr, nullptr, ignored_widgets);
 }
 
 bool Map::LineIntersectsZoneNoZLeaps(glm::vec3 start, glm::vec3 end, float step_mag, std::map<int32, bool>* ignored_widgets, glm::vec3 *result) {
@@ -256,7 +256,7 @@ bool Map::CheckLoS(glm::vec3 myloc, glm::vec3 oloc, std::map<int32, bool>* ignor
 	if(!imp)
 		return false;
 
-	return !imp->rm->raycast((const RmReal*)&myloc, (const RmReal*)&oloc, nullptr, nullptr, nullptr, nullptr, nullptr, (RmMap*)ignored_widgets);
+	return !imp->rm->raycast((const RmReal*)&myloc, (const RmReal*)&oloc, nullptr, nullptr, nullptr, nullptr, nullptr, ignored_widgets);
 }
 
 // returns true if a collision happens
@@ -266,7 +266,7 @@ bool Map::DoCollisionCheck(glm::vec3 myloc, glm::vec3 oloc, std::map<int32, bool
 	if(!imp)
 		return false;
 
-	return imp->rm->raycast((const RmReal*)&myloc, (const RmReal*)&oloc, nullptr, (RmReal *)&outnorm, (RmReal *)&distance, nullptr, nullptr, (RmMap*)ignored_widgets);
+	return imp->rm->raycast((const RmReal*)&myloc, (const RmReal*)&oloc, nullptr, (RmReal *)&outnorm, &distance, nullptr, nullptr, ignored_widgets);
 }
 
 Map *Map::LoadMapFile(std::string zonename, std::string file) {
@@ -290,7 +290,7 @@ Map *Map::LoadMapFile(std::string zonename, std::string file) {
 	_beginthread(LoadMapAsync, 0, (void*)m);
 #else
 	pthread_t t1;
-	pthread_create(&t1, nullptr, LoadMapAsync, (void*)m);
+	pthread_create(&t1, nullptr, LoadMapAsync, m);
 	pthread_detach(t1);
 #endif
 
@@ -428,16 +428,16 @@ bool Map::LoadV2(FILE* f) {
 			
 			size_t sz = verts.size();
 			verts.push_back(a);
-			indices.push_back((uint32)sz);
+			indices.push_back(static_cast<uint32>(sz));
 
 			verts.push_back(b);
-			indices.push_back((uint32)sz + 1);
+			indices.push_back(static_cast<uint32>(sz) + 1);
 
 			verts.push_back(c);
-			indices.push_back((uint32)sz + 2);
+			indices.push_back(static_cast<uint32>(sz) + 2);
 
-			grids.push_back((uint32)GridID);
-			widgets.push_back((uint32)0);
+			grids.push_back(static_cast<uint32>(GridID));
+			widgets.push_back(static_cast<uint32>(0));
 			MapGridMinMaxBorderArray(border, a, b, c);
 		}
 	}
@@ -451,7 +451,7 @@ bool Map::LoadV2(FILE* f) {
 		imp = new impl;
 	}
 
-	imp->rm = createRaycastMesh((RmUint32)verts.size(), (const RmReal*)&verts[0], face_count, &indices[0], &grids[0], &widgets[0]);
+	imp->rm = createRaycastMesh(static_cast<RmUint32>(verts.size()), (const RmReal*)&verts[0], face_count, &indices[0], &grids[0], &widgets[0]);
 
 	if (!imp->rm) {
 		delete imp;
@@ -584,13 +584,13 @@ bool Map::LoadV3Deflated(std::ifstream* file, std::streambuf * const srcbuf) {
 						
 						size_t sz = verts.size();
 						verts.push_back(a);
-						indices.push_back((uint32)sz);
+						indices.push_back(static_cast<uint32>(sz));
 
 						verts.push_back(b);
-						indices.push_back((uint32)sz + 1);
+						indices.push_back(static_cast<uint32>(sz) + 1);
 
 						verts.push_back(c);
-						indices.push_back((uint32)sz + 2);
+						indices.push_back(static_cast<uint32>(sz) + 2);
 									
 						grids.push_back(GridID);
 						widgets.push_back(WidgetID);
@@ -611,7 +611,7 @@ bool Map::LoadV3Deflated(std::ifstream* file, std::streambuf * const srcbuf) {
 		imp = new impl;
 	}
 
-	imp->rm = createRaycastMesh((RmUint32)verts.size(), (const RmReal*)&verts[0], face_count, &indices[0], &grids[0], &widgets[0]);
+	imp->rm = createRaycastMesh(static_cast<RmUint32>(verts.size()), (const RmReal*)&verts[0], face_count, &indices[0], &grids[0], &widgets[0]);
 
 	file->close();
 	safe_delete_array(buf);
@@ -742,16 +742,16 @@ bool Map::LoadV2Deflated(FILE* f) {
 			
 			size_t sz = verts.size();
 			verts.push_back(a);
-			indices.push_back((uint32)sz);
+			indices.push_back(static_cast<uint32>(sz));
 
 			verts.push_back(b);
-			indices.push_back((uint32)sz + 1);
+			indices.push_back(static_cast<uint32>(sz) + 1);
 
 			verts.push_back(c);
-			indices.push_back((uint32)sz + 2);
+			indices.push_back(static_cast<uint32>(sz) + 2);
 
 			grids.push_back(GridID);
-			widgets.push_back((uint32)0);
+			widgets.push_back(static_cast<uint32>(0));
 			MapGridMinMaxBorderArray(border, a, b, c);
 		}
 	}
@@ -765,7 +765,7 @@ bool Map::LoadV2Deflated(FILE* f) {
 		imp = new impl;
 	}
 
-	imp->rm = createRaycastMesh((RmUint32)verts.size(), (const RmReal*)&verts[0], face_count, &indices[0], &grids[0], &widgets[0]);
+	imp->rm = createRaycastMesh(static_cast<RmUint32>(verts.size()), (const RmReal*)&verts[0], face_count, &indices[0], &grids[0], &widgets[0]);
 
 	file.close();
 	safe_delete_array(buf);
