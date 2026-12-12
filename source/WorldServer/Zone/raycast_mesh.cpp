@@ -63,8 +63,13 @@ namespace RAYCAST_MESH
 */
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #define RAYAABB_EPSILON 0.00001f
-//! Integer representation of a RmRealing-point value.
-#define IR(x)	((RmUint32&)x)
+static RmUint32 floatBits(const RmReal& value)
+{
+	RmUint32 bits;
+	static_assert(sizeof(bits) == sizeof(value));
+	memcpy(&bits, &value, sizeof(bits));
+	return bits;
+}
 
 bool intersectRayAABB(const RmReal MinB[3],const RmReal MaxB[3],const RmReal origin[3],const RmReal dir[3],RmReal coord[3])
 {
@@ -81,7 +86,7 @@ bool intersectRayAABB(const RmReal MinB[3],const RmReal MaxB[3],const RmReal ori
 			Inside		= false;
 
 			// Calculate T distances to candidate planes
-			if(IR(dir[i]))	MaxT[i] = (MinB[i] - origin[i]) / dir[i];
+			if(floatBits(dir[i]))	MaxT[i] = (MinB[i] - origin[i]) / dir[i];
 		}
 		else if(origin[i] > MaxB[i])
 		{
@@ -89,7 +94,7 @@ bool intersectRayAABB(const RmReal MinB[3],const RmReal MaxB[3],const RmReal ori
 			Inside		= false;
 
 			// Calculate T distances to candidate planes
-			if(IR(dir[i]))	MaxT[i] = (MaxB[i] - origin[i]) / dir[i];
+			if(floatBits(dir[i]))	MaxT[i] = (MaxB[i] - origin[i]) / dir[i];
 		}
 	}
 
@@ -108,7 +113,7 @@ bool intersectRayAABB(const RmReal MinB[3],const RmReal MaxB[3],const RmReal ori
 	if(MaxT[2] > MaxT[WhichPlane])	WhichPlane = 2;
 
 	// Check final candidate actually inside box
-	if(IR(MaxT[WhichPlane])&0x80000000) return false;
+	if(floatBits(MaxT[WhichPlane])&0x80000000) return false;
 
 	for(RmUint32 i=0;i<3;i++)
 	{

@@ -23,6 +23,7 @@
 #include "DataBuffer.h"
 #include "opcodemgr.h"
 
+#include <cstring>
 #include <vector>
 #include <map>
 #ifdef WORLD
@@ -360,12 +361,20 @@ public:
 			case DATA_STRUCT_DOUBLE:
 				setDataType(data_struct, (double)data, index);
 				break;
-			case DATA_STRUCT_COLOR:
-				setColor(data_struct, *((EQ2_Color*)&data), index);
+			case DATA_STRUCT_COLOR: {
+				// Preserve the native byte prefix and zero any unprovided bytes.
+				EQ2_Color value{};
+				std::memcpy(&value, &data, sizeof(data) < sizeof(value) ? sizeof(data) : sizeof(value));
+				setColor(data_struct, value, index);
 				break;
-			case DATA_STRUCT_EQUIPMENT:
-				setEquipmentByName(data_struct, *((EQ2_EquipmentItem*)&data), index);
+			}
+			case DATA_STRUCT_EQUIPMENT: {
+				// Preserve the native byte prefix and zero any unprovided bytes.
+				EQ2_EquipmentItem value{};
+				std::memcpy(&value, &data, sizeof(data) < sizeof(value) ? sizeof(data) : sizeof(value));
+				setEquipmentByName(data_struct, value, index);
 				break;
+			}
 			case DATA_STRUCT_ITEM:
 				break;
 			}

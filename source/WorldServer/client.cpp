@@ -6567,11 +6567,11 @@ void Client::Bank(Spawn* banker, bool cancel) {
 			packet->setDataByName("spawn_id", GetPlayer()->GetIDWithPlayerSpawn(banker));
 			int64 coins = GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + GetPlayer()->GetInfoStruct()->get_bank_coin_silver() * 100 +
 				GetPlayer()->GetInfoStruct()->get_bank_coin_gold() * 10000 + static_cast<int64>(GetPlayer()->GetInfoStruct()->get_bank_coin_plat()) * 1000000;
-			int32 coins1, coins2;
-			coins1 = ((int32*)&coins)[0];
-			coins2 = ((int32*)&coins)[1];
-			packet->setDataByName("bank_coins", coins1);
-			packet->setDataByName("bank_coins2", coins2);
+			int32 words[2];
+			static_assert(sizeof(words) == sizeof(coins));
+			memcpy(words, &coins, sizeof(words));
+			packet->setDataByName("bank_coins", words[0]);
+			packet->setDataByName("bank_coins2", words[1]);
 			packet->setDataByName("copper", GetPlayer()->GetInfoStruct()->get_coin_copper());
 			packet->setDataByName("silver", GetPlayer()->GetInfoStruct()->get_coin_silver());
 			packet->setDataByName("gold", GetPlayer()->GetInfoStruct()->get_coin_gold());

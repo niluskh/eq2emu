@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include "ConfigReader.h"
+#include "MiscFunctions.h"
 
 // Stand in for the login entry point. Name lookup needs no database mappings.
 ConfigReader configReader;
@@ -29,4 +30,23 @@ TEST_CASE("Create character reply layout follows the login XML", "[packet]") {
 		CHECK(std::vector<unsigned char>(bytes.begin(), bytes.end()) == (version == 1 ? early : later));
 	}
 	EQOpcodeManager.clear();
+}
+
+TEST_CASE("Packed fields retain native byte order", "[packet]") {
+	PacketStruct packet;
+	packet.add(new DataStruct("tint", static_cast<int8>(DATA_STRUCT_COLOR)));
+	packet.add(new DataStruct("gear", static_cast<int8>(DATA_STRUCT_EQUIPMENT)));
+	const int32 tint = 0x44332211;
+	const int64 gear = 0x8877665544332211ULL;
+	packet.setDataByName("tint", tint);
+	packet.setDataByName("gear", gear);
+	const auto color = packet.getType_EQ2_Color_ByName("tint");
+	const auto item = packet.getType_EQ2_EquipmentItem_ByName("gear");
+	CHECK(std::memcmp(&color, &tint, sizeof(color)) == 0);
+	CHECK(std::memcmp(&item, &gear, sizeof(item)) == 0);
+}
+
+TEST_CASE("Float representation round trips preserve the sign bit", "[packet]") {
+	CHECK(as_uint(as_float(0x80000000u)) == 0x80000000u);
+	CHECK(as_uint(1.0f) == 0x3f800000u);
 }
