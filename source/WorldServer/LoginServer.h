@@ -38,13 +38,13 @@ bool InitLoginServer();
 
 class LoginServer{
 public:
-	LoginServer(const char* iAddress = 0, int16 iPort = 5999);
+	LoginServer(const char* iAddress = nullptr, int16 iPort = 5999);
     ~LoginServer();
 
 	bool Process();
-	bool Connect(const char* iAddress = 0, int16 iPort = 0);
+	bool Connect(const char* iAddress = nullptr, int16 iPort = 0);
 
-	bool ConnectToUpdateServer(const char* iAddress = 0, int16 iPort = 0);
+	bool ConnectToUpdateServer(const char* iAddress = nullptr, int16 iPort = 0);
 
 	void SendInfo();
 	void SendStatus();

@@ -142,7 +142,7 @@ ZoneServer::ZoneServer(const char* name) {
 	LoadingData = true;
 	zoneShuttingDown = false;
 	++numzones;
-	revive_points = 0;
+	revive_points = nullptr;
 	zone_motd = "";
 	finished_depop = true;
 	initial_spawn_threads_active = 0;
@@ -274,7 +274,7 @@ ZoneServer::~ZoneServer() {
 		LogWrite(ZONE__INFO, 0, "Zone", "Completed zone shutdown of '%s'", zone_name);
 	}
 	--numzones;
-	UpdateWindowTitle(0);
+	UpdateWindowTitle(nullptr);
 	zone_list.Remove(this);
 	zone_list.RemoveClientZoneReference(this);
 	safe_delete(MMasterZoneLock);
@@ -356,7 +356,7 @@ void ZoneServer::Init()
 	database.LoadZoneFlightPaths(this);
 
 	world.UpdateServerStatistic(STAT_SERVER_NUM_ACTIVE_ZONES, 1);
-	UpdateWindowTitle(0);
+	UpdateWindowTitle(nullptr);
 
 	string zoneName(GetZoneFile());
 			
@@ -478,13 +478,13 @@ void ZoneServer::DeleteSpellProcess(){
 	MMasterZoneLock->lock();
 	reloading_spellprocess = true;
 	// Remove spells from NPC's
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
 		if(spawn && spawn->IsNPC())
-			((NPC*)spawn)->SetSpells(0);
+			((NPC*)spawn)->SetSpells(nullptr);
 		
 		if(spawn->IsEntity()) {
 			((Entity*)spawn)->RemoveSpellBonus(nullptr, true);
@@ -505,7 +505,7 @@ void ZoneServer::LoadSpellProcess(){
 	reloading_spellprocess = false;
 
 	// Reload NPC's spells
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
@@ -556,7 +556,7 @@ void ZoneServer::DeleteFactionLists() {
 }
 
 void ZoneServer::DeleteData(bool boot_clients){
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	vector<Spawn*> tmp_player_list; // changed to a vector from a MutexList as this is a local variable and don't need mutex stuff for the list
 
 	// Clear spawn groups
@@ -598,7 +598,7 @@ void ZoneServer::DeleteData(bool boot_clients){
 	MSpawnList.releasewritelock(__FUNCTION__, __LINE__);
 
 	// Clear player proximities
-	RemovePlayerProximity(0, true);
+	RemovePlayerProximity(nullptr, true);
 
 	spawn_range_map.clear(true);
 	if(boot_clients) {
@@ -657,7 +657,7 @@ void ZoneServer::DeleteData(bool boot_clients){
 	
 	// Clear lists that need more then just a Clear()
 	DeleteFactionLists();
-	DeleteSpawnScriptTimers(0, true);
+	DeleteSpawnScriptTimers(nullptr, true);
 	DeleteSpawnScriptTimers();
 	ClearDeadSpawns();
 
@@ -686,13 +686,13 @@ RevivePoint* ZoneServer::GetRevivePoint(int32 id){
 		if((*revive_iter)->id == id)
 			return *revive_iter;
 	}
-	return 0;
+	return nullptr;
 }
 
 vector<RevivePoint*>* ZoneServer::GetRevivePoints(Client* client)
 {
 	vector<RevivePoint*>* points = new vector<RevivePoint*>;
-	RevivePoint* closest_point = 0;
+	RevivePoint* closest_point = nullptr;
 
 	// we should not check for revive points if this is null
 	if ( revive_points != nullptr )
@@ -701,7 +701,7 @@ vector<RevivePoint*>* ZoneServer::GetRevivePoints(Client* client)
 
 		float closest = 100000;
 		float test_closest = 0;
-		RevivePoint* test_point = 0;
+		RevivePoint* test_point = nullptr;
 		vector<RevivePoint*>::iterator revive_iter;
 		for(revive_iter=revive_points->begin(); revive_iter != revive_points->end(); revive_iter++)
 		{
@@ -763,7 +763,7 @@ void ZoneServer::RegenUpdate(){
 	if(damaged_spawns.size(true) == 0)
 		return;
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	MutexList<int32>::iterator spawn_iter = damaged_spawns.begin();
 	while(spawn_iter.Next()){	
 		spawn = GetSpawnByID(spawn_iter->value);
@@ -792,9 +792,9 @@ void ZoneServer::ClearDeadSpawns(){
 
 void ZoneServer::ProcessDepop(bool respawns_allowed, bool repop) {
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
-	Spawn* spawn = 0;
-	PacketStruct* packet = 0;
+	Client* client = nullptr;
+	Spawn* spawn = nullptr;
+	PacketStruct* packet = nullptr;
 	int16 packet_version = 0;
 	spawn_expire_timers.clear();
 
@@ -803,8 +803,8 @@ void ZoneServer::ProcessDepop(bool respawns_allowed, bool repop) {
 		client = *client_itr;
 		if(!client)
 			continue;
-		client->GetPlayer()->SetTarget(0);
-		client->SetMailTransaction(0);
+		client->GetPlayer()->SetTarget(nullptr);
+		client->SetMailTransaction(nullptr);
 		if(repop)
 			client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Zone Repop in progress...");
 		else{
@@ -898,7 +898,7 @@ bool ZoneServer::AddCloseSpawnsToSpawnGroup(Spawn* spawn, float radius){
 	if(!spawn)
 		return false;
 
-	Spawn* close_spawn = 0;
+	Spawn* close_spawn = nullptr;
 	bool ret = true;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
@@ -926,7 +926,7 @@ void ZoneServer::RepopSpawns(Client* client, Spawn* in_spawn){
 		if(!packet)
 			return;
 
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		vector<Spawn*>::iterator itr;
 		for(itr = spawns->begin(); itr != spawns->end(); itr++){
 			spawn = *itr;
@@ -1175,7 +1175,7 @@ void ZoneServer::CheckSpawnRange(Client* client, Spawn* spawn, bool initial_logi
 
 void ZoneServer::CheckSpawnRange(Spawn* spawn){
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (client_itr = clients.begin(); client_itr != clients.end(); client_itr++) {
@@ -1199,7 +1199,7 @@ void ZoneServer::CheckSendSpawnToClient(Client* client, bool initial_login) {
 	if (!initial_login && !client->GetInitialSpawnsSent() || (!initial_login && !client->IsReadyForSpawns()))
 		return;
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<float, vector<Spawn*>* > closest_spawns;
 	if (spawn_range_map.count(client) > 0) {
 		if (initial_login || client->IsConnected()) {
@@ -1253,7 +1253,7 @@ void ZoneServer::CheckSendSpawnToClient(Client* client, bool initial_login) {
 
 void ZoneServer::CheckSendSpawnToClient(){
 	vector<Client*>::iterator itr;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
@@ -1268,8 +1268,8 @@ void ZoneServer::CheckSendSpawnToClient(){
 
 void ZoneServer::CheckRemoveSpawnFromClient(Spawn* spawn) {
 	vector<Client*>::iterator itr;
-	Client* client = 0;
-	PacketStruct* packet = 0;
+	Client* client = nullptr;
+	PacketStruct* packet = nullptr;
 	int16 packet_version = 0;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -2000,7 +2000,7 @@ void ZoneServer::CheckDeadSpawnRemoval() {
 		if(dead_spawns.size() > 0){
 			vector<Spawn*> tmp_dead_list;			
 			int32 current_time = Timer::GetCurrentTime2();
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			map<int32, int32>::iterator itr = dead_spawns.begin();
 			map<int32, int32>::iterator itr_delete;
 			while (itr != dead_spawns.end()) {
@@ -2096,7 +2096,7 @@ void ZoneServer::SaveClient(Client* client){
 
 void ZoneServer::SaveClients(){
 	vector<Client*>::iterator itr;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (itr = clients.begin(); itr != clients.end(); itr++) {
@@ -2114,7 +2114,7 @@ void ZoneServer::SendSpawnVisualState(Spawn* spawn, int16 type){
 
 	vector<Client*>::iterator itr;
 	spawn->SetTempVisualState(type);
-	Client* client = 0;
+	Client* client = nullptr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (itr = clients.begin(); itr != clients.end(); itr++) {
@@ -2145,7 +2145,7 @@ void ZoneServer::SendSpawnChanges(Spawn* spawn){
 	if(spawn && spawn->changed){
 		if(!spawn->IsPlayer() || (spawn->IsPlayer() && (spawn->info_changed || spawn->vis_changed))){
 			vector<Client*>::iterator itr;
-			Client* client = 0;
+			Client* client = nullptr;
 
 			// MClientList locked at a higher level
 			for (itr = clients.begin(); itr != clients.end(); itr++) {
@@ -2165,9 +2165,9 @@ void ZoneServer::SendSpawnChanges(Spawn* spawn){
 
 Spawn* ZoneServer::FindSpawn(Player* searcher, const char* name){
 	if(!searcher || !name)
-		return 0;
+		return nullptr;
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	vector<Spawn*> find_spawn_list;
 	vector<Spawn*>::iterator fspawn_iter;
 	int8 name_size = strlen(name);
@@ -2179,7 +2179,7 @@ Spawn* ZoneServer::FindSpawn(Player* searcher, const char* name){
 			find_spawn_list.push_back(spawn);
 	}
 	MSpawnList.releasereadlock(__FUNCTION__, __LINE__);
-	Spawn* closest = 0;
+	Spawn* closest = nullptr;
 	float distance = 0;
 	float test_distance = 0;
 	for(fspawn_iter=find_spawn_list.begin(); fspawn_iter!=find_spawn_list.end(); fspawn_iter++){
@@ -2238,7 +2238,7 @@ Client* ZoneServer::GetDrowningVictim(Player* player){
 	Client* client = ((Player*)player)->GetClient();
 	if(client && drowning_victims.count(client) > 0)
 		return(client);
-	return 0;
+	return nullptr;
 }
 
 void ZoneServer::ProcessDrowning(){
@@ -2258,7 +2258,7 @@ void ZoneServer::ProcessDrowning(){
 					dead_list.push_back(client);
 				player->SetCharSheetChanged(true);
 				SendCharSheetChanges(client);
-				SendDamagePacket(0, player, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, DAMAGE_PACKET_RESULT_SUCCESSFUL, DAMAGE_PACKET_DAMAGE_TYPE_DROWN, damage, 0);
+				SendDamagePacket(nullptr, player, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, DAMAGE_PACKET_RESULT_SUCCESSFUL, DAMAGE_PACKET_DAMAGE_TYPE_DROWN, damage, nullptr);
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You are drowning!");
 			}
 		}
@@ -2278,7 +2278,7 @@ void ZoneServer::SendSpawnChanges(){
 		return;
 
 	set<Spawn*> spawns_to_send;
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 
 	int count = 0;
 	
@@ -2296,7 +2296,7 @@ void ZoneServer::SendSpawnChanges(){
 	}
 	
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
+	Client* client = nullptr;
 	
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	if(clients.size())
@@ -2322,7 +2322,7 @@ void ZoneServer::SendSpawnChanges(){
 void ZoneServer::SendPlayerPositionChanges(Player* player){
 	if(player){
 		player->position_changed = false;
-		Client* client = 0;
+		Client* client = nullptr;
 		vector<Client*>::iterator client_itr;
 
 		MClientList.readlock(__FUNCTION__, __LINE__);
@@ -2387,7 +2387,7 @@ int32 ZoneServer::CalculateSpawnGroup(SpawnLocation* spawnlocation, bool respawn
 		float chance = 0;
 		float total_chance = 0;
 		map<int32, float> tmp_chances;		
-		set<int32>* associated_groups = 0;
+		set<int32>* associated_groups = nullptr;
 		for (group_location_itr = groups_at_location->begin(); group_location_itr != groups_at_location->end(); group_location_itr++) {
 			if(tmp_chances.count(*group_location_itr) > 0)
 				continue;
@@ -2439,8 +2439,8 @@ int32 ZoneServer::CalculateSpawnGroup(SpawnLocation* spawnlocation, bool respawn
 		map<int32, int32>* locations = GetSpawnLocationsByGroup(group);
 		if(locations){
 			map<int32, int32>::iterator itr;
-			Spawn* spawn = 0;
-			Spawn* leader = 0;
+			Spawn* spawn = nullptr;
+			Spawn* leader = nullptr;
 
 			MSpawnLocationList.readlock(__FUNCTION__, __LINE__);
 			for (itr = locations->begin(); itr != locations->end(); itr++) {
@@ -2482,7 +2482,7 @@ void ZoneServer::ProcessSpawnLocation(int32 location_id, map<int32,int32>* instN
 
 			if(groups)
 			{
-				set<int32>* associated_groups = 0;
+				set<int32>* associated_groups = nullptr;
 				bool should_spawn = true;
 				list<int32>::iterator itr;
 				for (itr = groups->begin(); itr != groups->end(); itr++) {
@@ -2520,9 +2520,9 @@ Spawn* ZoneServer::ProcessSpawnLocation(SpawnLocation* spawnlocation, map<int32,
 	LogWrite(SPAWN__TRACE, 0, "Spawn", "Enter %s", __FUNCTION__);
 
 	if(!spawnlocation)
-		return 0;
+		return nullptr;
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	float rand_number = MakeRandomFloat(0, spawnlocation->total_percentage);
 
 	for(int32 i=0;i<spawnlocation->entities.size();i++)
@@ -2589,7 +2589,7 @@ Spawn* ZoneServer::ProcessSpawnLocation(SpawnLocation* spawnlocation, map<int32,
 			{
 				LogWrite(SPAWN__WARNING, 0, "Spawn", "Spawn (%u) in spawn location id %u was skipped due to a missing expansion / holiday flag being met (ZoneServer::ProcessSpawnLocation)", spawnlocation->entities[i]->spawn_id, spawnlocation->entities[i]->spawn_location_id);
 				safe_delete(spawn);
-				spawn = 0;
+				spawn = nullptr;
 				continue;
 			}
 			else if (!spawn)
@@ -2620,11 +2620,11 @@ Spawn* ZoneServer::ProcessSpawnLocation(SpawnLocation* spawnlocation, map<int32,
 Spawn* ZoneServer::ProcessInstanceSpawnLocation(SpawnLocation* spawnlocation, map<int32,int32>* instNPCs, map<int32,int32>* instGroundSpawns, map<int32,int32>* instObjSpawns, map<int32,int32>* instWidgetSpawns, map<int32,int32>* instSignSpawns, bool respawn)
 {
 	if(!spawnlocation)
-		return 0;
+		return nullptr;
 
 	LogWrite(SPAWN__TRACE, 0, "Spawn", "Enter %s", __FUNCTION__);
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	float rand_number = MakeRandomFloat(0, spawnlocation->total_percentage);
 
 	for(int32 i=0;i<spawnlocation->entities.size();i++)
@@ -2656,14 +2656,14 @@ Spawn* ZoneServer::ProcessInstanceSpawnLocation(SpawnLocation* spawnlocation, ma
 			{
 				LogWrite(SPAWN__WARNING, 0, "Spawn", "Spawn (%u) in spawn location id %u was skipped due to a missing expansion / holiday flag being met (ZoneServer::ProcessInstanceSpawnLocation)", spawnlocation->entities[i]->spawn_id, spawnlocation->entities[i]->spawn_location_id);
 				safe_delete(spawn);
-				spawn = 0;
+				spawn = nullptr;
 				continue;
 			}
 
 			if (GetInstanceType() == PERSONAL_HOUSE_INSTANCE)
 				database.GetHouseSpawnInstanceData(this, spawn);
 
-			const char* script = 0;
+			const char* script = nullptr;
 			
 			if(spawn && !spawn->GetSpawnScript()) {
 				for(int x=0;x<3;x++)
@@ -2681,7 +2681,7 @@ Spawn* ZoneServer::ProcessInstanceSpawnLocation(SpawnLocation* spawnlocation, ma
 							break;
 					}
 
-					if(script && lua_interface->GetSpawnScript(script) != 0)
+					if(script && lua_interface->GetSpawnScript(script) != nullptr)
 					{
 						spawn->SetSpawnScript(string(script));
 						break;
@@ -2810,7 +2810,7 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 		npc->SetLootMethod(loot_method, item_rarity, group_id);
 		int8 skip_loot_gray_mob_flag = rule_manager.GetZoneRule(GetZoneID(), R_Loot, SkipLootGrayMob)->GetInt8();
 		if(skip_loot_gray_mob_flag) {
-			Player* player = 0;
+			Player* player = nullptr;
 			if(killer->IsPlayer())
 				player = (Player*)killer;
 			else if(killer->IsPet()) {
@@ -2830,9 +2830,9 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 	// check for starting loot of Spawn and death of Spawn loot (no_drop_quest_completed_id)
 	vector<int32> loot_tables = GetSpawnLootList(npc->GetDatabaseID(), GetZoneID(), npc->GetLevel(), race_types_list.GetRaceType(npc->GetModelType()), npc);
 	if(loot_tables.size() > 0){
-		vector<LootDrop*>* loot_drops = 0;
+		vector<LootDrop*>* loot_drops = nullptr;
 		vector<LootDrop*>::iterator loot_drop_itr;
-		LootTable* table = 0;
+		LootTable* table = nullptr;
 		vector<int32>::iterator loot_list_itr;
 		float chancecoin = 0;
 		float chancetable = 0;
@@ -2868,7 +2868,7 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 						//LogWrite(PLAYER__DEBUG, 0, "Player", "Probability:%f  Table Chance: '%f'", table->lootdrop_probability, chancetable);
 						loot_drops = GetLootDrops(*loot_list_itr);
 						if (loot_drops && loot_drops->size() > 0) {
-							LootDrop* drop = 0;
+							LootDrop* drop = nullptr;
 							int16 count = 0;
 
 							std::shuffle(loot_drops->begin(), loot_drops->end(), std::default_random_engine(Timer::GetCurrentTime2()));
@@ -3083,7 +3083,7 @@ NPC* ZoneServer::AddNPCSpawn(SpawnLocation* spawnlocation, SpawnEntry* spawnentr
 }
 
 vector<int32>* ZoneServer::GetAssociatedLocations(set<int32>* groups){
-	vector<int32>* ret = 0;
+	vector<int32>* ret = nullptr;
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
 	if(groups){
 		int32 group_id = 0;		
@@ -3108,7 +3108,7 @@ vector<int32>* ZoneServer::GetAssociatedLocations(set<int32>* groups){
 }
 
 set<int32>* ZoneServer::GetAssociatedGroups(int32 group_id) {
-	set<int32>* ret = 0;
+	set<int32>* ret = nullptr;
 	MSpawnGroupAssociation.readlock(__FUNCTION__, __LINE__);
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
 	if(spawn_group_associations.count(group_id) > 0)
@@ -3119,7 +3119,7 @@ set<int32>* ZoneServer::GetAssociatedGroups(int32 group_id) {
 }
 
 map<int32, int32>* ZoneServer::GetSpawnLocationsByGroup(int32 group_id) {
-	map<int32, int32>* ret = 0;
+	map<int32, int32>* ret = nullptr;
 
 	MSpawnGroupLocations.readlock(__FUNCTION__, __LINE__);
 	if(spawn_group_locations.count(group_id) > 0)
@@ -3130,7 +3130,7 @@ map<int32, int32>* ZoneServer::GetSpawnLocationsByGroup(int32 group_id) {
 }
 
 list<int32>* ZoneServer::GetSpawnGroupsByLocation(int32 location_id){
-	list<int32>* ret = 0;
+	list<int32>* ret = nullptr;
 
 	MSpawnLocationGroups.readlock(__FUNCTION__, __LINE__);
 	if(spawn_location_groups.count(location_id) > 0)
@@ -3304,11 +3304,11 @@ bool ZoneServer::CallSpawnScript(Spawn* npc, int8 type, Spawn* spawn, const char
 				break;
 									}
 			case SPAWN_SCRIPT_HEALTHCHANGED:{
-				result = lua_interface->RunSpawnScript(script, "healthchanged", npc, spawn, 0, false, input_value, return_value);
+				result = lua_interface->RunSpawnScript(script, "healthchanged", npc, spawn, nullptr, false, input_value, return_value);
 				break;
 											}
 			case SPAWN_SCRIPT_RANDOMCHAT:{
-				lua_interface->RunSpawnScript(script, "randomchat", npc, 0, message);
+				lua_interface->RunSpawnScript(script, "randomchat", npc, nullptr, message);
 				break;
 										 }
 			case SPAWN_SCRIPT_CUSTOM:
@@ -3383,7 +3383,7 @@ void ZoneServer::ReloadTransporters(){
 void ZoneServer::CheckTransporters(Client* client) {
 	MTransportLocations.readlock(__FUNCTION__, __LINE__);
 	if(transporter_locations.size() > 0){
-		LocationTransportDestination* loc = 0;
+		LocationTransportDestination* loc = nullptr;
 		list<LocationTransportDestination*>::iterator itr;
 		for (itr = transporter_locations.begin(); itr != transporter_locations.end(); itr++) {
 			loc = *itr;
@@ -3764,7 +3764,7 @@ void ZoneServer::ClientProcess(bool ignore_shutdown_timer)
 
 	shutdownTimer.Disable();
 	shutdownDelayTimer.Disable();	
-	Client* client = 0;		
+	Client* client = nullptr;
 	MutexList<Client*>::iterator iterator = connected_clients.begin();
 
 	while(iterator.Next())
@@ -3841,7 +3841,7 @@ void ZoneServer::ClientProcess(bool ignore_shutdown_timer)
 }
 
 void ZoneServer::SimpleMessage(int8 type, const char* message, Spawn* from, float distance, bool send_to_sender){
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -3921,7 +3921,7 @@ void ZoneServer::HandleChatMessage(Client* client, std::string fromName, const c
 
 void ZoneServer::HandleChatMessage(Spawn* from, const char* to, int16 channel, const char* message, float distance, const char* channel_name, bool show_bubble, int32 language){
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
+	Client* client = nullptr;
 	std::string tokenedMsg = std::string(message);
 	SpellProcess::ReplaceEffectTokens(tokenedMsg, from, from->GetTarget());
 
@@ -3936,7 +3936,7 @@ void ZoneServer::HandleChatMessage(Spawn* from, const char* to, int16 channel, c
 
 void ZoneServer::HandleChatMessage(std::string fromName, const char* to, int16 channel, const char* message, float distance, const char* channel_name, int32 language){
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (client_itr = clients.begin(); client_itr != clients.end(); client_itr++) {
@@ -3949,7 +3949,7 @@ void ZoneServer::HandleChatMessage(std::string fromName, const char* to, int16 c
 
 void ZoneServer::HandleBroadcast(const char* message) {
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (client_itr = clients.begin(); client_itr != clients.end(); client_itr++) {
@@ -3962,7 +3962,7 @@ void ZoneServer::HandleBroadcast(const char* message) {
 
 void ZoneServer::HandleAnnouncement(const char* message) {
 	vector<Client*>::iterator client_itr;
-	Client* client = 0;
+	Client* client = nullptr;
 	int32 words = ::CountWordsInString(message);
 	if (words < 5)
 		words = 5;
@@ -3989,7 +3989,7 @@ void ZoneServer::SendTimeUpdate(Client* client){
 }
 
 void ZoneServer::SendTimeUpdateToAllClients(){
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4002,7 +4002,7 @@ void ZoneServer::SendTimeUpdateToAllClients(){
 }
 
 void ZoneServer::UpdateVitality(float amount){
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4071,7 +4071,7 @@ void ZoneServer::SendSpawn(Spawn* spawn, Client* client){
 }
 
 Client*	ZoneServer::GetClientByName(char* name) {
-	Client* ret = 0;
+	Client* ret = nullptr;
 	vector<Client*>::iterator itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4088,7 +4088,7 @@ Client*	ZoneServer::GetClientByName(char* name) {
 }
 
 Client*	ZoneServer::GetClientByCharID(int32 charid) {
-	Client* ret = 0;
+	Client* ret = nullptr;
 	vector<Client*>::iterator itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4171,7 +4171,7 @@ void ZoneServer::PlayFlavor(Spawn* spawn, const char* mp3, const char* text, con
 	if(!spawn)
 		return;
 
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4188,7 +4188,7 @@ void ZoneServer::PlayFlavorID(Spawn* spawn, int8 type, int32 id, int16 index, in
 	if(!spawn)
 		return;
 
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	VoiceOverStruct non_garble, garble;
@@ -4211,7 +4211,7 @@ void ZoneServer::PlayVoice(Spawn* spawn, const char* mp3, int32 key1, int32 key2
 	if(!spawn || !mp3)
 		return;
 
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4228,7 +4228,7 @@ void ZoneServer::PlaySoundFile(Client* client, const char* name, float origin_x,
 	if(!name)
 		return;
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	if(client){
 		packet = configReader.getStruct("WS_Play3DSound", client->GetVersion());
 		if(packet){
@@ -4244,7 +4244,7 @@ void ZoneServer::PlaySoundFile(Client* client, const char* name, float origin_x,
 		}
 	}
 	else{
-		EQ2Packet* outapp = 0;
+		EQ2Packet* outapp = nullptr;
 		int16 packet_version = 0;
 		vector<Client*>::iterator client_itr;
 
@@ -4330,11 +4330,11 @@ void ZoneServer::AddWidgetTimer(Spawn* widget, float time) {
 }
 
 Spawn*	ZoneServer::GetSpawnGroup(int32 id){
-	Spawn* ret = 0;
-	Spawn* spawn = 0;
+	Spawn* ret = nullptr;
+	Spawn* spawn = nullptr;
 	
 	if(id < 1)
-		return 0;
+		return nullptr;
 	
 	bool lookup = false;
 	if(quick_group_id_lookup.count(id) > 0) {
@@ -4373,7 +4373,7 @@ bool ZoneServer::IsSpawnGroupAlive(int32 id){
 			groupMembers = *spawn->GetSpawnGroup();
 		}
 		
-		Spawn* group_spawn = 0;
+		Spawn* group_spawn = nullptr;
 		vector<Spawn*>::iterator itr;
 		for(itr = groupMembers.begin(); itr != groupMembers.end(); itr++){
 			group_spawn = *itr;
@@ -4387,11 +4387,11 @@ bool ZoneServer::IsSpawnGroupAlive(int32 id){
 }
 
 Spawn* ZoneServer::GetSpawnByLocationID(int32 location_id) {
-	Spawn* ret = 0;
-	Spawn* current_spawn = 0;
+	Spawn* ret = nullptr;
+	Spawn* current_spawn = nullptr;
 	
 	if(location_id < 1)
-		return 0;
+		return nullptr;
 	
 	bool lookup = false;
 	if(quick_location_id_lookup.count(location_id) > 0) {
@@ -4417,10 +4417,10 @@ Spawn* ZoneServer::GetSpawnByLocationID(int32 location_id) {
 }
 
 Spawn*	ZoneServer::GetSpawnByDatabaseID(int32 id){
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 	
 	if(id < 1)
-		return 0;
+		return nullptr;
 	
 	bool lookup = false;
 	
@@ -4431,7 +4431,7 @@ Spawn*	ZoneServer::GetSpawnByDatabaseID(int32 id){
 	if(ret == nullptr){
 		if(lookup)
 			quick_database_id_lookup.erase(id);
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		map<int32, Spawn*>::iterator itr;
 		MSpawnList.readlock(__FUNCTION__, __LINE__);
 		for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++){
@@ -4450,7 +4450,7 @@ Spawn*	ZoneServer::GetSpawnByDatabaseID(int32 id){
 }
 
 Spawn* ZoneServer::GetSpawnByID(int32 id, bool spawnListLocked) {
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 	if (!spawnListLocked )
 		MSpawnList.readlock(__FUNCTION__, __LINE__);
 
@@ -4491,7 +4491,7 @@ void ZoneServer::ApplySetSpawnCommand(Client* client, Spawn* target, int8 type, 
 		type == SPAWN_SET_VALUE_PITCH || type == SPAWN_SET_VALUE_ROLL)
 		return;
 
-	Spawn* tmp = 0;
+	Spawn* tmp = nullptr;
 	if(target->IsNPC())
 		tmp = GetNPC(target->GetDatabaseID());
 	else if(target->IsObject())
@@ -4506,7 +4506,7 @@ void ZoneServer::ApplySetSpawnCommand(Client* client, Spawn* target, int8 type, 
 		tmp->SetSpawnScript(value);
 	else if(tmp)
 		commands.SetSpawnCommand(client, tmp, type, value); // set the master spawn
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 
 	// this check needs to be here otherwise every spawn with 0 will be set
 	if ( target->GetDatabaseID ( ) > 0 )
@@ -4531,7 +4531,7 @@ void ZoneServer::StopSpawnScriptTimer(Spawn* spawn, std::string functionName){
 	MRemoveSpawnScriptTimersList.writelock(__FUNCTION__, __LINE__);
 	if(spawn_script_timers.size() > 0){
 		set<SpawnScriptTimer*>::iterator itr;
-		SpawnScriptTimer* timer = 0;
+		SpawnScriptTimer* timer = nullptr;
 		for (itr = spawn_script_timers.begin(); itr != spawn_script_timers.end(); ) {
 			timer = *itr;
 			if(timer->spawn == spawn->GetID() && (functionName == "" || timer->function == functionName) && remove_spawn_script_timers_list.count(timer) == 0) {
@@ -4551,7 +4551,7 @@ void ZoneServer::DeleteSpawnScriptTimers(Spawn* spawn, bool all){
 	MRemoveSpawnScriptTimersList.writelock(__FUNCTION__, __LINE__);
 	if(spawn_script_timers.size() > 0){
 		set<SpawnScriptTimer*>::iterator itr;
-		SpawnScriptTimer* timer = 0;
+		SpawnScriptTimer* timer = nullptr;
 		for (itr = spawn_script_timers.begin(); itr != spawn_script_timers.end(); itr++) {
 			timer = *itr;
 			if((all || timer->spawn == spawn->GetID()) && remove_spawn_script_timers_list.count(timer) == 0)
@@ -4570,7 +4570,7 @@ void ZoneServer::DeleteSpawnScriptTimers() {
 	MRemoveSpawnScriptTimersList.writelock(__FUNCTION__, __LINE__);
 	if(remove_spawn_script_timers_list.size() > 0){
 		set<SpawnScriptTimer*>::iterator itr;
-		SpawnScriptTimer* timer = 0;
+		SpawnScriptTimer* timer = nullptr;
 		
 		for (itr = remove_spawn_script_timers_list.begin(); itr != remove_spawn_script_timers_list.end(); itr++) {
 			timer = *itr;
@@ -4591,7 +4591,7 @@ void ZoneServer::DeleteSpawnScriptTimers() {
 
 void ZoneServer::CheckSpawnScriptTimers(){
 	DeleteSpawnScriptTimers();
-	SpawnScriptTimer* timer = 0;
+	SpawnScriptTimer* timer = nullptr;
 	vector<SpawnScriptTimer> call_timers;
 	MSpawnScriptTimers.readlock(__FUNCTION__, __LINE__);
 	MRemoveSpawnScriptTimersList.writelock(__FUNCTION__, __LINE__);
@@ -4670,7 +4670,7 @@ void ZoneServer::SpawnSetByDistance(Spawn* spawn, float max_distance, string fie
 	if(!spawn)
 		return;
 	
-	Spawn* test_spawn = 0;
+	Spawn* test_spawn = nullptr;
 	int32 type = commands.GetSpawnSetType(field);
 	if(type == 0xFFFFFFFF)
 		return;
@@ -4694,7 +4694,7 @@ void ZoneServer::SpawnSetByDistance(Spawn* spawn, float max_distance, string fie
 				test_spawn = it->second;
 			if(test_spawn && test_spawn->GetID() > 0 && test_spawn->GetID() != spawn->GetID() && !test_spawn->IsPlayer()){
 				if(test_spawn->GetDistance(spawn) < max_distance){
-					commands.SetSpawnCommand(0, test_spawn, type, value.c_str());
+					commands.SetSpawnCommand(nullptr, test_spawn, type, value.c_str());
 				}
 			}
 		}
@@ -4723,9 +4723,9 @@ void ZoneServer::RemoveSpawn(Spawn* spawn, bool delete_spawn, bool respawn, bool
 	}
 	LogWrite(ZONE__DEBUG, 3, "Zone", "Processing RemoveSpawn function for %s (%i)...", spawn->GetName(),spawn->GetID());
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	int16 packet_version = 0;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	vector<Client*>::iterator client_itr;
 
@@ -4735,9 +4735,9 @@ void ZoneServer::RemoveSpawn(Spawn* spawn, bool delete_spawn, bool respawn, bool
 
 		if (client && (!client->IsZoning() || client->GetPlayer() != spawn)) {
 			if (client->GetPlayer()->HasTarget() && client->GetPlayer()->GetTarget() == spawn)
-				client->GetPlayer()->SetTarget(0);
+				client->GetPlayer()->SetTarget(nullptr);
 			if(client->GetMailTransaction() == spawn)
-				client->SetMailTransaction(0);
+				client->SetMailTransaction(nullptr);
 			if(client->GetBanker() == spawn->GetID())
 				client->SetBanker(0);
 			if(client->GetTransportSpawnID() == spawn->GetID())
@@ -4802,8 +4802,8 @@ void ZoneServer::RemoveSpawn(Spawn* spawn, bool delete_spawn, bool respawn, bool
 }
 
 Spawn* ZoneServer::GetClosestSpawn(Spawn* spawn, int32 spawn_id){
-	Spawn* closest_spawn = 0;
-	Spawn* test_spawn = 0;
+	Spawn* closest_spawn = nullptr;
+	Spawn* test_spawn = nullptr;
 	float closest_distance = 1000000;
 	float test_distance = 0;
 
@@ -4825,8 +4825,8 @@ Spawn* ZoneServer::GetClosestSpawn(Spawn* spawn, int32 spawn_id){
 }
 
 int32 ZoneServer::GetClosestLocation(Spawn* spawn){
-	Spawn* closest_spawn = 0;
-	Spawn* test_spawn = 0;
+	Spawn* closest_spawn = nullptr;
+	Spawn* test_spawn = nullptr;
 	float closest_distance = 1000000;
 	float test_distance = 0;
 
@@ -4865,7 +4865,7 @@ void ZoneServer::SendQuestUpdates(Client* client, Spawn* spawn){
 }
 
 void ZoneServer::SendAllSpawnsForLevelChange(Client* client) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	if (spawn_range_map.count(client) > 0) {
 		MutexMap<int32, float >::iterator itr = spawn_range_map.Get(client)->begin();
 		while (itr.Next()) {
@@ -4882,7 +4882,7 @@ void ZoneServer::SendAllSpawnsForLevelChange(Client* client) {
 
 
 void ZoneServer::SendAllSpawnsForSeeInvisChange(Client* client) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	if (spawn_range_map.count(client) > 0) {
 		MutexMap<int32, float >::iterator itr = spawn_range_map.Get(client)->begin();
 		while (itr.Next()) {
@@ -4896,7 +4896,7 @@ void ZoneServer::SendAllSpawnsForSeeInvisChange(Client* client) {
 
 
 void ZoneServer::SendAllSpawnsForVisChange(Client* client, bool limitToEntities) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	if (spawn_range_map.count(client) > 0) {
 		MutexMap<int32, float >::iterator itr = spawn_range_map.Get(client)->begin();
 		while (itr.Next()) {
@@ -4922,7 +4922,7 @@ void ZoneServer::StartZoneSpawnsForLevelThread(Client* client){
 }
 
 void ZoneServer::ReloadClientQuests(){
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -4992,8 +4992,8 @@ void ZoneServer::ProcessFaction(Spawn* spawn, Client* client)
 	if(client && !spawn->IsPlayer() && spawn->GetFactionID() > 10)
 	{
 		bool update_result = false;
-		Faction* faction = 0;
-		vector<int32>* factions = 0;
+		Faction* faction = nullptr;
+		vector<int32>* factions = nullptr;
 		Player* player = client->GetPlayer();
 
 		bool hasfaction = database.VerifyFactionID(player->GetCharacterID(), spawn->GetFactionID());
@@ -5103,9 +5103,9 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	}
 	MDeadSpawns.releasereadlock(__FUNCTION__, __LINE__);
 
-	PacketStruct* packet = 0;
-	Client* client = 0;
-	vector<int32>* encounter = 0;
+	PacketStruct* packet = nullptr;
+	Client* client = nullptr;
+	vector<int32>* encounter = nullptr;
 	int32 encounter_player_bot_count = 1;
 	bool killer_in_encounter = false;
 	int8 loot_state = dead->GetLockedNoLoot();
@@ -5189,7 +5189,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	dead->SetTempActionState(0);
 
 	// Needs npc to have access to the encounter list for who is allowed to loot
-	NPC* chest = 0;
+	NPC* chest = nullptr;
 	
 	if (dead->IsNPC() && !((NPC*)dead)->Brain()->PlayerInEncounter()) {
 		dead->SetLootCoins(0);
@@ -5217,7 +5217,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	}
 	// If dead is an npc get the encounter and loop through it giving out the rewards, no rewards for pets
 	if (dead->IsNPC() && !dead->IsPet() && !dead->IsBot()) {
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		int8 size = encounter->size();
 
 		for (int8 i = 0; i < encounter->size(); i++) {
@@ -5276,7 +5276,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	}
 		
 	// Reset client pointer
-	client = 0;
+	client = nullptr;
 
 	// Killer was not in the encounter, give them the faction hit but no xp
 	if (!killer_in_encounter) {
@@ -5294,7 +5294,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	}
 
 	// Reset client pointer
-	client = 0;	
+	client = nullptr;
 
 
 	vector<Spawn*>* group = dead->GetSpawnGroup();
@@ -5334,7 +5334,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 		CallSpawnScript(dead, SPAWN_SCRIPT_DEATH, killer);
 		const char* zone_script = world.GetZoneScript(this->GetZoneID());
 		if (zone_script && lua_interface)
-			lua_interface->RunZoneScript(zone_script, "spawn_killed", this, dead, 0, 0, killer);
+			lua_interface->RunZoneScript(zone_script, "spawn_killed", this, dead, 0, nullptr, killer);
 	}
 	
 	int32 victim_id = dead->GetID();
@@ -5434,9 +5434,9 @@ void ZoneServer::SendDamagePacket(Spawn* attacker, Spawn* victim, int8 type1, in
 	//int32 attacker_id = 0xFFFFFFFF;
 	//if(attacker)
 	//	attacker_id = attacker->GetID();
-	PacketStruct* packet = 0;
-	Client* client = 0;
-	if (attacker && victim && victim->IsPlayer() && victim->GetTarget() == 0) {
+	PacketStruct* packet = nullptr;
+	Client* client = nullptr;
+	if (attacker && victim && victim->IsPlayer() && victim->GetTarget() == nullptr) {
 		client = ((Player*)victim)->GetClient();
 		if (client)
 			client->TargetSpawn(attacker);
@@ -5558,14 +5558,14 @@ void ZoneServer::SendDamagePacket(Spawn* attacker, Spawn* victim, int8 type1, in
 			//DumpPacket(app);
 			client->QueuePacket(app);
 			safe_delete(packet);
-			packet = 0;
+			packet = nullptr;
 		}
 	}
 	MClientList.releasereadlock(__FUNCTION__, __LINE__);
 }
 
 void ZoneServer::SendHealPacket(Spawn* caster, Spawn* target, int16 heal_type, int32 heal_amt, const char* spell_name){
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -5596,7 +5596,7 @@ void ZoneServer::SendHealPacket(Spawn* caster, Spawn* target, int16 heal_type, i
 }
 
 void ZoneServer::SendThreatPacket(Spawn* caster, Spawn* target, int32 threat_amt, const char* spell_name) {
-	Client* client = 0;
+	Client* client = nullptr;
 
 	vector<Client*>::iterator client_itr;
 
@@ -5636,7 +5636,7 @@ void ZoneServer::SendThreatPacket(Spawn* caster, Spawn* target, int32 threat_amt
 
 
 void ZoneServer::SendYellPacket(Spawn* yeller, float max_distance) {
-	Client* client = 0;
+	Client* client = nullptr;
 
 					
 	string yellMsg = std::string(yeller->GetName()) + " yelled for help!";
@@ -5696,9 +5696,9 @@ void ZoneServer::SendInterruptPacket(Spawn* interrupted, LuaSpell* spell, bool f
 	if(!interrupted || !spell)
 		return;
 	
-	EQ2Packet* outapp = 0;
-	PacketStruct* packet = 0;
-	Client* client = 0;
+	EQ2Packet* outapp = nullptr;
+	PacketStruct* packet = nullptr;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -5727,9 +5727,9 @@ void ZoneServer::SendInterruptPacket(Spawn* interrupted, LuaSpell* spell, bool f
 }
 
 void ZoneServer::SendCastSpellPacket(LuaSpell* spell, Entity* caster, int32 spell_visual_override, int16 casttime_override){
-	EQ2Packet* outapp = 0;
-	PacketStruct* packet = 0;
-	Client* client = 0;
+	EQ2Packet* outapp = nullptr;
+	PacketStruct* packet = nullptr;
+	Client* client = nullptr;
 	if(!caster || !spell || !spell->spell || spell->interrupted)
 		return;
 
@@ -5847,7 +5847,7 @@ void ZoneServer::SendCastEntityCommandPacket(EntityCommand* entity_command, int3
 		if (!spawn || !target)
 			return;
 
-		Client* client = 0;
+		Client* client = nullptr;
 		vector<Client*>::iterator client_itr;
 
 		MClientList.readlock(__FUNCTION__, __LINE__);
@@ -5938,7 +5938,7 @@ void ZoneServer::SendZoneSpawns(Client* client){
 
 vector<Entity*> ZoneServer::GetPlayers(){
 	vector<Entity*> ret;
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -5952,7 +5952,7 @@ vector<Entity*> ZoneServer::GetPlayers(){
 }
 
 int16 ZoneServer::SetSpawnTargetable(Spawn* spawn, float distance){
-	Spawn* test_spawn = 0;
+	Spawn* test_spawn = nullptr;
 	int16 ret_val = 0;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
@@ -5970,7 +5970,7 @@ int16 ZoneServer::SetSpawnTargetable(Spawn* spawn, float distance){
 }
 
 int16 ZoneServer::SetSpawnTargetable(int32 spawn_id){
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	int16 ret_val = 0;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
@@ -6132,7 +6132,7 @@ EQ2Packet* ZoneServer::GetZoneInfoPacket(Client* client){
 		vector<ZoneInfoSlideStruct*>* slides = GenerateTutorialSlides();
 		if (slides) {
 			packet->setArrayLengthByName("num_slides", slides->size());
-			ZoneInfoSlideStruct* slide = 0;
+			ZoneInfoSlideStruct* slide = nullptr;
 			for (int8 i = 0; i < slides->size(); i++) {
 				slide = slides->at(i);
 				packet->setArrayDataByName("unknown1", slide->info->unknown1[0], i, 0);
@@ -6568,7 +6568,7 @@ void ZoneServer::AddPlayerProximity(Spawn* spawn, float distance, string in_rang
 }
 
 void ZoneServer::RemovePlayerProximity(Client* client){	
-	PlayerProximity* prox = 0;
+	PlayerProximity* prox = nullptr;
 	MutexMap<int32, PlayerProximity*>::iterator itr = player_proximities.begin();
 	while(itr.Next()){
 		prox = itr->second;
@@ -6606,14 +6606,14 @@ void ZoneServer::CheckLocationProximity() {
 		return;
 
 	if (location_proximities.size() > 0 && connected_clients.size() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		MutexList<Client*>::iterator iterator = connected_clients.begin();
 		while(iterator.Next()){
 			client = iterator->value;
 			if (client->IsConnected() && client->IsReadyForUpdates() && !client->IsZoning()) {
 				try {
 					MutexList<LocationProximity*>::iterator itr = location_proximities.begin();
-					LocationProximity* prox = 0;
+					LocationProximity* prox = nullptr;
 					while(itr.Next()){
 						prox = itr->value;
 						bool in_range = false;
@@ -6759,7 +6759,7 @@ void ZoneServer::CheckLocationGrids() {
 						if( show_enter_location_popup )
 						{
 							LogWrite(ZONE__DEBUG, 0, "Zone", "Player '%s' entering location '%s' (%u)", player->GetName(), grid->name.c_str(), grid->id);
-							client->SendPopupMessage(10, grid->name.c_str(), 0, 2.5, 255, 255, 0);
+							client->SendPopupMessage(10, grid->name.c_str(), nullptr, 2.5, 255, 255, 0);
 						}
 					}
 					else if (!in_grid && grid->players.count(player) > 0) {
@@ -6797,7 +6797,7 @@ void ZoneServer::Interrupted(Entity* caster, Spawn* interruptor, int16 error_cod
 }
 
 Spell* ZoneServer::GetSpell(Entity* caster){
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	if(spellProcess)
 		spell = spellProcess->GetSpell(caster);
 	return spell;
@@ -6810,7 +6810,7 @@ void ZoneServer::ProcessSpell(Spell* spell, Entity* caster, Spawn* target, bool 
 
 void ZoneServer::ProcessEntityCommand(EntityCommand* entity_command, Entity* caster, Spawn* target, bool lock) {
 	if (target && target->GetSpawnScript()) {
-		Player* player = 0;
+		Player* player = nullptr;
 		if (caster && caster->IsPlayer())
 			player = (Player*)caster;
 		CallSpawnScript(target, SPAWN_SCRIPT_CUSTOM, player, entity_command->command.c_str());
@@ -6901,7 +6901,7 @@ void ZoneServer::HandleEmote(Spawn* originator, string name, Spawn* opt_target, 
 		target = nullptr;
 		
 	Client* orig_client = (originator->IsPlayer() && ((Player*)originator)->GetClient()) ? ((Player*)originator)->GetClient() : nullptr;
-	Client* client = 0;
+	Client* client = nullptr;
 	int32 cur_client_version = orig_client ? orig_client->GetVersion() : 546;
 	Emote* origEmote = visual_states.FindEmote(name, cur_client_version);
 	if(!origEmote){
@@ -6912,8 +6912,8 @@ void ZoneServer::HandleEmote(Spawn* originator, string name, Spawn* opt_target, 
 	}
 	Emote* emote = origEmote;
 
-	PacketStruct* packet = 0;
-	char* emoteResponse = 0;
+	PacketStruct* packet = nullptr;
+	char* emoteResponse = nullptr;
 	vector<Client*>::iterator client_itr;
 	
 	map<int32, Emote*> emote_version_range;
@@ -7028,7 +7028,7 @@ bool ZoneServer::SendRadiusSpawnInfo(Client* client, float radius) {
 	if (!client)
 		return false;
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	bool ret = false;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
@@ -7369,8 +7369,8 @@ void ZoneServer::AddTransportSpawn(Spawn* spawn){
 }
 
 Spawn* ZoneServer::GetClosestTransportSpawn(float x, float y, float z){
-	Spawn* spawn = 0;
-	Spawn* closest_spawn = 0;
+	Spawn* spawn = nullptr;
+	Spawn* closest_spawn = nullptr;
 	float closest_distance = 0.0;
 	MTransportSpawns.writelock(__FUNCTION__, __LINE__);
 	vector<int32>::iterator itr = transport_spawns.begin();
@@ -7396,8 +7396,8 @@ Spawn* ZoneServer::GetClosestTransportSpawn(float x, float y, float z){
 }
 
 Spawn* ZoneServer::GetTransportByRailID(sint64 rail_id){
-	Spawn* spawn = 0;
-	Spawn* closest_spawn = 0;
+	Spawn* spawn = nullptr;
+	Spawn* closest_spawn = nullptr;
 	MTransportSpawns.readlock(__FUNCTION__, __LINE__);
 	vector<int32>::iterator itr = transport_spawns.begin();
 	while(itr != transport_spawns.end()){
@@ -7559,9 +7559,9 @@ void ZoneServer::HidePrivateSpawn(Spawn* spawn) {
 	if (!spawn->IsPrivateSpawn())
 		return;
 
-	Client* client = 0;	
-	Player* player = 0;
-	PacketStruct* packet = 0;
+	Client* client = nullptr;
+	Player* player = nullptr;
+	PacketStruct* packet = nullptr;
 	int32 packet_version = 0;
 	MutexList<Client*>::iterator itr = connected_clients.begin();
 	while (itr->Next()) {
@@ -7579,7 +7579,7 @@ void ZoneServer::HidePrivateSpawn(Spawn* spawn) {
 				spawn_range_map.Get(client)->erase(spawn->GetID());
 
 			if(player->GetTarget() == spawn)
-				player->SetTarget(0);
+				player->SetTarget(nullptr);
 		}
 	}
 
@@ -7587,7 +7587,7 @@ void ZoneServer::HidePrivateSpawn(Spawn* spawn) {
 }
 
 SpawnLocation* ZoneServer::GetSpawnLocation(int32 id) {
-	SpawnLocation* ret = 0;
+	SpawnLocation* ret = nullptr;
 	MSpawnLocationList.readlock(__FUNCTION__, __LINE__);
 	if (spawn_location_list.count(id) > 0)
 		ret = spawn_location_list[id];
@@ -7596,9 +7596,9 @@ SpawnLocation* ZoneServer::GetSpawnLocation(int32 id) {
 }
 
 void ZoneServer::PlayAnimation(Spawn* spawn, int32 visual_state, Spawn* spawn2, int8 hide_type){
-	Client* client = 0;
-	PacketStruct* packet = 0;
-	Spawn* exclude_spawn = 0;
+	Client* client = nullptr;
+	PacketStruct* packet = nullptr;
+	Spawn* exclude_spawn = nullptr;
 	if (!spawn)
 		return;
 	if (spawn2){
@@ -7776,7 +7776,7 @@ std::vector<int32> ZoneServer::GetGridsByLocation(Spawn* originator, glm::vec3 l
 
 std::vector<std::pair<int32, float>> ZoneServer::GetAttackableSpawnsByDistance(Spawn* caster, float distance) {
 	std::vector<std::pair<int32, float>> spawns_by_distance;
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	auto loc = glm::vec3(caster->GetX(), caster->GetZ(), caster->GetY());
 	std::vector<int32> grids_by_radius;
 	if(caster->GetMap()) {
@@ -7853,7 +7853,7 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 	if(!rez)
 		return;
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	float power_perc = rez->mp_perc;
 	float health_perc = rez->hp_perc;
 	Spawn* caster_spawn = GetSpawnByID(rez->caster);
@@ -7865,8 +7865,8 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 	sint32 power_amt = 0;
 	bool no_calcs = rez->no_calcs;
 	int8 crit_mod = rez->crit_mod;
-	Entity* caster = 0;
-	InfoStruct* info = 0;
+	Entity* caster = nullptr;
+	InfoStruct* info = nullptr;
 	bool crit = false;
 	string heal_spell = rez->heal_name;
 	int16 heal_packet_type = 0;
@@ -7967,9 +7967,9 @@ void ZoneServer::SendDispellPacket(Entity* caster, Spawn* target, string dispell
 	if(!caster || !target)
 		return;
 
-	Client* client = 0;
-	Player* player = 0;
-	PacketStruct* packet = 0;
+	Client* client = nullptr;
+	Player* player = nullptr;
+	PacketStruct* packet = nullptr;
 	vector<Client*>::iterator client_itr;
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
@@ -7999,7 +7999,7 @@ void ZoneServer::SendDispellPacket(Entity* caster, Spawn* target, string dispell
 }
 
 void ZoneServer::DismissAllPets() {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
@@ -8016,7 +8016,7 @@ void ZoneServer::RemoveTargetFromSpell(LuaSpell* spell, Spawn* target, bool remo
 }
 
 void ZoneServer::ClearHate(Entity* entity) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<int32, Spawn*>::iterator itr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
@@ -8031,9 +8031,9 @@ ThreadReturnType ZoneLoop(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("ZoneLoop(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	ZoneServer* zs = (ZoneServer*) tmp;
 	while (zs->Process()) {
@@ -8044,16 +8044,16 @@ ThreadReturnType ZoneLoop(void* tmp) {
 	}
 	// we failed, time to disappear, no more processing period
 	safe_delete(zs);
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType SpawnLoop(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("SpawnLoop(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	ZoneServer* zs = (ZoneServer*) tmp;
 #ifndef NO_CATCH
@@ -8083,33 +8083,33 @@ ThreadReturnType SpawnLoop(void* tmp) {
 		throw;
 	}
 #endif
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType SendInitialSpawns(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("SendInitialSpawns(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	Client* client = (Client*) tmp;
 	client->GetCurrentZone()->SendZoneSpawns(client);
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType SendLevelChangedSpawns(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("SendLevelChangedSpawns(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	Client* client = (Client*)tmp;
 	client->GetCurrentZone()->SendAllSpawnsForLevelChange(client);
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 void ZoneServer::SetSpawnStructs(Client* client) {
@@ -8140,7 +8140,7 @@ void ZoneServer::SetSpawnStructs(Client* client) {
 }
 
 Spawn* ZoneServer::GetSpawn(int32 id){
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 
 	if(GetNPC(id))
 		ret = GetNewNPC(id);
@@ -8188,7 +8188,7 @@ Spawn* ZoneServer::GetSpawn(int32 id){
 	{
 		LogWrite(SPAWN__WARNING, 0, "Spawn", "Spawn (%u) was skipped due to a missing expansion / holiday flag being met.", id);
 		safe_delete(ret);
-		ret = 0;
+		ret = nullptr;
 	}
 
 	if(ret)
@@ -8203,7 +8203,7 @@ vector<EntityCommand*>* ZoneServer::GetEntityCommandList(int32 id){
 	if(entity_command_list.count(id) > 0)
 		return entity_command_list[id];
 	else
-		return 0;
+		return nullptr;
 }
 
 void ZoneServer::SetEntityCommandList(int32 id, EntityCommand* command) {
@@ -8214,7 +8214,7 @@ void ZoneServer::SetEntityCommandList(int32 id, EntityCommand* command) {
 }
 
 EntityCommand* ZoneServer::GetEntityCommand(int32 id, string name) {
-	EntityCommand* ret = 0;
+	EntityCommand* ret = nullptr;
 	if (entity_command_list.count(id) == 0)
 		return ret;
 
@@ -8251,11 +8251,11 @@ void ZoneServer::AddNPCSkill(int32 list_id, int32 skill_id, int16 value){
 }
 
 map<string, Skill*>* ZoneServer::GetNPCSkills(int32 primary_list, int32 secondary_list){
-	map<string, Skill*>* ret = 0;
+	map<string, Skill*>* ret = nullptr;
 	if(npc_skill_list.count(primary_list) > 0){
 		ret = new map<string, Skill*>();
 		map<int32, int16>::iterator itr;
-		Skill* tmpSkill = 0;
+		Skill* tmpSkill = nullptr;
 		for(itr = npc_skill_list[primary_list].begin(); itr != npc_skill_list[primary_list].end(); itr++){
 			tmpSkill = master_skill_list.GetSkill(itr->first);
 			if(tmpSkill){
@@ -8270,7 +8270,7 @@ map<string, Skill*>* ZoneServer::GetNPCSkills(int32 primary_list, int32 secondar
 		if(!ret)
 			ret = new map<string, Skill*>();
 		map<int32, int16>::iterator itr;
-		Skill* tmpSkill = 0;
+		Skill* tmpSkill = nullptr;
 		for(itr = npc_skill_list[secondary_list].begin(); itr != npc_skill_list[secondary_list].end(); itr++){
 			tmpSkill = master_skill_list.GetSkill(itr->first);
 			if(tmpSkill){
@@ -8283,7 +8283,7 @@ map<string, Skill*>* ZoneServer::GetNPCSkills(int32 primary_list, int32 secondar
 	}
 	if(ret && ret->size() == 0){
 		safe_delete(ret);
-		ret = 0;
+		ret = nullptr;
 	}
 	return ret;
 }
@@ -8294,7 +8294,7 @@ void ZoneServer::AddNPCEquipment(int32 list_id, int32 item_id){
 
 void ZoneServer::SetNPCEquipment(NPC* npc) {
 	if(npc_equipment_list.count(npc->GetEquipmentListID()) > 0){
-		Item* tmpItem = 0;
+		Item* tmpItem = nullptr;
 		int8 slot = 0;
 		vector<int32>::iterator itr;
 		for(itr = npc_equipment_list[npc->GetEquipmentListID()].begin(); itr != npc_equipment_list[npc->GetEquipmentListID()].end(); itr++){
@@ -8322,14 +8322,14 @@ Widget* ZoneServer::GetWidget(int32 id, bool override_loading) {
 	if((!reloading || override_loading) && widget_list.count(id) > 0)
 		return widget_list[id]; 
 	else
-		return 0;
+		return nullptr;
 }
 
 Widget* ZoneServer::GetNewWidget(int32 id) {
 	if(!reloading && widget_list.count(id) > 0)
 		return widget_list[id]->Copy(); 
 	else
-		return 0;
+		return nullptr;
 }
 
 
@@ -8367,7 +8367,7 @@ void ZoneServer::AddGroundSpawnItem(int32 groundspawn_id, int32 item_id, int8 is
 }
 
 vector<GroundSpawnEntry*>* ZoneServer::GetGroundSpawnEntries(int32 id){
-	vector<GroundSpawnEntry*>* ret = 0;
+	vector<GroundSpawnEntry*>* ret = nullptr;
 	MGroundSpawnItems.lock();
 	if(groundspawn_entries.count(id) > 0)
 		ret = &groundspawn_entries[id];
@@ -8376,7 +8376,7 @@ vector<GroundSpawnEntry*>* ZoneServer::GetGroundSpawnEntries(int32 id){
 }
 
 vector<GroundSpawnEntryItem*>* ZoneServer::GetGroundSpawnEntryItems(int32 id){
-	vector<GroundSpawnEntryItem*>* ret = 0;
+	vector<GroundSpawnEntryItem*>* ret = nullptr;
 	if(groundspawn_items.count(id) > 0)
 		ret = &groundspawn_items[id];
 	return ret;
@@ -8420,14 +8420,14 @@ GroundSpawn* ZoneServer::GetGroundSpawn(int32 id, bool override_loading) {
 	if((!reloading || override_loading) && groundspawn_list.count(id) > 0)
 		return groundspawn_list[id]; 
 	else
-		return 0;
+		return nullptr;
 }
 
 GroundSpawn* ZoneServer::GetNewGroundSpawn(int32 id) {
 	if(!reloading && groundspawn_list.count(id) > 0)
 		return groundspawn_list[id]->Copy(); 
 	else
-		return 0;
+		return nullptr;
 }
 
 void ZoneServer::AddLootTable(int32 id, LootTable* table){
@@ -8591,7 +8591,7 @@ vector<LootDrop*>* ZoneServer::GetLootDrops(int32 table_id){
 	if(!reloading && loot_drops.count(table_id) > 0)
 		return &(loot_drops[table_id]);
 	else
-		return 0;
+		return nullptr;
 }
 
 LootTable* ZoneServer::GetLootTable(int32 table_id){
@@ -8687,7 +8687,7 @@ void ZoneServer::GetTransporters(vector<TransportDestination*>* returnList, Clie
 }
 
 MutexList<LocationTransportDestination*>* ZoneServer::GetLocationTransporters(int32 zone_id){
-	MutexList<LocationTransportDestination*>* ret = 0;
+	MutexList<LocationTransportDestination*>* ret = nullptr;
 	MTransporters.lock();
 	if(location_transporters.count(zone_id) > 0)
 		ret = location_transporters[zone_id];
@@ -8955,7 +8955,7 @@ void ZoneServer::ProcessSpawnConditional(int8 condition) {
 }
 
 void ZoneServer::AddSpawnProximities(Spawn* newSpawn) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<int32, Spawn*>::iterator itr;
 	MPendingSpawnListAdd.readlock(__FUNCTION__, __LINE__);
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
@@ -8995,7 +8995,7 @@ void ZoneServer::AddSpawnProximities(Spawn* newSpawn) {
 
 // we only call this inside a write lock
 void ZoneServer::RemoveSpawnProximities(Spawn* oldSpawn) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	map<int32, Spawn*>::iterator itr;
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
@@ -9015,7 +9015,7 @@ void ZoneServer::SetSpawnScript(SpawnEntry* entry, Spawn* spawn)
 	if (!entry || !spawn)
 		return;
 
-	const char* script = 0;
+	const char* script = nullptr;
 
 	if(spawn && !spawn->GetSpawnScript()) {
 		for (int x = 0; x < 3; x++)
@@ -9033,7 +9033,7 @@ void ZoneServer::SetSpawnScript(SpawnEntry* entry, Spawn* spawn)
 				break;
 			}
 
-			if (script && lua_interface && lua_interface->GetSpawnScript(script) != 0)
+			if (script && lua_interface && lua_interface->GetSpawnScript(script) != nullptr)
 			{
 				spawn->SetSpawnScript(string(script));
 				break;
@@ -9051,7 +9051,7 @@ vector<HouseItem> ZoneServer::GetHouseItems(Client* client)
 
 	std::vector<HouseItem> items;
 	map<int32, Spawn*>::iterator itr;
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;
@@ -9137,7 +9137,7 @@ Spawn* ZoneServer::GetSpawnFromUniqueItemID(int32 unique_id)
 		return nullptr;
 
 	map<int32, Spawn*>::iterator itr;
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	MSpawnList.readlock(__FUNCTION__, __LINE__);
 	for (itr = spawn_list.begin(); itr != spawn_list.end(); itr++) {
 		spawn = itr->second;

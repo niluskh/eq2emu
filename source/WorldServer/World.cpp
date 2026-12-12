@@ -201,7 +201,7 @@ void World::init(std::string web_ipaddr, int16 web_port, std::string cert_file, 
 
 	LogWrite(WORLD__DEBUG, 1, "World", "-Setting system parameters...");
 	Variable* var = variables.FindVariable("gametime");
-	const char* time_string = 0;
+	const char* time_string = nullptr;
 	char default_time[] = "0/0/3800 8:30";
 
 	if(var)
@@ -446,7 +446,7 @@ void World::UpdateVitality()
 void ZoneList::UpdateVitality(float amount)
 {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++)
@@ -462,7 +462,7 @@ void ZoneList::UpdateVitality(float amount)
 void ZoneList::SendTimeUpdate()
 {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++)
@@ -505,7 +505,7 @@ ZoneList::ZoneList() {
 
 ZoneList::~ZoneList() {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* zs = 0;
+	ZoneServer* zs = nullptr;
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end();){
 		zs = *zone_iter;
 		zone_iter = zlist.erase(zone_iter);
@@ -606,7 +606,7 @@ bool ZoneList::HandleGlobalChatMessage(Client* from, char* to, int16 channel, co
 			peer_manager.SendPeersChannelMessage(0, std::string(from->GetPlayer()->GetName()), std::string(message), CHANNEL_OUT_OF_CHARACTER, from->GetPlayer()->GetCurrentLanguage());
 		}
 		list<ZoneServer*>::iterator zone_iter;
-		ZoneServer* zs = 0;
+		ZoneServer* zs = nullptr;
 		MZoneList.readlock(__FUNCTION__, __LINE__);
 		for(zone_iter=zlist.begin(); zone_iter!=zlist.end();zone_iter++){
 			zs = *zone_iter;
@@ -620,7 +620,7 @@ bool ZoneList::HandleGlobalChatMessage(Client* from, char* to, int16 channel, co
 
 void ZoneList::SendZoneWideChannelMessage(std::string fromName, const char* to, int16 channel, const char* message, float distance, const char* channel_name, int32 language) {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* zs = 0;
+	ZoneServer* zs = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end();zone_iter++){
 		zs = *zone_iter;
@@ -632,7 +632,7 @@ void ZoneList::SendZoneWideChannelMessage(std::string fromName, const char* to, 
 
 void ZoneList::LoadSpellProcess(){
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for (zone_iter=zlist.begin(); zone_iter!=zlist.end();zone_iter++){
 		zone = *zone_iter;
@@ -644,7 +644,7 @@ void ZoneList::LoadSpellProcess(){
 
 void ZoneList::DeleteSpellProcess(){
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for (zone_iter=zlist.begin(); zone_iter!=zlist.end();zone_iter++){
 		zone = *zone_iter;
@@ -661,7 +661,7 @@ void ZoneList::TransmitBroadcast(const char* message) {
 
 void ZoneList::HandleGlobalBroadcast(const char* message) {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for (zone_iter=zlist.begin(); zone_iter!=zlist.end();zone_iter++){
 		zone = *zone_iter;
@@ -678,7 +678,7 @@ void ZoneList::TransmitGlobalAnnouncement(const char* message) {
 
 void ZoneList::HandleGlobalAnnouncement(const char* message) {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for (zone_iter=zlist.begin(); zone_iter!=zlist.end();zone_iter++){
 		zone = *zone_iter;
@@ -712,8 +712,8 @@ void ZoneList::Remove(ZoneServer* zone) {
 bool ZoneList::GetZone(ZoneChangeDetails* zone_details, int32 opt_zone_id, std::string opt_zone_name, bool loadZone, bool skip_existing_zones, bool increment_zone, bool check_peers, bool check_instances, bool only_always_loaded, bool skip_self, bool duplicated_zone, int32 minLevel, int32 maxLevel, int32 avgLevel, int32 firstLevel) {
 	zone_shutdown_allowed++;
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
-	ZoneServer* ret = 0;
+	ZoneServer* tmp = nullptr;
+	ZoneServer* ret = nullptr;
 	bool hadFullZone = false;
 	if(!skip_existing_zones) {
 		if(!skip_self) {
@@ -837,8 +837,8 @@ bool ZoneList::GetZoneByInstance(ZoneChangeDetails* zone_details, int32 instance
 								 int32 minLevel, int32 maxLevel, int32 avgLevel, int32 firstLevel) {
 	zone_shutdown_allowed++;
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
-	ZoneServer* ret = 0;
+	ZoneServer* tmp = nullptr;
+	ZoneServer* ret = nullptr;
 	if(!skip_existing_zones) {
 		MZoneList.readlock(__FUNCTION__, __LINE__);
 		for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++){
@@ -1246,7 +1246,7 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 					member_details->member_flags = GUILD_MEMBER_FLAGS_NOTIFY_LOGINS;
 					member_details->recruiting_show_adventure_class = 1;
 					member_details->recruiter_picture_data_size = 0;
-					member_details->recruiter_picture_data = 0;
+					member_details->recruiter_picture_data = nullptr;
 					return true;
 				}
 			}
@@ -1262,7 +1262,7 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 
 void ZoneList::SendZoneList(Client* client) {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	int zonesListed = 0;
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++){
@@ -1276,8 +1276,8 @@ void ZoneList::SendZoneList(Client* client) {
 }
 
 ZoneServer* ZoneList::GetByLowestPopulation(int32 zone_id) {
-	ZoneServer* ret = 0;
-	ZoneServer* zone = 0;
+	ZoneServer* ret = nullptr;
+	ZoneServer* zone = nullptr;
 	int32 clients = 0;
 	list<ZoneServer*>::iterator itr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
@@ -1361,7 +1361,7 @@ void ZoneList::RemoveClientZoneReference(ZoneServer* zone){
 	MClientList.unlock();
 	
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++){
 		tmp = *zone_iter;
@@ -1372,7 +1372,7 @@ void ZoneList::RemoveClientZoneReference(ZoneServer* zone){
 }
 void ZoneList::ReloadClientQuests(){
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++){
 		tmp = *zone_iter;
@@ -1383,7 +1383,7 @@ void ZoneList::ReloadClientQuests(){
 }
 
 void ZoneList::ProcessWhoQuery(vector<string>* queries, ZoneServer* zone, vector<Entity*>* players, bool isGM){
-	Entity* player = 0;
+	Entity* player = nullptr;
 	bool add_player = true;
 	bool found_match = false;
 	int8 lower = 0;
@@ -1474,10 +1474,10 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 	vector<WhoAllPeerPlayer> peer_players;
 	vector<WhoAllPeerPlayer>::iterator peer_iter;
 	vector<Entity*>::iterator spawn_iter;
-	Entity* player = 0;
+	Entity* player = nullptr;
 	//for now display all clients
 	bool all = false;
-	vector<string>* queries = 0;
+	vector<string>* queries = nullptr;
 	bool isGM = ((client->GetAdminStatus() >> 4) > 4);
 	if(query){
 		string query_string = string(query);
@@ -1665,7 +1665,7 @@ void ZoneList::ReloadSpawns() {
 int32 ZoneList::GetHighestDuplicateID(const std::string& inc_zone_name, int32 inc_zone_id, bool increment_new_value)
 {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	int32 highest_id = peer_manager.getZoneHighestDuplicateId(inc_zone_name, inc_zone_id, increment_new_value);
 	MZoneList.readlock(__FUNCTION__, __LINE__);
 	bool match = false;
@@ -1699,7 +1699,7 @@ bool ZoneList::GetDuplicateZoneDetails(ZoneChangeDetails* zone_details, const st
 {
 	zone_shutdown_allowed++;
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	std::string peerId = peer_manager.getZonePeerId(inc_zone_name, inc_zone_id, 0, zone_details, false, matchDuplicateId);
 	if(peerId.size() > 0)
 		return true;
@@ -1884,7 +1884,7 @@ void World::AddPlayerScript(int32 zone_id, const char* zone_name) {
 
 const char* World::GetSpawnScript(int32 id){
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
-	const char* ret = 0;
+	const char* ret = nullptr;
 	MSpawnScripts.lock();
 	if(spawn_scripts.count(id) > 0)
 		ret = spawn_scripts[id].c_str();
@@ -1895,7 +1895,7 @@ const char* World::GetSpawnScript(int32 id){
 
 const char* World::GetSpawnEntryScript(int32 id){
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
-	const char* ret = 0;
+	const char* ret = nullptr;
 	MSpawnScripts.lock();
 	if(spawnentry_scripts.count(id) > 0)
 		ret = spawnentry_scripts[id].c_str();
@@ -1906,7 +1906,7 @@ const char* World::GetSpawnEntryScript(int32 id){
 
 const char* World::GetSpawnLocationScript(int32 id){
 	LogWrite(SPAWN__TRACE, 1, "Spawn", "Enter %s", __FUNCTION__);
-	const char* ret = 0;
+	const char* ret = nullptr;
 	MSpawnScripts.lock();
 	if(spawnlocation_scripts.count(id) > 0)
 		ret = spawnlocation_scripts[id].c_str();
@@ -1916,7 +1916,7 @@ const char* World::GetSpawnLocationScript(int32 id){
 }
 
 const char* World::GetZoneScript(int32 id) {
-	const char* ret = 0;
+	const char* ret = nullptr;
 	MZoneScripts.lock();
 	if (zone_scripts.count(id) > 0)
 		ret = zone_scripts[id].c_str();
@@ -1925,7 +1925,7 @@ const char* World::GetZoneScript(int32 id) {
 }
 
 const char* World::GetPlayerScript(int32 zone_id) {
-	const char* ret = 0;
+	const char* ret = nullptr;
 	MPlayerScripts.lock();
 	if (player_scripts.count(zone_id) > 0)
 		ret = player_scripts[zone_id].c_str();
@@ -1955,7 +1955,7 @@ void World::ResetPlayerScripts() {
 
 vector<MerchantItemInfo>* World::GetMerchantItemList(int32 merchant_id, int8 merchant_type, Player* player)
 {
-	vector<MerchantItemInfo>* ret = 0;
+	vector<MerchantItemInfo>* ret = nullptr;
 	MMerchantList.lock();
 
 	if(merchant_info.count(merchant_id) > 0)
@@ -1963,7 +1963,7 @@ vector<MerchantItemInfo>* World::GetMerchantItemList(int32 merchant_id, int8 mer
 		MerchantInfo* info = merchant_info[merchant_id];
 		vector<MerchantItemInfo>::iterator itr;
 		int32 inventory_id = 0;
-		Item* item = 0;
+		Item* item = nullptr;
 
 		for(int i=info->inventory_ids.size()-1;i>=0;i--)
 		{
@@ -1992,7 +1992,7 @@ vector<MerchantItemInfo>* World::GetMerchantItemList(int32 merchant_id, int8 mer
 }
 
 vector<MerchantItemInfo>* World::GetMerchantList(int32 merchant_id){
-	vector<MerchantItemInfo>* ret = 0;
+	vector<MerchantItemInfo>* ret = nullptr;
 	MMerchantList.lock();
 	if(merchant_info.count(merchant_id) > 0){
 		MerchantInfo* info = merchant_info[merchant_id];
@@ -2101,7 +2101,7 @@ void World::DecreaseMerchantQuantity(int32 merchant_id, int32 item_id, int16 amo
 }
 
 MerchantInfo* World::GetMerchantInfo(int32 merchant_id){
-	MerchantInfo* ret = 0;
+	MerchantInfo* ret = nullptr;
 	MMerchantList.lock();
 	if(merchant_info.count(merchant_id) > 0)
 		ret = merchant_info[merchant_id];
@@ -2159,7 +2159,7 @@ void World::WritePlayerStatistics() {
 
 void World::WriteServerStatistics() {
 	map<int32, Statistic*>::iterator itr;
-	Statistic* stat = 0;
+	Statistic* stat = nullptr;
 	for (itr = server_statistics.begin(); itr != server_statistics.end(); itr++) {
 		stat = itr->second;
 		if (stat->save_needed) {
@@ -2209,7 +2209,7 @@ bool World::RejoinGroup(Client* client, int32 group_id){
 
 	world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 	PlayerGroup* group = world.GetGroupManager()->GetGroup(group_id);
-	deque<GroupMemberInfo*>* members = 0;
+	deque<GroupMemberInfo*>* members = nullptr;
 	if (group)
 		members = group->GetMembers();
 
@@ -2226,7 +2226,7 @@ bool World::RejoinGroup(Client* client, int32 group_id){
 		return false;
 	}
 	deque<GroupMemberInfo*>::iterator itr;
-	GroupMemberInfo* info = 0;
+	GroupMemberInfo* info = nullptr;
 
 	bool match = false;
 	group->MGroupMembers.writelock();
@@ -2469,7 +2469,7 @@ int32 World::CreateGuild(const char* guild_name, Client* leader, int32 group_id)
 	database.SaveGuildRecruiting(guild);
 	guild_list.AddGuild(guild);
 	if (leader && !leader->GetPlayer()->GetGuild())
-		guild->AddNewGuildMember(leader, 0, GUILD_RANK_LEADER);
+		guild->AddNewGuildMember(leader, nullptr, GUILD_RANK_LEADER);
 	database.SaveGuildMembers(guild);
 	if (leader && group_id > 0) {
 		GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
@@ -2654,7 +2654,7 @@ void World::AddHouseZone(int32 id, string name, int64 cost_coins, int32 cost_sta
 }
 
 HouseZone* World::GetHouseZone(int32 id) {
-	HouseZone* ret = 0;
+	HouseZone* ret = nullptr;
 
 	MHouseZones.readlock(__FUNCTION__, __LINE__);
 	if (m_houseZones.count(id) > 0)
@@ -2689,7 +2689,7 @@ void World::ReloadHouseData(PlayerHouse* ph)
 }
 
 PlayerHouse* World::GetPlayerHouseByHouseID(int32 char_id, int32 house_id) {
-	PlayerHouse* ret = 0;
+	PlayerHouse* ret = nullptr;
 
 	MPlayerHouses.readlock(__FUNCTION__, __LINE__);
 	if (m_playerHouses.count(house_id) > 0 && m_playerHouses[house_id].count(char_id) > 0)
@@ -2700,7 +2700,7 @@ PlayerHouse* World::GetPlayerHouseByHouseID(int32 char_id, int32 house_id) {
 }
 
 PlayerHouse* World::GetPlayerHouseByUniqueID(int64 unique_id) {
-	PlayerHouse* ret = 0;
+	PlayerHouse* ret = nullptr;
 
 	MPlayerHouses.readlock(__FUNCTION__, __LINE__);
 	map<int32, map<int32, PlayerHouse*> >::iterator itr;
@@ -2721,7 +2721,7 @@ PlayerHouse* World::GetPlayerHouseByUniqueID(int64 unique_id) {
 }
 
 PlayerHouse* World::GetPlayerHouseByInstanceID(int32 instance_id) {
-	PlayerHouse* ret = 0;
+	PlayerHouse* ret = nullptr;
 
 	MPlayerHouses.readlock(__FUNCTION__, __LINE__);
 	map<int32, map<int32, PlayerHouse*> >::iterator itr;
@@ -3259,7 +3259,7 @@ map<string, int32> World::GetOldestReloadingSubsystem() {
 void ZoneList::WatchdogHeartbeat()
 {
 	list<ZoneServer*>::iterator zone_iter;
-	ZoneServer* tmp = 0;
+	ZoneServer* tmp = nullptr;
 	MZoneList.writelock(__FUNCTION__, __LINE__);
 
 	bool match = false;
@@ -3601,11 +3601,11 @@ void World::AddNPCSpell(int32 list_id, int32 spell_id, int8 tier, bool spawn_cas
 
 vector<NPCSpell*>* World::GetNPCSpells(int32 primary_list, int32 secondary_list){
     std::shared_lock lock(MNPCSpells);
-	vector<NPCSpell*>* ret = 0;
+	vector<NPCSpell*>* ret = nullptr;
 	if(npc_spell_list.count(primary_list) > 0){
 		ret = new vector<NPCSpell*>();
 		map<int32, NPCSpell*>::iterator itr;
-		Spell* tmpSpell = 0;
+		Spell* tmpSpell = nullptr;
 		for(itr = npc_spell_list[primary_list].begin(); itr != npc_spell_list[primary_list].end(); itr++){
 			tmpSpell = master_spell_list.GetSpell(itr->first, itr->second->tier);
 			if(tmpSpell) {
@@ -3618,7 +3618,7 @@ vector<NPCSpell*>* World::GetNPCSpells(int32 primary_list, int32 secondary_list)
 		if(!ret)
 			ret = new vector<NPCSpell*>();
 		map<int32, NPCSpell*>::iterator itr;
-		Spell* tmpSpell = 0;
+		Spell* tmpSpell = nullptr;
 		for(itr = npc_spell_list[secondary_list].begin(); itr != npc_spell_list[secondary_list].end(); itr++){
 			tmpSpell = master_spell_list.GetSpell(itr->first, itr->second->tier);
 			if(tmpSpell) {
@@ -3629,7 +3629,7 @@ vector<NPCSpell*>* World::GetNPCSpells(int32 primary_list, int32 secondary_list)
 	}
 	if(ret && ret->size() == 0){
 		safe_delete(ret);
-		ret = 0;
+		ret = nullptr;
 	}
 	return ret;
 }
@@ -3638,7 +3638,7 @@ void World::PurgeNPCSpells() {
     std::unique_lock lock(MNPCSpells);
 	map<int32, map<int32, NPCSpell*> >::iterator list_itr;
 	map<int32, NPCSpell*>::iterator spell_itr;
-	Spell* tmpSpell = 0;
+	Spell* tmpSpell = nullptr;
 	for(list_itr = npc_spell_list.begin(); list_itr != npc_spell_list.end(); list_itr++) {
 		for(spell_itr = npc_spell_list[list_itr->first].begin(); spell_itr != npc_spell_list[list_itr->first].end(); spell_itr++){
 			safe_delete(spell_itr->second);

@@ -127,7 +127,7 @@ public:
 	Quest(Quest* old_quest);
 	~Quest();
 	EQ2Packet*			OfferQuest(int16 version, Player* player);
-	EQ2Packet*			QuestJournalReply(int16 version, int32 player_crc, Player* player, QuestStep* updateStep = 0, int8 update_count = 1, bool old_completed_quest=false, bool quest_failure = false, bool display_quest_helper = true);
+	EQ2Packet*			QuestJournalReply(int16 version, int32 player_crc, Player* player, QuestStep* updateStep = nullptr, int8 update_count = 1, bool old_completed_quest=false, bool quest_failure = false, bool display_quest_helper = true);
 
 	void				RegisterQuest(string in_name, string in_type, string in_zone, int8 in_level, string in_desc);
 
@@ -157,7 +157,7 @@ public:
 	void                SetRewardTSXP(int32 xp) { reward_tsexp = xp; }
 
 	bool				AddQuestStep(QuestStep* step);
-	QuestStep*			AddQuestStep(int32 id, int8 in_type, string in_description, vector<int32>* in_ids, int32 in_quantity, const char* in_task_group = 0, vector<Location>* in_locations = 0, float in_max_variation = 0, float in_percentage = 0,int32 in_usableitemid = 0, bool in_is_self_only = false);
+	QuestStep*			AddQuestStep(int32 id, int8 in_type, string in_description, vector<int32>* in_ids, int32 in_quantity, const char* in_task_group = nullptr, vector<Location>* in_locations = nullptr, float in_max_variation = 0, float in_percentage = 0,int32 in_usableitemid = 0, bool in_is_self_only = false);
 	bool				SetStepComplete(int32 step);
 	bool				AddStepProgress(int32 step_id, int32 progress);
 	int16				GetQuestStep();
@@ -447,7 +447,7 @@ public:
 				return quests[id];
 		}
 		else
-			return 0;
+			return nullptr;
 	}
 
 	map<int32, Quest*>*	GetQuests(){

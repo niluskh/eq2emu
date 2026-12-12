@@ -255,7 +255,7 @@ EQProtocolPacket::EQProtocolPacket(const unsigned char *buf, uint32 len, int in_
 
 bool EQ2Packet::AppCombine(EQ2Packet* rhs){
 	bool result = false;
-	uchar* tmpbuffer = 0;
+	uchar* tmpbuffer = nullptr;
 	bool over_sized_packet = false;
 	int32 new_size = 0;
 	//bool whee = false;

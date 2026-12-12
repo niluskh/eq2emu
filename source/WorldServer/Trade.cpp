@@ -83,7 +83,7 @@ int8 Trade::AddItemToTrade(Entity* character, Item* item, int8 quantity, int8 sl
 
 int8 Trade::CheckItem(Entity* trader, Item* item, Entity* other) {
 	int8 ret = 0;
-	map<int8, TradeItemInfo>* list = 0;
+	map<int8, TradeItemInfo>* list = nullptr;
 	map<int8, TradeItemInfo>::iterator itr;
 
 	bool other_is_bot = false;
@@ -129,7 +129,7 @@ int8 Trade::CheckItem(Entity* trader, Item* item, Entity* other) {
 }
 
 void Trade::RemoveItemFromTrade(Entity* character, int8 slot) {
-	map<int8, TradeItemInfo>* list = 0;
+	map<int8, TradeItemInfo>* list = nullptr;
 
 	if (character == trader1)
 		list = &trader1_items;
@@ -183,7 +183,7 @@ Entity* Trade::GetTradee(Entity* character) {
 	else if (character == trader2)
 		return trader1;
 
-	return 0;
+	return nullptr;
 }
 
 bool Trade::SetTradeAccepted(Entity* character) {
@@ -267,8 +267,8 @@ void Trade::CancelTrade(Entity* character) {
 			((Bot*)other)->FinishTrade();
 	}
 
-	trader1->trade = 0;
-	trader2->trade = 0;
+	trader1->trade = nullptr;
+	trader2->trade = nullptr;
 }
 
 void Trade::Trader1ItemAdd(Item* item, int8 quantity, int8 slot) {
@@ -386,8 +386,8 @@ void Trade::CompleteTrade() {
 
 	LogWrite(PLAYER__INFO, 0, "Trade", log_string.c_str());
 
-	trader1->trade = 0;
-	trader2->trade = 0;
+	trader1->trade = nullptr;
+	trader2->trade = nullptr;
 }
 
 void Trade::OpenTradeWindow() {
@@ -583,7 +583,7 @@ void Trade::CalculateCoins(int64 val, int32& plat, int32& gold, int32& silver, i
 }
 
 int8 Trade::GetNextFreeSlot(Entity* character) {
-	map<int8, TradeItemInfo>* list = 0;
+	map<int8, TradeItemInfo>* list = nullptr;
 
 	if (character == trader1)
 		list = &trader1_items;

@@ -48,7 +48,7 @@ void LoginDatabase::RemoveDeletedCharacterData()
 void LoginDatabase::SetZoneInformation(int32 server_id, int32 zone_id, int32 version, PacketStruct* packet){	
 	if(packet){
 		Query query;
-		MYSQL_RES* result = 0;
+		MYSQL_RES* result = nullptr;
 		
 		if ( version >= 1212 )
 			result = query.RunQuery2(Q_SELECT, "SELECT name, description from ls_world_zones where server_id=%i and zone_id=%i", server_id, zone_id);
@@ -66,7 +66,7 @@ void LoginDatabase::SetZoneInformation(int32 server_id, int32 zone_id, int32 ver
 		}
 		else{
 			Query query2;
-			MYSQL_RES* result2 = 0;
+			MYSQL_RES* result2 = nullptr;
 
 			if (version < 1212)
 				result2 = query2.RunQuery2(Q_SELECT, "SELECT file, description from zones where id=%i", zone_id);
@@ -625,7 +625,7 @@ LoginAccount* LoginDatabase::LoadAccount(const char* name, const char* password,
 	Query query;
 	query.escaped_name = getEscapeString(name);
 	query.escaped_pass = getEscapeString(password);
-	time_t now = time(0); //get the current epoc time
+	time_t now = time(nullptr); //get the current epoc time
 	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id from account where name='%s' and passwd=sha2('%s',512)", query.escaped_name, query.escaped_pass);
 	if(result){
@@ -746,7 +746,7 @@ bool  LoginDatabase::VerifyDelete(int32 account_id, int32 character_id, const ch
 char* LoginDatabase::GetServerAccountName(int32 id){
 	Query query;
 	MYSQL_ROW row;
-	char* name = 0;
+	char* name = nullptr;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT name from login_worldservers where id=%lu", id);
 	if(result && mysql_num_rows(result) == 1){
 		row = mysql_fetch_row(result);
@@ -826,8 +826,8 @@ TableDataQuery* LoginDatabase::GetTableDataQuery(int32 server_ip, char* name, in
 	Query query;
 	MYSQL_ROW row;
 	query.escaped_name = getEscapeString(name);
-	TableDataQuery* table_query = 0;
-	MYSQL_RES* result = 0;
+	TableDataQuery* table_query = nullptr;
+	MYSQL_RES* result = nullptr;
 	string columns;
 
 	if(VerifyDataTable(query.escaped_name)){
@@ -884,7 +884,7 @@ TableQuery* LoginDatabase::GetLatestTableQuery(int32 server_ip, char* name, int1
 	Query query;
 	MYSQL_ROW row;
 	query.escaped_name = getEscapeString(name);
-	TableQuery* table_query = 0;
+	TableQuery* table_query = nullptr;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT query, version from login_table_versions where name = '%s' and version>=%i order by version", query.escaped_name, version + 1);
 	if(result && mysql_num_rows(result) > 0){
 		table_query = new TableQuery;

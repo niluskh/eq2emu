@@ -60,7 +60,7 @@ void LS_CharSelectList::loadData(int32 account, vector<CharSelectProfile*> charl
 	account_id = account;
 	num_characters = 0;
 	char_data = "";
-	CharSelectProfile* character = 0;
+	CharSelectProfile* character = nullptr;
 	for(itr = charlist.begin();itr != charlist.end();itr++){
 		character = *itr;
 		int32 serverID = character->packet->getType_int32_ByName("server_id");

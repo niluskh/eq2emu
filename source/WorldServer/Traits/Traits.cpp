@@ -535,7 +535,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	
 	if (!client) {
 		LogWrite(SPELL__ERROR, 0, "Traits", "GetTraitListPacket called with an invalid client");
-		return 0;
+		return nullptr;
 	}
 	// Sort the Data
 	if (Size() == 0)
@@ -594,7 +594,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 		for (itr2 = itr->second.begin(); itr2 != itr->second.end(); itr2++, index++) {
 			traits_size += (itr2->second).size();
 			count = 0;
-			Spell* tmp_spell = 0;
+			Spell* tmp_spell = nullptr;
 			packet->setArrayDataByName("trait_level", (*itr2).first, index);
 			packet->setArrayDataByName("trait_line", 255, index);
 			//LogWrite(SPELL__INFO, 0, "AA", "Character Traits Size...%i ", traits_size);
@@ -675,7 +675,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	index = 0;
 	for (itr2 = ClassTraining->begin(); itr2 != ClassTraining->end(); itr2++, index++) {
 		count = 0;
-		Spell* tmp_spell = 0;
+		Spell* tmp_spell = nullptr;
 		packet->setArrayDataByName("training_level", itr2->first, index);
 		packet->setArrayDataByName("training_line", 255, index);
 
@@ -762,7 +762,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	int8 num_selections = 0;
 	for (itr2 = RaceTraits->begin(); itr2 != RaceTraits->end(); itr2++, index++) {
 		count = 0;
-		Spell* tmp_spell = 0;
+		Spell* tmp_spell = nullptr;
 		switch (itr2->first)
 		{
 		case TRAITS_ATTRIBUTES:

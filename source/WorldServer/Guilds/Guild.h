@@ -320,7 +320,7 @@ public:
 	bool ToggleGuildRecruiterAdventureClass(Client* client, bool send_packet = true);
 	bool SetGuildMemberNote(const char* name, const char* note, bool send_packet = true);
 	bool SetGuildOfficerNote(const char* name, const char* note, bool send_packet = true);
-	bool AddNewGuildMember(Client* client, const char* invited_by = 0, int8 rank = GUILD_RANK_RECRUIT);
+	bool AddNewGuildMember(Client* client, const char* invited_by = nullptr, int8 rank = GUILD_RANK_RECRUIT);
 	bool AddNewGuildMember(int32 characterID, const char *invited_by, int32 join_timestamp, int8 rank);
 	bool AddGuildMember(GuildMember* guild_member);
 	void RemoveGuildMember(int32 character_id, bool send_packet = true);
@@ -329,12 +329,12 @@ public:
 	bool PromoteGuildMember(Client* client, const char* name, bool send_packet = true);
 	int32 KickGuildMember(Client* client, const char* name, bool send_packet = true);
 	bool InvitePlayer(Client* client, const char* name, bool send_packet = true);
-	bool AddPointsToAll(Client* client, float points, const char* comment = 0, bool send_packet = true);
-	bool AddPointsToAllOnline(Client* client, float points, const char* comment = 0, bool send_packet = true);
-	bool AddPointsToGroup(Client* client, float points, const char* comment = 0, bool send_packet = true);
-	bool AddPointsToRaid(Client* client, float points, const char* comment = 0, bool send_packet = true);
-	bool AddPointsToGuildMember(Client* client, float points, const char* name, const char* comment = 0, bool send_packet = true);
-	bool AddPointHistory(GuildMember* guild_member, int32 date, const char* modified_by, float points, const char* comment = 0, bool new_point_history = true);
+	bool AddPointsToAll(Client* client, float points, const char* comment = nullptr, bool send_packet = true);
+	bool AddPointsToAllOnline(Client* client, float points, const char* comment = nullptr, bool send_packet = true);
+	bool AddPointsToGroup(Client* client, float points, const char* comment = nullptr, bool send_packet = true);
+	bool AddPointsToRaid(Client* client, float points, const char* comment = nullptr, bool send_packet = true);
+	bool AddPointsToGuildMember(Client* client, float points, const char* name, const char* comment = nullptr, bool send_packet = true);
+	bool AddPointHistory(GuildMember* guild_member, int32 date, const char* modified_by, float points, const char* comment = nullptr, bool new_point_history = true);
 	void ViewGuildMemberPoints(Client* client, const char* name);
 	bool ChangeMemberFlag(Client* client, int8 member_flag, int8 value, bool send_packet = true);
 	bool UpdateGuildMemberInfo(Player* player);

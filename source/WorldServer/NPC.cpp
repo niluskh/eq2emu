@@ -151,15 +151,15 @@ void NPC::Initialize(){
 	last_movement_update = Timer::GetCurrentTime2();
 	aggro_radius = 0.0f;
 	base_aggro_radius = 0.0f;
-	skills = 0;
-	spells = 0;
-	runback = 0;
+	skills = nullptr;
+	spells = nullptr;
+	runback = nullptr;
 	m_brain = new ::Brain(this);
 	MBrain.SetName("NPC::m_brain");
 	m_runningBack = false;
 	m_runbackHeadingDir1 = m_runbackHeadingDir2 = 0;
 	following = false;
-	SetFollowTarget(0);
+	SetFollowTarget(nullptr);
 	m_petDismissing = false;
 	m_ShardID = 0;
 	m_ShardCharID = 0;
@@ -770,7 +770,7 @@ Skill* NPC::GetSkillByName(const char* name, bool check_update){
 			ret->current_val++;
 		return ret;
 	}
-	return 0;
+	return nullptr;
 }
 
 Skill* NPC::GetSkillByID(int32 id, bool check_update){
@@ -782,7 +782,7 @@ Skill* NPC::GetSkillByID(int32 id, bool check_update){
 			ret->current_val++;
 		return ret;
 	}
-	return 0;
+	return nullptr;
 }
 
 int8 NPC::GetAttackType(){
@@ -896,11 +896,11 @@ Spell* NPC::GetNextSpell(float distance, int8 type){
 	if(world.IsReloadingSubsystems())
 		return nullptr;
 	
-	Spell* ret = 0;
+	Spell* ret = nullptr;
 	if(spells){
 		if(distance < 0)
 			distance = 0;
-		Spell* tmpSpell = 0;
+		Spell* tmpSpell = nullptr;
 		vector<NPCSpell*>::iterator itr;
 		for(itr = spells->begin(); itr != spells->end(); itr++){
 			// if positive, then say the hp ratio must be GREATER than OR EQUAL TO
@@ -936,14 +936,14 @@ Spell* NPC::GetNextBuffSpell(Spawn* target) {
 		target = (Spawn*)this;
 	}
 	
-	Spell* ret = 0;
+	Spell* ret = nullptr;
 	
 	if(!target->IsEntity()) {
 		return ret;
 	}
 	
 	if (spells && GetZone()->GetSpellProcess()) {
-		Spell* tmpSpell = 0;
+		Spell* tmpSpell = nullptr;
 		vector<NPCSpell*>::iterator itr;
 		for (itr = cast_on_spells[CAST_ON_SPAWN].begin(); itr != cast_on_spells[CAST_ON_SPAWN].end(); itr++) {
 			tmpSpell = master_spell_list.GetSpell((*itr)->spell_id, (*itr)->tier);
@@ -1017,7 +1017,7 @@ void NPC::AddSkillBonus(int32 spell_id, int32 skill_id, float value) {
 		}
 		else
 			sb = skill_bonus_list.Get(spell_id);
-		if (sb->skills[skill_id] == 0) {
+		if (sb->skills[skill_id] == nullptr) {
 			SkillBonusValue* sbv = new SkillBonusValue;
 			sbv->skill_id = skill_id;
 			sbv->value = value;

@@ -328,9 +328,9 @@ public:
 	Spell();
 	Spell(SpellData* in_spell);
 	Spell(Spell* host_spell, bool unique_spell = true);
-	EQ2Packet* SerializeSpell(Client* client, bool display, bool trait_display = false, int8 packet_type = 0, int8 sub_packet_type = 0, const char* struct_name = 0, bool send_partial_packet = false);
+	EQ2Packet* SerializeSpell(Client* client, bool display, bool trait_display = false, int8 packet_type = 0, int8 sub_packet_type = 0, const char* struct_name = nullptr, bool send_partial_packet = false);
 	EQ2Packet* SerializeSpecialSpell(Client* client, bool display, int8 packet_type = 0, int8 sub_packet_type = 0);
-	EQ2Packet* SerializeAASpell(Client* client,int8 tier, AltAdvanceData* data, bool display, bool trait_display = false, int8 packet_type = 0, int8 sub_packet_type = 0, const char* struct_name = 0);
+	EQ2Packet* SerializeAASpell(Client* client,int8 tier, AltAdvanceData* data, bool display, bool trait_display = false, int8 packet_type = 0, int8 sub_packet_type = 0, const char* struct_name = nullptr);
 	void AddSpellLevel(int8 adventure_class, int8 tradeskill_class, int16 level, float classic_spell_level);
 	void AddSpellEffect(int8 percentage, int8 subbullet, string description);
 	void AddSpellLuaData(int8 type, int int_value, int int_value2, float float_value, float float_value2, bool bool_value, string string_value,string string_value2, string helper);
@@ -340,8 +340,8 @@ public:
 	void AddSpellLuaDataString(string value, string value2, string helper);
 	int32 GetSpellID();
 	sint16 TranslateClientSpellIcon(int16 version);
-	void SetPacketInformation(PacketStruct* packet, Client* client = 0, bool display_tier = false);
-	void SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, Client* client = 0, bool display_tier = false);
+	void SetPacketInformation(PacketStruct* packet, Client* client = nullptr, bool display_tier = false);
+	void SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, Client* client = nullptr, bool display_tier = false);
 	void AppendLevelInformation(PacketStruct* packet);
 	int8 GetSpellTier();
 	int32 GetSpellDuration();
@@ -416,9 +416,9 @@ public:
 	Spell* GetSpellByName(const char* name);
 	Spell* GetSpellByCRC(int32 spell_crc);
 	void Reload();
-	EQ2Packet* GetSpellPacket(int32 id, int8 tier, Client* client = 0, bool display = false, int8 packet_type = 0);
+	EQ2Packet* GetSpellPacket(int32 id, int8 tier, Client* client = nullptr, bool display = false, int8 packet_type = 0);
 	EQ2Packet* GetAASpellPacket(int32 id, int8 group, Client* client, bool display, int8 packet_type);
-	EQ2Packet* GetSpecialSpellPacket(int32 id, int8 tier, Client* client = 0, bool display = false, int8 packet_type = 0);
+	EQ2Packet* GetSpecialSpellPacket(int32 id, int8 tier, Client* client = nullptr, bool display = false, int8 packet_type = 0);
 	void AddSpell(int32 id, int8 tier, Spell* spell);
 	Mutex MMasterSpellList;
 	

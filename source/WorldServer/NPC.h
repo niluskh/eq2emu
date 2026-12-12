@@ -133,7 +133,7 @@ public:
 	void	SetEquipmentListID(int32 id);
 	int32	GetEquipmentListID();
 	Spell*	GetNextSpell(Spawn* target, float distance);
-	virtual Spell*	GetNextBuffSpell(Spawn* target = 0);
+	virtual Spell*	GetNextBuffSpell(Spawn* target = nullptr);
 	void	SetAggroRadius(float radius, bool overrideBaseValue = false);
 	float	GetAggroRadius();
 	float	GetBaseAggroRadius() const { return base_aggro_radius; }

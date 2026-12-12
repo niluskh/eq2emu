@@ -258,7 +258,7 @@ void WorldDatabase::LoadRecipeComponents() {
 		return;
 	}
 
-	Recipe* recipe = 0;
+	Recipe* recipe = nullptr;
 	int32 id = 0;
 	while (res.Next()) {
 		int32 tmp = res.GetInt32(0);

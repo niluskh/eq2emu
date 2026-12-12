@@ -145,7 +145,7 @@ bool MasterRecipeList::AddRecipe(Recipe *recipe) {
 }
 
 Recipe* MasterRecipeList::GetRecipe(int32 recipe_id) {
-	Recipe *ret = 0;
+	Recipe *ret = nullptr;
 
 	m_recipes.readlock(__FUNCTION__, __LINE__);
 	if (recipes.count(recipe_id) > 0)
@@ -156,7 +156,7 @@ Recipe* MasterRecipeList::GetRecipe(int32 recipe_id) {
 }
 
 Recipe* MasterRecipeList::GetRecipeByCRC(int32 recipe_crc) {
-	Recipe *ret = 0;
+	Recipe *ret = nullptr;
 
 	m_recipes.readlock(__FUNCTION__, __LINE__);
 	if (recipes_crc.count(recipe_crc) > 0)
@@ -167,7 +167,7 @@ Recipe* MasterRecipeList::GetRecipeByCRC(int32 recipe_crc) {
 }
 
 Recipe* MasterRecipeList::GetRecipeByName(const char* name) {
-	Recipe* ret = 0;
+	Recipe* ret = nullptr;
 	map<int32, Recipe*>::iterator itr;
 
 	m_recipes.readlock(__FUNCTION__, __LINE__);
@@ -239,7 +239,7 @@ Recipe * PlayerRecipeList::GetRecipe(int32 recipe_id){
     std::shared_lock lock(player_recipe_mutex);
 	if (recipes.count(recipe_id) > 0)
 		return recipes[recipe_id];
-	return 0;
+	return nullptr;
 }
 
 void PlayerRecipeList::ClearRecipes(){
@@ -292,7 +292,7 @@ bool MasterRecipeBookList::AddRecipeBook(Recipe *recipe){
 }
 
 Recipe * MasterRecipeBookList::GetRecipeBooks(int32 recipebook_id){
-	Recipe *ret = 0;
+	Recipe *ret = nullptr;
 
 	m_recipeBooks.readlock(__FUNCTION__, __LINE__);
 	if (recipeBooks.count(recipebook_id) > 0)
@@ -328,7 +328,7 @@ EQ2Packet* MasterRecipeList::GetRecipePacket(int32 recipe_id, Client* client, bo
 		LogWrite(TRADESKILL__DEBUG, 5, "Recipes", "Recipe ID: %u Recipe Name: %s", recipe->GetID(), recipe->GetName());
 		return recipe->SerializeRecipe(client, recipe, display, packet_type);
 	}
-	return 0;
+	return nullptr;
 }
 
 PlayerRecipeBookList::PlayerRecipeBookList(){
@@ -351,7 +351,7 @@ bool PlayerRecipeBookList::AddRecipeBook(Recipe *recipe){
 Recipe * PlayerRecipeBookList::GetRecipeBook(int32 recipebook_id){
 	if(recipeBooks.count(recipebook_id) > 0)
 		return recipeBooks[recipebook_id];
-	return 0;
+	return nullptr;
 }
 
 bool PlayerRecipeBookList::HasRecipeBook(int32 book_id) {
@@ -370,8 +370,8 @@ void PlayerRecipeBookList::ClearRecipeBooks(){
 
 EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display, int8 packet_type, int8 subpacket_type, const char *struct_name){
 	int16 version = 1;
-	Item* item = 0;
-	RecipeProducts* rp = 0;
+	Item* item = nullptr;
+	RecipeProducts* rp = nullptr;
 	vector<int32>::iterator itr;
 	vector<RecipeComp> comp_list;
 	
@@ -431,7 +431,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 
 	rp = recipe->products[1];
 	if (rp->product_id > 0) {
-		item = 0;
+		item = nullptr;
 		item = master_item_list.GetItem(rp->product_id);
 		if (item) {
 			packet->setSubstructDataByName("recipe_info", "previous1_icon", item->GetIcon(client->GetVersion()));
@@ -448,7 +448,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 	}
 	rp = recipe->products[2];
 	if (rp->product_id > 0) {
-		item = 0;
+		item = nullptr;
 		item = master_item_list.GetItem(rp->product_id);
 		if (item) {
 			packet->setSubstructDataByName("recipe_info", "previous2_icon", item->GetIcon(client->GetVersion()));
@@ -465,7 +465,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 	}
 	rp = recipe->products[3];
 	if (rp->product_id > 0) {
-		item = 0;
+		item = nullptr;
 		item = master_item_list.GetItem(rp->product_id);
 		if (item) {
 			packet->setSubstructDataByName("recipe_info", "previous3_icon", item->GetIcon(client->GetVersion()));
@@ -496,7 +496,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 
 	rp = recipe->products[0];
 	if (rp->byproduct_id > 0) {
-		item = 0;
+		item = nullptr;
 		item = master_item_list.GetItem(rp->byproduct_id);
 		if (item) {
 			packet->setSubstructDataByName("recipe_info", "byproduct_icon", item->GetIcon(client->GetVersion()));//11
@@ -506,7 +506,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 	}
 	rp = recipe->products[1];
 	if (rp->product_id > 0) {
-		item = 0;
+		item = nullptr;
 		item = master_item_list.GetItem(rp->product_id);
 		if (item) {
 			packet->setSubstructDataByName("recipe_info", "byproduct_icon", item->GetIcon(client->GetVersion()));//11
@@ -515,7 +515,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 
 	}
 		
-	item = 0;
+	item = nullptr;
 
 	// Check to see if we have a primary component (slot = 0)
 	vector<Item*> itemss;
@@ -530,7 +530,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 			item = master_item_list.GetItem(*itr);
 			packet->setSubstructDataByName("recipe_info", "primary_comp", recipe->primary_build_comp_title);
 			packet->setSubstructDataByName("recipe_info", "primary_qty", recipe->GetPrimaryComponentQuantity());
-			item = 0;
+			item = nullptr;
 			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
 			if (itemss.size() > 0) {
 				int16 needed_qty = recipe->GetPrimaryComponentQuantity();
@@ -600,7 +600,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 			item = master_item_list.GetItem(*itr);
 			packet->setSubstructDataByName("recipe_info", "fuel_comp", recipe->fuel_comp_title);
 			packet->setSubstructDataByName("recipe_info", "fuel_comp_qty", recipe->fuel_comp_qty);
-			item = 0;
+			item = nullptr;
 			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
 			if (itemss.size() > 0) {
 				int16 have_qty = 0;

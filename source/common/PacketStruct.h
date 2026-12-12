@@ -56,7 +56,7 @@ public:
 	DataStruct();
 	DataStruct(DataStruct* data_struct);
 	DataStruct(const char* new_name, int8 new_type, int32 new_length = 1, int8 new_type2 = DATA_STRUCT_NONE);
-	DataStruct(const char* new_name, const char* new_type, int32 new_length = 1, const char* new_type2 = 0);
+	DataStruct(const char* new_name, const char* new_type, int32 new_length = 1, const char* new_type2 = nullptr);
 	DataStruct(const char* new_name, int32 new_length);
 	void	SetType(const char* new_type, int8* output_type);
 	void	SetType(int8 new_type);
@@ -232,7 +232,7 @@ public:
 	int32	GetArraySizeByName(const char* name, int32 index);
 	int32	GetArraySize(DataStruct* data_struct, int32 index);
 	int32	GetArraySize(const char* name, int32 index);
-	void	LoadFromPacketStruct(PacketStruct* packet, char* substruct_name = 0);
+	void	LoadFromPacketStruct(PacketStruct* packet, char* substruct_name = nullptr);
 	bool	GetVariableIsSet(const char* name);
 	bool	GetVariableIsNotSet(const char* name);
 
@@ -446,9 +446,9 @@ public:
 	void remove(int32 position);
 	void serializePacket(bool clear = true);
 
-	void AddSerializedData(DataStruct* data, int32 index = 0, string* datastring = 0);
+	void AddSerializedData(DataStruct* data, int32 index = 0, string* datastring = nullptr);
 	EQ2Packet* serialize();
-	EQ2Packet* serializeCountPacket(int16 version, int8 offset = 0, uchar* orig_packet = 0, uchar* xor_packet = 0);
+	EQ2Packet* serializeCountPacket(int16 version, int8 offset = 0, uchar* orig_packet = nullptr, uchar* xor_packet = nullptr);
 	string* serializeString();
 	int32 GetVersion() const { return version; }
 	void SetVersion(int32 in_version) { version = in_version; }

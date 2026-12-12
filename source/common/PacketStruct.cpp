@@ -275,7 +275,7 @@ bool DataStruct::GetIfSet() {
 const char* DataStruct::GetIfSetVariable() {
 	if (if_set_variable.length() > 0)
 		return if_set_variable.c_str();
-	return 0;
+	return nullptr;
 }
 bool DataStruct::GetIfNotSet() {
 	return if_not_set;
@@ -283,7 +283,7 @@ bool DataStruct::GetIfNotSet() {
 const char* DataStruct::GetIfNotSetVariable() {
 	if (if_not_set_variable.length() > 0)
 		return if_not_set_variable.c_str();
-	return 0;
+	return nullptr;
 }
 bool DataStruct::GetIfEquals() {
 	return if_equals;
@@ -291,7 +291,7 @@ bool DataStruct::GetIfEquals() {
 const char* DataStruct::GetIfEqualsVariable() {
 	if (if_equals_variable.length() > 0)
 		return if_equals_variable.c_str();
-	return 0;
+	return nullptr;
 }
 bool DataStruct::GetIfNotEquals() {
 	return if_not_equals;
@@ -299,7 +299,7 @@ bool DataStruct::GetIfNotEquals() {
 const char* DataStruct::GetIfNotEqualsVariable() {
 	if (if_not_equals_variable.length() > 0)
 		return if_not_equals_variable.c_str();
-	return 0;
+	return nullptr;
 }
 bool DataStruct::GetIfFlagSet() {
 	return if_flag_set;
@@ -307,7 +307,7 @@ bool DataStruct::GetIfFlagSet() {
 const char* DataStruct::GetIfFlagSetVariable() {
 	if (if_flag_set_variable.length() > 0)
 		return if_flag_set_variable.c_str();
-	return 0;
+	return nullptr;
 }
 bool DataStruct::GetIfFlagNotSet() {
 	return if_flag_not_set;
@@ -315,7 +315,7 @@ bool DataStruct::GetIfFlagNotSet() {
 const char* DataStruct::GetIfFlagNotSetVariable() {
 	if (if_flag_not_set_variable.length() > 0)
 		return if_flag_not_set_variable.c_str();
-	return 0;
+	return nullptr;
 }
 int8 DataStruct::GetDefaultValue() {
 	return default_value;
@@ -442,7 +442,7 @@ PacketStruct::PacketStruct(PacketStruct* packet, int16 in_client_version) {
 }
 
 PacketStruct::PacketStruct() {
-	parent = 0;
+	parent = nullptr;
 	opcode = OP_Unknown;
 	opcode_type = string("");
 }
@@ -463,7 +463,7 @@ PacketStruct::PacketStruct(PacketStruct* packet, bool sub) {
 	opcode_type = packet->opcode_type;
 	name = packet->name;
 	sub_packet_size = 0;
-	parent = 0;
+	parent = nullptr;
 }
 PacketStruct::~PacketStruct() {
 	deleteDataStructs(&structs);
@@ -478,7 +478,7 @@ void PacketStruct::deleteDataStructs(vector<DataStruct*>* data_structs) {
 	if (!data_structs || data_structs->empty())
 		return;
 
-	DataStruct* data = 0;
+	DataStruct* data = nullptr;
 	vector<DataStruct*>::iterator itr;
 	for (itr = data_structs->begin(); itr != data_structs->end(); itr++) {
 		data = *itr;
@@ -576,7 +576,7 @@ void PacketStruct::deleteDataStructs(vector<DataStruct*>* data_structs) {
 			break;
 		}
 		}
-		ptr = 0;
+		ptr = nullptr;
 		safe_delete(data);
 	}
 }
@@ -1008,7 +1008,7 @@ DataStruct* PacketStruct::findStruct(const char* name, int32 index) {
 }
 
 DataStruct* PacketStruct::findStruct(const char* name, int32 index1, int32 index2) {
-	DataStruct* data = 0;
+	DataStruct* data = nullptr;
 
 	if (struct_map.count(string(name)) > 0) {
 		data = struct_map[string(name)];
@@ -1017,7 +1017,7 @@ DataStruct* PacketStruct::findStruct(const char* name, int32 index1, int32 index
 	}
 	vector<DataStruct*>::iterator itr;
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	vector<PacketStruct*>::iterator itr2;
 	string name2 = string(name);
 	if (index1 < 0xFFFF) {
@@ -1033,13 +1033,13 @@ DataStruct* PacketStruct::findStruct(const char* name, int32 index1, int32 index
 	for (itr2 = arrays.begin(); itr2 != arrays.end(); itr2++) {
 		packet = *itr2;
 		data = packet->findStruct(name, index1, index2);
-		if (data != 0)
+		if (data != nullptr)
 			return data;
 	}
-	return 0;
+	return nullptr;
 }
 void PacketStruct::remove(const char* name) {
-	DataStruct* data = 0;
+	DataStruct* data = nullptr;
 	vector<DataStruct*>::iterator itr;
 	for (itr = structs.begin(); itr != structs.end(); itr++) {
 		data = *itr;
@@ -1121,7 +1121,7 @@ void PacketStruct::AddFlag(const char* name) {
 
 bool PacketStruct::LoadPacketData(uchar* data, int32 data_len, bool create_color) {
 	loadedSuccessfully = true;
-	DataStruct* data_struct = 0;
+	DataStruct* data_struct = nullptr;
 	try {
 		InitializeLoadData(data, data_len);
 		vector<DataStruct*>::iterator itr;
@@ -1457,7 +1457,7 @@ bool PacketStruct::StructLoadData(DataStruct* data_struct, void* data, int32 len
 	return true;
 }
 PacketStruct* PacketStruct::GetPacketStructByName(const char* name) {
-	PacketStruct* ps = 0;
+	PacketStruct* ps = nullptr;
 	vector<PacketStruct*>::iterator itr;
 	for (itr = arrays.begin(); itr != arrays.end(); itr++) {
 		ps = *itr;
@@ -1467,13 +1467,13 @@ PacketStruct* PacketStruct::GetPacketStructByName(const char* name) {
 		if (ps)
 			return ps;
 	}
-	return 0;
+	return nullptr;
 }
 
 void PacketStruct::reAddAll(int32 length) {
 	vector<DataStruct*>::iterator itr;
-	DataStruct* ds = 0;
-	PacketStruct* ps = 0;
+	DataStruct* ds = nullptr;
+	PacketStruct* ps = nullptr;
 	vector<PacketStruct*>::iterator packet_itr;
 	if (orig_structs.size() == 0)
 		orig_structs = structs;
@@ -1562,8 +1562,8 @@ int32 PacketStruct::GetArraySize(const char* name, int32 index) {
 
 void PacketStruct::UpdateArrayByArrayLength(DataStruct* data_struct, int32 index, int32 size) {
 	if (data_struct) {
-		PacketStruct* packet = 0;
-		DataStruct* data = 0;
+		PacketStruct* packet = nullptr;
+		DataStruct* data = nullptr;
 		vector<DataStruct*>::iterator itr;
 
 		for (itr = structs.begin(); itr != structs.end(); itr++) {
@@ -1636,7 +1636,7 @@ void PacketStruct::serializePacket(bool clear) {
 	if (GetOpcode() == OP_ClientCmdMsg && strlen(GetOpcodeType()) > 0 && !IsSubPacket())
 		client_cmd = true;
 #endif
-	DataStruct* data = 0;
+	DataStruct* data = nullptr;
 	vector<DataStruct*>::iterator itr;
 	for (itr = structs.begin(); itr != structs.end(); itr++) {
 		data = *itr;
@@ -1799,19 +1799,19 @@ void PacketStruct::serializePacket(bool clear) {
 			size += (size - 9);
 		if (client_version <= 374) {
 			if (size >= 255) {
-				StructAddData(oversized, sizeof(int8), 0);
-				StructAddData(size, sizeof(int16), 0);
+				StructAddData(oversized, sizeof(int8), nullptr);
+				StructAddData(size, sizeof(int16), nullptr);
 			}
 			else {
-				StructAddData(size, sizeof(int8), 0);
+				StructAddData(size, sizeof(int8), nullptr);
 			}
-			StructAddData(oversized, sizeof(int8), 0);
-			StructAddData(opcode_val, sizeof(int16), 0);
+			StructAddData(oversized, sizeof(int8), nullptr);
+			StructAddData(opcode_val, sizeof(int16), nullptr);
 		}
 		else {
-			StructAddData(size, sizeof(int32), 0);
-			StructAddData(oversized, sizeof(int8), 0);
-			StructAddData(opcode_val, sizeof(int16), 0);
+			StructAddData(size, sizeof(int32), nullptr);
+			StructAddData(oversized, sizeof(int8), nullptr);
+			StructAddData(opcode_val, sizeof(int16), nullptr);
 		}
 		AddData(client_data);
 	}
@@ -1819,11 +1819,11 @@ void PacketStruct::serializePacket(bool clear) {
 }
 int32 PacketStruct::GetTotalPacketSize() {
 	int32 retSize = 0;
-	DataStruct* data = 0;
+	DataStruct* data = nullptr;
 	vector<DataStruct*>::iterator itr;
-	EQ2_8BitString* tmp1 = 0;
-	EQ2_16BitString* tmp2 = 0;
-	EQ2_32BitString* tmp3 = 0;
+	EQ2_8BitString* tmp1 = nullptr;
+	EQ2_16BitString* tmp2 = nullptr;
+	EQ2_32BitString* tmp3 = nullptr;
 	for (itr = structs.begin(); itr != structs.end(); itr++) {
 		data = *itr;
 		switch (data->GetType()) {
@@ -2245,7 +2245,7 @@ EQ2Packet* PacketStruct::serialize() {
 #ifndef MINILOGIN
 		LogWrite(PACKET__ERROR, 0, "Packet", "Warning: PacketStruct '%s' uses an unknown opcode and cannot be serialized directly.", GetName());
 #endif
-		return 0;
+		return nullptr;
 	}
 }
 
@@ -2301,13 +2301,13 @@ void* PacketStruct::GetStructPointer(DataStruct* data_struct, bool erase) {
 			return tmpitr->second;
 		}
 		else {
-			PacketStruct* packet = 0;
+			PacketStruct* packet = nullptr;
 			vector<PacketStruct*>::iterator itr2;
 			for (itr2 = arrays.begin(); itr2 != arrays.end(); itr2++) {
 				packet = *itr2;
 				if (packet) {
 					void* tmp = packet->GetStructPointer(data_struct, erase);
-					if (tmp != 0)
+					if (tmp != nullptr)
 						return tmp;
 				}
 			}
@@ -2316,12 +2316,12 @@ void* PacketStruct::GetStructPointer(DataStruct* data_struct, bool erase) {
 	catch (...) {
 		cout << "Caught Exception...\n";
 	}
-	return 0;
+	return nullptr;
 }
 
 vector<DataStruct*> PacketStruct::GetDataStructs() {
 	vector<DataStruct*> ret;
-	DataStruct* ds = 0;
+	DataStruct* ds = nullptr;
 	vector<DataStruct*>::iterator itr;
 	for (itr = structs.begin(); itr != structs.end(); itr++) {
 		ds = *itr;
@@ -2360,7 +2360,7 @@ vector<DataStruct*> PacketStruct::GetDataStructs() {
 }
 
 void PacketStruct::PrintPacket() {
-	DataStruct* ds = 0;
+	DataStruct* ds = nullptr;
 	vector<DataStruct*>::iterator itr;
 	for (itr = structs.begin(); itr != structs.end(); itr++) {
 		ds = *itr;
@@ -2473,7 +2473,7 @@ void PacketStruct::PrintPacket() {
 
 void PacketStruct::LoadFromPacketStruct(PacketStruct* packet, char* substruct_name) {
 	vector<DataStruct*>::iterator itr;
-	DataStruct* ds = 0;
+	DataStruct* ds = nullptr;
 	char name[512];
 
 	//scatman (1/30/2012): these declarations are here to get rid of a linux compile error "taking address of temporary"

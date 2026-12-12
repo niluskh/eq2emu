@@ -157,11 +157,11 @@ Client::Client(EQStream* ieqs) : underworld_cooldown_timer(5000), zone_enter_tim
 	character_id = 0;
 	account_id = 0;
 	pwaitingforbootup = 0;
-	current_zone = 0;
+	current_zone = nullptr;
 	connected_to_zone = false;
 	connected = false;
-	camp_timer = 0;
-	linkdead_timer = 0;
+	camp_timer = nullptr;
+	linkdead_timer = nullptr;
 	client_zoning = false;
 	client_zoning_details_set = false;
 	zoning_id = 0;
@@ -178,11 +178,11 @@ Client::Client(EQStream* ieqs) : underworld_cooldown_timer(5000), zone_enter_tim
 		world.UpdateServerStatistic(STAT_SERVER_MOST_CONNECTIONS, numclients, true);
 	remove_from_list = false;
 	new_client_login = NewLoginState::LOGIN_NONE;
-	UpdateWindowTitle(0);
+	UpdateWindowTitle(nullptr);
 	num_active_failures = 0;
 	player = new Player();
 	player->SetClient(this);
-	combine_spawn = 0;
+	combine_spawn = nullptr;
 	lua_debug = false;
 	ready_for_spawns = false;
 	ready_for_updates = false;
@@ -196,16 +196,16 @@ Client::Client(EQStream* ieqs) : underworld_cooldown_timer(5000), zone_enter_tim
 	MBuyBack.SetName("Client::MBuyBack");
 	MDeletePlayer.SetName("Client::MDeletePlayer");
 	MQuestPendingUpdates.SetName("Client::MQuestPendingUpdates");
-	search_items = 0;
+	search_items = nullptr;
 	version = 0;
 	next_conversation_id = 0;
-	pending_guild_invite.guild = 0;
-	pending_guild_invite.invited_by = 0;
+	pending_guild_invite.guild = nullptr;
+	pending_guild_invite.invited_by = nullptr;
 	m_recipeListSent = false;
 	m_resurrect.SetName("Client::m_resurrect");
-	current_rez.expire_timer = 0;
+	current_rez.expire_timer = nullptr;
 	current_rez.should_delete = true;
-	pending_last_name = 0;
+	pending_last_name = nullptr;
 	should_target = false;
 	initial_spawns_sent = false;
 	MQuestTimers.SetName("Client::quest_timers");
@@ -266,7 +266,7 @@ Client::~Client() {
 
 	safe_delete(linkdead_timer);
 	vector<QueuedQuest*>::iterator itr;
-	QueuedQuest* queued_quest = 0;
+	QueuedQuest* queued_quest = nullptr;
 	for (itr = quest_queue.begin(); itr != quest_queue.end(); itr++) {
 		queued_quest = *itr;
 		safe_delete(queued_quest);
@@ -274,7 +274,7 @@ Client::~Client() {
 	quest_queue.clear();
 
 	vector<QuestRewardData*>::iterator rwd_itr;
-	QuestRewardData* quest_rwd_data = 0;
+	QuestRewardData* quest_rwd_data = nullptr;
 	for (rwd_itr = quest_pending_reward.begin(); rwd_itr != quest_pending_reward.end(); rwd_itr++) {
 		quest_rwd_data = *rwd_itr;
 		safe_delete(quest_rwd_data);
@@ -284,7 +284,7 @@ Client::~Client() {
 	safe_delete(CLE_keepalive_timer);
 	safe_delete(connect);
 	--numclients;
-	UpdateWindowTitle(0);
+	UpdateWindowTitle(nullptr);
 }
 
 
@@ -334,7 +334,7 @@ void Client::QueuePacket(EQ2Packet* app, bool attemptedCombine) {
 	if (eqs) {
 		if (!eqs->CheckActive()) {
 			client_list.Remove(this);
-			eqs = 0;
+			eqs = nullptr;
 		}
 	}
 	if (app && eqs && version > 0)
@@ -426,7 +426,7 @@ void Client::SendLoginInfo() {
 		database.LoadPlayerMail(this);
 	}
 	LogWrite(CCLIENT__DEBUG, 0, "Client", "Client::SendLoginInfo %s Send Quest Journal...", GetPlayer()->GetName());
-	SendQuestJournal(true, 0, false);
+	SendQuestJournal(true, nullptr, false);
 
 	if (version > 561) // right version? possibly not!
 		master_aa_list.DisplayAA(this, 0, 3);
@@ -436,7 +436,7 @@ void Client::SendLoginInfo() {
 	SendBiography();
 
 	map<int32, Quest*>::iterator itr;
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	GetPlayer()->MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for (itr = player->player_quests.begin(); itr != player->player_quests.end(); itr++) {
 		quest = itr->second;
@@ -495,7 +495,7 @@ void Client::SendPlayerDeathWindow()
 		if (packet)
 		{
 			packet->setArrayLengthByName("location_count", results->size());
-			RevivePoint* point = 0;
+			RevivePoint* point = nullptr;
 			int32 i = 0;
 
 			for (itr = results->begin(); itr != results->end(); itr++, i++)
@@ -592,7 +592,7 @@ void Client::HandlePlayerRevive(int32 point_id)
 	int32 origGridID = GetPlayer()->GetLocation();
 
 	float x, y, z, heading;
-	RevivePoint* revive_point = 0;
+	RevivePoint* revive_point = nullptr;
 	if (point_id != 0xFFFFFFFF)
 		revive_point = GetCurrentZone()->GetRevivePoint(point_id);
 
@@ -1363,7 +1363,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			if ((player->GetActivityStatus() & ACTIVITY_STATUS_CAMPING) > 0)
 				player->SetActivityStatus(player->GetActivityStatus() - ACTIVITY_STATUS_CAMPING);
 			safe_delete(camp_timer);
-			EQ2Packet* outapp = new EQ2Packet(OP_CampAbortedMsg, 0, 0);
+			EQ2Packet* outapp = new EQ2Packet(OP_CampAbortedMsg, nullptr, 0);
 			QueuePacket(outapp);
 		}
 		player->SetTempVisualState(0);
@@ -1377,7 +1377,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			if ((player->GetActivityStatus() & ACTIVITY_STATUS_CAMPING) > 0)
 				player->SetActivityStatus(player->GetActivityStatus() - ACTIVITY_STATUS_CAMPING);
 			safe_delete(camp_timer);
-			EQ2Packet* outapp = new EQ2Packet(OP_CampAbortedMsg, 0, 0);
+			EQ2Packet* outapp = new EQ2Packet(OP_CampAbortedMsg, nullptr, 0);
 			QueuePacket(outapp);
 		}
 		player->SetTempVisualState(539);
@@ -1448,7 +1448,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					}
 				}
 				if (name.length() == 0)
-					database.UpdateCharacterMacro(GetCharacterID(), number, 0, icon, update);
+					database.UpdateCharacterMacro(GetCharacterID(), number, nullptr, icon, update);
 				else
 					database.UpdateCharacterMacro(GetCharacterID(), number, name.c_str(), icon, update);
 				safe_delete(update);
@@ -1488,7 +1488,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode 0x%X (%i): OP_PositionMoveableObject", opcode, opcode);
 		PacketStruct* place_object = configReader.getStruct("WS_PlaceMoveableObject", GetVersion());
 		if (place_object && place_object->LoadPacketData(app->pBuffer, app->size) && GetCurrentZone()) {
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			bool was_temp_placement = false;
 			if (GetTempPlacementSpawn()) {
 				spawn = GetTempPlacementSpawn();
@@ -1603,7 +1603,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			if ((player->GetActivityStatus() & ACTIVITY_STATUS_CAMPING) > 0)
 				player->SetActivityStatus(player->GetActivityStatus() - ACTIVITY_STATUS_CAMPING);
 			safe_delete(camp_timer);
-			EQ2Packet* outapp = new EQ2Packet(OP_CampAbortedMsg, 0, 0);
+			EQ2Packet* outapp = new EQ2Packet(OP_CampAbortedMsg, nullptr, 0);
 			QueuePacket(outapp);
 		}
 		break;
@@ -1620,7 +1620,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			}
 		}
 
-		EQ2Packet* app = new EQ2Packet(OP_DoneLoadingUIResourcesMsg, 0, 0);
+		EQ2Packet* app = new EQ2Packet(OP_DoneLoadingUIResourcesMsg, nullptr, 0);
 		QueuePacket(app);
 		if (!player_loading_complete)
 		{
@@ -1753,9 +1753,9 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 						GetPlayer()->UpdatePlayerStatistic(STAT_PLAYER_HIGHEST_FALLING_HIT, damage, true);
 					if (!GetPlayer()->GetInvulnerable())
 						GetPlayer()->SetCharSheetChanged(true);
-					GetCurrentZone()->SendDamagePacket(0, GetPlayer(), DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, GetPlayer()->GetInvulnerable() ? DAMAGE_PACKET_RESULT_INVULNERABLE : DAMAGE_PACKET_RESULT_SUCCESSFUL, DAMAGE_PACKET_DAMAGE_TYPE_FALLING, damage, 0);
+					GetCurrentZone()->SendDamagePacket(nullptr, GetPlayer(), DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, GetPlayer()->GetInvulnerable() ? DAMAGE_PACKET_RESULT_INVULNERABLE : DAMAGE_PACKET_RESULT_SUCCESSFUL, DAMAGE_PACKET_DAMAGE_TYPE_FALLING, damage, nullptr);
 					if (GetPlayer()->GetHP() == 0) {
-						GetCurrentZone()->KillSpawn(false, GetPlayer(), 0);
+						GetCurrentZone()->KillSpawn(false, GetPlayer(), nullptr);
 					}
 				}
 			}
@@ -2114,7 +2114,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		int16 index = 0;
 		memcpy(&index, app->pBuffer, sizeof(int16));
 		if (index == 0xFFFF)
-			GetPlayer()->SetTarget(0);
+			GetPlayer()->SetTarget(nullptr);
 		else {
 			Spawn* spawn = GetPlayer()->GetSpawnByIndex(index);
 			if (spawn)
@@ -2155,7 +2155,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					player->PrepareIncomingMovementPacket(app->size - offset, app->pBuffer + offset, version, dead_window_sent);
 					distance = player->GetDistance(x, y, z, false);
 					if (distance > .5)
-						current_zone->Interrupted(player, 0, SPELL_ERROR_INTERRUPTED, false, true);
+						current_zone->Interrupted(player, nullptr, SPELL_ERROR_INTERRUPTED, false, true);
 				}
 				else
 					player->PrepareIncomingMovementPacket(app->size - offset, app->pBuffer + offset, version, dead_window_sent);
@@ -2169,7 +2169,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			}
 		}
 		else {
-			EQ2Packet* app = new EQ2Packet(OP_PredictionUpdateMsg, 0, 0);
+			EQ2Packet* app = new EQ2Packet(OP_PredictionUpdateMsg, nullptr, 0);
 			QueuePacket(app);
 			LogWrite(CCLIENT__PACKET, 0, "Client", "Dump/Print Packet in func: %s, line: %i", __FUNCTION__, __LINE__);
 		}
@@ -2190,7 +2190,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 	}
 	case OP_CancelSpellCast: {
 		LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode 0x%X (%i): OP_CancelSpellCast", opcode, opcode);
-		current_zone->Interrupted(player, 0, 0, true);
+		current_zone->Interrupted(player, nullptr, 0, true);
 		SimpleMessage(CHANNEL_SPELLS_OTHER, "You stop casting.");
 		break;
 	}
@@ -2208,7 +2208,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 				player->PrepareIncomingMovementPacket(app->size - offset, app->pBuffer + offset, version, dead_window_sent);
 				distance = player->GetDistance(x, y, z, false);
 				if (distance > .5)
-					current_zone->Interrupted(player, 0, SPELL_ERROR_INTERRUPTED, false, true);
+					current_zone->Interrupted(player, nullptr, SPELL_ERROR_INTERRUPTED, false, true);
 			}
 			else
 				player->PrepareIncomingMovementPacket(app->size - offset, app->pBuffer + offset, version, dead_window_sent);
@@ -2292,7 +2292,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					//DumpPacket(app->pBuffer, app->size);
 					int32 guild_id = 0;
 					int16 picture_data_size = 0;
-					unsigned char* recruiter_picture_data = 0;
+					unsigned char* recruiter_picture_data = nullptr;
 					memcpy(&guild_id, app->pBuffer + 4, sizeof(int32));
 					memcpy(&picture_data_size, app->pBuffer + 15, sizeof(int16));
 					Guild* guild = guild_list.GetGuild(guild_id);
@@ -3084,7 +3084,7 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 					if (master_item && (loot_all || master_item->details.item_id == item_id)) {
 						item = new Item(master_item);
 						if (item) {
-							loot_all = HandleLootItem(0, item);
+							loot_all = HandleLootItem(nullptr, item);
 							if (loot_all) {
 								player->RemovePendingLootItem(loot_id, item->details.item_id);
 
@@ -3245,7 +3245,7 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 }
 
 void Client::HandleSkillInfoRequest(EQApplicationPacket* app) {
-	PacketStruct* request = 0;
+	PacketStruct* request = nullptr;
 	//	cout << "Request: \n";
 	//	DumpPacket(app);
 	switch (app->pBuffer[0]) {
@@ -3320,7 +3320,7 @@ void Client::HandleSkillInfoRequest(EQApplicationPacket* app) {
 }
 
 void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
-	PacketStruct* request = 0;
+	PacketStruct* request = nullptr;
 	if (!app || app->size == 0)
 		return;
 	//LogWrite(CCLIENT__DEBUG, 0, "Client", "Request2:");
@@ -3335,7 +3335,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			type = 5;
 	}
 	if (type == 3) {
-		Spell* spell = 0;
+		Spell* spell = nullptr;
 		bool trait_display;
 
 		request = configReader.getStruct((GetVersion() <= 373) ? "WS_ExamineInfoRequest" : "WS_ExamineInfoRequestMsg", GetVersion());
@@ -3430,7 +3430,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 
 		int32 id = request->getType_int32_ByName("id");
 
-		Item* item = 0;
+		Item* item = nullptr;
 
 		// translate from unique id to spawn id for houses
 		Spawn* spawn = nullptr;
@@ -3588,7 +3588,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			{
 				lua_interface->FindCustomSpellLock();
 				LuaSpell* tmpSpell = lua_interface->FindCustomSpell(id);
-				EQ2Packet* pack = 0;
+				EQ2Packet* pack = nullptr;
 				if (tmpSpell)
 					spell = tmpSpell->spell;
 				lua_interface->FindCustomSpellUnlock();
@@ -3637,7 +3637,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 
 	}
 	else if (type == 6) { // AA spell info
-		Spell* spell = 0;
+		Spell* spell = nullptr;
 		//Spell* spell2 = 0;
 		//AltAdvanceData* data = 0;
 		request = configReader.getStruct((GetVersion() <= 373) ? "WS_ExamineInfoRequest" : "WS_ExamineInfoRequestMsg", GetVersion());
@@ -3704,7 +3704,7 @@ void Client::HandleQuickbarUpdateRequest(EQApplicationPacket* app) {
 			int32 type = request->getType_int32_ByName("type");
 			int8 tier = request->getType_int32_ByName("unique_id");
 			EQ2_16BitString text = request->getType_EQ2_16BitString_ByName("text");
-			Spell* spell = 0;
+			Spell* spell = nullptr;
 			if (type == 0xFFFFFFFF)
 				GetPlayer()->RemoveQuickbarItem(bar, slot);
 			else {
@@ -3829,7 +3829,7 @@ bool Client::Process(bool zone_process) {
 	to.sin_addr.s_addr = ip;
 
 	/************ Get all packets from packet manager out queue and process them ************/
-	EQApplicationPacket* app = 0;
+	EQApplicationPacket* app = nullptr;
 	if (eqs && !eqs->CheckActive()) {
 		num_active_failures++;
 
@@ -3984,7 +3984,7 @@ bool Client::Process(bool zone_process) {
 	if (player->GetSkills()->HasSkillUpdates()) {
 		vector<Skill*>* skills = player->GetSkills()->GetSkillUpdates();
 		if (skills) {
-			Skill* skill = 0;
+			Skill* skill = nullptr;
 			vector<Skill*>::iterator itr;
 			for (itr = skills->begin(); itr != skills->end(); itr++) {
 				skill = *itr;
@@ -3998,12 +3998,12 @@ bool Client::Process(bool zone_process) {
 	m_resurrect.writelock(__FUNCTION__, __LINE__);
 	if (current_rez.should_delete || (current_rez.expire_timer && current_rez.expire_timer->Check(false))) {
 		safe_delete(current_rez.expire_timer);
-		current_rez.expire_timer = 0;
+		current_rez.expire_timer = nullptr;
 		current_rez.active = false;
 		current_rez.caster = 0;
 		current_rez.crit = false;
 		current_rez.crit_mod = 0;
-		current_rez.expire_timer = 0;
+		current_rez.expire_timer = nullptr;
 		current_rez.heal_name = "";
 		current_rez.hp_perc = 0;
 		current_rez.mp_perc = 0;
@@ -4017,7 +4017,7 @@ bool Client::Process(bool zone_process) {
 	m_resurrect.releasewritelock(__FUNCTION__, __LINE__);
 
 	// Quest timers
-	Quest* failed_step = 0;
+	Quest* failed_step = nullptr;
 	MQuestTimers.writelock(__FUNCTION__, __LINE__);
 	if (quest_timers.size() > 0) {
 		vector<int32>::iterator itr;
@@ -4066,7 +4066,7 @@ ClientList::~ClientList() {
 
 void ClientList::ReloadQuests() {
 	list<Client*>::iterator client_iter;
-	Client* client = 0;
+	Client* client = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
@@ -4082,7 +4082,7 @@ void ClientList::CheckPlayersInvisStatus(Client* owner) {
 		return;
 
 	list<Client*>::iterator client_iter;
-	Client* client = 0;
+	Client* client = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
@@ -4098,7 +4098,7 @@ void ClientList::CheckPlayersInvisStatus(Client* owner) {
 
 void ClientList::RemovePlayerFromInvisHistory(int32 spawnID) {
 	list<Client*>::iterator client_iter;
-	Client* client = 0;
+	Client* client = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
@@ -4125,8 +4125,8 @@ void ClientList::Add(Client* client) {
 
 Client* ClientList::FindByAccountID(int32 account_id) {
 	list<Client*>::iterator client_iter;
-	Client* client = 0;
-	Client* ret = 0;
+	Client* client = nullptr;
+	Client* ret = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_list.size() > 0 && client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
@@ -4142,8 +4142,8 @@ Client* ClientList::FindByAccountID(int32 account_id) {
 
 Client* ClientList::FindByName(char* charName) {
 	list<Client*>::iterator client_iter;
-	Client* client = 0;
-	Client* ret = 0;
+	Client* client = nullptr;
+	Client* ret = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_list.size() > 0 && client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
@@ -4162,8 +4162,8 @@ Client* ClientList::FindByName(char* charName) {
 
 Client* ClientList::Get(int32 ip, int16 port) {
 	list<Client*>::iterator client_iter;
-	Client* client = 0;
-	Client* ret = 0;
+	Client* client = nullptr;
+	Client* ret = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	for (client_iter = client_list.begin(); client_list.size() > 0 && client_iter != client_list.end(); client_iter++) {
 		client = *client_iter;
@@ -4181,7 +4181,7 @@ void ClientList::Process() {
 
 	list<Client*>::iterator client_iter;
 	list<Client*>::iterator erase_iter;
-	Client* client = 0;
+	Client* client = nullptr;
 	MClients.readlock(__FUNCTION__, __LINE__);
 	erase_iter = client_list.end();
 	for (client_iter = client_list.begin(); client_iter != client_list.end(); client_iter++) {
@@ -4654,13 +4654,13 @@ void Client::Disconnect(bool send_disconnect)
 	if (send_disconnect && getConnection())
 		getConnection()->SendDisconnect(true);
 
-	eqs = 0;
+	eqs = nullptr;
 }
 
 bool Client::Summon(const char* search_name) {
-	Spawn* target = 0;
+	Spawn* target = nullptr;
 	if (search_name || GetPlayer()->GetTarget()) {
-		Client* search_client = 0;
+		Client* search_client = nullptr;
 		if (search_name) {
 			target = GetCurrentZone()->FindSpawn(GetPlayer(), search_name);
 			if (target && target->IsPlayer())
@@ -4949,9 +4949,9 @@ bool Client::TryZoneInstance(int32 zoneID, bool zone_coords_valid) {
 }
 
 bool Client::GotoSpawn(const char* search_name, bool forceTarget) {
-	Spawn* target = 0;
+	Spawn* target = nullptr;
 	if (search_name || GetPlayer()->GetTarget()) {
-		Client* search_client = 0;
+		Client* search_client = nullptr;
 		if (search_name) {
 			target = GetCurrentZone()->FindSpawn(GetPlayer(), search_name);
 			if (!target) {
@@ -5165,7 +5165,7 @@ void Client::Zone(ZoneChangeDetails* new_zone, ZoneServer* opt_zone, bool set_co
 
 	UpdateTimeStampFlag(ZONE_UPDATE_FLAG);
 
-	const char* new_zone_ip = 0;
+	const char* new_zone_ip = nullptr;
 	if (IsPrivateAddress(this->GetIP()) && new_zone->peerInternalWorldAddress.length() > 0)
 		new_zone_ip = new_zone->peerInternalWorldAddress.c_str();
 	else
@@ -5221,7 +5221,7 @@ void Client::ApproveZone() {
 	}
 	zoning_details.zoningPastAuth = true;
 	zoning_details.peerAuthorized = true;
-	const char* new_zone_ip = 0;
+	const char* new_zone_ip = nullptr;
 	if (IsPrivateAddress(this->GetIP()) && zoning_details.peerInternalWorldAddress.length() > 0)
 		new_zone_ip = zoning_details.peerInternalWorldAddress.c_str();
 	else
@@ -6086,8 +6086,8 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 		entity->AddSpawnLootWindowCompleted(GetPlayer()->GetID(), false);
 		vector<Item*>::iterator itr;
 		int32 packet_size = 0;
-		EQ2Packet* outapp = 0;
-		uchar* data = 0;
+		EQ2Packet* outapp = nullptr;
+		uchar* data = nullptr;
 		vector<Item*> send_items;
 		if (items && items->size() > 0) {
 			for (int i = 0; i < items->size(); i++) {
@@ -6129,7 +6129,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 				memcpy(ptr, tmpPacket->pBuffer, tmpPacket->size);
 				ptr += tmpPacket->size;
 				safe_delete(tmpPacket);
-				Item* item = 0;
+				Item* item = nullptr;
 				if (send_items.size() > 0) {
 					for (itr = send_items.begin(); itr != send_items.end(); itr++) {
 						item = *itr;
@@ -6168,7 +6168,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 			else {
 				if (send_items.size() > 0) {
 					packet->setArrayLengthByName("loot_count", send_items.size());
-					Item* item = 0;
+					Item* item = nullptr;
 					if (send_items.size() > 0) {
 						int i = 0;
 						for (itr = send_items.begin(); itr != send_items.end(); itr++) {
@@ -6476,7 +6476,7 @@ void Client::OpenChest(Spawn* entity, bool attemptDisarm)
 			{
 				if (disarmSkill->CheckDisarmSkill(entity->GetLevel(), chest_difficulty) < 1)
 				{
-					CastGroupOrSelf(entity && entity->IsEntity() ? (Entity*)entity : 0, nextTrap.spell_id, nextTrap.spell_tier,
+					CastGroupOrSelf(entity && entity->IsEntity() ? (Entity*)entity : nullptr, nextTrap.spell_id, nextTrap.spell_tier,
 						rule_manager.GetZoneRule(GetCurrentZoneID(), R_Loot, ChestTriggerRadiusGroup)->GetFloat());
 					Message(CHANNEL_NARRATIVE, "You trigger the trap on %s!", modelName.c_str());
 				}
@@ -6490,7 +6490,7 @@ void Client::OpenChest(Spawn* entity, bool attemptDisarm)
 			}
 			else // no disarm skill, always fail
 			{
-				CastGroupOrSelf(entity && entity->IsEntity() ? (Entity*)entity : 0, nextTrap.spell_id, nextTrap.spell_tier,
+				CastGroupOrSelf(entity && entity->IsEntity() ? (Entity*)entity : nullptr, nextTrap.spell_id, nextTrap.spell_tier,
 					rule_manager.GetZoneRule(GetCurrentZoneID(), R_Loot, ChestTriggerRadiusGroup)->GetFloat());
 				Message(CHANNEL_NARRATIVE, "You trigger the trap on %s!", modelName.c_str());
 			}
@@ -7288,7 +7288,7 @@ void Client::SetPlayerQuest(Quest* quest, map<int32, int32>* progress) {
 		return;
 	}
 	map<int32, int32>::iterator itr;
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	for (itr = progress->begin(); itr != progress->end(); itr++) {
 		step = quest->GetQuestStep(itr->first);
 		if (step && itr->second > 0) {
@@ -7365,11 +7365,11 @@ void Client::RemovePlayerQuest(int32 id, bool send_update, bool delete_quest) {
 		if (send_update && quest_giver > 0)
 			GetCurrentZone()->SendSpawnChangesByDBID(quest_giver, this, false, true);
 		if (send_update) {
-			SendQuestJournal(false, 0, true);
+			SendQuestJournal(false, nullptr, true);
 		}
 		player->RemoveQuest(id, delete_quest);
 		if (send_update) {
-			SendQuestJournal(false, 0, true);
+			SendQuestJournal(false, nullptr, true);
 			GetCurrentZone()->SendAllSpawnsForVisChange(this);
 		}
 	}
@@ -7406,12 +7406,12 @@ void Client::SendQuestUpdateStep(Quest* quest, int32 step, bool display_quest_he
 void Client::SendQuestFailure(Quest* quest) {
 	vector<QuestStep*>* failures = quest->GetQuestFailures();
 	if (failures) {
-		QuestStep* step = 0;
+		QuestStep* step = nullptr;
 		for (int32 i = 0; i < failures->size(); i++) {
 			step = failures->at(i);
 			QueuePacket(quest->QuestJournalReply(GetVersion(), GetNameCRC(), player, step, 1, false, true));
 			LogWrite(CCLIENT__DEBUG, 0, "Client", "Client::SendQuestFailure %s quest failure for %s id %u...", GetPlayer()->GetName(), quest->GetName(), quest->GetQuestID());
-			SendQuestJournal(false, 0, true);
+			SendQuestJournal(false, nullptr, true);
 		}
 		failures->clear();
 	}
@@ -7421,7 +7421,7 @@ void Client::SendQuestFailure(Quest* quest) {
 void Client::SendQuestUpdate(Quest* quest) {
 	vector<QuestStep*>* updates = quest->GetQuestUpdates();
 	if (updates) {
-		QuestStep* step = 0;
+		QuestStep* step = nullptr;
 		bool updated = false;
 		for (int32 i = 0; i < updates->size(); i++) {
 			step = updates->at(i);
@@ -7433,7 +7433,7 @@ void Client::SendQuestUpdate(Quest* quest) {
 			}
 			if (step->WasUpdated()) {
 				// reversing the order of SendQuestJournal and QueuePacket QuestJournalReply causes AoM client to crash!
-				SendQuestJournal(false, 0, true);
+				SendQuestJournal(false, nullptr, true);
 				if (!updated)
 					QueuePacket(quest->QuestJournalReply(GetVersion(), GetNameCRC(), player, step));
 				updated = true;
@@ -7480,7 +7480,7 @@ void Client::SendQuestJournalUpdate(Quest* quest, bool updated) {
 
 void Client::ReloadQuests() {
 	vector<int32> ids = player->GetQuestIDs();
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	for (int32 i = 0; i < ids.size(); i++) {
 		quest = master_quest_list.GetQuest(ids[i]);
 		if (quest)
@@ -7523,7 +7523,7 @@ Quest* Client::GetPendingQuestAcceptance(int32 item_id) {
 void Client::AcceptQuestReward(Quest* quest, int32 item_id) {
 	int8 num_slots_needed = 0;
 	int16 free_slots = player->item_list.GetNumberOfFreeSlots();
-	Item* master_item = 0;
+	Item* master_item = nullptr;
 	if (item_id > 0) {
 		num_slots_needed++;
 		master_item = master_item_list.GetItem(item_id);
@@ -7531,8 +7531,8 @@ void Client::AcceptQuestReward(Quest* quest, int32 item_id) {
 
 	int32 totalItems = 0;
 
-	vector<Item*>* items = 0;
-	vector<Item*>* tmpItems = 0;
+	vector<Item*>* items = nullptr;
+	vector<Item*>* tmpItems = nullptr;
 
 	bool isTempState = quest->GetQuestTemporaryState();
 
@@ -7609,7 +7609,7 @@ void Client::AcceptQuestReward(Quest* quest, int32 item_id) {
 }
 
 void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* rewards, vector<Item*>* selectable_rewards, map<int32, sint32>* factions, const char* header, int32 status_points, const char* text, bool was_displayed) {
-	if (coin == 0 && (!rewards || rewards->size() == 0) && (!selectable_rewards || selectable_rewards->size() == 0) && (!factions || factions->size() == 0) && status_points == 0 && text == 0 && (!quest || (quest->GetCoinsReward() == 0 && quest->GetCoinsRewardMax() == 0))) {
+	if (coin == 0 && (!rewards || rewards->size() == 0) && (!selectable_rewards || selectable_rewards->size() == 0) && (!factions || factions->size() == 0) && status_points == 0 && text == nullptr && (!quest || (quest->GetCoinsReward() == 0 && quest->GetCoinsRewardMax() == 0))) {
 		/*if (quest)
 			text = quest->GetName();
 		else*/
@@ -8005,7 +8005,7 @@ void Client::DisplayConversation(Item* item, vector<ConversationOption>* convers
 	if (!item || !text || !conversations || conversations->size() == 0) {
 		return;
 	}
-	int32 conversation_id = GetConversationID(0, item);
+	int32 conversation_id = GetConversationID(nullptr, item);
 	if (conversation_id == 0) {
 		next_conversation_id++;
 		conversation_id = next_conversation_id;
@@ -8024,7 +8024,7 @@ void Client::DisplayConversation(Spawn* src, int8 type, vector<ConversationOptio
 	if (!src || !(type == 1 || type == 2 || type == 3) || !text /*|| !conversations || conversations->size() == 0*/) {
 		return;
 	}
-	int32 conversation_id = GetConversationID(src, 0);
+	int32 conversation_id = GetConversationID(src, nullptr);
 	if (conversation_id == 0) {
 		next_conversation_id++;
 		conversation_id = next_conversation_id;
@@ -8144,7 +8144,7 @@ void Client::RemoveCombineSpawn(Spawn* spawn) {
 		combine_spawn->RemoveSpawnFromGroup(true);
 	GetCurrentZone()->RepopSpawns(this, combine_spawn);
 	if (combine_spawn == spawn)
-		combine_spawn = 0;
+		combine_spawn = nullptr;
 
 }
 
@@ -8170,12 +8170,12 @@ void Client::SaveCombineSpawns(const char* name) {
 		SimpleMessage(CHANNEL_COLOR_YELLOW, "Error saving spawn group, check console for details.");
 
 	safe_delete(spawns);
-	combine_spawn = 0;
+	combine_spawn = nullptr;
 }
 
 bool Client::AddItem(int32 item_id, int16 quantity, AddItemType type) {
 	Item* master_item = master_item_list.GetItem(item_id);
-	Item* item = 0;
+	Item* item = nullptr;
 	if (master_item)
 		item = new Item(master_item);
 	if (item) {
@@ -8236,7 +8236,7 @@ bool Client::AddItem(Item* item, bool* item_deleted, AddItemType type) {
 
 bool Client::AddItemToBank(int32 item_id, int16 quantity) {
 	Item* master_item = master_item_list.GetItem(item_id);
-	Item* item = 0;
+	Item* item = nullptr;
 	if (master_item)
 		item = new Item(master_item);
 	if (item) {
@@ -8282,7 +8282,7 @@ bool Client::AddItemToBank(Item* item) {
 
 void Client::UnequipItem(int16 index, sint32 bag_id, int8 to_slot, int8 appearance_equip) {
 	vector<EQ2Packet*> packets = GetPlayer()->UnequipItem(index, bag_id, to_slot, GetVersion(), appearance_equip);
-	EQ2Packet* outapp = 0;
+	EQ2Packet* outapp = nullptr;
 
 	for (int32 i = 0; i < packets.size(); i++)
 	{
@@ -8307,7 +8307,7 @@ bool Client::RemoveItem(Item* item, int16 quantity, bool force_override_no_delet
 		item->save_needed = true;
 	}
 	else {
-		database.DeleteItem(character_id, item, 0);
+		database.DeleteItem(character_id, item, nullptr);
 		player->GetPlayerItemList()->RemoveItem(item, false);
 		delete_item = true;
 	}
@@ -8433,7 +8433,7 @@ void Client::SellItem(int32 item_id, int16 quantity, int32 unique_id) {
 		int32 sell_price = 0;
 		int32 status_sell_price = 0; //for status
 		Item* master_item = master_item_list.GetItem(item_id);
-		Item* item = 0;
+		Item* item = nullptr;
 		if (unique_id == 0)
 			item = player->item_list.GetItemFromID(item_id, quantity);
 		else
@@ -8526,7 +8526,7 @@ void Client::SellItem(int32 item_id, int16 quantity, int32 unique_id) {
 				AddBuyBack(unique_id, item_id, quantity, sell_price);
 
 			if (quantity >= item->details.count) {
-				database.DeleteItem(GetCharacterID(), item, 0);
+				database.DeleteItem(GetCharacterID(), item, nullptr);
 				player->item_list.RemoveItem(item, true);
 			}
 			else {
@@ -8552,8 +8552,8 @@ void Client::BuyBack(int32 item_id, int16 quantity) {
 			return;
 		
 		deque<BuyBackItem*>::iterator itr;
-		BuyBackItem* buyback = 0;
-		BuyBackItem* closest = 0;
+		BuyBackItem* buyback = nullptr;
+		BuyBackItem* closest = nullptr;
 		MBuyBack.readlock(__FUNCTION__, __LINE__);
 		for (itr = buy_back_items.begin(); itr != buy_back_items.end(); itr++) {
 			buyback = *itr;
@@ -8565,7 +8565,7 @@ void Client::BuyBack(int32 item_id, int16 quantity) {
 		}
 		MBuyBack.releasereadlock(__FUNCTION__, __LINE__);
 		if (closest) {
-			Item* item = 0;
+			Item* item = nullptr;
 			Item* master_item = master_item_list.GetItem(closest->item_id);
 			if (master_item) {
 				item = new Item(master_item);
@@ -8635,12 +8635,12 @@ void Client::BuyItem(int32 item_id, int16 quantity) {
 		float multiplier = CalculateBuyMultiplier(spawn->GetMerchantID());
 		int32 sell_price = 0;
 		Item* master_item = master_item_list.GetItem(item_id);
-		Item* item = 0;
+		Item* item = nullptr;
 		int16 total_available = 0;
 
 		vector<MerchantItemInfo>* temp;
 		vector<MerchantItemInfo>::iterator itr;
-		MerchantItemInfo* ItemInfo = 0;
+		MerchantItemInfo* ItemInfo = nullptr;
 		temp = world.GetMerchantList(spawn->GetMerchantID());
 
 		for (itr = temp->begin(); itr != temp->end(); itr++) {
@@ -8720,8 +8720,8 @@ void Client::BuyItem(int32 item_id, int16 quantity) {
 						// Default these to true in case price_item_id or price_item2_id was never set
 						bool hasItem1 = true;
 						bool hasItem2 = true;
-						Item* tempItem1 = 0;
-						Item* tempItem2 = 0;
+						Item* tempItem1 = nullptr;
+						Item* tempItem2 = nullptr;
 						if (ItemInfo->price_item_id != 0) {
 							// Same item for whatever reason lets add the quantities together
 							if (ItemInfo->price_item_id == ItemInfo->price_item2_id)
@@ -8764,7 +8764,7 @@ void Client::BuyItem(int32 item_id, int16 quantity) {
 									tempItem1->save_needed = true;
 								}
 								else {
-									database.DeleteItem(GetCharacterID(), tempItem1, 0);
+									database.DeleteItem(GetCharacterID(), tempItem1, nullptr);
 									player->item_list.DestroyItem(tempItem1->details.index);
 								}
 							}
@@ -8774,7 +8774,7 @@ void Client::BuyItem(int32 item_id, int16 quantity) {
 									tempItem2->save_needed = true;
 								}
 								else {
-									database.DeleteItem(GetCharacterID(), tempItem2, 0);
+									database.DeleteItem(GetCharacterID(), tempItem2, nullptr);
 									player->item_list.DestroyItem(tempItem2->details.index);
 								}
 							}
@@ -8972,7 +8972,7 @@ void Client::SendAchievementUpdate(bool first_login) {
 	map<int32, AchievementUpdate*>* updates = player->GetAchievementUpdateList()->GetAchievementUpdates();
 	map<int32, AchievementUpdate*>::iterator itr;
 	AchievementUpdate* update;
-	vector<AchievementUpdateItems*>* update_items = 0;
+	vector<AchievementUpdateItems*>* update_items = nullptr;
 	vector<AchievementUpdateItems*>::iterator itr2;
 	AchievementUpdateItems* update_item;
 
@@ -9088,7 +9088,7 @@ void Client::SendBuyMerchantList(bool sell) {
 						if (count != 0) {
 							packet->setSubArrayLengthByName("num_tokens", count, i);
 							int8 index = 0;
-							Item* token = 0;
+							Item* token = nullptr;
 							if (ItemInfo.price_item_id != 0) {
 								token = master_item_list.GetItem(ItemInfo.price_item_id);
 								if (item) {
@@ -9097,7 +9097,7 @@ void Client::SendBuyMerchantList(bool sell) {
 									packet->setSubArrayDataByName("token_id", ItemInfo.price_item_id, i, index);
 									packet->setSubArrayDataByName("token_name", token->name.c_str(), i, index);
 								}
-								token = 0;
+								token = nullptr;
 								index++;
 							}
 							if (ItemInfo.price_item2_id != 0) {
@@ -9188,11 +9188,11 @@ void Client::SendSellMerchantList(bool sell) {
 				packet->setDataByName("spawn_id", player->GetIDWithPlayerSpawn(spawn));
 				packet->setArrayLengthByName("num_items", sellable_items.size());
 				vector<Item*>::iterator itr;
-				Item* item = 0;
+				Item* item = nullptr;
 				sint8 item_difficulty = 0;
 				float multiplier = CalculateSellMultiplier(spawn->GetMerchantID());
 				int32 sell_price = 0;
-				Item* master_item = 0;
+				Item* master_item = nullptr;
 				int i = 0;
 				int tmp_level = 0;
 				for (itr = sellable_items.begin(); itr != sellable_items.end(); itr++, i++) {
@@ -9302,8 +9302,8 @@ void Client::SendBuyBackList(bool sell) {
 	if (spawn && spawn->GetMerchantID() > 0 && spawn->IsClientInMerchantLevelRange(this)) {
 		deque<BuyBackItem*>::iterator itr;
 		int i = 0;
-		Item* master_item = 0;
-		BuyBackItem* buyback = 0;
+		Item* master_item = nullptr;
+		BuyBackItem* buyback = nullptr;
 		PacketStruct* packet = configReader.getStruct("WS_UpdateMerchant", GetVersion());
 		if (packet) {
 			packet->setDataByName("spawn_id", player->GetIDWithPlayerSpawn(spawn));
@@ -9378,7 +9378,7 @@ void Client::SendRepairList() {
 		if (packet) {
 			packet->setDataByName("spawn_id", player->GetIDWithPlayerSpawn(spawn));
 			packet->setArrayLengthByName("num_items", repairable_items->size());
-			Item* item = 0;
+			Item* item = nullptr;
 			sint8 item_difficulty = 0;
 			int32 i = 0;
 			vector<Item*>::iterator itr;
@@ -9526,7 +9526,7 @@ void Client::PlayLotto(int32 price, int32 ticket_item_id) {
 		if (!item) {
 			return;
 		}
-		database.DeleteItem(GetCharacterID(), item, 0);
+		database.DeleteItem(GetCharacterID(), item, nullptr);
 		GetPlayer()->item_list.RemoveItem(item, true);
 		QueuePacket(GetPlayer()->SendInventoryUpdate(GetVersion()));
 		Variable* winning_numbers = variables.FindVariable("gambling_winning_numbers");
@@ -9877,7 +9877,7 @@ void Client::HandleSentMail(EQApplicationPacket* app) {
 		if (packet->LoadPacketData(app->pBuffer, app->size)) {
 			string player_to = packet->getType_EQ2_16BitString_ByName("player_to").data;
 			PacketStruct* reply_packet = configReader.getStruct("WS_MailSendMessageReply", GetVersion());
-			vector<int32>* ids = 0;
+			vector<int32>* ids = nullptr;
 			MMailWindowMutex.lock();
 			if (reply_packet) {
 				int8 reply_type = MAIL_SEND_RESULT_UNKNOWN_ERROR;
@@ -10210,7 +10210,7 @@ void Client::ResetSendMail(bool cancel, bool needslock) {
 	if (cancel)
 		player->AddCoins(mail_window.coin_copper + (mail_window.coin_silver * 100) + (mail_window.coin_gold * 10000) + (mail_window.coin_plat * 1000000));
 	if (!cancel)
-		mail_transaction = 0;
+		mail_transaction = nullptr;
 	mail_window.coin_copper = 0;
 	mail_window.coin_silver = 0;
 	mail_window.coin_gold = 0;
@@ -10301,7 +10301,7 @@ void Client::ProcessTeleport(Spawn* spawn, vector<TransportDestination*>* destin
 	transport_spawn_id = spawn->GetID();
 	vector<TransportDestination*> transport_list;
 	vector<TransportDestination*>::iterator itr;
-	TransportDestination* destination = 0;
+	TransportDestination* destination = nullptr;
 	for (itr = destinations->begin(); itr != destinations->end(); itr++) {
 		destination = *itr;
 		if (has_map || (destination->type == TRANSPORT_TYPE_ZONE && ((destination->destination_zone_id != GetCurrentZone()->GetZoneID()) || GetPlayer()->GetDistance(destination->destination_x, destination->destination_y, destination->destination_z) > 100)))
@@ -10387,7 +10387,7 @@ void Client::ProcessTeleport(Spawn* spawn, vector<TransportDestination*>* destin
 			}
 
 			// Use the new vector to create the packet
-			destination = 0;
+			destination = nullptr;
 			packet->setArrayLengthByName("num_destinations", additional_locations+destinations.size());
 			int32 offset = 0;
 			int32 unique_ids = 3000000; // db has hard cap of 2 million
@@ -10446,7 +10446,7 @@ void Client::ProcessTeleportLocation(EQApplicationPacket* app) {
 			string zone_name = packet->getType_EQ2_16BitString_ByName("zone_name").data;
 			int32 cost = packet->getType_int32_ByName("cost");
 			vector<TransportDestination*> destinations;
-			TransportDestination* destination = 0;
+			TransportDestination* destination = nullptr;
 			duplicateId = extractZoneNumericalSuffix(zone_name);
 			if(duplicateId > 0) {
 				size_t lastSpacePos = zone_name.find_last_of(' ');
@@ -10535,7 +10535,7 @@ void Client::SendNewTSSpells(int8 class_id) {
 }
 
 void Client::AddSendNewSpells(vector<Spell*>* spells) {
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	bool send_updates = false;
 	vector<Spell*>::iterator itr;
 	for (itr = spells->begin(); itr != spells->end(); itr++) {
@@ -10654,7 +10654,7 @@ void Client::SearchStore(int32 page) {
 				packet->setDataByName("per_page", 8);
 				packet->setDataByName("num_pages", search_items->size() / 8 + 1);
 				packet->setDataByName("page", page);
-				Item* item = 0;
+				Item* item = nullptr;
 				int32 limit = search_items->size() > 8 ? 8 : search_items->size();
 				for (int32 i = 0; i < limit; i++, x++) {
 					if (x >= search_items->size())
@@ -10778,7 +10778,7 @@ void Client::SendFriendList() {
 		map<string, int8>::iterator itr;
 		map<string, int8>* friends = player->GetFriends();
 		if (friends && friends->size() > 0) {
-			Client* client = 0;
+			Client* client = nullptr;
 			vector<string> names;
 			for (itr = friends->begin(); itr != friends->end(); itr++) {
 				if (itr->second == 2)
@@ -11245,7 +11245,7 @@ void Client::SendCollectionList() {
 	vector<struct CollectionItem*>* collection_items;
 	Collection* collection;
 	struct CollectionItem* collection_item;
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	int16 i = 0, j;
 
 	if (!(packet = configReader.getStruct("WS_CollectionUpdate", version)))
@@ -11652,7 +11652,7 @@ void Client::AcceptCollectionRewards(Collection* collection, int32 selectable_it
 	SendCollectionList();
 
 	/* reset the pending collection reward and check for my collections that the player needs to hand in */
-	player->SetPendingCollectionReward(0);
+	player->SetPendingCollectionReward(nullptr);
 
 	RemoveQueuedQuestReward();
 
@@ -11668,14 +11668,14 @@ void Client::SendRecipeList() {
 		return;
 	}
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	map<int32, Recipe*>* recipes = player->GetRecipeList()->GetRecipes();
 	map<int32, Recipe*>::iterator itr;
 	int16 i = 0;
 	Recipe* recipe;
 
 	if (version <= 561) {
-		PacketStruct* packet = 0;
+		PacketStruct* packet = nullptr;
 		if (!(packet = configReader.getStruct("WS_UpdateRecipeBook", GetVersion()))) {
 			return;
 		}
@@ -11760,8 +11760,8 @@ void Client::SendRecipeList() {
 }
 
 void Client::ShowRecipeBook() {
-	PacketStruct* packet = 0;
-	Spawn* target = 0;
+	PacketStruct* packet = nullptr;
+	Spawn* target = nullptr;
 	int index = 0;
 	if (!(target = player->GetTarget())) {
 		SimpleMessage(CHANNEL_COLOR_YELLOW, "You do not have a tradeskill device targeted");
@@ -11826,8 +11826,8 @@ void Client::SendTitleUpdate() {
 }
 
 void Client::SendUpdateTitles(sint32 prefix, sint32 suffix) {
-	Title* suffix_title = 0;
-	Title* prefix_title = 0;
+	Title* suffix_title = nullptr;
+	Title* prefix_title = nullptr;
 	if (suffix != -1) {
 		suffix_title = player->GetPlayerTitles()->GetTitle(suffix);
 		if (suffix_title)
@@ -12802,7 +12802,7 @@ bool Client::PopulateHouseSpawnFinalize()
 		}
 
 		if (uniqueItem && uniqueItem->generic_info.item_type != ITEM_TYPE_HOUSE_CONTAINER) {
-			database.DeleteItem(GetCharacterID(), uniqueItem, 0);
+			database.DeleteItem(GetCharacterID(), uniqueItem, nullptr);
 			GetPlayer()->item_list.RemoveItem(uniqueItem, true);
 				QueuePacket(GetPlayer()->SendInventoryUpdate(GetVersion()));
 		}
@@ -13020,9 +13020,9 @@ void Client::ReplaceGroupClient(Client* new_client)
 		}
 		else
 		{
-			this->GetPlayer()->GetGroupMemberInfo()->client = 0;
-			this->GetPlayer()->GetGroupMemberInfo()->member = 0;
-			this->GetPlayer()->SetGroupMemberInfo(0);
+			this->GetPlayer()->GetGroupMemberInfo()->client = nullptr;
+			this->GetPlayer()->GetGroupMemberInfo()->member = nullptr;
+			this->GetPlayer()->SetGroupMemberInfo(nullptr);
 		}
 
 		world.GetGroupManager()->ReleaseGroupLock(__FUNCTION__, __LINE__);
@@ -13039,21 +13039,21 @@ void Client::TempRemoveGroup(int32 zone_id, int32 instance_id)
 		{
 			group->MGroupMembers.writelock();
 			rejoin_group_id = this->GetPlayer()->GetGroupMemberInfo()->group_id;
-			this->GetPlayer()->GetGroupMemberInfo()->client = 0;
-			this->GetPlayer()->GetGroupMemberInfo()->member = 0;
+			this->GetPlayer()->GetGroupMemberInfo()->client = nullptr;
+			this->GetPlayer()->GetGroupMemberInfo()->member = nullptr;
 			if(zone_id) {
 				this->GetPlayer()->GetGroupMemberInfo()->zone_id = zone_id;
 				this->GetPlayer()->GetGroupMemberInfo()->instance_id = instance_id;
 			}
-			this->GetPlayer()->SetGroupMemberInfo(0);
+			this->GetPlayer()->SetGroupMemberInfo(nullptr);
 			group->MGroupMembers.releasewritelock();
 			group->RemoveClientReference(this);
 		}
 		else
 		{
-			this->GetPlayer()->GetGroupMemberInfo()->client = 0;
-			this->GetPlayer()->GetGroupMemberInfo()->member = 0;
-			this->GetPlayer()->SetGroupMemberInfo(0);
+			this->GetPlayer()->GetGroupMemberInfo()->client = nullptr;
+			this->GetPlayer()->GetGroupMemberInfo()->member = nullptr;
+			this->GetPlayer()->SetGroupMemberInfo(nullptr);
 		}
 
 		world.GetGroupManager()->ReleaseGroupLock(__FUNCTION__, __LINE__);
@@ -13753,7 +13753,7 @@ bool Client::AddRecipeBookToPlayer(int32 recipe_book_id, Item* item) {
 
 			int16 i = 0;
 			// Create the packet to send to update the players recipe list
-			PacketStruct* packet = 0;
+			PacketStruct* packet = nullptr;
 			if (!recipes.empty() && GetRecipeListSent()) {
 				packet = configReader.getStruct("WS_RecipeList", GetVersion());
 				if (packet) {
@@ -13772,7 +13772,7 @@ bool Client::AddRecipeBookToPlayer(int32 recipe_book_id, Item* item) {
 			LogWrite(TRADESKILL__DEBUG, 0, "Recipe", "Done adding recipes");
 			database.SavePlayerRecipeBook(GetPlayer(), recipe_book->GetBookID());
 			if (item) {
-				database.DeleteItem(GetCharacterID(), item, 0);
+				database.DeleteItem(GetCharacterID(), item, nullptr);
 				GetPlayer()->item_list.RemoveItem(item, true);
 			}
 			QueuePacket(GetPlayer()->SendInventoryUpdate(GetVersion()));
@@ -13929,7 +13929,7 @@ void Client::PopulateRecipeData(Recipe* recipe, PacketStruct* packet, int i) {
 
 int32 Client::GetRecipeCRC(Recipe* recipe) {
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	if (!(packet = configReader.getStruct("WS_RecipeDetailList", GetVersion()))) {
 		return 0;
 	}
@@ -13957,7 +13957,7 @@ void Client::SendRecipeDetails(vector<int32>* recipes) {
 	if (!recipes || recipes->size() == 0)
 		return;
 
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	if (!(packet = configReader.getStruct("WS_RecipeDetailList", GetVersion()))) {
 		return;
 	}

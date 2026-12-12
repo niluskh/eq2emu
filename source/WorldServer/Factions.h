@@ -61,7 +61,7 @@ public:
 	Faction* GetFaction(int32 id){
 		if(global_faction_list.count(id) > 0)
 			return global_faction_list[id];
-		return 0;
+		return nullptr;
 	}
 	void AddFaction(Faction* faction){
 		global_faction_list[faction->id] = faction;
@@ -90,18 +90,18 @@ public:
 		if(friendly_factions.count(faction_id) > 0)
 			return &friendly_factions[faction_id];
 		else
-			return 0;
+			return nullptr;
 	}
 	vector<int32>* GetHostileFactions(int32 faction_id){
 		if(hostile_factions.count(faction_id) > 0)
 			return &hostile_factions[faction_id];
 		else
-			return 0;
+			return nullptr;
 	}
 	const char* GetFactionNameByID(int32 faction_id) {
 		if (faction_id > 0 && global_faction_list.count(faction_id) > 0)
 			return global_faction_list[faction_id]->name.c_str();
-		return 0;
+		return nullptr;
 	}
 private:
 	map<int32, vector<int32> > friendly_factions;

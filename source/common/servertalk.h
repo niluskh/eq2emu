@@ -149,7 +149,7 @@ public:
 		size = in_size;
 		opcode = in_opcode;
 		if (size == 0) {
-			pBuffer = 0;
+			pBuffer = nullptr;
 		}
 		else {
 			pBuffer = new uchar[size];
@@ -159,8 +159,8 @@ public:
 		InflatedSize = 0;
 	}
 	ServerPacket* Copy() {
-		if (this == 0) {
-			return 0;
+		if (this == nullptr) {
+			return nullptr;
 		}
 		ServerPacket* ret = new ServerPacket(this->opcode, this->size);
 		if (this->size)
@@ -328,7 +328,7 @@ template<class Type> void AddPtrData(string* buffer, Type* data, int16 size){
 class LatestTableVersions {
 public:
 	LatestTableVersions(){
-		tables = 0;
+		tables = nullptr;
 		current_index = 0;
 		total_tables = 0;
 		data_version = 0;
@@ -480,14 +480,14 @@ public:
 		strcpy(tablename, table_name);
 		num_queries = 0;
 		columns_size = 0;
-		columns = 0;
+		columns = nullptr;
 		version = 0;
 		table_size = 0;
 	}
 	TableDataQuery(){
 		num_queries = 0;
 		columns_size = 0;
-		columns = 0;
+		columns = nullptr;
 		version = 0;
 		table_size = 0;
 	}
@@ -505,7 +505,7 @@ public:
 		buffer = "";
 		num_queries = queries.size();
 		if(GetTotalQueries() == 0)
-			return 0;
+			return nullptr;
 		table_size = strlen(tablename);
 		AddPtrData(&buffer, table_size);
 		AddPtrData(&buffer, tablename, table_size + 1);

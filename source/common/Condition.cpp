@@ -71,8 +71,8 @@ Condition::~Condition()
 
 Condition::Condition() 
 {
-	pthread_cond_init(&cond,NULL);
-	pthread_mutex_init(&mutex,NULL);
+	pthread_cond_init(&cond,nullptr);
+	pthread_mutex_init(&mutex,nullptr);
 }
 
 void Condition::Signal()

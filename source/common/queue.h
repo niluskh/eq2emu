@@ -29,7 +29,7 @@ class MyQueueNode
 public:
     MyQueueNode(T* data)
     {
-        next = 0;
+        next = nullptr;
         this->data = data;
     }
 
@@ -46,7 +46,7 @@ class MyQueue
 public:
     MyQueue()
     {
-        head = tail = 0;
+        head = tail = nullptr;
     }
 	~MyQueue() {
 		clear();
@@ -54,7 +54,7 @@ public:
 
     void push(T* data)
     {
-        if (head == 0)
+        if (head == nullptr)
         {
             tail = head = new MyQueueNode<T>(data);
         }
@@ -67,9 +67,9 @@ public:
 
     T* pop()
     {
-        if (head == 0)
+        if (head == nullptr)
         {
-            return 0;
+            return nullptr;
         }
 
         T* data = head->data;
@@ -97,7 +97,7 @@ public:
 
     void clear()
     {
-		T* d = 0;
+		T* d = nullptr;
         while((d = pop())) {
 			delete d;
 		}

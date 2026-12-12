@@ -249,7 +249,7 @@ vector<string>* LuaInterface::GetDirectoryListing(const char* directory) {
     }
 	else {
 		safe_delete(ret);
-		return 0;
+		return nullptr;
 	}
 
 	return ret;
@@ -333,7 +333,7 @@ void LuaInterface::DestroyQuests(bool reload) {
 void LuaInterface::DestroyItemScripts() {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator state_itr;
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	MItemScripts.writelock(__FUNCTION__, __LINE__);
 	for(itr = item_scripts.begin(); itr != item_scripts.end(); itr++){
 		mutex = GetItemScriptMutex(itr->first.c_str());
@@ -352,7 +352,7 @@ void LuaInterface::DestroyItemScripts() {
 void LuaInterface::DestroySpawnScripts() {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator state_itr;
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	MSpawnScripts.writelock(__FUNCTION__, __LINE__);
 	for(itr = spawn_scripts.begin(); itr != spawn_scripts.end(); itr++){
 		mutex = GetSpawnScriptMutex(itr->first.c_str());
@@ -371,7 +371,7 @@ void LuaInterface::DestroySpawnScripts() {
 void LuaInterface::DestroyZoneScripts()  {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator state_itr;
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	MZoneScripts.writelock(__FUNCTION__, __LINE__);
 	for (itr = zone_scripts.begin(); itr != zone_scripts.end(); itr++){
 		mutex = GetZoneScriptMutex(itr->first.c_str());
@@ -390,7 +390,7 @@ void LuaInterface::DestroyZoneScripts()  {
 void LuaInterface::DestroyPlayerScripts()  {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator state_itr;
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	MPlayerScripts.writelock(__FUNCTION__, __LINE__);
 	for (itr = player_scripts.begin(); itr != player_scripts.end(); itr++){
 		mutex = GetPlayerScriptMutex(itr->first.c_str());
@@ -409,7 +409,7 @@ void LuaInterface::DestroyPlayerScripts()  {
 void LuaInterface::DestroyRegionScripts()  {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator state_itr;
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	MRegionScripts.writelock(__FUNCTION__, __LINE__);
 	for (itr = region_scripts.begin(); itr != region_scripts.end(); itr++){
 		mutex = GetRegionScriptMutex(itr->first.c_str());
@@ -527,7 +527,7 @@ void LuaInterface::UpdateDebugClients(Client* client) {
 }
 
 Mutex*  LuaInterface::GetQuestMutex(Quest* quest) {
-	Mutex* ret = 0;
+	Mutex* ret = nullptr;
 	MQuests.lock();
 	if(quests_mutex.count(quest->GetQuestID()) == 0){
 		ret = new Mutex();
@@ -543,7 +543,7 @@ Mutex*  LuaInterface::GetQuestMutex(Quest* quest) {
 bool LuaInterface::CallQuestFunction(Quest* quest, const char* function, Spawn* player, int32 step_id, int32* returnValue) {
 	if(shutting_down)
 		return false;
-	lua_State* state = 0;
+	lua_State* state = nullptr;
 	if(quest){
 		LogWrite(LUA__DEBUG, 0, "LUA", "Quest: %s, function: %s", quest->GetName(), function);
 		Mutex* mutex = GetQuestMutex(quest);
@@ -581,9 +581,9 @@ bool LuaInterface::CallQuestFunction(Quest* quest, const char* function, Spawn* 
 
 Quest* LuaInterface::LoadQuest(int32 id, const char* name, const char* type, const char* zone, int8 level, const char* description, char* script_name) {
 	if(shutting_down)
-		return 0;
+		return nullptr;
 	lua_State* state = LoadLuaFile(script_name);
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	if(state){
 		quest = new Quest(id);
 		if (name)
@@ -602,12 +602,12 @@ Quest* LuaInterface::LoadQuest(int32 id, const char* name, const char* type, con
 			lua_pop(state, 1);
 			SetLuaUserDataStale(quest);
 			safe_delete(quest);
-			return 0;
+			return nullptr;
 		}
 		if(!quest->GetName()){
 			SetLuaUserDataStale(quest);
 			safe_delete(quest);	
-			return 0;
+			return nullptr;
 		}
 		quest_states[id] = state;
 		quests[id] = quest;
@@ -734,7 +734,7 @@ std::string LuaInterface::AddSpawnPointers(LuaSpell* spell, bool first_cast, boo
 	if(passLuaSpell)
 		SetSpellValue(spell->state, spell);
 
-	Spawn* temp_spawn = 0;
+	Spawn* temp_spawn = nullptr;
 	if (timer && timer->caster && spell->caster && spell->caster->GetZone())
 		temp_spawn = spell->caster->GetZone()->GetSpawnByID(timer->caster);
 
@@ -747,10 +747,10 @@ std::string LuaInterface::AddSpawnPointers(LuaSpell* spell, bool first_cast, boo
 		spawnSet = false;
 	
 	if(!spawnSet) {
-		SetSpawnValue(spell->state, 0);
+		SetSpawnValue(spell->state, nullptr);
 	}
 
-	temp_spawn = 0;
+	temp_spawn = nullptr;
 	spawnSet = true;
 	
 	if (timer && timer->target && spell->caster && spell->caster->GetZone())
@@ -772,14 +772,14 @@ std::string LuaInterface::AddSpawnPointers(LuaSpell* spell, bool first_cast, boo
 		else if(spell->caster && spell->caster->GetTarget())
 			SetSpawnValue(spell->state, spell->caster->GetTarget());
 		else
-			SetSpawnValue(spell->state, 0);
+			SetSpawnValue(spell->state, nullptr);
 	}
 
 	return functionCalled;
 }
 
 LuaSpell* LuaInterface::GetCurrentSpell(lua_State* state, bool needsLock) {
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 	
 	if(needsLock)
 		MSpells.lock();
@@ -840,7 +840,7 @@ bool LuaInterface::CallSpellProcess(LuaSpell* spell, int8 num_parameters, std::s
 }
 
 void LuaInterface::RemoveSpawnScript(const char* name) {
-	lua_State* state = 0;
+	lua_State* state = nullptr;
 	Mutex* mutex = GetSpawnScriptMutex(name);
 	while((state = GetSpawnScript(name, false))){
 		mutex->writelock(__FUNCTION__, __LINE__);
@@ -1000,7 +1000,7 @@ bool LuaInterface::CallRegionScript(lua_State* state, int8 num_parameters, int32
 
 lua_State* LuaInterface::LoadLuaFile(const char* name) {
 	if(shutting_down)
-		return 0;
+		return nullptr;
 	lua_State* state = luaL_newstate();
 	luaL_openlibs(state);
 	if(luaL_dofile(state, name) == 0){
@@ -1012,12 +1012,12 @@ lua_State* LuaInterface::LoadLuaFile(const char* name) {
 		lua_pop(state, 1);
 		lua_close(state);
 	}
-	return 0;
+	return nullptr;
 }
 
 void LuaInterface::RemoveSpawnFromSpell(LuaSpell* spell, Spawn* spawn) {
 	if(spawn->IsEntity()) {
-		((Entity*)spawn)->RemoveProc(0, spell);
+		((Entity*)spawn)->RemoveProc(nullptr, spell);
 		((Entity*)spawn)->RemoveSpellEffect(spell);
 		((Entity*)spawn)->RemoveSpellBonus(spell);
 		((Entity*)spawn)->RemoveEffectsFromLuaSpell(spell);
@@ -1056,7 +1056,7 @@ void LuaInterface::RemoveSpell(LuaSpell* spell, bool call_remove_function, bool 
 				lua_pushlightuserdata(spell->state, spawn_wrapper);
 			}
 			else
-				lua_pushlightuserdata(spell->state, 0);
+				lua_pushlightuserdata(spell->state, nullptr);
 
 			if (spell->caster && !spell->caster->Alive())
 				reason = "dead";
@@ -1882,7 +1882,7 @@ void LuaInterface::DeletePendingSpells(bool all, ZoneServer* zone) {
 			if ((!zone && (all || time >= itr->second)) || (zone && itr->first->zone == zone))
 				tmp_deletes.push_back(itr->first);
 		}
-		LuaSpell* spell = 0;
+		LuaSpell* spell = nullptr;
 		
 		for (del_itr = tmp_deletes.begin(); del_itr != tmp_deletes.end(); del_itr++) {
 			spell = *del_itr;
@@ -1940,11 +1940,11 @@ void LuaInterface::DeleteUserDataPtrs(bool all) {
 			if(all || time >= itr->second)
 				tmp_deletes.push_back(itr->first);
 		}
-		LUAUserData* data = 0;
+		LUAUserData* data = nullptr;
 		for(del_itr = tmp_deletes.begin(); del_itr != tmp_deletes.end(); del_itr++){
 			data = *del_itr;
 			
-			void* target = 0;
+			void* target = nullptr;
 			if(data->IsConversationOption()) {
 				target = data->conversation_options;
 			}
@@ -1983,7 +1983,7 @@ void LuaInterface::DeleteUserDataPtrs(bool all) {
 
 Spawn* LuaInterface::GetSpawn(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 	if (lua_islightuserdata(state, arg_num)){
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if(!data || !data->IsCorrectlyInitialized()){
@@ -2003,7 +2003,7 @@ Spawn* LuaInterface::GetSpawn(lua_State* state, int8 arg_num) {
 
 vector<ConversationOption>*	LuaInterface::GetConversation(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	vector<ConversationOption>* ret = 0;
+	vector<ConversationOption>* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if(!data || !data->IsCorrectlyInitialized()){
@@ -2023,7 +2023,7 @@ vector<ConversationOption>*	LuaInterface::GetConversation(lua_State* state, int8
 
 vector<OptionWindowOption>*	LuaInterface::GetOptionWindow(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	vector<OptionWindowOption>* ret = 0;
+	vector<OptionWindowOption>* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if(!data || !data->IsCorrectlyInitialized()){
@@ -2043,7 +2043,7 @@ vector<OptionWindowOption>*	LuaInterface::GetOptionWindow(lua_State* state, int8
 
 Quest* LuaInterface::GetQuest(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	Quest* ret = 0;
+	Quest* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if(!data || !data->IsCorrectlyInitialized()){
@@ -2063,7 +2063,7 @@ Quest* LuaInterface::GetQuest(lua_State* state, int8 arg_num) {
 
 Item* LuaInterface::GetItem(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	Item* ret = 0;
+	Item* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if(!data || !data->IsCorrectlyInitialized()){
@@ -2083,7 +2083,7 @@ Item* LuaInterface::GetItem(lua_State* state, int8 arg_num) {
 
 Skill* LuaInterface::GetSkill(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	Skill* ret = 0;
+	Skill* ret = nullptr;
 	if (lua_islightuserdata(state, arg_num)) {
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if (!data || !data->IsCorrectlyInitialized()) {
@@ -2103,7 +2103,7 @@ Skill* LuaInterface::GetSkill(lua_State* state, int8 arg_num) {
 
 LuaSpell* LuaInterface::GetSpell(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	LuaSpell* ret = 0;
+	LuaSpell* ret = nullptr;
 	if (lua_islightuserdata(state, arg_num)) {
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if (!data || !data->IsCorrectlyInitialized()) {
@@ -2123,7 +2123,7 @@ LuaSpell* LuaInterface::GetSpell(lua_State* state, int8 arg_num) {
 
 ZoneServer* LuaInterface::GetZone(lua_State* state, int8 arg_num) {
 	std::shared_lock lock(MLUAUserData);
-	ZoneServer* ret = 0;
+	ZoneServer* ret = nullptr;
 	if(lua_islightuserdata(state, arg_num)){
 		LUAUserData* data = (LUAUserData*)lua_touserdata(state, arg_num);
 		if(!data || !data->IsCorrectlyInitialized()){
@@ -2305,8 +2305,8 @@ LuaSpell* LuaInterface::LoadSpellScript(const char* name)  {
 		spell = new LuaSpell;
 		spell->file_name = lua_script;
 		spell->state = state;
-		spell->spell = 0;
-		spell->caster = 0;
+		spell->spell = nullptr;
+		spell->caster = nullptr;
 		spell->initial_target = 0;
 		spell->resisted = false;
 		spell->has_damaged = false;
@@ -2342,7 +2342,7 @@ LuaSpell* LuaInterface::LoadSpellScript(const char* name)  {
 }
 
 Mutex* LuaInterface::GetItemScriptMutex(const char* name) {
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if(item_scripts_mutex.count(name) > 0)
 		mutex = item_scripts_mutex[name];
 	if(!mutex){
@@ -2353,7 +2353,7 @@ Mutex* LuaInterface::GetItemScriptMutex(const char* name) {
 }
 
 Mutex* LuaInterface::GetSpawnScriptMutex(const char* name) {
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if(spawn_scripts_mutex.count(string(name)) > 0)
 		mutex = spawn_scripts_mutex[name];
 	if(!mutex){
@@ -2364,7 +2364,7 @@ Mutex* LuaInterface::GetSpawnScriptMutex(const char* name) {
 }
 
 Mutex* LuaInterface::GetZoneScriptMutex(const char* name) {
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if(zone_scripts_mutex.count(name) > 0)
 		mutex = zone_scripts_mutex[name];
 	if(!mutex){
@@ -2375,7 +2375,7 @@ Mutex* LuaInterface::GetZoneScriptMutex(const char* name) {
 }
 
 Mutex* LuaInterface::GetPlayerScriptMutex(const char* name) {
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if(player_scripts_mutex.count(name) > 0)
 		mutex = player_scripts_mutex[name];
 	if(!mutex){
@@ -2386,7 +2386,7 @@ Mutex* LuaInterface::GetPlayerScriptMutex(const char* name) {
 }
 
 Mutex* LuaInterface::GetRegionScriptMutex(const char* name) {
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if(region_scripts_mutex.count(name) > 0)
 		mutex = region_scripts_mutex[name];
 	if(!mutex){
@@ -2397,7 +2397,7 @@ Mutex* LuaInterface::GetRegionScriptMutex(const char* name) {
 }
 
 Mutex* LuaInterface::GetSpellScriptMutex(const char* name) {
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if(spell_scripts_mutex.count(name) > 0)
 		mutex = spell_scripts_mutex[name];
 	if(!mutex){
@@ -2448,8 +2448,8 @@ void LuaInterface::UseRegionScript(const char* name, lua_State* state, bool val)
 lua_State* LuaInterface::GetItemScript(const char* name, bool create_new, bool use) {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator item_script_itr;
-	lua_State* ret = 0;
-	Mutex* mutex = 0;
+	lua_State* ret = nullptr;
+	Mutex* mutex = nullptr;
 
 	itr = item_scripts.find(name);
 	if(itr != item_scripts.end()) {
@@ -2473,7 +2473,7 @@ lua_State* LuaInterface::GetItemScript(const char* name, bool create_new, bool u
 			ret = GetItemScript(name, create_new, use);
 		else{
 			LogError("Error LUA Item Script '%s'", name);
-			return 0;
+			return nullptr;
 		}
 	}
 	return ret;
@@ -2481,11 +2481,11 @@ lua_State* LuaInterface::GetItemScript(const char* name, bool create_new, bool u
 
 lua_State* LuaInterface::GetSpawnScript(const char* name, bool create_new, bool use) {
 	if (lua_system_reloading)
-		return 0;
+		return nullptr;
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator spawn_script_itr;
-	lua_State* ret = 0;
-	Mutex* mutex = 0;
+	lua_State* ret = nullptr;
+	Mutex* mutex = nullptr;
 
 	itr = spawn_scripts.find(name);
 	if(itr != spawn_scripts.end()) {
@@ -2509,7 +2509,7 @@ lua_State* LuaInterface::GetSpawnScript(const char* name, bool create_new, bool 
 			ret = GetSpawnScript(name, create_new, use);
 		else{
 			LogError("Error LUA Spawn Script '%s'", name);
-			return 0;
+			return nullptr;
 		}
 	}
 	return ret;
@@ -2518,8 +2518,8 @@ lua_State* LuaInterface::GetSpawnScript(const char* name, bool create_new, bool 
 lua_State* LuaInterface::GetZoneScript(const char* name, bool create_new, bool use)  {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator zone_script_itr;
-	lua_State* ret = 0;
-	Mutex* mutex = 0;
+	lua_State* ret = nullptr;
+	Mutex* mutex = nullptr;
 
 	itr = zone_scripts.find(name);
 	if(itr != zone_scripts.end()) {
@@ -2543,7 +2543,7 @@ lua_State* LuaInterface::GetZoneScript(const char* name, bool create_new, bool u
 			ret = GetZoneScript(name, create_new, use);
 		else{
 			LogError("Error LUA Zone Script '%s'", name);
-			return 0;
+			return nullptr;
 		}
 	}
 	return ret;
@@ -2552,8 +2552,8 @@ lua_State* LuaInterface::GetZoneScript(const char* name, bool create_new, bool u
 lua_State* LuaInterface::GetPlayerScript(const char* name, bool create_new, bool use)  {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator zone_script_itr;
-	lua_State* ret = 0;
-	Mutex* mutex = 0;
+	lua_State* ret = nullptr;
+	Mutex* mutex = nullptr;
 
 	itr = player_scripts.find(name);
 	if(itr != player_scripts.end()) {
@@ -2577,7 +2577,7 @@ lua_State* LuaInterface::GetPlayerScript(const char* name, bool create_new, bool
 			ret = GetPlayerScript(name, create_new, use);
 		else{
 			LogError("Error LUA Zone Script '%s'", name);
-			return 0;
+			return nullptr;
 		}
 	}
 	return ret;
@@ -2586,8 +2586,8 @@ lua_State* LuaInterface::GetPlayerScript(const char* name, bool create_new, bool
 lua_State* LuaInterface::GetRegionScript(const char* name, bool create_new, bool use)  {
 	map<string, map<lua_State*, bool> >::iterator itr;
 	map<lua_State*, bool>::iterator region_script_itr;
-	lua_State* ret = 0;
-	Mutex* mutex = 0;
+	lua_State* ret = nullptr;
+	Mutex* mutex = nullptr;
 
 	itr = region_scripts.find(name);
 	if(itr != region_scripts.end()) {
@@ -2611,7 +2611,7 @@ lua_State* LuaInterface::GetRegionScript(const char* name, bool create_new, bool
 			ret = GetRegionScript(name, create_new, use);
 		else{
 			LogError("Error LUA Zone Script '%s'", name);
-			return 0;
+			return nullptr;
 		}
 	}
 	return ret;
@@ -2620,8 +2620,8 @@ lua_State* LuaInterface::GetRegionScript(const char* name, bool create_new, bool
 LuaSpell* LuaInterface::GetSpellScript(const char* name, bool create_new, bool use)  {
 	map<string, map<lua_State*, LuaSpell*> >::iterator itr;
 	map<lua_State*, LuaSpell*>::iterator spell_script_itr;
-	LuaSpell* ret = 0;
-	Mutex* mutex = 0;
+	LuaSpell* ret = nullptr;
+	Mutex* mutex = nullptr;
 
 	MSpells.lock();
 	MSpellScripts.writelock(__FUNCTION__, __LINE__);
@@ -2671,9 +2671,9 @@ LuaSpell* LuaInterface::CreateSpellScript(const char* name, lua_State* existStat
 	new_spell->had_dmg_remaining = false;
 	new_spell->slot_pos = 0;
 	new_spell->damage_remaining = 0;
-	new_spell->caster = 0;
+	new_spell->caster = nullptr;
 	new_spell->initial_target = 0;
-	new_spell->spell = 0;
+	new_spell->spell = nullptr;
 	new_spell->restored = false;
 	new_spell->has_proc = false;
 	new_spell->initial_caster_char_id = 0;
@@ -3079,7 +3079,7 @@ void LuaInterface::RemoveCustomSpell(int32 id)
 // prior to calling FindCustomSpell you should call FindCustomSpellLock and after FindCustomSpellUnlock
 LuaSpell* LuaInterface::FindCustomSpell(int32 id)
 {
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 	map<int32, LuaSpell*>::iterator itr = custom_spells.find(id);
 	if (itr != custom_spells.end())
 		spell = itr->second;
@@ -3119,13 +3119,13 @@ bool LuaInterface::IsLuaUserDataValid(void* ptr) {
 
 LUAUserData::LUAUserData(){
 	correctly_initialized = false;
-	quest = 0;
-	conversation_options = 0;
-	spawn = 0;
-	zone = 0;
-	skill = 0;
-	option_window_option = 0;
-	item = 0;
+	quest = nullptr;
+	conversation_options = nullptr;
+	spawn = nullptr;
+	zone = nullptr;
+	skill = nullptr;
+	option_window_option = nullptr;
+	item = nullptr;
 }
 
 bool LUAUserData::IsCorrectlyInitialized(){

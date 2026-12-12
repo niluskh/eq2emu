@@ -406,8 +406,8 @@ void WorldDatabase::LoadBotEquipment(Bot* bot) {
 		return;
 	}
 
-	Item* master_item = 0;
-	Item* item = 0;
+	Item* master_item = nullptr;
+	Item* item = nullptr;
 
 	while (result.Next()) {
 		int8 slot = result.GetInt8(0);

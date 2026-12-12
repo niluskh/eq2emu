@@ -39,7 +39,7 @@
 int32	hextoi(char* num);
 int64	hextoi64(char* num);
 sint32	filesize(FILE* fp);
-int32	ResolveIP(const char* hostname, char* errbuf = 0);
+int32	ResolveIP(const char* hostname, char* errbuf = nullptr);
 void	CoutTimestamp(bool ms = true);
 //char*	strn0cpy(char* dest, const char* source, int32 size);
 		// return value =true if entire string(source) fit, false if it was truncated
@@ -79,7 +79,7 @@ int8 DoOverLoad(int32 val, uchar* data);
 int8 CheckOverLoadSize(int32 val);
 int32	CountWordsInString(const char* text);
 bool IsNumber(const char *num);
-void PrintSep(Seperator *sep, const char *name = 0);
+void PrintSep(Seperator *sep, const char *name = nullptr);
 string GetDeviceName(string device);
 int32 GetDeviceID(string device);
 ///<summary>Gets the packet type for the given version</summary>
@@ -195,7 +195,7 @@ public:
 
 template<class T> class AutoDelete {
 public:
-	AutoDelete(T** iVar, T* iSetTo = 0) {
+	AutoDelete(T** iVar, T* iSetTo = nullptr) {
 		init(iVar, iSetTo);
 	}
 	AutoDelete() {}

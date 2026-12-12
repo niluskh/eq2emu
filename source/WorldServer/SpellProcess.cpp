@@ -70,7 +70,7 @@ void SpellProcess::RemoveAllSpells(bool reload_spells){
 	}
 	MutexList<LuaSpell*>::iterator active_spells_itr = active_spells.begin();
 	while(active_spells_itr.Next()){
-		DeleteCasterSpell(active_spells_itr->value, "", true, 0, !reload_spells);
+		DeleteCasterSpell(active_spells_itr->value, "", true, nullptr, !reload_spells);
 	}
 
 	MSpellProcess.lock();
@@ -83,7 +83,7 @@ void SpellProcess::RemoveAllSpells(bool reload_spells){
 		active_spells.clear();
 	}
 
-	InterruptStruct* interrupt = 0;
+	InterruptStruct* interrupt = nullptr;
 	MutexList<InterruptStruct*>::iterator interrupt_list_itr = interrupt_list.begin();
 	while(interrupt_list_itr.Next()){
 		interrupt = interrupt_list_itr->value;
@@ -143,7 +143,7 @@ void SpellProcess::Process(){
 	MSpellProcess.lock_shared();
 	CheckSpellScriptTimers();
 	if(active_spells.size(true) > 0){		
-		LuaSpell* spell = 0;
+		LuaSpell* spell = nullptr;
 		MutexList<LuaSpell*>::iterator itr = active_spells.begin();
 		map<LuaSpell*, vector<Spawn*> >::iterator remove_itr;
 		vector<Spawn*>::iterator target_itr;
@@ -185,7 +185,7 @@ void SpellProcess::Process(){
 		}
 	}
 	if(interrupt_list.size(true) > 0){		
-		InterruptStruct* interrupt = 0;
+		InterruptStruct* interrupt = nullptr;
 		MutexList<InterruptStruct*>::iterator itr = interrupt_list.begin();
 		while(itr.Next()){
 			interrupt = itr->value;
@@ -195,7 +195,7 @@ void SpellProcess::Process(){
 		interrupt_list.clear();
 	}
 	if(cast_timers.size(true) > 0){
-		CastTimer* cast_timer = 0;
+		CastTimer* cast_timer = nullptr;
 		MutexList<CastTimer*>::iterator itr = cast_timers.begin();
 		while (itr.Next()) {
 			cast_timer = itr->value;
@@ -236,13 +236,13 @@ void SpellProcess::Process(){
 		}
 	}
 	if (recast_timers.size(true) > 0) {
-		RecastTimer* recast_timer = 0;
+		RecastTimer* recast_timer = nullptr;
 		MutexList<RecastTimer*>::iterator itr = recast_timers.begin();
 		vector<Spell*>::iterator remove_recast_itr;
 		while(itr.Next()){
 			recast_timer = itr->value;
 			if(recast_timer->timer->Check(false)){
-				MaintainedEffects* effect = 0;
+				MaintainedEffects* effect = nullptr;
 				if(recast_timer->caster && !recast_timer->stay_locked && (!(effect = recast_timer->caster->GetMaintainedSpell(recast_timer->spell_id)) || !effect->spell->spell->GetSpellData()->duration_until_cancel))
 					UnlockSpell(recast_timer->client, recast_timer->spell_id, recast_timer->linked_timer);
 				safe_delete(recast_timer->timer);
@@ -318,7 +318,7 @@ bool SpellProcess::IsReady(Spell* spell, Entity* caster){
 		return false;
 	}
 	bool ret = true;	
-	RecastTimer* recast_timer = 0;
+	RecastTimer* recast_timer = nullptr;
 	MutexList<RecastTimer*>::iterator itr = recast_timers.begin();
 	while(itr.Next()){
 		recast_timer = itr->value;
@@ -337,7 +337,7 @@ void SpellProcess::CheckRecast(Spell* spell, Entity* caster, float timer_overrid
 		if(caster->IsPlayer())
 			timer->client = ((Player*)caster)->GetClient();
 		else
-			timer->client = 0;
+			timer->client = nullptr;
 		timer->spell = spell;
 		int32 recast_time = static_cast<int32>(spell->GetSpellData()->recast * 1000.0f);
 		
@@ -410,7 +410,7 @@ bool SpellProcess::DeleteCasterSpell(Spawn* caster, Spell* spell, string reason)
 	bool ret = false;
 	// need to use size(true) to get pending updates to the list as well
 	if (caster && spell && active_spells.size() > 0) {
-		LuaSpell* lua_spell = 0;
+		LuaSpell* lua_spell = nullptr;
 		MutexList<LuaSpell*>::iterator itr = active_spells.begin();
 		while (itr.Next()){
 			lua_spell = itr->value;
@@ -430,7 +430,7 @@ bool SpellProcess::DeleteCasterSpell(LuaSpell* spell, string reason, bool removi
 	}
 
 	bool ret = false;
-	Spawn* target = 0;
+	Spawn* target = nullptr;
 	bool target_valid = false;
 
 	if(spell) {
@@ -488,7 +488,7 @@ bool SpellProcess::DeleteCasterSpell(LuaSpell* spell, string reason, bool removi
 					SendSpellBookUpdate(((Player*)spell->caster)->GetClient());
 				}
 			
-				spell->caster->RemoveProc(0, spell);
+				spell->caster->RemoveProc(nullptr, spell);
 				spell->caster->RemoveMaintainedSpell(spell);
 				CheckRemoveTargetFromSpell(spell, removing_all_spells, removing_all_spells);
 			}
@@ -623,7 +623,7 @@ bool SpellProcess::CastPassives(Spell* spell, Entity* caster, bool remove) {
 }
 
 bool SpellProcess::CastInstant(Spell* spell, Entity* caster, Entity* target, bool remove, bool passive) {
-	LuaSpell* lua_spell = 0;
+	LuaSpell* lua_spell = nullptr;
 
 	if(lua_interface)
 		lua_spell = lua_interface->GetSpell(spell->GetSpellData()->lua_script.c_str());
@@ -632,7 +632,7 @@ bool SpellProcess::CastInstant(Spell* spell, Entity* caster, Entity* target, boo
 	{
 		string lua_script = spell->GetSpellData()->lua_script;
 		lua_script.append(".lua");
-		lua_spell = 0;
+		lua_spell = nullptr;
 
 		if(lua_interface)
 			lua_spell = lua_interface->GetSpell(lua_script.c_str());
@@ -664,7 +664,7 @@ bool SpellProcess::CastInstant(Spell* spell, Entity* caster, Entity* target, boo
 			Spell* tmpSpell = lua_spell->spell;
 			lua_spell->spell = new Spell(lua_spell->spell);
 			lua_interface->AddCustomSpell(lua_spell);
-			std::string outCall = lua_interface->AddSpawnPointers(lua_spell, false, false, "customspell",0,true);
+			std::string outCall = lua_interface->AddSpawnPointers(lua_spell, false, false, "customspell",nullptr,true);
 			if (outCall.length() > 0 && lua_pcall(lua_spell->state, 3, 3, 0) != 0) {
 				lua_interface->RemoveCustomSpell(lua_spell->spell->GetSpellID());
 				lua_interface->ResetFunctionStack(lua_spell->state);
@@ -978,7 +978,7 @@ bool SpellProcess::CheckSpellQueue(Spell* spell, Entity* caster){
 	if(caster->IsPlayer()){
 		bool add = true;
 		bool remove = false;
-		Spell* prevSpell = 0;
+		Spell* prevSpell = nullptr;
 		if(spell_que.count(caster) > 0){
 			prevSpell = spell_que.Get(caster);
 			remove = true;
@@ -1006,9 +1006,9 @@ void SpellProcess::SendSpellBookUpdate(Client* client){
 }
 
 LuaSpell* SpellProcess::GetLuaSpell(Entity* caster){
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 	if(caster && cast_timers.size() > 0){		
-		CastTimer* cast_timer = 0;
+		CastTimer* cast_timer = nullptr;
 		MutexList<CastTimer*>::iterator itr = cast_timers.begin();
 		while(itr.Next()){
 			 cast_timer = itr->value;
@@ -1022,9 +1022,9 @@ LuaSpell* SpellProcess::GetLuaSpell(Entity* caster){
 }
 
 Spell* SpellProcess::GetSpell(Entity* caster){
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	if(cast_timers.size() > 0){		
-		CastTimer* cast_timer = 0;
+		CastTimer* cast_timer = nullptr;
 		MutexList<CastTimer*>::iterator itr = cast_timers.begin();
 		while(itr.Next()){
 			 cast_timer = itr->value;
@@ -1056,12 +1056,12 @@ void SpellProcess::PrintTargets(LuaSpell* spell, std::string stage) {
 
 void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, Spawn* target, bool lock, bool harvest_spell, LuaSpell* customSpell, int16 custom_cast_time, bool in_heroic_opp)
 {
-	if((customSpell != 0 || spell != 0) && caster)
+	if((customSpell != nullptr || spell != nullptr) && caster)
 	{
-		Client* client = 0;
+		Client* client = nullptr;
 		//int16 version = 0;
 
-		LuaSpell* lua_spell = 0;
+		LuaSpell* lua_spell = nullptr;
 
 		if (customSpell)
 		{
@@ -1135,7 +1135,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 				Spell* tmpSpell = lua_spell->spell;
 				lua_spell->spell = new Spell(lua_spell->spell);
 				lua_interface->AddCustomSpell(lua_spell);
-				std::string outCall = lua_interface->AddSpawnPointers(lua_spell, false, false, "customspell", 0, true);
+				std::string outCall = lua_interface->AddSpawnPointers(lua_spell, false, false, "customspell", nullptr, true);
 				if (outCall.length() > 0 && lua_pcall(lua_spell->state, 3, 3, 0) != 0) {
 					lua_interface->RemoveCustomSpell(lua_spell->spell->GetSpellID());
 					lua_interface->ResetFunctionStack(lua_spell->state);
@@ -1168,7 +1168,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 			// If the player is currently crafting
 			if (client->IsCrafting()) 
 			{
-				Tradeskill* tradeskill = 0;
+				Tradeskill* tradeskill = nullptr;
 				zone->GetTradeskillMgr()->ReadLock(__FUNCTION__, __LINE__);
 				tradeskill = zone->GetTradeskillMgr()->GetTradeskill(client);
 
@@ -1308,7 +1308,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 			{
 				bool match = false;
 				int tmpTier = 0;
-				Spell* tmpSpell = 0;
+				Spell* tmpSpell = nullptr;
 				for (tmpTier = 0; tmpTier < spell->GetSpellTier(); tmpTier++)
 				{
 					tmpSpell = master_spell_list.GetSpell(spell->GetSpellData()->id, tmpTier);
@@ -1655,7 +1655,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 		if(spell->GetSpellData()->cast_time > 0)
 		{
 			CastTimer* cast_timer = new CastTimer;
-			cast_timer->entity_command = 0;
+			cast_timer->entity_command = nullptr;
 			cast_timer->target_id = target ? target->GetID() : 0;
 			cast_timer->spell = lua_spell;
 			cast_timer->spell->caster = caster;
@@ -1713,7 +1713,7 @@ void SpellProcess::ProcessEntityCommand(ZoneServer* zone, EntityCommand* entity_
 				cast_timer->caster = client;
 				cast_timer->target_id = target ? target->GetID() : 0;
 				cast_timer->entity_command = entity_command;
-				cast_timer->spell = 0;
+				cast_timer->spell = nullptr;
 				cast_timer->delete_timer = false;
 				cast_timer->timer = new Timer(entity_command->cast_time * 10);
 				cast_timer->zone = zone;
@@ -1737,7 +1737,7 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 		AddActiveSpell(spell);
 	}
 	
-	Client* client = 0;
+	Client* client = nullptr;
 	if(spell->caster && spell->caster->IsPlayer())
 		client = ((Player*)spell->caster)->GetClient();
 	if (spell->spell->GetSpellData()->max_aoe_targets > 0 && spell->GetTargetCount() == 0) {
@@ -1795,7 +1795,7 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 	bool allTargets = (spell->spell->GetSpellData()->spell_type == SPELL_TYPE_ALLGROUPTARGETS);
 	
 	if (!processedSpell)
-		processedSpell = ProcessSpell(spell, true, 0, 0, allTargets);
+		processedSpell = ProcessSpell(spell, true, nullptr, nullptr, allTargets);
 
 	if(spell->resisted && spell->spell->GetSpellData()->duration1) {
 		DeleteActiveSpell(spell, true);
@@ -1813,7 +1813,7 @@ bool SpellProcess::CastProcessedSpell(LuaSpell* spell, bool passive, bool in_her
 		spell->caster->GetSkillByID(spell->spell->GetSpellData()->mastery_skill, true);
 
 	ZoneServer* zone = spell->caster->GetZone();
-	Spawn* target = 0;
+	Spawn* target = nullptr;
 	if(processedSpell){
 		for (int32 id : spell->GetTargets()) {
 			target = zone->GetSpawnByID(id);
@@ -2079,7 +2079,7 @@ void SpellProcess::Interrupted(Entity* caster, Spawn* interruptor, int16 error_c
 			spell->interrupted = true;
 			interrupt_list.Add(interrupt);
 
-			Client* client = 0;
+			Client* client = nullptr;
 			if(interruptor && interruptor->IsPlayer())
 			{
 				client = ((Player*)interruptor)->GetClient();
@@ -2098,19 +2098,19 @@ void SpellProcess::RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, boo
 
 	int32 i = 0;
 	if(cast_timers.size() > 0){		
-		CastTimer* cast_timer = 0;
+		CastTimer* cast_timer = nullptr;
 		MutexList<CastTimer*>::iterator itr = cast_timers.begin();
 		while(itr.Next()){
 			 cast_timer = itr->value;
 			 if(cast_timer && cast_timer->spell && cast_timer->spell->caster == spawn){
-				cast_timer->spell->caster = 0;
+				cast_timer->spell->caster = nullptr;
 				cast_timer->delete_timer = true;
 				cast_timer->spell = nullptr;
 			 }
 		}
 	}
 	if(remove_all){				
-		LuaSpell* spell = 0;
+		LuaSpell* spell = nullptr;
 		MutexList<LuaSpell*>::iterator itr = active_spells.begin();
 		while(itr.Next()){
 			spell = itr->value;
@@ -2143,7 +2143,7 @@ void SpellProcess::RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, boo
 			}
 		}
 		if(recast_timers.size() > 0 && delete_recast){			
-			RecastTimer* recast_timer = 0;
+			RecastTimer* recast_timer = nullptr;
 			MutexList<RecastTimer*>::iterator itr = recast_timers.begin();
 			while(itr.Next()){
 				recast_timer = itr->value;
@@ -2157,7 +2157,7 @@ void SpellProcess::RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, boo
 			spell_que.erase((Entity*)spawn);
 		}
 		if(interrupt_list.size() > 0){			
-			InterruptStruct* interrupt = 0;
+			InterruptStruct* interrupt = nullptr;
 			MutexList<InterruptStruct*>::iterator itr = interrupt_list.begin();
 			while(itr.Next()){
 				interrupt = itr->value;
@@ -2611,7 +2611,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 							group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 							deque<GroupMemberInfo*>* members = group->GetMembers();
 							
-							Entity* group_member = 0;
+							Entity* group_member = nullptr;
 							for (itr = members->begin(); itr != members->end(); itr++) {
 								group_member = (*itr)->member;
 								//Check if group member is in the same zone in range of the spell and dead
@@ -2647,7 +2647,7 @@ bool SpellProcess::GetPlayerGroupTargets(Player* target, Spawn* caster, LuaSpell
 				group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 				deque<GroupMemberInfo*>* members = group->GetMembers();
 				deque<GroupMemberInfo*>::iterator itr;
-				GroupMemberInfo* info = 0;
+				GroupMemberInfo* info = nullptr;
 
 				for (itr = members->begin(); itr != members->end(); itr++) {
 					info = *itr;
@@ -2877,8 +2877,8 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 		vector<Spawn*> spawnsToRemove;
 		vector<int32>::iterator remove_target_itr;
 		vector<int32>::iterator target_itr;
-		vector<int32>* remove_targets = 0;
-		Spawn* remove_spawn = 0;
+		vector<int32>* remove_targets = nullptr;
+		Spawn* remove_spawn = nullptr;
 		bool should_delete = false;
 		bool dropped_lock = false;
 		bool targets_empty = false;

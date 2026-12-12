@@ -463,7 +463,7 @@ bool Brain::ProcessSpell(Entity* target, float distance) {
 		return false;
 	Spell* spell = m_body->GetNextSpell(target, distance);
 	if(spell){
-		Spawn* spell_target = 0;
+		Spawn* spell_target = nullptr;
 		if(spell->GetSpellData()->friendly_spell == 1){
 			vector<Spawn*>* group = m_body->GetSpawnGroup();
 			if(group && group->size() > 0){

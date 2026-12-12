@@ -143,7 +143,7 @@ struct CollectionItem * Collection::GetCollectionItemByItemID(int32 item_id) {
 			return collection_item;
 	}
 
-	return 0;
+	return nullptr;
 }
 
 bool Collection::GetIsReadyToTurnIn() {
@@ -184,7 +184,7 @@ bool MasterCollectionList::AddCollection(Collection *collection) {
 }
 
 Collection * MasterCollectionList::GetCollection(int32 collection_id) {
-	Collection *collection = 0;
+	Collection *collection = nullptr;
 
 	mutex_collections.readlock(__FUNCTION__, __LINE__);
 	if (collections.count(collection_id) > 0)
@@ -254,7 +254,7 @@ Collection * PlayerCollectionList::GetCollection(int32 collection_id) {
 	if (collections.count(collection_id) > 0)
 		return collections[collection_id];
 
-	return 0;
+	return nullptr;
 }
 
 void PlayerCollectionList::ClearCollections() {

@@ -71,7 +71,7 @@ bool PlayerGroup::AddMember(Entity* member, bool is_leader) {
 	}
 	else {
 		gmi->is_client = false;
-		gmi->client = 0;
+		gmi->client = nullptr;
 	}
 	gmi->mentor_target_char_id = 0;
 
@@ -105,7 +105,7 @@ bool PlayerGroup::AddMemberFromPeer(std::string name, bool isleader, bool isclie
 	gmi->member = nullptr;
 	gmi->leader = isleader;
 	gmi->is_client = isclient;
-	gmi->client = 0;
+	gmi->client = nullptr;
 	gmi->mentor_target_char_id = 0;
 
 	gmi->class_id = class_id;
@@ -146,7 +146,7 @@ bool PlayerGroup::RemoveMember(Entity* member) {
 	bool selfInRaid = IsInRaidGroup(gmi->group_id, false);
 
 	MGroupMembers.writelock();
-	member->SetGroupMemberInfo(0);
+	member->SetGroupMemberInfo(nullptr);
 
 	deque<GroupMemberInfo*>::iterator erase_itr = m_members.end();
 	deque<GroupMemberInfo*>::iterator itr;
@@ -224,7 +224,7 @@ void PlayerGroup::Disband() {
 
 	for (itr = m_members.begin(); itr != m_members.end(); itr++) {
 		if ((*itr)->member) {
-			(*itr)->member->SetGroupMemberInfo(0);
+			(*itr)->member->SetGroupMemberInfo(nullptr);
 			if ((*itr)->member->IsBot())
 				((Bot*)(*itr)->member)->Camp();
 		}
@@ -297,7 +297,7 @@ void PlayerGroup::GroupChatMessage(Spawn* from, int32 language, const char* mess
 	for (itr = m_members.begin(); itr != m_members.end(); itr++) {
 		GroupMemberInfo* info = *itr;
 		if (info && info->client && info->client->GetCurrentZone())
-			info->client->GetCurrentZone()->HandleChatMessage(info->client, from, 0, channel, message, 0, 0, true, language);
+			info->client->GetCurrentZone()->HandleChatMessage(info->client, from, nullptr, channel, message, 0, nullptr, true, language);
 	}
 	MGroupMembers.releasereadlock(__FUNCTION__, __LINE__);
 }
@@ -308,7 +308,7 @@ void PlayerGroup::GroupChatMessage(std::string fromName, int32 language, const c
 	for (itr = m_members.begin(); itr != m_members.end(); itr++) {
 		GroupMemberInfo* info = *itr;
 		if (info && info->client && info->client->GetCurrentZone())
-			info->client->GetCurrentZone()->HandleChatMessage(info->client, fromName, "", channel, message, 0, 0, language);
+			info->client->GetCurrentZone()->HandleChatMessage(info->client, fromName, "", channel, message, 0, nullptr, language);
 	}
 	MGroupMembers.releasereadlock(__FUNCTION__, __LINE__);
 }
@@ -444,7 +444,7 @@ bool PlayerGroupManager::RemoveGroupMember(int32 group_id, Entity* member) {
 
 	bool ret = false;
 	bool remove = false;
-	Client* client = 0;
+	Client* client = nullptr;
 	if (member->GetGroupMemberInfo() && member->GetGroupMemberInfo()->mentor_target_char_id)
 	{
 		if (member->IsPlayer())
@@ -488,7 +488,7 @@ bool PlayerGroupManager::RemoveGroupMember(int32 group_id, Entity* member) {
 bool PlayerGroupManager::RemoveGroupMember(int32 group_id, std::string name, bool is_client, int32 charID) {
 	bool ret = false;
 	bool remove = false;
-	Client* client = 0;
+	Client* client = nullptr;
 
 	GroupLock(__FUNCTION__, __LINE__);
 
@@ -803,7 +803,7 @@ PlayerGroup* PlayerGroupManager::GetGroup(int32 group_id) {
 	if (m_groups.count(group_id) > 0)
 		return m_groups[group_id];
 
-	return 0;
+	return nullptr;
 }
 
 void PlayerGroupManager::ClearPendingInvite(Entity* member) {
@@ -828,14 +828,14 @@ std::string PlayerGroupManager::HasPendingInvite(Entity* member) {
 }
 
 void PlayerGroupManager::RemoveGroupBuffs(int32 group_id, Client* client) {
-	SpellEffects* se = 0;
-	Spell* spell = 0;
-	LuaSpell* luaspell = 0;
-	EQ2Packet* packet = 0;
-	Entity* pet = 0;
-	Player* player = 0;
-	Entity* charmed_pet = 0;
-	PlayerGroup* group = 0;
+	SpellEffects* se = nullptr;
+	Spell* spell = nullptr;
+	LuaSpell* luaspell = nullptr;
+	EQ2Packet* packet = nullptr;
+	Entity* pet = nullptr;
+	Player* player = nullptr;
+	Entity* charmed_pet = nullptr;
+	PlayerGroup* group = nullptr;
 
 	MGroups.lock_shared();
 	if (m_groups.count(group_id) > 0)
@@ -870,8 +870,8 @@ void PlayerGroupManager::RemoveGroupBuffs(int32 group_id, Client* client) {
 					player->RemoveSkillBonus(spell->GetSpellID());
 
 					//Also remove group buffs from pets
-					pet = 0;
-					charmed_pet = 0;
+					pet = nullptr;
+					charmed_pet = nullptr;
 					if (player->HasPet()) {
 						pet = player->GetPet();
 						pet = player->GetCharmedPet();
@@ -910,7 +910,7 @@ int32 PlayerGroupManager::GetGroupSize(int32 group_id) {
 bool PlayerGroupManager::HasGroupCompletedQuest(int32 group_id, int32 quest_id) {
 	std::shared_lock lock(MGroups);
 	bool questComplete = true;
-	GroupMemberInfo* info = 0;
+	GroupMemberInfo* info = nullptr;
 	if (m_groups.count(group_id) > 0) {
 		m_groups[group_id]->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 		deque<GroupMemberInfo*>* members = m_groups[group_id]->GetMembers();
@@ -1077,7 +1077,7 @@ void PlayerGroupManager::UpdateGroupBuffs() {
 		for (member_itr = group->GetMembers()->begin(); member_itr != group->GetMembers()->end(); member_itr++) {
 			if ((*member_itr)->client)
 				caster = (*member_itr)->client->GetPlayer();
-			else caster = 0;
+			else caster = nullptr;
 
 			if (!caster)
 				continue;
@@ -1210,8 +1210,8 @@ void PlayerGroupManager::UpdateGroupBuffs() {
 						if (has_effect)
 							continue;
 
-						pet = 0;
-						charmed_pet = 0;
+						pet = nullptr;
+						charmed_pet = nullptr;
 
 						if (group_member->HasPet()) {
 							pet = group_member->GetPet();
@@ -1345,8 +1345,8 @@ void PlayerGroup::RemoveClientReference(Client* remove) {
 		GroupMemberInfo* gmi = *itr;
 		if (gmi->client && gmi->client == remove)
 		{
-			gmi->client = 0;
-			gmi->member = 0;
+			gmi->client = nullptr;
+			gmi->member = nullptr;
 			break;
 		}
 	}

@@ -61,8 +61,8 @@ IPathfinder::IPath PathfinderNavmesh::FindRoute(const glm::vec3 &start, const gl
 	dtPolyRef end_ref;
 	glm::vec3 ext(5.0f, 100.0f, 5.0f);
 	
-	m_impl->query->findNearestPoly(&current_location[0], &ext[0], &filter, &start_ref, 0);
-	m_impl->query->findNearestPoly(&dest_location[0], &ext[0], &filter, &end_ref, 0);
+	m_impl->query->findNearestPoly(&current_location[0], &ext[0], &filter, &start_ref, nullptr);
+	m_impl->query->findNearestPoly(&dest_location[0], &ext[0], &filter, &end_ref, nullptr);
 	
 	if (!start_ref || !end_ref) {
 		return IPath();
@@ -75,7 +75,7 @@ IPathfinder::IPath PathfinderNavmesh::FindRoute(const glm::vec3 &start, const gl
 	if (npoly) {
 		glm::vec3 epos = dest_location;
 		if (path[npoly - 1] != end_ref) {
-			m_impl->query->closestPointOnPoly(path[npoly - 1], &dest_location[0], &epos[0], 0);
+			m_impl->query->closestPointOnPoly(path[npoly - 1], &dest_location[0], &epos[0], nullptr);
 			partial = true;
 	
 			auto dist = DistanceSquared(epos, current_location);
@@ -160,8 +160,8 @@ IPathfinder::IPath PathfinderNavmesh::FindPath(const glm::vec3 &start, const glm
 	dtPolyRef end_ref;
 	glm::vec3 ext(10.0f, 200.0f, 10.0f);
 	
-	m_impl->query->findNearestPoly(&current_location[0], &ext[0], &filter, &start_ref, 0);
-	m_impl->query->findNearestPoly(&dest_location[0], &ext[0], &filter, &end_ref, 0);
+	m_impl->query->findNearestPoly(&current_location[0], &ext[0], &filter, &start_ref, nullptr);
+	m_impl->query->findNearestPoly(&dest_location[0], &ext[0], &filter, &end_ref, nullptr);
 	
 	if (!start_ref || !end_ref) {
 		return IPath();
@@ -174,7 +174,7 @@ IPathfinder::IPath PathfinderNavmesh::FindPath(const glm::vec3 &start, const glm
 	if (npoly) {
 		glm::vec3 epos = dest_location;
 		if (path[npoly - 1] != end_ref) {
-			m_impl->query->closestPointOnPoly(path[npoly - 1], &dest_location[0], &epos[0], 0);
+			m_impl->query->closestPointOnPoly(path[npoly - 1], &dest_location[0], &epos[0], nullptr);
 			partial = true;
 			
 			auto dist = DistanceSquared(epos, current_location);
@@ -331,7 +331,7 @@ glm::vec3 PathfinderNavmesh::GetRandomLocation(const glm::vec3 &start)
 	glm::vec3 current_location(start.x, start.z, start.y);
 	glm::vec3 ext(5.0f, 100.0f, 5.0f);
 
-	m_impl->query->findNearestPoly(&current_location[0], &ext[0], &filter, &start_ref, 0);
+	m_impl->query->findNearestPoly(&current_location[0], &ext[0], &filter, &start_ref, nullptr);
 
 	if (!start_ref)
 	{
@@ -419,7 +419,7 @@ void PathfinderNavmesh::Load(const std::string &path)
 				return;
 			}
 
-			mesh->addTile(data, tileHeader.dataSize, DT_TILE_FREE_DATA, tileHeader.tileRef, 0);
+			mesh->addTile(data, tileHeader.dataSize, DT_TILE_FREE_DATA, tileHeader.tileRef, nullptr);
 		}
 
 		m_impl->nav_mesh = mesh;
@@ -463,8 +463,8 @@ dtStatus PathfinderNavmesh::GetPolyHeightNoConnections(dtPolyRef ref, const floa
 		return DT_FAILURE;
 	}
 
-	const dtMeshTile* tile = 0;
-	const dtPoly* poly = 0;
+	const dtMeshTile* tile = nullptr;
+	const dtPoly* poly = nullptr;
 	if (dtStatusFailed(m_nav->getTileAndPolyByRef(ref, &tile, &poly))) {
 		return DT_FAILURE | DT_INVALID_PARAM;
 	}

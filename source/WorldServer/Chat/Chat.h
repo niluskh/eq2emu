@@ -105,7 +105,7 @@ public:
 	bool JoinChannel(Client *client, const char *channel_name);
 	bool LeaveChannel(Client *client, const char *channel_name);
 	bool LeaveAllChannels(Client *client);
-	bool TellChannel(Client *client, std::string charName, int8 charLanguage, const char *channel_name, const char *message, const char* name = 0);
+	bool TellChannel(Client *client, std::string charName, int8 charLanguage, const char *channel_name, const char *message, const char* name = nullptr);
 	bool SendChannelUserList(Client *client, const char *channel_name);
 	//devn00b
 	int PushDiscordMsg(const char*, const char*);

@@ -480,7 +480,7 @@ public:
 	void			SetConversationValue(lua_State* state, vector<ConversationOption>* conversation);
 	void			SetOptionWindowValue(lua_State* state, vector<OptionWindowOption>* optionWindow);
 
-	std::string		AddSpawnPointers(LuaSpell* spell, bool first_cast, bool precast = false, const char* function = 0, SpellScriptTimer* timer = 0, bool passLuaSpell=false, Spawn* altTarget = 0);
+	std::string		AddSpawnPointers(LuaSpell* spell, bool first_cast, bool precast = false, const char* function = nullptr, SpellScriptTimer* timer = nullptr, bool passLuaSpell=false, Spawn* altTarget = nullptr);
 	LuaSpell*		GetCurrentSpell(lua_State* state, bool needsLock = true);
 	void			RemoveCurrentSpell(lua_State* state, LuaSpell* cur_spell, bool needsLock = true, bool removeCurSpell = true, bool removeSpellScript = true);
 	bool			CallSpellProcess(LuaSpell* spell, int8 num_parameters, std::string functionCalled);
@@ -503,18 +503,18 @@ public:
 	const char*		GetScriptName(lua_State* state);
 
 	void			RemoveSpawnScript(const char* name);
-	bool			RunItemScript(string script_name, const char* function_name, Item* item, Spawn* spawn = 0, Spawn* target = 0, sint64* returnValue = 0);
-	bool			RunItemScriptWithReturnString(string script_name, const char* function_name, Item* item, Spawn* spawn = 0, std::string* returnValue = 0);
-	bool			CallItemScript(lua_State* state, int8 num_parameters, std::string* returnValue = 0);
-	bool			CallItemScript(lua_State* state, int8 num_parameters, sint64* returnValue = 0);
-	bool			RunSpawnScript(string script_name, const char* function_name, Spawn* npc, Spawn* spawn = 0, const char* message = 0, bool is_door_open = false, sint32 input_value = 0, sint32* return_value = 0);
+	bool			RunItemScript(string script_name, const char* function_name, Item* item, Spawn* spawn = nullptr, Spawn* target = nullptr, sint64* returnValue = nullptr);
+	bool			RunItemScriptWithReturnString(string script_name, const char* function_name, Item* item, Spawn* spawn = nullptr, std::string* returnValue = nullptr);
+	bool			CallItemScript(lua_State* state, int8 num_parameters, std::string* returnValue = nullptr);
+	bool			CallItemScript(lua_State* state, int8 num_parameters, sint64* returnValue = nullptr);
+	bool			RunSpawnScript(string script_name, const char* function_name, Spawn* npc, Spawn* spawn = nullptr, const char* message = nullptr, bool is_door_open = false, sint32 input_value = 0, sint32* return_value = nullptr);
 	bool			CallSpawnScript(lua_State* state, int8 num_parameters);
-	bool			RunZoneScript(string script_name, const char* function_name, ZoneServer* zone, Spawn* spawn = 0, int32 int32_arg1 = 0, const char* str_arg1 = 0, Spawn* spawn_arg1 = 0, int32 int32_arg2 = 0, const char* str_arg2 = 0, Spawn* spawn_arg2 = 0);
-	bool			RunZoneScriptWithReturn(string script_name, const char* function_name, ZoneServer* zone, Spawn* spawn, int32 int32_arg1, int32 int32_arg2, int32 int32_arg3, int32* returnValue = 0);
-	bool			RunPlayerScriptWithReturn(const string script_name, const char* function_name, const std::vector<LuaArg>& args, sint32* returnValue = 0);
-	bool			CallScriptInt32(lua_State* state, int8 num_parameters, int32* returnValue = 0);
-	bool			CallScriptSInt32(lua_State* state, int8 num_parameters, sint32* returnValue = 0);
-	bool			RunRegionScript(string script_name, const char* function_name, ZoneServer* zone, Spawn* spawn = 0, sint32 int32_arg1 = 0, int32* returnValue = 0);
+	bool			RunZoneScript(string script_name, const char* function_name, ZoneServer* zone, Spawn* spawn = nullptr, int32 int32_arg1 = 0, const char* str_arg1 = nullptr, Spawn* spawn_arg1 = nullptr, int32 int32_arg2 = 0, const char* str_arg2 = nullptr, Spawn* spawn_arg2 = nullptr);
+	bool			RunZoneScriptWithReturn(string script_name, const char* function_name, ZoneServer* zone, Spawn* spawn, int32 int32_arg1, int32 int32_arg2, int32 int32_arg3, int32* returnValue = nullptr);
+	bool			RunPlayerScriptWithReturn(const string script_name, const char* function_name, const std::vector<LuaArg>& args, sint32* returnValue = nullptr);
+	bool			CallScriptInt32(lua_State* state, int8 num_parameters, int32* returnValue = nullptr);
+	bool			CallScriptSInt32(lua_State* state, int8 num_parameters, sint32* returnValue = nullptr);
+	bool			RunRegionScript(string script_name, const char* function_name, ZoneServer* zone, Spawn* spawn = nullptr, sint32 int32_arg1 = 0, int32* returnValue = nullptr);
 	bool			CallRegionScript(lua_State* state, int8 num_parameters, int32* returnValue);
 	void			ResetFunctionStack(lua_State* state);
 	void			DestroySpells();
@@ -528,12 +528,12 @@ public:
 	void			LogError(const char* error, ...);
 
 
-	bool			CallQuestFunction(Quest* quest, const char* function, Spawn* player, int32 step_id = 0xFFFFFFFF, int32* returnValue = 0);
+	bool			CallQuestFunction(Quest* quest, const char* function, Spawn* player, int32 step_id = 0xFFFFFFFF, int32* returnValue = nullptr);
 	void			RemoveDebugClients(Client* client);
 	void			UpdateDebugClients(Client* client);
 	void			ProcessErrorMessage(const char* message);
 	map<Client*, int32> GetDebugClients(){ return debug_clients; }
-	void			AddUserDataPtr(LUAUserData* data, void* data_ptr = 0);
+	void			AddUserDataPtr(LUAUserData* data, void* data_ptr = nullptr);
 	void			DeleteUserDataPtrs(bool all);
 	void			DeletePendingSpells(bool all, ZoneServer* zone = nullptr);
 	void			DeletePendingSpell(LuaSpell* spell);

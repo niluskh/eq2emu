@@ -63,15 +63,15 @@ Client::Client(EQStream* ieqnc) {
 	//keepalive->Start();
 	//updatetimer->Start();
 	//logintimer->Disable();
-	disconnectTimer = 0;
+	disconnectTimer = nullptr;
 	memset(ClientSession,0,25);
 	request_num = 0;
-	login_account = 0;
-	createRequest = 0;
+	login_account = nullptr;
+	createRequest = nullptr;
 	playWaitTimer = nullptr;
 	start = false;	
 	update_position = 0;
-	update_packets = 0;
+	update_packets = nullptr;
 	needs_world_list = true;
 	sent_character_list = false;
 }
@@ -110,7 +110,7 @@ bool Client::Process() {
 	
 	if (!kicked) {
 		/************ Get all packets from packet manager out queue and process them ************/
-		EQApplicationPacket *app = 0;
+		EQApplicationPacket *app = nullptr;
 		/*if(logintimer && logintimer->Check())
 		{
 		database.LoadCharacters(GetLoginAccount());
@@ -556,7 +556,7 @@ void Client::SendCharList(){
 
 }
 void Client::SendLoginDeniedBadVersion(){
-	EQ2Packet* app = new EQ2Packet(OP_LoginReplyMsg, 0, sizeof(LS_LoginResponse));
+	EQ2Packet* app = new EQ2Packet(OP_LoginReplyMsg, nullptr, sizeof(LS_LoginResponse));
 	LS_LoginResponse* ls_response = (LS_LoginResponse*)app->pBuffer;
 	ls_response->reply_code = 6;
 	ls_response->unknown03 = 0xFFFFFFFF;
@@ -565,7 +565,7 @@ void Client::SendLoginDeniedBadVersion(){
 	StartDisconnectTimer();
 }
 void Client::SendLoginDenied(){
-	EQ2Packet* app = new EQ2Packet(OP_LoginReplyMsg, 0, sizeof(LS_LoginResponse));
+	EQ2Packet* app = new EQ2Packet(OP_LoginReplyMsg, nullptr, sizeof(LS_LoginResponse));
 	LS_LoginResponse* ls_response = (LS_LoginResponse*)app->pBuffer;
 	ls_response->reply_code = 1;
 	// reply_codes for AoM:
@@ -657,7 +657,7 @@ void Client::QueuePacket(EQ2Packet* app){
 void Client::WorldResponse(int32 worldid, int8 response, char* ip_address, int32 port, int32 access_key)
 {
 	LWorld* world = world_list.FindByID(worldid);
-	if(world == 0) {
+	if(world == nullptr) {
 		FatalError(0);
 		return;
 	}
@@ -711,7 +711,7 @@ void ClientList::Add(Client* client) {
 }
 
 Client* ClientList::Get(int32 ip, int16 port) {
-	Client* ret = 0;
+	Client* ret = nullptr;
 	map<Client*, bool>::iterator itr;
 	MClientList.readlock();
 	for(itr = client_list.begin(); itr != client_list.end(); itr++){
@@ -725,7 +725,7 @@ Client* ClientList::Get(int32 ip, int16 port) {
 }
 
 void ClientList::FindByCreateRequest(){
-	Client* client = 0;
+	Client* client = nullptr;
 	map<Client*, bool>::iterator itr;
 	MClientList.readlock();
 	for(itr = client_list.begin(); itr != client_list.end(); itr++){
@@ -733,7 +733,7 @@ void ClientList::FindByCreateRequest(){
 			if(!client)
 				client = itr->first;
 			else{
-				client = 0;//more than 1 character waiting, dont want to send rejection to wrong one
+				client = nullptr;//more than 1 character waiting, dont want to send rejection to wrong one
 				break;
 			}
 		}
@@ -744,7 +744,7 @@ void ClientList::FindByCreateRequest(){
 }
 
 Client* ClientList::FindByLSID(int32 lsaccountid) {
-	Client* client = 0;
+	Client* client = nullptr;
 	map<Client*, bool>::iterator itr;
 	MClientList.readlock();
 	for(itr = client_list.begin(); itr != client_list.end(); itr++){
@@ -768,7 +768,7 @@ void ClientList::SendPacketToAllClients(EQ2Packet* app){
 	MClientList.releasereadlock();
 }
 void ClientList::Process() {
-	Client* client = 0;
+	Client* client = nullptr;
 	vector<Client*> erase_list;
 	map<Client*, bool>::iterator itr;
 	MClientList.readlock();	

@@ -72,7 +72,7 @@ void ProcessConsoleInput(const char * cmdInput)
 		{ &ConsoleExitCommand,			"exit",		"",						"Brutally kills the world without mercy." },
 		{ &ConsoleExitCommand,			"quit",		"",						"Brutally kills the world without mercy." },
 		{ &ConsoleTestCommand,			"test",		"",						"Dev testing command." },
-		{ NULL, NULL, NULL, NULL },
+		{ nullptr, nullptr, nullptr, nullptr },
 	};
 
 	Seperator *sep = new Seperator(cmdInput, ' ', 20, 100, true);
@@ -265,7 +265,7 @@ bool ConsoleZoneCommand(Seperator *sep)
 	if( strlen(sep->arg[1]) == 0 ) // has to be at least 1 arg (command)
 		return false;
 
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 
 	if( strlen(sep->arg[2]) == 0 )
 	{
@@ -276,7 +276,7 @@ bool ConsoleZoneCommand(Seperator *sep)
 			list<ZoneServer*> zlist;
 
 			list<ZoneServer*>::iterator zone_iter;
-			ZoneServer* tmp = 0;
+			ZoneServer* tmp = nullptr;
 			int zonesListed = 0;
 
 			printf("> List Active Zones...\n");
@@ -313,7 +313,7 @@ bool ConsoleZoneCommand(Seperator *sep)
 	{
 		if( !strcasecmp(sep->arg[1], "list") )
 		{
-			const char* name = 0;
+			const char* name = nullptr;
 			name = sep->argplus[2];
 			map<int32, string>* zone_names = database.GetZoneList(name);
 
@@ -411,7 +411,7 @@ bool ConsoleZoneCommand(Seperator *sep)
 
 bool ConsoleGetMOTDCommand(Seperator *sep)
 {
-	const char* motd = 0;
+	const char* motd = nullptr;
 	Variable* var = variables.FindVariable("motd");
 	if( var == nullptr || strlen (var->GetValue()) == 0){
 		printf("No MOTD.");

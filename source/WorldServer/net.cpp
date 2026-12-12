@@ -386,14 +386,14 @@ int main(int argc, char** argv) {
 		LogWrite(NET__ERROR, 0, "Net", "Failed to open port %i.", net.GetWorldPort());
 		ret_code = 1;
 	}
-	Timer* TimeoutTimer = 0;
+	Timer* TimeoutTimer = nullptr;
 	if (ret_code == 0) {
 		Timer InterserverTimer(INTERSERVER_TIMER); // does MySQL pings and auto-reconnect
 		InterserverTimer.Trigger();
 		TimeoutTimer = new Timer(5000);
 		TimeoutTimer->Start();
-		EQStream* eqs = 0;
-		UpdateWindowTitle(0);
+		EQStream* eqs = nullptr;
+		UpdateWindowTitle(nullptr);
 		
 		if(net.is_primary) {
 			database.LoadSpecialZones();
@@ -539,9 +539,9 @@ ThreadReturnType ItemLoad (void* tmp)
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("ItemLoad(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	World* world = (World*) tmp;
 	WorldDatabase db;
@@ -566,7 +566,7 @@ ThreadReturnType ItemLoad (void* tmp)
 	LogWrite(WORLD__WARNING, 0, "Thread", "Item Loading Thread completed.");
 
 	mysql_thread_end();
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType SpellLoad (void* tmp)
@@ -575,9 +575,9 @@ ThreadReturnType SpellLoad (void* tmp)
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("ItemLoad(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	World* world = (World*) tmp;
 	WorldDatabase db;
@@ -596,7 +596,7 @@ ThreadReturnType SpellLoad (void* tmp)
 	LogWrite(WORLD__WARNING, 0, "Thread", "Spell Loading Thread completed.");
 
 	mysql_thread_end();
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType AchievmentLoad (void* tmp)
@@ -605,9 +605,9 @@ ThreadReturnType AchievmentLoad (void* tmp)
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("ItemLoad(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	World* world = (World*) tmp;
 	WorldDatabase db;
@@ -624,7 +624,7 @@ ThreadReturnType AchievmentLoad (void* tmp)
 	LogWrite(WORLD__WARNING, 0, "Thread", "Achievement Loading Thread completed.");
 	
 	mysql_thread_end();
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType StartPeerPoll (void* tmp)
@@ -641,7 +641,7 @@ ThreadReturnType StartPeerPoll (void* tmp)
 		}
 		check_zone++;
 	}
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 
@@ -670,7 +670,7 @@ ThreadReturnType EQ2ConsoleListener(void* tmp)
 
 		ProcessConsoleInput(cmd);
 	}
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 #include <fstream>
@@ -862,10 +862,10 @@ bool NetConnection::ReadLoginINI(int argc, char** argv) {
 
 
 char* NetConnection::GetLoginInfo(int16* oPort) {
-	if (oPort == 0)
-		return 0;
+	if (oPort == nullptr)
+		return nullptr;
 	if (loginaddress[0][0] == 0)
-		return 0;
+		return nullptr;
 
 	int8 tmp[4] = { 0, 0, 0 };
 	int8 count = 0;
@@ -933,7 +933,7 @@ ZoneAuthRequest* ZoneAuth::GetAuth(int32 account_id, int32 access_key) {
 		}
 		iterator.Advance();
 	}
-	return 0;
+	return nullptr;
 
 }
 

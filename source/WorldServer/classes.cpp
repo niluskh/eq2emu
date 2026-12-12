@@ -180,7 +180,7 @@ const char* Classes::GetClassName(int8 class_id){
 		}
 	}
 	LogWrite(WORLD__WARNING, 0, "World", "Could not find class name in function: %s (return 0)", __FUNCTION__);
-	return 0;
+	return nullptr;
 }
 
 string Classes::GetClassNameCase(int8 class_id) {

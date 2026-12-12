@@ -28,7 +28,7 @@ extern MasterSpellList master_spell_list;
 
 Object::Object(){ 
 	clickable = false; 
-	zone_name = 0;
+	zone_name = nullptr;
 	packet_num = 0;
 	appearance.activity_status = 64;
 	appearance.pos.state = 1;

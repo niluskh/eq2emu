@@ -151,9 +151,9 @@ class EQApplicationPacket : public EQPacket {
 	friend class EQProtocolPacket;
 	friend class EQStream;
 public:
-	EQApplicationPacket() : EQPacket(0,NULL,0) { emu_opcode = OP_Unknown; app_opcode_size=default_opcode_size; }
-	EQApplicationPacket(const EmuOpcode op) : EQPacket(0,NULL,0) { SetOpcode(op); app_opcode_size=default_opcode_size; }
-	EQApplicationPacket(const EmuOpcode op, const uint32 len) : EQPacket(0,NULL,len) { SetOpcode(op); app_opcode_size=default_opcode_size; }
+	EQApplicationPacket() : EQPacket(0,nullptr,0) { emu_opcode = OP_Unknown; app_opcode_size=default_opcode_size; }
+	EQApplicationPacket(const EmuOpcode op) : EQPacket(0,nullptr,0) { SetOpcode(op); app_opcode_size=default_opcode_size; }
+	EQApplicationPacket(const EmuOpcode op, const uint32 len) : EQPacket(0,nullptr,len) { SetOpcode(op); app_opcode_size=default_opcode_size; }
 	EQApplicationPacket(const EmuOpcode op, const unsigned char *buf, const uint32 len) : EQPacket(0,buf,len) { SetOpcode(op); app_opcode_size=default_opcode_size; }
 	bool combine(const EQApplicationPacket *rhs);
 	uint32 serialize (unsigned char *dest) const;

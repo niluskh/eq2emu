@@ -18,7 +18,7 @@ Bot::Bot() : NPC() {
 	ShowCloak = true;
 	CanTaunt = false;
 	combat_target = 0;
-	main_tank = 0;
+	main_tank = nullptr;
 
 	//AddPrimaryEntityCommand("hail", 10000, "hail", "", 0, 0);
 	AddSecondaryEntityCommand("invite bot", 10000, "invite", "", 0, 0);
@@ -39,7 +39,7 @@ Bot::~Bot() = default;
 
 void Bot::GiveItem(int32 item_id) {
 	Item* master_item = master_item_list.GetItem(item_id);
-	Item* item = 0;
+	Item* item = nullptr;
 	if (master_item)
 		item = new Item(master_item);
 	if (item) {
@@ -81,7 +81,7 @@ void Bot::RemoveItem(Item* item) {
 	int8 slot = GetEquipmentList()->GetSlotByItem(item);
 	if (slot != 255) {
 		GetEquipmentList()->RemoveItem(slot, true);
-		SetEquipment(0, slot);
+		SetEquipment(nullptr, slot);
 	}
 }
 
@@ -162,7 +162,7 @@ void Bot::GetNewSpells() {
 	spells.insert(spells.end(), spells3->begin(), spells3->end());
 
 	vector<Spell*>::iterator itr;
-	map<int32, int8>* spell_list = 0;
+	map<int32, int8>* spell_list = nullptr;
 	for (itr = spells.begin(); itr != spells.end(); itr++) {
 		switch ((*itr)->GetSpellData()->spell_type) {
 		case SPELL_TYPE_DD:
@@ -200,7 +200,7 @@ void Bot::GetNewSpells() {
 			spell_list = &cure_spells;
 			break;
 		default:
-			spell_list = 0;
+			spell_list = nullptr;
 			break;
 		}
 		if (spell_list && spell_list->count((*itr)->GetSpellID()) == 0)
@@ -218,11 +218,11 @@ Entity* Bot::GetCombatTarget() {
 		return (Entity*)target;
 
 	combat_target = 0;
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::SelectSpellToCast(float distance) {
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	
 	// Heal
@@ -265,7 +265,7 @@ Spell* Bot::SelectSpellToCast(float distance) {
 	if (spell)
 		return spell;
 
-	return 0;
+	return nullptr;
 }
 
 void Bot::SetRecast(Spell* spell, int32 time) {
@@ -286,9 +286,9 @@ Spell* Bot::GetDDSpell() {
 		return nullptr;
 	
 	if (dd_spells.size() == 0)
-		return 0;
+		return nullptr;
 
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = dd_spells.begin(); itr != dd_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -297,7 +297,7 @@ Spell* Bot::GetDDSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetHealSpell() {
@@ -305,10 +305,10 @@ Spell* Bot::GetHealSpell() {
 		return nullptr;
 	
 	if (heal_spells.size() == 0)
-		return 0;
+		return nullptr;
 	
 	// Get an available heal spell
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = heal_spells.begin(); itr != heal_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -319,7 +319,7 @@ Spell* Bot::GetHealSpell() {
 
 	// No heal available, return out
 	if (!spell)
-		return 0;
+		return nullptr;
 
 
 	// There was a heal spell so find a group member that needs healing
@@ -351,7 +351,7 @@ Spell* Bot::GetHealSpell() {
 	}
 
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetTauntSpell() {
@@ -359,13 +359,13 @@ Spell* Bot::GetTauntSpell() {
 		return nullptr;
 	
 	if (taunt_spells.size() == 0)
-		return 0;
+		return nullptr;
 
 	// If not the main tank and taunts are turned off return out
 	if (main_tank != this && !CanTaunt)
-		return 0;
+		return nullptr;
 
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = taunt_spells.begin(); itr != taunt_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -374,7 +374,7 @@ Spell* Bot::GetTauntSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetDetauntSpell() {
@@ -382,15 +382,15 @@ Spell* Bot::GetDetauntSpell() {
 		return nullptr;
 	
 	if (detaunt_spells.size() == 0)
-		return 0;
+		return nullptr;
 
 	if (!GetTarget() || !GetTarget()->IsNPC())
-		return 0;
+		return nullptr;
 
 	NPC* target = (NPC*)GetTarget();
 	Entity* hated = target->Brain()->GetMostHated();
 	if (hated == this) {
-		Spell* spell = 0;
+		Spell* spell = nullptr;
 		map<int32, int8>::iterator itr;
 		for (itr = detaunt_spells.begin(); itr != detaunt_spells.end(); itr++) {
 			spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -400,7 +400,7 @@ Spell* Bot::GetDetauntSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetHoTWardSpell() {
@@ -408,10 +408,10 @@ Spell* Bot::GetHoTWardSpell() {
 		return nullptr;
 	
 	if (hot_ward_spells.size() == 0)
-		return 0;
+		return nullptr;
 
 	// Get an available spell
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = hot_ward_spells.begin(); itr != hot_ward_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -422,7 +422,7 @@ Spell* Bot::GetHoTWardSpell() {
 
 	// No spell available, return out
 	if (!spell)
-		return 0;
+		return nullptr;
 
 	// There was a spell so find a group member that needs healing
 	int8 threshold = GetHealThreshold();
@@ -454,16 +454,16 @@ Spell* Bot::GetHoTWardSpell() {
 		group->MGroupMembers.releasereadlock(__FUNCTION__, __LINE__);
 	}
 
-	return 0;
+	return nullptr;
 }
 Spell* Bot::GetDebuffSpell() {
 	if(world.IsReloadingSubsystems())
 		return nullptr;
 	
 	if (debuff_spells.size() == 0)
-		return 0;
+		return nullptr;
 
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = debuff_spells.begin(); itr != debuff_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -476,14 +476,14 @@ Spell* Bot::GetDebuffSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetCombatBuffSpell() {
 	if(world.IsReloadingSubsystems())
 		return nullptr;
 	
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetDoTSpell() {
@@ -491,9 +491,9 @@ Spell* Bot::GetDoTSpell() {
 		return nullptr;
 	
 	if (dot_spells.size() == 0)
-		return 0;
+		return nullptr;
 
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = dot_spells.begin(); itr != dot_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -506,7 +506,7 @@ Spell* Bot::GetDoTSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetBuffSpell() {
@@ -514,22 +514,22 @@ Spell* Bot::GetBuffSpell() {
 		return nullptr;
 	
 	if (buff_spells.size() == 0)
-		return 0;
+		return nullptr;
 
-	Spell* spell = 0;
-	Entity* target = 0;
+	Spell* spell = nullptr;
+	Entity* target = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = buff_spells.begin(); itr != buff_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
 		if (spell && IsSpellReady(spell)) {
-			target = 0;
+			target = nullptr;
 
 			if (spell->GetSpellData()->target_type == SPELL_TARGET_SELF)
 				target = this;
 			if (spell->GetSpellData()->target_type == SPELL_TARGET_GROUP_AE)
 				target = this;
 			if (spell->GetSpellData()->target_type == SPELL_TARGET_ENEMY && spell->GetSpellData()->friendly_spell == 1)
-				target = (main_tank != NULL) ? main_tank : GetOwner();
+				target = (main_tank != nullptr) ? main_tank : GetOwner();
 			if (!target)
 				continue;
 			if (!target->Alive())
@@ -544,7 +544,7 @@ Spell* Bot::GetBuffSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetRezSpell() {
@@ -552,13 +552,13 @@ Spell* Bot::GetRezSpell() {
 		return nullptr;
 	
 	if (rez_spells.size() == 0)
-		return 0;
+		return nullptr;
 
 	GroupMemberInfo* gmi = GetGroupMemberInfo();
 	if (!gmi)
-		return 0;
+		return nullptr;
 
-	Entity* target = 0;
+	Entity* target = nullptr;
 	PlayerGroup* group = world.GetGroupManager()->GetGroup(gmi->group_id);
 	if (group)
 	{
@@ -579,9 +579,9 @@ Spell* Bot::GetRezSpell() {
 	}
 
 	if (!target)
-		return 0;
+		return nullptr;
 
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	map<int32, int8>::iterator itr;
 	for (itr = rez_spells.begin(); itr != rez_spells.end(); itr++) {
 		spell = master_spell_list.GetSpell(itr->first, itr->second);
@@ -591,14 +591,14 @@ Spell* Bot::GetRezSpell() {
 		}
 	}
 
-	return 0;
+	return nullptr;
 }
 
 Spell* Bot::GetCureSpell() {
 	if(world.IsReloadingSubsystems())
 		return nullptr;
 	
-	return 0;
+	return nullptr;
 }
 
 int8 Bot::GetHealThreshold() {

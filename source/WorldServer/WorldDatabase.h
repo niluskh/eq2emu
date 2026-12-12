@@ -185,7 +185,7 @@ public:
 	int32	GetNextSpawnLocation(bool isInstanceType = false);
 	bool	CreateNewSpawnLocation(int32 id, const char* name, bool isHouseType = false);
 	bool	RemoveSpawnFromSpawnLocation(Spawn* spawn);
-	int32	GetSpawnLocationCount(int32 location, Spawn* spawn = 0);
+	int32	GetSpawnLocationCount(int32 location, Spawn* spawn = nullptr);
 	vector<string>* GetSpawnNameList(const char* in_name);
 	void	LoadSubCommandList();
 	void	LoadGlobalVariables();
@@ -279,7 +279,7 @@ public:
 	int8	GetAppearanceType(string type);
 	void	LoadNPCs(ZoneServer* zone, bool isInstanceType = false);
 	void	LoadSpiritShards(ZoneServer* zone);
-	int32	LoadAppearances(ZoneServer* zone, Client* client = 0);
+	int32	LoadAppearances(ZoneServer* zone, Client* client = nullptr);
 	int32	LoadNPCSpells();
 	int32	LoadNPCSkills(ZoneServer* zone);
 	int32	LoadNPCEquipment(ZoneServer* zone);

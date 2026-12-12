@@ -28,7 +28,7 @@ extern RuleManager rule_manager;
 HeroicOP::HeroicOP() {
 	m_complete = 0;
 	m_currentStage = 0;
-	m_wheel = 0;
+	m_wheel = nullptr;
 	m_target = 0;
 	m_startTime = 0;
 	m_totalTime = 0;
@@ -56,7 +56,7 @@ bool HeroicOP::UpdateHeroicOP(int16 icon) {
 	bool ret = false;
 	vector<HeroicOPStarter*>::iterator itr;
 	vector<HeroicOPStarter*> temp;
-	HeroicOPStarter* starter = 0;
+	HeroicOPStarter* starter = nullptr;
 
 	LogWrite(SPELL__DEBUG, 0, "HO", "Current Stage %u, wheel exists: %u, looking for icon %u", m_currentStage, m_wheel ? 1 : 0, icon);
 	// If no wheel is set we are dealing with a starter chain still.
@@ -84,7 +84,7 @@ bool HeroicOP::UpdateHeroicOP(int16 icon) {
 			m_currentStage++;
 			
 			// Temp pointer to hold the completed chain, if any
-			HeroicOPStarter* complete_starter = 0;
+			HeroicOPStarter* complete_starter = nullptr;
 
 			// now loop through those that are left and check the next stage abilities for a 0xFFFF
 			for (itr = starters.begin(); itr != starters.end(); itr++) {
@@ -194,7 +194,7 @@ bool HeroicOP::ShiftWheel() {
 		return false;
 
 	// Clear the wheel
-	m_wheel = 0;
+	m_wheel = nullptr;
 
 	// Get a new Wheel
 	SetWheel(master_ho_list.GetWheel(starters.at(0)));
@@ -276,7 +276,7 @@ void MasterHeroicOPList::AddWheel(int32 starter_id, HeroicOPWheel* wheel) {
 HeroicOP* MasterHeroicOPList::GetHeroicOP(int8 class_id) {
 	if (m_hoList.count(class_id) == 0) {
 		LogWrite(SPELL__ERROR, 0, "HO", "No HO's found for the given class (%i)", class_id);
-		return 0;
+		return nullptr;
 	}
 
 	map<HeroicOPStarter*, vector<HeroicOPWheel*> >::iterator itr;
@@ -291,16 +291,16 @@ HeroicOP* MasterHeroicOPList::GetHeroicOP(int8 class_id) {
 
 HeroicOPWheel* MasterHeroicOPList::GetWheel(HeroicOPStarter* starter) {
 	if (!starter)
-		return 0;
+		return nullptr;
 
 	if (m_hoList.count(starter->start_class) == 0) {
 		LogWrite(SPELL__ERROR, 0, "HO", "Start class (%u) not found", starter->start_class);
-		return 0;
+		return nullptr;
 	}
 		
 	if (m_hoList[starter->start_class].count(starter) == 0) {
 		LogWrite(SPELL__ERROR, 0, "HO", "Wheel not found for the provided starter (%u)", starter->id);
-		return 0;
+		return nullptr;
 	}
 
 	int index = MakeRandomInt(0, m_hoList[starter->start_class][starter].size() - 1);

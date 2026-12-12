@@ -37,7 +37,7 @@ extern World world;
 
 void ClientPacketFunctions::SendFinishedEntitiesList ( Client* client ){
 
-	EQ2Packet* finishedEntitiesApp = new EQ2Packet(OP_DoneSendingInitialEntitiesMsg, 0, 0);
+	EQ2Packet* finishedEntitiesApp = new EQ2Packet(OP_DoneSendingInitialEntitiesMsg, nullptr, 0);
 	client->QueuePacket(finishedEntitiesApp);
 
 }
@@ -215,7 +215,7 @@ void ClientPacketFunctions::SendCharacterMacros(Client* client) {
 
 void ClientPacketFunctions::SendMOTD ( Client* client ){	
 
-	const char* motd = 0;
+	const char* motd = nullptr;
 
 	// fetch MOTD from `variables` table
 	Variable* var = variables.FindVariable("motd");

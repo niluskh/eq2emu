@@ -53,7 +53,7 @@ public:
 	}
 	void	CreateEQ2Color(EQ2_Color* color){
 		int8 rgb[3];
-		float* tmp = 0;
+		float* tmp = nullptr;
 		for(int i=0;i<3;i++){
 			tmp = (float*)(load_buffer + load_pos);
 			rgb[i] = (int8)((*tmp)*255);
@@ -155,12 +155,12 @@ public:
 		else
 			StructAddData(input, size, datastring);
 	}
-	template<class Type> void AddData(Type input, string* datastring = 0){
+	template<class Type> void AddData(Type input, string* datastring = nullptr){
 		if(!datastring)
 			datastring = &buffer;
 		datastring->append((char*)&input, sizeof(input));
 	}
-	template<class Type> void AddData(Type input, int32 array_size, string* datastring = 0){
+	template<class Type> void AddData(Type input, int32 array_size, string* datastring = nullptr){
 		if(array_size>0){
 			for(int32 i=0;i<array_size;i++)
 				AddData(input[i], datastring);
@@ -168,10 +168,10 @@ public:
 		else
 			AddData(input, datastring);
 	}
-	template<class String> void AddDataString(String* input, string* datastring = 0){
+	template<class String> void AddDataString(String* input, string* datastring = nullptr){
 		AddDataString(*input, datastring);
 	}
-	template<class String> void AddDataString(const String& input, string* datastring = 0){
+	template<class String> void AddDataString(const String& input, string* datastring = nullptr){
 		const auto length = input.data.size();
 		const auto size = static_cast<decltype(input.size)>(length);
 		if(!datastring)
@@ -180,17 +180,17 @@ public:
 		// Limit the append to the original bytes even when input and output alias.
 		datastring->append(input.data, 0, length);
 	}
-	void	AddCharArray(char* array, string* datastring = 0){
+	void	AddCharArray(char* array, string* datastring = nullptr){
 		if(!datastring)
 			datastring = &buffer;
 		datastring->append(array);
 	}
-	void	AddCharArray(char* array, int16 size, string* datastring = 0){
+	void	AddCharArray(char* array, int16 size, string* datastring = nullptr){
 		if(!datastring)
 			datastring = &buffer;
 		datastring->append(array, size);
 	}
-	void	AddData(const string& data, string* datastring = 0){
+	void	AddData(const string& data, string* datastring = nullptr){
 		if(!datastring)
 			datastring = &buffer;
 		datastring->append(data);

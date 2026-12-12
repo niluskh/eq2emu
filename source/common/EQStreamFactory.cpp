@@ -55,7 +55,7 @@ ThreadReturnType EQStreamFactoryReaderLoop(void *eqfs)
 		EQStreamFactory *fs=(EQStreamFactory *)eqfs;
 		fs->ReaderLoop();
 	}
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType EQStreamFactoryWriterLoop(void *eqfs)
@@ -64,7 +64,7 @@ ThreadReturnType EQStreamFactoryWriterLoop(void *eqfs)
 		EQStreamFactory *fs=(EQStreamFactory *)eqfs;
 		fs->WriterLoop();
 	}
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 ThreadReturnType EQStreamFactoryCombinePacketLoop(void *eqfs)
@@ -73,14 +73,14 @@ ThreadReturnType EQStreamFactoryCombinePacketLoop(void *eqfs)
 		EQStreamFactory *fs=(EQStreamFactory *)eqfs;
 		fs->CombinePacketLoop();
 	}
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 EQStreamFactory::EQStreamFactory(EQStreamType type, int port)
 {
 	StreamType=type;
 	Port=port;
-	listen_ip_address = 0;
+	listen_ip_address = nullptr;
 }
 
 void EQStreamFactory::Close()
@@ -205,7 +205,7 @@ timeval sleep_time;
 
 		sleep_time.tv_sec=30;
 		sleep_time.tv_usec=0;
-		if ((num=select(sock+1,&readset,NULL,NULL,&sleep_time))<0) {
+		if ((num=select(sock+1,&readset,nullptr,nullptr,&sleep_time))<0) {
 			// What do we wanna do?
 		} else if (num==0)
 			continue;
@@ -351,7 +351,7 @@ void EQStreamFactory::CombinePacketLoop(){
 			if(stream_itr->second->combine_timer && stream_itr->second->combine_timer->Check())
 				combine_que.push_back(stream_itr->second);
 		}
-		EQStream* stream = 0;
+		EQStream* stream = nullptr;
 		packets_waiting = false;
 		while(combine_que.size()){
 			stream = combine_que.front();

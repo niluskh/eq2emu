@@ -393,7 +393,7 @@ public:
 		entity_command->default_allow_list = default_allow_list;
 		return entity_command;
 	}
-	virtual Client* GetClient() { return 0; }
+	virtual Client* GetClient() { return nullptr; }
 	void AddChangedZoneSpawn();
 	void AddPrimaryEntityCommand(const char* name, float distance, const char* command, const char* error_text, int16 cast_time, int32 spell_visual, bool defaultDenyList = false, Player* player = nullptr);
 	void RemovePrimaryEntityCommand(const char* command);

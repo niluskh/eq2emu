@@ -51,7 +51,7 @@ public:
 	bool LoadVariables();
 	void HandleMysqlError(int32 errnum);
 	map<string, uint16> GetOpcodes(int16 version);
-	int32 AuthenticateWebUser(char* userName, char* passwd,int32* status = 0);
+	int32 AuthenticateWebUser(char* userName, char* passwd,int32* status = nullptr);
 	int32 NoAuthRoute(char* route);
 	map<int16, int16> GetVersions();
 
@@ -61,7 +61,7 @@ public:
 	Database* FindFreeInstance();
 	void RemoveActiveQuery(Query* query);
 	void AddActiveQuery(Query* query);
-	bool IsActiveQuery(int32 id, Query* skip=0);
+	bool IsActiveQuery(int32 id, Query* skip=nullptr);
 	void PingAsyncDatabase();
 	
     void AddPeerActiveQuery(int32 charID);
@@ -96,30 +96,30 @@ typedef struct {
 class Query{
 public:
 	Query() {
-		result = 0;
-		affected_rows = 0;
-		last_insert_id = 0;
+		result = nullptr;
+		affected_rows = nullptr;
+		last_insert_id = nullptr;
 		errnum = 0;
-		row = 0;
+		row = nullptr;
 		retry = true;
-		escaped_name = 0;
-		escaped_pass = 0;
-		escaped_data1 = 0;
-		multiple_results = 0;
+		escaped_name = nullptr;
+		escaped_pass = nullptr;
+		escaped_data1 = nullptr;
+		multiple_results = nullptr;
 		memset(errbuf, 0, sizeof(errbuf));
 		queryID = 0;
 	}
 	Query(Query* queryPtr, int32 in_id, std::string in_query) {
-		result = 0;
-		affected_rows = 0;
-		last_insert_id = 0;
+		result = nullptr;
+		affected_rows = nullptr;
+		last_insert_id = nullptr;
 		errnum = 0;
-		row = 0;
+		row = nullptr;
 		retry = true;
-		escaped_name = 0;
-		escaped_pass = 0;
-		escaped_data1 = 0;
-		multiple_results = 0;
+		escaped_name = nullptr;
+		escaped_pass = nullptr;
+		escaped_data1 = nullptr;
+		multiple_results = nullptr;
 		memset(errbuf, 0, sizeof(errbuf));
 		query = std::move(in_query);
 		in_type = queryPtr->GetQueryType();
@@ -129,7 +129,7 @@ public:
 	~Query(){
 		if(result)
 			mysql_free_result(result);
-		result = 0;
+		result = nullptr;
 		safe_delete(affected_rows);
 		safe_delete(last_insert_id);
 		safe_delete_array(escaped_name);

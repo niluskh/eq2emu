@@ -135,7 +135,7 @@ int i;
 		if (zerror == Z_DATA_ERROR || zerror == Z_ERRNO)
 			return -1;
 
-		if (zerror == Z_MEM_ERROR && zstream.msg == 0)
+		if (zerror == Z_MEM_ERROR && zstream.msg == nullptr)
 		{
 			return 0;
 		}

@@ -115,7 +115,7 @@ void BotBrain::SetTarget() {
 	}
 
 	// None of the above true so clear target and turn combat off
-	Body->SetTarget(0);
+	Body->SetTarget(nullptr);
 	Body->InCombat(false);
 }
 

@@ -266,7 +266,7 @@ private:
 				if(force || time >= remove_itr->first->GetTime())
 					deleteData.push_back(remove_itr->first);
 			}
-			DeleteData<KeyT, ValueT>* data = 0;
+			DeleteData<KeyT, ValueT>* data = nullptr;
 			typename std::list<DeleteData<KeyT, ValueT>*>::iterator remove_data_itr;
 			for(remove_data_itr = deleteData.begin(); remove_data_itr != deleteData.end(); remove_data_itr++){
 				data = *remove_data_itr;				

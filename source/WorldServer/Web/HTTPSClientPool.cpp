@@ -330,7 +330,7 @@ void HandleCreateGuild(boost::property_tree::ptree tree) {
 					leader->GetCurrentZone()->CallSpawnScript(npc, SPAWN_SCRIPT_CASTED_ON, leader->GetPlayer(), guild->GetName());
 				}
 			}
-			guild->AddNewGuildMember(leader, 0, GUILD_RANK_LEADER);
+			guild->AddNewGuildMember(leader, nullptr, GUILD_RANK_LEADER);
 			database.SaveGuildMembers(guild);
 			if (leader && leader->GetPlayer()->GetGroupMemberInfo()) {
 				world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);

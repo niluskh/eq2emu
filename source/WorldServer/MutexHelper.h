@@ -99,7 +99,7 @@ public:
 	static void Delete(T* key){
 		if(key){
 			delete key;
-			key = 0;
+			key = nullptr;
 		}
 	}
 };

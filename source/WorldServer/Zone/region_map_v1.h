@@ -58,9 +58,9 @@ public:
 	bool InZoneLine(const glm::vec3& location) const override;
 
 	void IdentifyRegionsInGrid(Client* client, const glm::vec3& location) const override;
-	void MapRegionsNearSpawn(Spawn* spawn, Client* client=0) const override;
-	void UpdateRegionsNearSpawn(Spawn* spawn, Client* client=0) const override;
-	void TicRegionsNearSpawn(Spawn* spawn, Client* client=0) const override;
+	void MapRegionsNearSpawn(Spawn* spawn, Client* client=nullptr) const override;
+	void UpdateRegionsNearSpawn(Spawn* spawn, Client* client=nullptr) const override;
+	void TicRegionsNearSpawn(Spawn* spawn, Client* client=nullptr) const override;
 	
 	void InsertRegionNode(ZoneServer* zone, int32 version, std::string regionName, std::string envName, uint32 gridID, uint32 triggerWidgetID, float dist = 0.0f) override;
 	void RemoveRegionNode(std::string regionName) override;

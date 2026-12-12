@@ -38,7 +38,7 @@ void ClientPacketFunctions::SendHeroicOPUpdate(Client* client, HeroicOP* ho) {
 	}
 
 	PacketStruct* packet = configReader.getStruct("WS_HeroicOpportunity", client->GetVersion());
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	if (packet) {
 		packet->setDataByName("id", client->GetPlayer()->GetIDWithPlayerSpawn(client->GetPlayer()));
 		if (ho->GetWheel()) {

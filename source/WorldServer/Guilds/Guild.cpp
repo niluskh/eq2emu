@@ -402,7 +402,7 @@ int64 Guild::GetNextEventID() {
 GuildMember * Guild::GetGuildMemberOnline(Client *client) {
 
 	map<int32, GuildMember*>::iterator itr;
-	GuildMember *ret = 0;
+	GuildMember *ret = nullptr;
 
 	assert(client);
 
@@ -426,7 +426,7 @@ GuildMember * Guild::GetGuildMember(Player *player) {
 
 GuildMember * Guild::GetGuildMember(int32 character_id) {
 
-	GuildMember *ret = 0;
+	GuildMember *ret = nullptr;
 
 	mMembers.readlock(__FUNCTION__, __LINE__);
 	if (members.count(character_id) > 0)
@@ -439,7 +439,7 @@ GuildMember * Guild::GetGuildMember(int32 character_id) {
 GuildMember * Guild::GetGuildMember(const char *player_name)  {
 
 	map<int32, GuildMember*>::iterator itr;
-	GuildMember *ret = 0;
+	GuildMember *ret = nullptr;
 
 	assert(player_name);
 
@@ -458,7 +458,7 @@ GuildMember * Guild::GetGuildMember(const char *player_name)  {
 vector<GuildMember *> * Guild::GetGuildRecruiters() {
 
 	map<int32, GuildMember*>::iterator itr;
-	vector<GuildMember *> *ret = 0;
+	vector<GuildMember *> *ret = nullptr;
 
 	mMembers.readlock(__FUNCTION__, __LINE__);
 	for (itr = members.begin(); itr != members.end(); itr++) {
@@ -477,7 +477,7 @@ vector<GuildMember *> * Guild::GetGuildRecruiters() {
 GuildEvent * Guild::GetGuildEvent(int64 event_id) {
 
 	deque<GuildEvent*>::iterator itr;
-	GuildEvent* ret = 0;
+	GuildEvent* ret = nullptr;
 
 	for (itr = guild_events.begin(); itr != guild_events.end(); itr++) {
 		if ((*itr)->event_id == event_id) {
@@ -509,7 +509,7 @@ const char * Guild::GetRankName(int8 rank) {
 		LogWrite(GUILD__DEBUG, 0, "Guilds", "Get Guild Rank Name: %s (%i)", ranks.Get(rank).c_str(), rank);
 		return ranks.Get(rank).c_str();
 	}
-	return 0;
+	return nullptr;
 }
 
 bool Guild::SetRecruitingFlag(int8 flag, int8 value, bool send_packet) {
@@ -682,7 +682,7 @@ bool Guild::AddNewGuildMember(Client *client, const char *invited_by, int8 rank)
 		gm->member_flags = GUILD_MEMBER_FLAGS_NOTIFY_LOGINS;
 		gm->recruiting_show_adventure_class = 1;
 		gm->recruiter_picture_data_size = 0;
-		gm->recruiter_picture_data = 0;
+		gm->recruiter_picture_data = nullptr;
 		mMembers.writelock(__FUNCTION__, __LINE__);
 		members[player->GetCharacterID()] = gm;
 		mMembers.releasewritelock(__FUNCTION__, __LINE__);
@@ -767,7 +767,7 @@ bool Guild::AddGuildMember(GuildMember *guild_member) {
 }
 
 void Guild::RemoveGuildMember(int32 character_id, bool send_packet) {
-	GuildMember *gm = 0;
+	GuildMember *gm = nullptr;
 	Client *client;
 
 	mMembers.writelock(__FUNCTION__, __LINE__);
@@ -781,7 +781,7 @@ void Guild::RemoveGuildMember(int32 character_id, bool send_packet) {
 		LogWrite(GUILD__DEBUG, 0, "Guilds", "Remove Player: %s (%i) from Guild: %s", members[character_id]->name, character_id, GetName());
 
 		if ((client = zone_list.GetClientByCharID(character_id))) {
-			client->GetPlayer()->SetGuild(0);
+			client->GetPlayer()->SetGuild(nullptr);
 			client->GetPlayer()->SetSubTitle("");
 			client->GetCurrentZone()->SendUpdateTitles(client->GetPlayer());
 			client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You were removed from the guild.");
@@ -810,7 +810,7 @@ void Guild::RemoveAllGuildMembers() {
 	mMembers.writelock(__FUNCTION__, __LINE__);
 	for (itr = members.begin(); itr != members.end(); itr++) {
 		if ((client = zone_list.GetClientByCharID(itr->second->character_id))) {
-			client->GetPlayer()->SetGuild(0);
+			client->GetPlayer()->SetGuild(nullptr);
 			client->GetPlayer()->SetSubTitle("");
 		}
 		safe_delete(itr->second);
@@ -909,7 +909,7 @@ int32 Guild::KickGuildMember(Client *client, const char *name, bool send_packet)
 	}
 
 	if ((kicked_client = zone_list.GetClientByCharID(gm->character_id))) {
-		kicked_client->GetPlayer()->SetGuild(0);
+		kicked_client->GetPlayer()->SetGuild(nullptr);
 		kicked_client->GetPlayer()->SetSubTitle("");
 		if (!strncmp(client->GetPlayer()->GetName(), gm->name, sizeof(gm->name)))
 			kicked_client->SimpleMessage(CHANNEL_COLOR_YELLOW, "You left the guild.");
@@ -2251,7 +2251,7 @@ bool Guild::HandleGuildSay(Client* sender, const char* message) {
 			continue;
 			
 		if (permissions.Get(itr->second->rank)->Get(GUILD_PERMISSIONS_SEE_GUILD_CHAT))
-			client->GetCurrentZone()->HandleChatMessage(client, sender->GetPlayer(), client->GetPlayer()->GetName(), CHANNEL_GUILD_SAY, message, 0, 0, false, sender->GetPlayer()->GetCurrentLanguage());
+			client->GetCurrentZone()->HandleChatMessage(client, sender->GetPlayer(), client->GetPlayer()->GetName(), CHANNEL_GUILD_SAY, message, 0, nullptr, false, sender->GetPlayer()->GetCurrentLanguage());
 	}
 	mMembers.releasereadlock(__FUNCTION__, __LINE__);
 	LogWrite(GUILD__DEBUG, 0, "Guilds", "Guild Say");
@@ -2265,14 +2265,14 @@ void Guild::HandleGuildSay(std::string senderName, const char* message, int8 lan
 	GuildMember *gm;
 
 	assert(message);
-	Client* client = 0;
+	Client* client = nullptr;
 	mMembers.readlock(__FUNCTION__, __LINE__);
 	for (itr = members.begin(); itr != members.end(); itr++) {
 		if (!(client = zone_list.GetClientByCharID(itr->second->character_id)))
 			continue;
 			
 		if (permissions.Get(itr->second->rank)->Get(GUILD_PERMISSIONS_SEE_GUILD_CHAT))
-			client->GetCurrentZone()->HandleChatMessage(senderName, client->GetPlayer()->GetName(), CHANNEL_GUILD_SAY, message, 0, 0, language);
+			client->GetCurrentZone()->HandleChatMessage(senderName, client->GetPlayer()->GetName(), CHANNEL_GUILD_SAY, message, 0, nullptr, language);
 	}
 	mMembers.releasereadlock(__FUNCTION__, __LINE__);
 	LogWrite(GUILD__DEBUG, 0, "Guilds", "Guild Say");
@@ -2301,7 +2301,7 @@ bool Guild::HandleOfficerSay(Client* sender, const char* message) {
 			continue;
 
 		if (permissions.Get(itr->second->rank)->Get(GUILD_PERMISSIONS_SEE_OFFICER_CHAT))
-			client->GetCurrentZone()->HandleChatMessage(client, sender->GetPlayer(), client->GetPlayer()->GetName(), CHANNEL_OFFICER_SAY, message, 0, 0, false, sender->GetPlayer()->GetCurrentLanguage());
+			client->GetCurrentZone()->HandleChatMessage(client, sender->GetPlayer(), client->GetPlayer()->GetName(), CHANNEL_OFFICER_SAY, message, 0, nullptr, false, sender->GetPlayer()->GetCurrentLanguage());
 	}
 	mMembers.releasereadlock(__FUNCTION__, __LINE__);
 	LogWrite(GUILD__DEBUG, 0, "Guilds", "Officer Say");
@@ -2319,7 +2319,7 @@ void Guild::HandleOfficerSay(std::string senderName, const char* message, int8 l
 			continue;
 
 		if (permissions.Get(itr->second->rank)->Get(GUILD_PERMISSIONS_SEE_OFFICER_CHAT))
-			client->GetCurrentZone()->HandleChatMessage(senderName, client->GetPlayer()->GetName(), CHANNEL_OFFICER_SAY, message, 0, 0, language);
+			client->GetCurrentZone()->HandleChatMessage(senderName, client->GetPlayer()->GetName(), CHANNEL_OFFICER_SAY, message, 0, nullptr, language);
 
 	}
 	mMembers.releasereadlock(__FUNCTION__, __LINE__);
@@ -2422,7 +2422,7 @@ bool GuildList::AddGuild(Guild* guild) {
 
 Guild* GuildList::GetGuild(int32 guild_id) {
 
-	Guild* ret = 0;
+	Guild* ret = nullptr;
 	if (guild_list.count(guild_id) > 0)
 		ret = guild_list.Get(guild_id);
 	return ret;
@@ -2430,7 +2430,7 @@ Guild* GuildList::GetGuild(int32 guild_id) {
 
 Guild* GuildList::GetGuild(const char* guild_name) {
 
-	Guild* ret = 0;
+	Guild* ret = nullptr;
 	MutexMap<int32, Guild*>::iterator itr = guild_list.begin();
 	while (itr.Next()) {
 		if (strncasecmp(itr.second->GetName(), guild_name, strlen(guild_name)) == 0) {

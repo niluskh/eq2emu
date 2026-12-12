@@ -78,7 +78,7 @@ void CoutTimestamp(bool ms) {
 	gmt_t = gmtime(&rawtime);
 
     struct timeval read_time;	
-    gettimeofday(&read_time,0);
+    gettimeofday(&read_time,nullptr);
 
 	cout << (gmt_t->tm_year + 1900) << "/" << setw(2) << setfill('0') << (gmt_t->tm_mon + 1) << "/" << setw(2) << setfill('0') << gmt_t->tm_mday << " " << setw(2) << setfill('0') << gmt_t->tm_hour << ":" << setw(2) << setfill('0') << gmt_t->tm_min << ":" << setw(2) << setfill('0') << gmt_t->tm_sec;
 	if (ms)
@@ -158,7 +158,7 @@ int32 ResolveIP(const char* hostname, char* errbuf) {
 #endif
 	if (errbuf)
 		errbuf[0] = 0;
-	if (hostname == 0) {
+	if (hostname == nullptr) {
 		if (errbuf)
 			snprintf(errbuf, ERRBUF_SIZE, "ResolveIP(): hostname == 0");
 		return 0;
@@ -546,7 +546,7 @@ int64 ParseLongLongValue(const string& input){
 #ifdef WIN32
 			ret = _strtoui64(input.c_str(), NULL, 10);
 #else
-			ret = strtoull(input.c_str(), 0, 10);
+			ret = strtoull(input.c_str(), nullptr, 10);
 #endif
 		}
 	}

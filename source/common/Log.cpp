@@ -270,7 +270,7 @@ ThreadReturnType LogLoop(void *args) {
 		Sleep(LOG_CYCLE);
 	}
 
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 void LogStart() {

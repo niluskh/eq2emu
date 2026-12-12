@@ -113,7 +113,7 @@ void AchievementUpdate::AddAchievementUpdateItems(struct AchievementUpdateItems 
 
 MasterAchievementList::MasterAchievementList() {
 	m_packetsCreated = false;
-	masterPacket = 0;
+	masterPacket = nullptr;
 	mutex_achievements.SetName("MasterAchievementList::achievements");
 }
 
@@ -137,7 +137,7 @@ bool MasterAchievementList::AddAchievement(Achievement *achievement) {
 }
 
 Achievement * MasterAchievementList::GetAchievement(int32 achievement_id) {
-	Achievement *achievement = 0;
+	Achievement *achievement = nullptr;
 
 	mutex_achievements.readlock(__FUNCTION__, __LINE__);
 	if (achievements.count(achievement_id) > 0)
@@ -189,7 +189,7 @@ Achievement * PlayerAchievementList::GetAchievement(int32 achievement_id) {
 	if (achievements.count(achievement_id) > 0)
 		return achievements[achievement_id];
 
-	return 0;
+	return nullptr;
 }
 
 void PlayerAchievementList::ClearAchievements() {
@@ -270,10 +270,10 @@ int32 PlayerAchievementUpdateList::Size() {
 void MasterAchievementList::CreateMasterAchievementListPacket() {
 	map<int32, Achievement *>::iterator itr;
 	Achievement *achievement;
-	vector<AchievementRequirements *> *requirements = 0;
+	vector<AchievementRequirements *> *requirements = nullptr;
 	vector<AchievementRequirements *>::iterator itr2;
 	AchievementRequirements *requirement;
-	vector<AchievementRewards *> *rewards = 0;
+	vector<AchievementRewards *> *rewards = nullptr;
 	vector<AchievementRewards *>::iterator itr3;
 	AchievementRewards *reward;
 	PacketStruct *packet;

@@ -30,7 +30,7 @@
 extern MasterTradeskillEventsList master_tradeskillevent_list;
 
 void WorldDatabase::LoadTradeskillEvents() {
-	TradeskillEvent* TSEvent = 0;
+	TradeskillEvent* TSEvent = nullptr;
 	Query query;
 	MYSQL_ROW row;
 	MYSQL_RES *res;

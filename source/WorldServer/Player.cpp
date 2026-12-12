@@ -52,23 +52,23 @@ std::map<int8, int32> Player::m_levelXPReq;
 Player::Player(){
 	tutorial_step = 0;
 	char_id = 0;
-	group = 0;
+	group = nullptr;
 	appearance.pos.grid_id = 0;
 	spawn_index = 1;
-	info = 0;
-	movement_packet = 0;
+	info = nullptr;
+	movement_packet = nullptr;
 	last_movement_activity = 0;
 	//speed = 0;
 	packet_num = 0;
 	range_attack = false;
-	old_movement_packet = 0;
+	old_movement_packet = nullptr;
 	charsheet_changed = false;
 	quickbar_updated = false;
 	custNPC = false;
-	spawn_tmp_vis_xor_packet = 0;
-	spawn_tmp_pos_xor_packet = 0;
-	spawn_tmp_info_xor_packet = 0;
-	pending_collection_reward = 0;
+	spawn_tmp_vis_xor_packet = nullptr;
+	spawn_tmp_pos_xor_packet = nullptr;
+	spawn_tmp_info_xor_packet = nullptr;
+	pending_collection_reward = nullptr;
 	pos_packet_speed = 0;
 
 	appearance.display_name = 1;
@@ -77,8 +77,8 @@ Player::Player(){
 	appearance.targetable = 1;
 	appearance.show_level = 1;
 	spell_count = 0;
-	spell_orig_packet = 0;
-	spell_xor_packet = 0;
+	spell_orig_packet = nullptr;
+	spell_xor_packet = nullptr;
 	raid_orig_packet = nullptr;
 	raid_orig_packet_size = 0;
 	raid_xor_packet = nullptr;
@@ -99,18 +99,18 @@ Player::Player(){
 	//AddSecondaryEntityCommand("Duel Bet", 10, "duelbet", "", 0, 0);
 	//AddSecondaryEntityCommand("Trade", 10, "trade", "", 0, 0);
 	is_tracking = false;
-	guild = 0;
+	guild = nullptr;
 	following = false;
-	combat_target = 0;
+	combat_target = nullptr;
 	//InitXPTable();
 	pending_deletion = false;
-	spawn_vis_struct = 0;
-	spawn_pos_struct = 0;
-	spawn_info_struct = 0;
-	spawn_header_struct = 0;
-	spawn_footer_struct = 0;
-	widget_footer_struct = 0;
-	sign_footer_struct = 0;
+	spawn_vis_struct = nullptr;
+	spawn_pos_struct = nullptr;
+	spawn_info_struct = nullptr;
+	spawn_header_struct = nullptr;
+	spawn_footer_struct = nullptr;
+	widget_footer_struct = nullptr;
+	sign_footer_struct = nullptr;
 	pos_xor_size = 0;
 	info_xor_size = 0;
 	vis_xor_size = 0;
@@ -250,7 +250,7 @@ EQ2Packet* Player::Move(float x, float y, float z, int16 version, float heading)
 		safe_delete(packet);
 		return outapp;
 	}
-	return 0;
+	return nullptr;
 }
 
 void Player::DestroyQuests(){
@@ -278,7 +278,7 @@ void Player::DestroyQuests(){
 }
 
 PlayerInfo* Player::GetPlayerInfo(){
-	if(info == 0)
+	if(info == nullptr)
 		info = new PlayerInfo(this);
 	return info;
 }
@@ -813,7 +813,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		packet->setDataByName("breathe_underwater", info_struct->get_breathe_underwater());
 
 		int32 expireTimestamp = 0;
-		Spawn* maintained_target = 0;
+		Spawn* maintained_target = nullptr;
 		player->GetSpellEffectMutex()->readlock(__FUNCTION__, __LINE__);
 		player->GetMaintainedMutex()->readlock(__FUNCTION__, __LINE__);
 		for (int i = 0; i < 45; i++) {
@@ -979,13 +979,13 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		safe_delete_array(tmp);
 		return ret_packet;
 	}
-	return 0;
+	return nullptr;
 }
 
 EQ2Packet* PlayerInfo::serializePet(int16 version) {
 	PacketStruct* packet = configReader.getStruct("WS_CharacterPet", version);
 	if(packet) {
-		Spawn* pet = 0;
+		Spawn* pet = nullptr;
 		pet = player->GetPet();
 		if (!pet)
 			pet = player->GetCharmedPet();
@@ -1094,13 +1094,13 @@ EQ2Packet* PlayerInfo::serializePet(int16 version) {
 		// Return the packet that will be sent to the client
 		return ret_packet;
 	}
-	return 0;
+	return nullptr;
 }
 
 bool Player::DamageEquippedItems(int8 amount, Client* client) {
 	bool ret = false;
 	int8 item_type;
-	Item* item = 0;
+	Item* item = nullptr;
 	equipment_list.MEquipmentItems.readlock(__FUNCTION__, __LINE__);
 	for(int8 i=0;i<NUM_SLOTS;i++){
 		item = equipment_list.items[i];
@@ -1219,7 +1219,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 				lua_interface->RunItemScript(item->GetItemScript(), "unequipped", item, this);
 			const char* zone_script = world.GetZoneScript(GetZone()->GetZoneID());
 			if (zone_script && lua_interface)
-				lua_interface->RunZoneScript(zone_script, "item_unequipped", GetZone(), this, item->details.item_id, item->name.c_str(), 0, item->details.unique_id);
+				lua_interface->RunZoneScript(zone_script, "item_unequipped", GetZone(), this, item->details.item_id, item->name.c_str(), nullptr, item->details.unique_id);
 			item->save_needed = true;
 			EQ2Packet* outapp = item_list.serialize(this, version);
 			if (outapp) {
@@ -1235,7 +1235,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 			SetEquippedItemAppearances();
 			packets.push_back(equipList->serialize(version, this));
 			SetCharSheetChanged(true);
-			SetEquipment(0, equip_slot_id ? equip_slot_id : old_slot);
+			SetEquipment(nullptr, equip_slot_id ? equip_slot_id : old_slot);
 		}
 		else if (item_list.AssignItemToFreeSlot(item, true)) {
 			if(appearance_type)
@@ -1247,7 +1247,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 				lua_interface->RunItemScript(item->GetItemScript(), "unequipped", item, this);
 			const char* zone_script = world.GetZoneScript(GetZone()->GetZoneID());
 			if (zone_script && lua_interface)
-				lua_interface->RunZoneScript(zone_script, "item_unequipped", GetZone(), this, item->details.item_id, item->name.c_str(), 0, item->details.unique_id);
+				lua_interface->RunZoneScript(zone_script, "item_unequipped", GetZone(), this, item->details.item_id, item->name.c_str(), nullptr, item->details.unique_id);
 			item->save_needed = true;
 			EQ2Packet* outapp = item_list.serialize(this, version);
 			if (outapp) {
@@ -1261,7 +1261,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 			SetEquippedItemAppearances();
 			packets.push_back(equipList->serialize(version, this));
 			SetCharSheetChanged(true);
-			SetEquipment(0, old_slot);
+			SetEquipment(nullptr, old_slot);
 		}
 		else {
 			PacketStruct* packet = configReader.getStruct("WS_DisplayText", version);
@@ -1275,7 +1275,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 		}
 	}
 	else if (item) {
-		Item* to_item = 0;
+		Item* to_item = nullptr;
 		if(appearance_type && slot == 255)
 		{
 			sint16 tmpSlot = 0;
@@ -1346,7 +1346,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 				int32 count = item_list.items[to_item->details.bag_id][appearance_type].count(i);
 				item_list.MPlayerItems.releasereadlock(__FUNCTION__, __LINE__);
 				if (count == 0) {
-					SetEquipment(0, item->details.equip_slot_id ? item->details.equip_slot_id : item->details.slot_id);
+					SetEquipment(nullptr, item->details.equip_slot_id ? item->details.equip_slot_id : item->details.slot_id);
 
 					if(item->details.appearance_type)
 						database.DeleteItem(GetCharacterID(), item, "APPEARANCE");
@@ -1411,7 +1411,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 				}
 				else {
 					// need to check if appearance slot vs equipped
-					SetEquipment(0, item->details.equip_slot_id ? item->details.equip_slot_id : item->details.slot_id);
+					SetEquipment(nullptr, item->details.equip_slot_id ? item->details.equip_slot_id : item->details.slot_id);
 					if(item->details.appearance_type)
 						database.DeleteItem(GetCharacterID(), item, "APPEARANCE");
 					else
@@ -1434,7 +1434,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 			else {
 				Item* bag = item_list.GetItemFromUniqueID(bag_id, true);
 				if (bag && bag->IsBag() && slot < bag->details.num_slots) {
-					SetEquipment(0, item->details.equip_slot_id ? item->details.equip_slot_id : item->details.slot_id);
+					SetEquipment(nullptr, item->details.equip_slot_id ? item->details.equip_slot_id : item->details.slot_id);
 					if(item->details.appearance_type)
 						database.DeleteItem(GetCharacterID(), item, "APPEARANCE");
 					else
@@ -1482,13 +1482,13 @@ vector<Item*>* Player::GetAppearanceEquippedItemList(){
 }
 
 EQ2Packet*	Player::SendBagUpdate(int32 bag_unique_id, int16 version){
-	Item* bag = 0;
+	Item* bag = nullptr;
 	if(bag_unique_id > 0)
 		bag = item_list.GetItemFromUniqueID(bag_unique_id, true);
 
 	if(bag && bag->IsBag())
 		return bag->serialize(version, false, this);
-	return 0;
+	return nullptr;
 }
 
 void Player::SetEquippedItemAppearances(){
@@ -1523,7 +1523,7 @@ EQ2Packet* Player::SwapEquippedItems(int8 slot1, int8 slot2, int16 version, int1
 	if(item_from && equipList->CanItemBeEquippedInSlot(item_from, slot2)){
 		if(item_to){
 			if(!equipList->CanItemBeEquippedInSlot(item_to, slot1))
-				return 0;
+				return nullptr;
 		}
 		equipList->MEquipmentItems.writelock(__FUNCTION__, __LINE__);
 		equipList->items[slot1] = nullptr;
@@ -1550,7 +1550,7 @@ EQ2Packet* Player::SwapEquippedItems(int8 slot1, int8 slot2, int16 version, int1
 		}
 		return equipList->serialize(version, this);
 	}
-	return 0;
+	return nullptr;
 }
 bool Player::CanEquipItem(Item* item, int8 slot) {
 	if(client && client->GetVersion() <= 561 && slot == EQ2_EARS_SLOT_2)
@@ -1726,7 +1726,7 @@ vector<EQ2Packet*> Player::EquipItem(int16 index, int16 version, int8 appearance
 				return packets;
 			}
 			// If item is a 2handed weapon and something is in the secondary, unequip the secondary
-			if (item->IsWeapon() && item->weapon_info->wield_type == ITEM_WIELD_TYPE_TWO_HAND && equipList->GetItem(EQ2_SECONDARY_SLOT) != 0) {
+			if (item->IsWeapon() && item->weapon_info->wield_type == ITEM_WIELD_TYPE_TWO_HAND && equipList->GetItem(EQ2_SECONDARY_SLOT) != nullptr) {
 				item_list.MPlayerItems.releasereadlock(__FUNCTION__, __LINE__);
 				vector<EQ2Packet*> tmp_packets = UnequipItem(EQ2_SECONDARY_SLOT, -999, 0, version, appearance_type, false);
 				//packets.reserve(packets.size() + tmp_packets.size());
@@ -1745,7 +1745,7 @@ vector<EQ2Packet*> Player::EquipItem(int16 index, int16 version, int8 appearance
 				return packets;
 			}
 			// If item is a 2handed weapon and something is in the secondary, unequip the secondary
-			if (item->IsWeapon() && item->weapon_info->wield_type == ITEM_WIELD_TYPE_TWO_HAND && equipList->GetItem(EQ2_SECONDARY_SLOT) != 0) {
+			if (item->IsWeapon() && item->weapon_info->wield_type == ITEM_WIELD_TYPE_TWO_HAND && equipList->GetItem(EQ2_SECONDARY_SLOT) != nullptr) {
 				item_list.MPlayerItems.releasereadlock(__FUNCTION__, __LINE__);
 				vector<EQ2Packet*> tmp_packets = UnequipItem(EQ2_SECONDARY_SLOT, -999, 0, version, appearance_type, false);
 				//packets.reserve(packets.size() + tmp_packets.size());
@@ -1770,7 +1770,7 @@ vector<EQ2Packet*> Player::EquipItem(int16 index, int16 version, int8 appearance
 			SetEquipment(item);
 			const char* zone_script = world.GetZoneScript(GetZone()->GetZoneID());
 			if (zone_script && lua_interface)
-				lua_interface->RunZoneScript(zone_script, "item_equipped", GetZone(), this, item->details.item_id, item->name.c_str(), 0, item->details.unique_id);
+				lua_interface->RunZoneScript(zone_script, "item_equipped", GetZone(), this, item->details.item_id, item->name.c_str(), nullptr, item->details.unique_id);
 			sint32 bag_id = item->details.inv_slot_id;
 			if (item->generic_info.condition == 0) {
 				Client* client = GetClient();
@@ -1925,7 +1925,7 @@ EQ2Packet* Player::MoveInventoryItem(sint32 to_bag_id, int16 from_index, int8 ne
 			if (!item->needs_deletion)
 				item->save_needed = true;
 			else if (item->needs_deletion) {
-				database.DeleteItem(GetCharacterID(), item, 0);
+				database.DeleteItem(GetCharacterID(), item, nullptr);
 				client->GetPlayer()->item_list.DestroyItem(from_index);
 				client->GetPlayer()->UpdateInventory(to_bag_id);
 				if(item_deleted)
@@ -1945,7 +1945,7 @@ EQ2Packet* Player::MoveInventoryItem(sint32 to_bag_id, int16 from_index, int8 ne
 			return outapp;
 		}
 	}
-	return 0;
+	return nullptr;
 }
 
 int32 Player::GetCoinsCopper(){
@@ -2023,7 +2023,7 @@ void Player::AddQuickbarItem(int32 bar, int32 slot, int32 type, int16 icon, int1
 
 void Player::RemoveQuickbarItem(int32 bar, int32 slot, bool update){
 	vector<QuickBarItem*>::iterator itr;
-	QuickBarItem* qbi = 0;
+	QuickBarItem* qbi = nullptr;
 	for(itr=quickbar_items.begin();itr!=quickbar_items.end();itr++){
 		qbi = *itr;
 		if(qbi && qbi->deleted == false && qbi->hotbar == bar && qbi->slot == slot){
@@ -2063,7 +2063,7 @@ EQ2Packet* Player::GetQuickbarPacket(int16 version){
 		safe_delete(packet);
 		return app;
 	}
-	return 0;
+	return nullptr;
 }
 
 void Player::AddSpellBookEntry(int32 spell_id, int8 tier, sint32 slot, int32 type, int32 timer, bool save_needed){
@@ -2092,7 +2092,7 @@ void Player::AddSpellBookEntry(int32 spell_id, int8 tier, sint32 slot, int32 typ
 void Player::DeleteSpellBook(int8 type_selection){
 	MSpellsBook.lock();
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end();){
 		spell = *itr;
 		if((type_selection & DELETE_TRADESKILLS) == 0 && spell->type == SPELL_BOOK_TYPE_TRADESKILL) {
@@ -2126,7 +2126,7 @@ void Player::DeleteSpellBook(int8 type_selection){
 void Player::RemoveSpellBookEntry(int32 spell_id, bool remove_passives_from_list){
 	MSpellsBook.lock();
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = *itr;
 		if(spell->spell_id == spell_id){
@@ -2174,7 +2174,7 @@ void Player::ResortSpellBook(int32 sort_by, int32 order, int32 pattern, int32 ma
 	}
 
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	map<string, SpellBookEntry*> tmpSpells;
 	vector<SpellBookEntry*> resultSpells;
 	
@@ -2190,7 +2190,7 @@ void Player::ResortSpellBook(int32 sort_by, int32 order, int32 pattern, int32 ma
 
 		if (maxlvl_only)
 		{
-			Spell* actual_spell = 0;
+			Spell* actual_spell = nullptr;
 			actual_spell = master_spell_list.GetSpell(spell->spell_id, spell->tier);
 			if(!actual_spell) {
 				// we have a spell that doesn't exist here!
@@ -2349,7 +2349,7 @@ bool Player::SortSpellEntryByLevelReverse(SpellBookEntry* s1, SpellBookEntry* s2
 int8 Player::GetSpellSlot(int32 spell_id){
 	MSpellsBook.lock();
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = *itr;
 		if(spell->spell_id == spell_id)
@@ -2447,7 +2447,7 @@ void Player::UnlockAllSpells(bool modify_recast, Spell* exception) {
 		exception_spell_id = exception->GetSpellID();
 	MSpellsBook.writelock(__FUNCTION__, __LINE__);
 	for (itr = spells.begin(); itr != spells.end(); itr++) {
-		MaintainedEffects* effect = 0;
+		MaintainedEffects* effect = nullptr;
 		if((effect = GetMaintainedSpell((*itr)->spell_id)) && effect->spell->spell->GetSpellData()->duration_until_cancel)
 			continue;
 
@@ -2618,7 +2618,7 @@ void Player::RemoveSpellStatus(SpellBookEntry* spell, sint16 value, bool modify_
 void Player::SetSpellStatus(Spell* spell, int8 status){
 	MSpellsBook.lock();
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* spell2 = 0;
+	SpellBookEntry* spell2 = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell2 = *itr;
 		if(spell2->spell_id == spell->GetSpellData()->id){
@@ -2650,10 +2650,10 @@ void Player::SetSpellEntryRecast(SpellBookEntry* spell, bool modify_recast, int1
 }
 
 vector<SpellBookEntry*>* Player::GetSpellsSaveNeeded(){
-	vector<SpellBookEntry*>* ret = 0;
+	vector<SpellBookEntry*>* ret = nullptr;
 	vector<SpellBookEntry*>::iterator itr;
 	MSpellsBook.lock();
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = *itr;
 		if(spell->save_needed){
@@ -2687,7 +2687,7 @@ bool Player::HasSpell(int32 spell_id, int8 tier, bool include_higher_tiers, bool
 	bool ret = false;
 	vector<SpellBookEntry*>::iterator itr;
 	MSpellsBook.lock();
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = *itr;
 		if(spell->spell_id == spell_id && (tier == 255 || spell->tier == tier || (include_higher_tiers && spell->tier > tier) || (include_possible_scribe && tier <= spell->tier))){
@@ -2703,7 +2703,7 @@ sint32 Player::GetFreeSpellBookSlot(int32 type){
 	sint32 ret = 0;
 	MSpellsBook.lock();
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = *itr;
 		if(spell->type == type && spell->slot > ret) //get last slot (add 1 to it on return)
@@ -2716,8 +2716,8 @@ sint32 Player::GetFreeSpellBookSlot(int32 type){
 SpellBookEntry* Player::GetSpellBookSpell(int32 spell_id){
 	MSpellsBook.lock();
 	vector<SpellBookEntry*>::iterator itr;
-	SpellBookEntry* ret = 0;
-	SpellBookEntry* spell = 0;
+	SpellBookEntry* ret = nullptr;
+	SpellBookEntry* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = *itr;
 		if(spell->spell_id == spell_id){
@@ -2734,7 +2734,7 @@ vector<int32> Player::GetSpellBookSpellIDBySkill(int32 skill_id) {
 
 	MSpellsBook.readlock(__FUNCTION__, __LINE__);
 	vector<SpellBookEntry*>::iterator itr;
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	for(itr = spells.begin(); itr != spells.end(); itr++){
 		spell = master_spell_list.GetSpell((*itr)->spell_id, (*itr)->tier);
 		if(spell && spell->GetSpellData()->mastery_skill == skill_id)
@@ -2769,16 +2769,16 @@ EQ2Packet* Player::GetSpellSlotMappingPacket(int16 version){
 		}
 		safe_delete(packet);
 	}
-	return 0;
+	return nullptr;
 }
 
 EQ2Packet* Player::GetSpellBookUpdatePacket(int16 version) {
     std::unique_lock lock(spell_packet_update_mutex);
 	PacketStruct* packet = configReader.getStruct("WS_UpdateSpellBook", version);
-	EQ2Packet* ret = 0;
+	EQ2Packet* ret = nullptr;
 	if (packet) {
-		Spell* spell = 0;
-		SpellBookEntry* spell_entry = 0;
+		Spell* spell = nullptr;
+		SpellBookEntry* spell_entry = nullptr;
 		int16 count = GetSpellPacketCount();
 		int16 ptr = 0;
 		// Get the packet size
@@ -2791,7 +2791,7 @@ EQ2Packet* Player::GetSpellBookUpdatePacket(int16 version) {
 
 		if (count > 0) {
 			if (count > spell_count) {
-				uchar* tmp = 0;
+				uchar* tmp = nullptr;
 				if (spell_orig_packet) {
 					tmp = new uchar[count * total_bytes];
 					memset(tmp, 0, total_bytes * count);
@@ -2858,8 +2858,8 @@ EQ2Packet* Player::GetRaidUpdatePacket(int16 version) {
 	
 	std::vector<int32> raidGroups;
 	PacketStruct* packet = configReader.getStruct("WS_RaidUpdate", version);
-	EQ2Packet* ret = 0;
-	Entity* member = 0;
+	EQ2Packet* ret = nullptr;
+	Entity* member = nullptr;
 	int8 det_count = 0;
 	int8 total_groups = 0;
 	if (packet) {
@@ -2884,7 +2884,7 @@ EQ2Packet* Player::GetRaidUpdatePacket(int16 version) {
 					group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 					deque<GroupMemberInfo*>* members = group->GetMembers();
 					deque<GroupMemberInfo*>::iterator itr;
-					GroupMemberInfo* info = 0;
+					GroupMemberInfo* info = nullptr;
 					int x = 1;
 					int lastpos = 1;
 					bool gotleader = false;
@@ -3034,13 +3034,13 @@ PlayerInfo::~PlayerInfo(){
 }
 
 PlayerInfo::PlayerInfo(Player* in_player){
-	char_orig_packet = 0;
+	char_orig_packet = nullptr;
 	char_orig_packet_size = 0;
 	char_xor_packet_size = 0;
-	char_changes = 0;
-	pet_orig_packet = 0;
+	char_changes = nullptr;
+	pet_orig_packet = nullptr;
 	pet_orig_packet_size = 0;
-	pet_changes = 0;
+	pet_changes = nullptr;
 	player = in_player;
 	info_struct = player->GetInfoStruct();
 	info_struct->set_name(std::string(player->GetName()));
@@ -3088,7 +3088,7 @@ PlayerInfo::PlayerInfo(Player* in_player){
 }
 
 MaintainedEffects* Player::GetFreeMaintainedSpellSlot(){
-	MaintainedEffects* ret = 0;
+	MaintainedEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	GetMaintainedMutex()->readlock(__FUNCTION__, __LINE__);
 	for(int i=0;i<NUM_MAINTAINED_EFFECTS;i++){
@@ -3104,7 +3104,7 @@ MaintainedEffects* Player::GetFreeMaintainedSpellSlot(){
 }
 
 MaintainedEffects* Player::GetMaintainedSpell(int32 id, bool on_char_load){
-	MaintainedEffects* ret = 0;
+	MaintainedEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	GetMaintainedMutex()->readlock(__FUNCTION__, __LINE__);
 	for(int i=0;i<NUM_MAINTAINED_EFFECTS;i++){
@@ -3118,7 +3118,7 @@ MaintainedEffects* Player::GetMaintainedSpell(int32 id, bool on_char_load){
 }
 
 MaintainedEffects* Player::GetMaintainedSpellBySlot(int8 slot){
-	MaintainedEffects* ret = 0;
+	MaintainedEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	GetMaintainedMutex()->readlock(__FUNCTION__, __LINE__);
 	for(int i=0;i<NUM_MAINTAINED_EFFECTS;i++){
@@ -3136,7 +3136,7 @@ MaintainedEffects* Player::GetMaintainedSpells() {
 }
 
 SpellEffects* Player::GetFreeSpellEffectSlot(){
-	SpellEffects* ret = 0;
+	SpellEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	GetSpellEffectMutex()->readlock(__FUNCTION__, __LINE__);
 	for(int i=0;i<45;i++){
@@ -3219,7 +3219,7 @@ void Player::AddMaintainedSpell(LuaSpell* luaspell){
 	Spell* spell = luaspell->spell;
 	MaintainedEffects* effect = GetFreeMaintainedSpellSlot();
 	int32 target_type = 0;
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 
 	if(effect && luaspell->caster && luaspell->caster->GetZone()){
 		GetMaintainedMutex()->writelock(__FUNCTION__, __LINE__);
@@ -3264,7 +3264,7 @@ void Player::AddSpellEffect(LuaSpell* luaspell, int32 override_expire_time){
 		return;
 	
 	SpellEffects* old_effect = GetSpellEffect(spell->GetSpellID(), luaspell->caster);
-	SpellEffects* effect = 0;
+	SpellEffects* effect = nullptr;
 	if (old_effect){
 		GetZone()->RemoveTargetFromSpell(old_effect->spell, this);
 		RemoveSpellEffect(old_effect->spell);
@@ -3310,8 +3310,8 @@ void Player::RemoveMaintainedSpell(LuaSpell* luaspell){
 
 	bool found = false;
 	Client* client = GetClient();
-	LuaSpell* old_spell = 0;
-	LuaSpell* current_spell = 0;
+	LuaSpell* old_spell = nullptr;
+	LuaSpell* current_spell = nullptr;
 	GetMaintainedMutex()->writelock(__FUNCTION__, __LINE__);
 	for(int i=0;i<30;i++){
 		// If we already found the spell then we are bumping all other up one so there are no gaps in the ui
@@ -3550,7 +3550,7 @@ void Player::PrepareIncomingMovementPacket(int32 len, uchar* data, int16 version
 			case UPDATE_ACTIVITY_FALLING:
 			case UPDATE_ACTIVITY_FALLING_AOM: {
 				if(IsCasting()) {
-					GetZone()->Interrupted(this, 0, SPELL_ERROR_INTERRUPTED, false, true);
+					GetZone()->Interrupted(this, nullptr, SPELL_ERROR_INTERRUPTED, false, true);
 				}
 				if(GetInitialState() != 1024) {
 					SetInitialState(1024);
@@ -3571,7 +3571,7 @@ void Player::PrepareIncomingMovementPacket(int32 len, uchar* data, int16 version
 	}
 	//Player is riding a lift, update lift XYZ offsets and the lift's spawn pointer
 	if (activity & UPDATE_ACTIVITY_RIDING_BOAT) {
-		Spawn* boat = 0;
+		Spawn* boat = nullptr;
 
 		float boat_x = x;
 		float boat_y = y;
@@ -3623,7 +3623,7 @@ void Player::PrepareIncomingMovementPacket(int32 len, uchar* data, int16 version
 				GetZone()->CallSpawnScript(boat, SPAWN_SCRIPT_DEBOARD, this);
 			}
 		}
-		SetBoatSpawn(0);
+		SetBoatSpawn(nullptr);
 		lift_cooldown.Disable();
 	}
 
@@ -3698,7 +3698,7 @@ void Player::AddSpawnPosPacketForXOR(int32 spawn_id, uchar* packet, int16 packet
 }
 
 uchar* Player::GetSpawnPosPacketForXOR(int32 spawn_id){
-	uchar* ret = 0;
+	uchar* ret = nullptr;
 	if(spawn_pos_packet_list.count(spawn_id) == 1)
 		ret = (uchar*)spawn_pos_packet_list[spawn_id].c_str();
 	return ret;
@@ -3712,7 +3712,7 @@ int32 Player::GetSpawnPosPacketForXorLength(int32 spawn_id){
 }
 
 uchar* Player::GetSpawnInfoPacketForXOR(int32 spawn_id){
-	uchar* ret = 0;
+	uchar* ret = nullptr;
 	if(spawn_info_packet_list.count(spawn_id) == 1)
 		ret = (uchar*)spawn_info_packet_list[spawn_id].c_str();
 	return ret;
@@ -3730,7 +3730,7 @@ void Player::AddSpawnVisPacketForXOR(int32 spawn_id, uchar* packet, int16 packet
 }
 
 uchar* Player::GetSpawnVisPacketForXOR(int32 spawn_id){
-	uchar* ret = 0;
+	uchar* ret = nullptr;
 	if(spawn_vis_packet_list.count(spawn_id) == 1)
 		ret = (uchar*)spawn_vis_packet_list[spawn_id].c_str();
 	return ret;
@@ -3774,7 +3774,7 @@ uchar* Player::SetTempPosPacketForXOR(int16 size){
 }
 
 bool Player::CheckPlayerInfo(){
-	return info != 0;
+	return info != nullptr;
 }
 
 bool Player::SetSpawnSentState(Spawn* spawn, SpawnState state) {
@@ -4468,7 +4468,7 @@ void Player::CalculateLocation(){
 }
 
 Spawn* Player::GetSpawnByIndex(int16 index){
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 
 	index_mutex.readlock(__FUNCTION__, __LINE__);
 	if(player_spawn_id_map.count(index) > 0)
@@ -4576,7 +4576,7 @@ vector<int32> Player::GetQuestIDs(){
 }
 
 vector<Quest*>* Player::CheckQuestsItemUpdate(Item* item){
-	vector<Quest*>* quest_updates = 0;
+	vector<Quest*>* quest_updates = nullptr;
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for(itr = player_quests.begin(); itr != player_quests.end(); itr++){
@@ -4645,7 +4645,7 @@ void Player::CheckQuestsHarvestUpdate(Item* item, int32 qty){
 }
 
 vector<Quest*>* Player::CheckQuestsSpellUpdate(Spell* spell) {
-	vector<Quest*>* quest_updates = 0;
+	vector<Quest*>* quest_updates = nullptr;
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for (itr = player_quests.begin(); itr != player_quests.end(); itr++){
@@ -4661,7 +4661,7 @@ vector<Quest*>* Player::CheckQuestsSpellUpdate(Spell* spell) {
 
 PacketStruct* Player::GetQuestJournalPacket(bool all_quests, int16 version, int32 crc, int32 current_quest_id, bool updated){
 	PacketStruct* packet = configReader.getStruct("WS_QuestJournalUpdate", version);
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	if(packet){
 		int16 total_quests_num = 0;
 		int16 total_completed_quests = 0;
@@ -4802,7 +4802,7 @@ PacketStruct* Player::GetQuestJournalPacket(bool all_quests, int16 version, int3
 
 PacketStruct* Player::GetQuestJournalPacket(Quest* quest, int16 version, int32 crc, bool updated) {
 	if (!quest)
-		return 0;
+		return nullptr;
 
 	PacketStruct* packet = configReader.getStruct("WS_QuestJournalUpdate", version);
 	if (packet) {
@@ -4896,7 +4896,7 @@ PacketStruct* Player::GetQuestJournalPacket(Quest* quest, int16 version, int32 c
 }
 
 Quest* Player::SetStepComplete(int32 id, int32 step){
-	Quest* ret = 0;
+	Quest* ret = nullptr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	if(player_quests.count(id) > 0){
 		if(player_quests[id] && player_quests[id]->SetStepComplete(step))
@@ -4907,7 +4907,7 @@ Quest* Player::SetStepComplete(int32 id, int32 step){
 }
 
 Quest* Player::AddStepProgress(int32 quest_id, int32 step, int32 progress) {
-	Quest* ret = 0;
+	Quest* ret = nullptr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	if (player_quests.count(quest_id) > 0) {
 		if (player_quests[quest_id] && player_quests[quest_id]->AddStepProgress(step, progress))
@@ -4944,7 +4944,7 @@ void Player::RemoveQuest(int32 id, bool delete_quest){
 }
 
 vector<Quest*>* Player::CheckQuestsLocationUpdate(){
-	vector<Quest*>* quest_updates = 0;
+	vector<Quest*>* quest_updates = nullptr;
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for(itr = player_quests.begin(); itr != player_quests.end(); itr++){
@@ -4959,7 +4959,7 @@ vector<Quest*>* Player::CheckQuestsLocationUpdate(){
 }
 
 vector<Quest*>* Player::CheckQuestsFailures(){
-	vector<Quest*>* quest_failures = 0;
+	vector<Quest*>* quest_failures = nullptr;
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for(itr = player_quests.begin(); itr != player_quests.end(); itr++){
@@ -4974,7 +4974,7 @@ vector<Quest*>* Player::CheckQuestsFailures(){
 }
 
 vector<Quest*>* Player::CheckQuestsKillUpdate(Spawn* spawn, bool update, bool killer_in_encounter){
-	vector<Quest*>* quest_updates = 0;
+	vector<Quest*>* quest_updates = nullptr;
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for(itr = player_quests.begin(); itr != player_quests.end(); itr++){
@@ -5003,7 +5003,7 @@ bool Player::HasQuestUpdateRequirement(Spawn* spawn){
 }
 
 vector<Quest*>* Player::CheckQuestsChatUpdate(Spawn* spawn){
-	vector<Quest*>* quest_updates = 0;
+	vector<Quest*>* quest_updates = nullptr;
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for(itr = player_quests.begin(); itr != player_quests.end(); itr++){
@@ -5018,7 +5018,7 @@ vector<Quest*>* Player::CheckQuestsChatUpdate(Spawn* spawn){
 }
 
 int16 Player::GetTaskGroupStep(int32 quest_id){
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	int16 step = 0;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	if(player_quests.count(quest_id) > 0){
@@ -5044,7 +5044,7 @@ bool Player::GetQuestStepComplete(int32 quest_id, int32 step_id){
 }
 
 int16 Player::GetQuestStep(int32 quest_id){
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	int16 step = 0;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	if(player_quests.count(quest_id) > 0){
@@ -5071,12 +5071,12 @@ Quest* Player::GetAnyQuest(int32 quest_id) {
 	if(completed_quests.count(quest_id) > 0)
 		return completed_quests[quest_id];
 	
-	return 0;
+	return nullptr;
 }
 Quest* Player::GetCompletedQuest(int32 quest_id){
 	if(completed_quests.count(quest_id) > 0)
 		return completed_quests[quest_id];
-	return 0;
+	return nullptr;
 }
 
 bool Player::HasQuestBeenCompleted(int32 quest_id){
@@ -5125,7 +5125,7 @@ int32 Player::GetQuestCompletedCount(int32 quest_id) {
 Quest* Player::GetQuest(int32 quest_id){
 	if(player_quests.count(quest_id) > 0)
 		return player_quests[quest_id];
-	return 0;
+	return nullptr;
 }
 
 void Player::AddCompletedQuest(Quest* quest){
@@ -5167,7 +5167,7 @@ int8 Player::CheckQuestFlag(Spawn* spawn){
 	}
 	if(spawn->HasProvidedQuests()){
 		vector<int32>* quests = spawn->GetProvidedQuests();
-		Quest* quest = 0;
+		Quest* quest = nullptr;
 		for(int32 i=0;i<quests->size();i++){
 			MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 			if(player_quests.count(quests->at(i)) > 0){
@@ -5375,7 +5375,7 @@ bool Player::UpdateQuestReward(int32 quest_id, QuestRewardData* qrd) {
 
 
 Quest* Player::PendingQuestAcceptance(int32 quest_id, int32 item_id, bool* quest_exists) {
-	vector<Item*>* items = 0;
+	vector<Item*>* items = nullptr;
 	bool ret = false;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	Quest* quest = GetAnyQuest(quest_id);
@@ -5419,7 +5419,7 @@ bool Player::AcceptQuestReward(int32 item_id, int32 selectable_item_id) {
 		return false;
 	}
 	
-	Collection *collection = 0;
+	Collection *collection = nullptr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	Quest* quest = client->GetPendingQuestAcceptance(item_id);
 	if(quest){
@@ -5498,7 +5498,7 @@ void Player::SendQuest(int32 quest_id) {
 		quest = GetCompletedQuest(quest_id);
 		
 		if (quest)
-			GetClient()->QueuePacket(quest->QuestJournalReply(GetClient()->GetVersion(), GetClient()->GetNameCRC(), this, 0, 1, true));
+			GetClient()->QueuePacket(quest->QuestJournalReply(GetClient()->GetVersion(), GetClient()->GetNameCRC(), this, nullptr, 1, true));
 	}
 	MPlayerQuests.releasereadlock(__FUNCTION__, __LINE__);
 }
@@ -5652,7 +5652,7 @@ bool Player::HasPendingLootItem(int32 id, int32 item_id){
 	return (pending_loot_items.count(id) > 0 && pending_loot_items[id].count(item_id) > 0);
 }
 vector<Item*>* Player::GetPendingLootItems(int32 id){
-	vector<Item*>* ret = 0;
+	vector<Item*>* ret = nullptr;
 	if(pending_loot_items.count(id) > 0){
 		ret = new vector<Item*>();
 		map<int32, bool>::iterator itr;
@@ -5679,7 +5679,7 @@ void Player::RemovePendingLootItems(int32 id){
 
 void Player::AddPendingLootItems(int32 id, vector<Item*>* items){
 	if(items){
-		Item* item = 0;
+		Item* item = nullptr;
 		for(int32 i=0;i<items->size();i++){
 			item = items->at(i);
 			if(item)
@@ -5767,7 +5767,7 @@ bool Player::IsGroupMember(Entity* player) {
 
 void Player::SetGroupInformation(PacketStruct* packet){
 	int8 det_count = 0;
-	Entity* member = 0;
+	Entity* member = nullptr;
 
 	world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 	if (GetGroupMemberInfo()) {
@@ -5777,7 +5777,7 @@ void Player::SetGroupInformation(PacketStruct* packet){
 			group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 			deque<GroupMemberInfo*>* members = group->GetMembers();
 			deque<GroupMemberInfo*>::iterator itr;
-			GroupMemberInfo* info = 0;
+			GroupMemberInfo* info = nullptr;
 			int x = 0;
 
 			for (itr = members->begin(); itr != members->end(); itr++) {
@@ -5924,14 +5924,14 @@ void Player::SetReturningFromLD(bool val){
 		skill_list.ResetPackets();
 		safe_delete_array(spell_orig_packet);
 		safe_delete_array(spell_xor_packet);
-		spell_orig_packet=0;
-		spell_xor_packet=0;
+		spell_orig_packet=nullptr;
+		spell_xor_packet=nullptr;
 		spell_count = 0;
 		
 		safe_delete_array(raid_orig_packet);
 		safe_delete_array(raid_xor_packet);
-		raid_orig_packet=0;
-		raid_xor_packet=0;
+		raid_orig_packet=nullptr;
+		raid_xor_packet=nullptr;
 		raid_orig_packet_size = 0;
 		raid_xor_packet_size = 0;
 
@@ -5947,9 +5947,9 @@ void Player::SetReturningFromLD(bool val){
 		safe_delete_array(spawn_tmp_info_xor_packet);
 		safe_delete_array(spawn_tmp_vis_xor_packet);
 		safe_delete_array(spawn_tmp_pos_xor_packet);
-		spawn_tmp_info_xor_packet = 0;
-		spawn_tmp_vis_xor_packet = 0;
-		spawn_tmp_pos_xor_packet = 0;
+		spawn_tmp_info_xor_packet = nullptr;
+		spawn_tmp_vis_xor_packet = nullptr;
+		spawn_tmp_pos_xor_packet = nullptr;
 		pos_xor_size = 0;
 		info_xor_size = 0;
 		vis_xor_size = 0;
@@ -6067,7 +6067,7 @@ MutexMap<int32, Mail*>* Player::GetMail() {
 }
 
 Mail* Player::GetMail(int32 mail_id) {
-	Mail* mail = 0;
+	Mail* mail = nullptr;
 	if (mail_list.count(mail_id) > 0)
 		mail = mail_list.Get(mail_id);
 	return mail;
@@ -6157,7 +6157,7 @@ InstanceData* CharacterInstances::FindInstanceByZoneID(int32 zone_id) {
 	}
 	m_instanceList.releasereadlock(__FUNCTION__, __LINE__);
 
-	return 0;
+	return nullptr;
 }
 
 InstanceData* CharacterInstances::FindInstanceByDBID(int32 db_id) {
@@ -6171,7 +6171,7 @@ InstanceData* CharacterInstances::FindInstanceByDBID(int32 db_id) {
 	}
 	m_instanceList.releasereadlock(__FUNCTION__, __LINE__);
 
-	return 0;
+	return nullptr;
 }
 
 InstanceData* CharacterInstances::FindInstanceByInstanceID(int32 instance_id) {
@@ -6185,7 +6185,7 @@ InstanceData* CharacterInstances::FindInstanceByInstanceID(int32 instance_id) {
 	}
 	m_instanceList.releasereadlock(__FUNCTION__, __LINE__);
 
-	return 0;
+	return nullptr;
 }
 vector<InstanceData> CharacterInstances::GetLockoutInstances() {
 	vector<InstanceData> ret;
@@ -6377,7 +6377,7 @@ void Player::AddLanguage(int32 id, const char *name, bool save_needed){
 bool Player::HasLanguage(int32 id){
 	list<Language*>* languages = player_languages_list.GetAllLanguages();
 	list<Language*>::iterator itr;
-	Language* language = 0;
+	Language* language = nullptr;
 	bool ret = false;
 	for(itr = languages->begin(); itr != languages->end(); itr++){
 		language = *itr;
@@ -6392,7 +6392,7 @@ bool Player::HasLanguage(int32 id){
 bool Player::HasLanguage(const char* name){
 	list<Language*>* languages = player_languages_list.GetAllLanguages();
 	list<Language*>::iterator itr;
-	Language* language = 0;
+	Language* language = nullptr;
 	bool ret = false;
 	for(itr = languages->begin(); itr != languages->end(); itr++){
 		language = *itr;
@@ -6417,10 +6417,10 @@ void Player::AddPassiveSpell(int32 id, int8 tier)
 	if (client == nullptr || client->IsZoning() || IsResurrecting())
 		return;
 
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	spell = master_spell_list.GetSpell(id, tier);
 	if (spell) {
-		SpellProcess* spellProcess = 0;
+		SpellProcess* spellProcess = nullptr;
 		// Get the current zones spell process
 		spellProcess = GetZone()->GetSpellProcess();
 		// Cast the spell, CastPassives() bypasses the spell queue
@@ -6430,10 +6430,10 @@ void Player::AddPassiveSpell(int32 id, int8 tier)
 
 void Player::ApplyPassiveSpells()
 {
-	Spell* spell = 0;
-	SpellBookEntry* spell2 = 0;
+	Spell* spell = nullptr;
+	SpellBookEntry* spell2 = nullptr;
 	vector<int32>::iterator itr;
-	SpellProcess* spellProcess = 0;
+	SpellProcess* spellProcess = nullptr;
 	spellProcess = GetZone()->GetSpellProcess();
 
 	for (itr = passive_spells.begin(); itr != passive_spells.end(); itr++)
@@ -6448,10 +6448,10 @@ void Player::ApplyPassiveSpells()
 
 void Player::RemovePassive(int32 id, int8 tier, bool remove_from_list)
 {
-	Spell* spell = 0;
+	Spell* spell = nullptr;
 	spell = master_spell_list.GetSpell(id, tier);
 	if (spell) {
-		SpellProcess* spellProcess = 0;
+		SpellProcess* spellProcess = nullptr;
 		spellProcess = GetZone()->GetSpellProcess();
 		spellProcess->CastPassives(spell, this, true);
 
@@ -6645,7 +6645,7 @@ void Player::SendQuestRequiredSpawns(int32 quest_id){
 		if (player_spawn_quests_required.count(quest_id) > 0){
 			vector<int32> spawns = *player_spawn_quests_required[quest_id];
 			m_playerSpawnQuestsRequired.releasereadlock(__FUNCTION__, __LINE__);
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			vector<int32>::iterator itr;
 			for (itr = spawns.begin(); itr != spawns.end();){
 				spawn = zone->GetSpawnByID(*itr);
@@ -6677,7 +6677,7 @@ void Player::SendHistoryRequiredSpawns(int32 event_id){
 		if (player_spawn_history_required.count(event_id) > 0){
 			vector<int32> spawns = *player_spawn_history_required[event_id];
 			m_playerSpawnHistoryRequired.releasereadlock(__FUNCTION__, __LINE__);
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			vector<int32>::iterator itr;
 			for (itr = spawns.begin(); itr != spawns.end();){
 				spawn = zone->GetSpawnByID(*itr);
@@ -6744,12 +6744,12 @@ void PlayerInfo::RemoveOldPackets(){
 	safe_delete_array(char_orig_packet);
 	safe_delete_array(pet_changes);
 	safe_delete_array(pet_orig_packet);
-	char_changes = 0;
-	char_orig_packet = 0;
+	char_changes = nullptr;
+	char_orig_packet = nullptr;
 	char_orig_packet_size = 0;
 	char_xor_packet_size = 0;
-	pet_changes = 0;
-	pet_orig_packet = 0;
+	pet_changes = nullptr;
+	pet_orig_packet = nullptr;
 	pet_orig_packet_size = 0;
 }
 
@@ -6795,7 +6795,7 @@ void PlayerControlFlags::SendControlFlagUpdates(Client* client){
 	if (!client)
 		return;
 
-	map<int8, int8>* ptr = 0;
+	map<int8, int8>* ptr = nullptr;
 	map<int8, map<int8, int8> >::iterator itr;
 	map<int8, int8>::iterator itr2;
 
@@ -6890,7 +6890,7 @@ void Player::SaveLUAHistory() {
 
 void Player::UpdateLUAHistory(int32 event_id, int32 value, int32 value2) {
 	mLUAHistory.writelock();
-	LUAHistory* hd = 0;
+	LUAHistory* hd = nullptr;
 
 	if (m_charLuaHistory.count(event_id) > 0)
 		hd = m_charLuaHistory[event_id];
@@ -6911,7 +6911,7 @@ void Player::UpdateLUAHistory(int32 event_id, int32 value, int32 value2) {
 }
 
 LUAHistory* Player::GetLUAHistory(int32 event_id) {
-	LUAHistory* ret = 0;
+	LUAHistory* ret = nullptr;
 
 	mLUAHistory.readlock();
 
@@ -6942,7 +6942,7 @@ bool Player::CanSeeInvis(Entity* target)
 
 	// TODO: Implement See Invis Spells! http://cutpon.com:3000/devn00b/EQ2EMu/issues/43
 
-	Item* item = 0;
+	Item* item = nullptr;
 	vector<Item*>* equipped_list = GetEquippedItemList();
 	bool seeInvis = false;
 	bool seeStealth = false;
@@ -7267,7 +7267,7 @@ void Player::SaveSpellEffects()
 		return;
 	}
 
-	SpellProcess* spellProcess = 0;
+	SpellProcess* spellProcess = nullptr;
 	// Get the current zones spell process
 	spellProcess = GetZone()->GetSpellProcess();
 

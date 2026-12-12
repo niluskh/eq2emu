@@ -84,7 +84,7 @@ TCPConnection::TCPConnection(bool iOldFormat, TCPServer* iRelayServer, eTCPMode 
 		RelayServer = true;
 	else
 		RelayServer = false;
-	RelayLink = 0;
+	RelayLink = nullptr;
 	RelayCount = 0;
 	RemoteID = 0;
 	pOldFormat = iOldFormat;
@@ -98,10 +98,10 @@ TCPConnection::TCPConnection(bool iOldFormat, TCPServer* iRelayServer, eTCPMode 
 	rPort = 0;
 	keepalive_timer = new Timer(SERVER_TIMEOUT);
 	timeout_timer = new Timer(SERVER_TIMEOUT * 2);
-	recvbuf = 0;
-	sendbuf = 0;
+	recvbuf = nullptr;
+	sendbuf = nullptr;
 	pRunLoop = false;
-	charAsyncConnect = 0;
+	charAsyncConnect = nullptr;
 	pAsyncConnect = false;
 	connection_socket = 0;
 	recvbuf_size = 0;
@@ -116,7 +116,7 @@ TCPConnection::TCPConnection(bool iOldFormat, TCPServer* iRelayServer, eTCPMode 
 
 TCPConnection::TCPConnection(TCPServer* iServer, SOCKET in_socket, int32 irIP, int16 irPort, bool iOldFormat) {
 	Server = iServer;
-	RelayLink = 0;
+	RelayLink = nullptr;
 	RelayServer = false;
 	RelayCount = 0;
 	RemoteID = 0;
@@ -133,10 +133,10 @@ TCPConnection::TCPConnection(TCPServer* iServer, SOCKET in_socket, int32 irIP, i
 	rPort = irPort;
 	keepalive_timer = new Timer(SERVER_TIMEOUT);
 	timeout_timer = new Timer(SERVER_TIMEOUT * 2);
-	recvbuf = 0;
-	sendbuf = 0;
+	recvbuf = nullptr;
+	sendbuf = nullptr;
 	pRunLoop = false;
-	charAsyncConnect = 0;
+	charAsyncConnect = nullptr;
 	pAsyncConnect = false;
 	recvbuf_size = 0;
 	recvbuf_used = 0;
@@ -167,12 +167,12 @@ TCPConnection::TCPConnection(TCPServer* iServer, TCPConnection* iRelayLink, int3
 	connection_socket = 0;
 	rIP = irIP;
 	rPort = irPort;
-	keepalive_timer = 0;
-	timeout_timer = 0;
-	recvbuf = 0;
-	sendbuf = 0;
+	keepalive_timer = nullptr;
+	timeout_timer = nullptr;
+	recvbuf = nullptr;
+	sendbuf = nullptr;
 	pRunLoop = false;
-	charAsyncConnect = 0;
+	charAsyncConnect = nullptr;
 	pAsyncConnect = false;
 	recvbuf_size = 0;
 	recvbuf_used = 0;
@@ -330,7 +330,7 @@ void TCPConnection::InModeQueuePush(TCPNetPacket_Struct* tnps) {
 
 void TCPConnection::ServerSendQueuePushEnd(const uchar* data, sint32 size) {
 	MSendQueue.lock();
-	if (sendbuf == 0) {
+	if (sendbuf == nullptr) {
 		sendbuf = new uchar[size];
 		sendbuf_size = size;
 		sendbuf_used = 0;
@@ -349,12 +349,12 @@ void TCPConnection::ServerSendQueuePushEnd(const uchar* data, sint32 size) {
 
 void TCPConnection::ServerSendQueuePushEnd(uchar** data, sint32 size) {
 	MSendQueue.lock();
-	if (sendbuf == 0) {
+	if (sendbuf == nullptr) {
 		sendbuf = *data;
 		sendbuf_size = size;
 		sendbuf_used = size;
 		MSendQueue.unlock();
-		*data = 0;
+		*data = nullptr;
 		return;
 	}
 	if (size > (sendbuf_size - sendbuf_used)) {
@@ -372,7 +372,7 @@ void TCPConnection::ServerSendQueuePushEnd(uchar** data, sint32 size) {
 
 void TCPConnection::ServerSendQueuePushFront(uchar* data, sint32 size) {
 	MSendQueue.lock();
-	if (sendbuf == 0) {
+	if (sendbuf == nullptr) {
 		sendbuf = new uchar[size];
 		sendbuf_size = size;
 		sendbuf_used = 0;
@@ -396,7 +396,7 @@ bool TCPConnection::ServerSendQueuePop(uchar** data, sint32* size) {
 	if (sendbuf) {
 		*data = sendbuf;
 		*size = sendbuf_used;
-		sendbuf = 0;
+		sendbuf = nullptr;
 		ret = true;
 	}
 	else {
@@ -409,7 +409,7 @@ bool TCPConnection::ServerSendQueuePop(uchar** data, sint32* size) {
 ServerPacket* TCPConnection::PopPacket() {
 	ServerPacket* ret;
 	if (!MOutQueueLock.trylock())
-		return 0;
+		return nullptr;
 	ret = OutQueue.pop();
 	MOutQueueLock.unlock();
 	return ret;
@@ -418,7 +418,7 @@ ServerPacket* TCPConnection::PopPacket() {
 char* TCPConnection::PopLine() {
 	char* ret;
 	if (!MOutQueueLock.trylock())
-		return 0;
+		return nullptr;
 	ret = (char*) LineOutQueue.pop();
 	MOutQueueLock.unlock();
 	return ret;
@@ -443,7 +443,7 @@ void TCPConnection::LineOutQueuePush(char* line) {
 		if (TCPMode == modeConsole)
 			Send((const uchar*) "\0**PACKETMODE**\r", 16);
 		TCPMode = modePacket;
-		TCPNetPacket_Struct* tnps = 0;
+		TCPNetPacket_Struct* tnps = nullptr;
 		while ((tnps = InModeQueue.pop())) {
 			SendPacket(tnps);
 			safe_delete_array(tnps);
@@ -479,7 +479,7 @@ void TCPConnection::Disconnect(bool iSendRelayDisconnect) {
 	SetState(TCPS_Ready);
 	if (RelayLink) {
 		RelayLink->RemoveRelay(this, iSendRelayDisconnect);
-		RelayLink = 0;
+		RelayLink = nullptr;
 	}
 }
 
@@ -684,13 +684,13 @@ void TCPConnection::ClearBuffers() {
 	LockMutex lock4(&MState);
 	safe_delete_array(recvbuf);
 	safe_delete_array(sendbuf);
-	ServerPacket* pack = 0;
+	ServerPacket* pack = nullptr;
 	while ((pack = PopPacket()))
 		safe_delete(pack);
-	TCPNetPacket_Struct* tnps = 0;
+	TCPNetPacket_Struct* tnps = nullptr;
 	while ((tnps = InModeQueue.pop()))
 		safe_delete(tnps);
-	char* line = 0;
+	char* line = nullptr;
 	while ((line = LineOutQueue.pop()))
 		safe_delete_array(line);
 	keepalive_timer->Start();
@@ -751,7 +751,7 @@ bool TCPConnection::RecvData(char* errbuf) {
 	}
 
 	int	status = 0;
-	if (recvbuf == 0) {
+	if (recvbuf == nullptr) {
 		recvbuf = new uchar[5120];
 		recvbuf_size = 5120;
 		recvbuf_used = 0;
@@ -966,7 +966,7 @@ bool TCPConnection::ProcessReceivedDataAsPackets(char* errbuf) {
 	sint32 size = 0;
 	uchar* buffer;
 	sint32 sizeReq = sizeof(TCPNetPacket_Struct);
-	ServerPacket* pack = 0;
+	ServerPacket* pack = nullptr;
 	while ((recvbuf_used - base) >= size) {
 		TCPNetPacket_Struct* tnps = (TCPNetPacket_Struct*) &recvbuf[base];
 		buffer = tnps->buffer;
@@ -1084,12 +1084,12 @@ bool TCPConnection::ProcessReceivedDataAsPackets(char* errbuf) {
 					}
 					else{
 						con->OutQueuePush(pack);
-						pack = 0;
+						pack = nullptr;
 					}
 				}
 				else{
 					OutQueuePush(pack);
-					pack = 0;
+					pack = nullptr;
 				}
 			}
 			base += size;
@@ -1117,7 +1117,7 @@ bool TCPConnection::ProcessReceivedDataAsOldPackets(char* errbuf) {
 	sint32 base = 0;
 	sint32 size = 4;
 	uchar* buffer;
-	ServerPacket* pack = 0;
+	ServerPacket* pack = nullptr;
 	while ((recvbuf_used - base) >= size) {
 		buffer = &recvbuf[base];
 		memcpy(&size, &buffer[2], 2);
@@ -1328,7 +1328,7 @@ bool TCPConnection::SendData(char* errbuf) {
 	if (errbuf)
 		errbuf[0] = 0;
 	/************ Get first send packet on queue and send it! ************/
-	uchar* data = 0;
+	uchar* data = nullptr;
 	sint32 size = 0;
 	int status = 0;
 	if (ServerSendQueuePop(&data, &size)) {
@@ -1415,9 +1415,9 @@ ThreadReturnType TCPConnectionLoop(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("TCPConnectionLoop(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	TCPConnection* tcpc = (TCPConnection*) tmp;
 	tcpc->MLoopRunning.lock();
@@ -1440,7 +1440,7 @@ ThreadReturnType TCPConnectionLoop(void* tmp) {
 	}
 	tcpc->MLoopRunning.unlock();
 
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 bool TCPConnection::RunLoop() {
@@ -1494,9 +1494,9 @@ ThreadReturnType TCPServerLoop(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("TCPServerLoop(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	TCPServer* tcps = (TCPServer*) tmp;
 	tcps->MLoopRunning.lock();
@@ -1506,7 +1506,7 @@ ThreadReturnType TCPServerLoop(void* tmp) {
 	}
 	tcps->MLoopRunning.unlock();
 
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 void TCPServer::Process() {
@@ -1688,7 +1688,7 @@ TCPConnection* TCPServer::GetConnection(int32 iID) {
 			return iterator.GetData();
 		iterator.Advance();
 	}
-	return 0;
+	return nullptr;
 }
 
 void TCPServer::SendPacket(ServerPacket* pack) {
@@ -1700,12 +1700,12 @@ void TCPServer::SendPacket(TCPConnection::TCPNetPacket_Struct** tnps) {
 	MInQueue.lock();
 	InQueue.push(*tnps);
 	MInQueue.unlock();
-	tnps = 0;
+	tnps = nullptr;
 }
 
 void TCPServer::CheckInQueue() {
 	LinkedListIterator<TCPConnection*> iterator(*list);	
-	TCPConnection::TCPNetPacket_Struct* tnps = 0;
+	TCPConnection::TCPNetPacket_Struct* tnps = nullptr;
 
 	while (( tnps = InQueuePop() )) {
 		iterator.Reset();

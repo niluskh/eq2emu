@@ -182,7 +182,7 @@ public:
 	/// <param name='target'>The target(Spawn) of the spell</param>
 	/// <param name='lock'>??? not currently used</param>
 	/// <param name='harvest_spell'>Is this a harvest spell?</param>
-	void ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, Spawn* target = 0, bool lock = true, bool harvest_spell = false, LuaSpell* customSpell = 0, int16 custom_cast_time = 0, bool in_heroic_opp = false);
+	void ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, Spawn* target = nullptr, bool lock = true, bool harvest_spell = false, LuaSpell* customSpell = nullptr, int16 custom_cast_time = 0, bool in_heroic_opp = false);
 	void PrintTargets(LuaSpell* spell, std::string stage);
 	
 	/// <summary>Cast an EntityCommand (right click menu)</summary>
@@ -256,7 +256,7 @@ public:
 
 	/// <summary>Unlock all the spells for the given client</summary>
 	/// <param name='client'>Client to unlock the spells for</param>
-	void UnlockAllSpells(Client* client, Spell* exception = 0);
+	void UnlockAllSpells(Client* client, Spell* exception = nullptr);
 
 	/// <summary>Unlock a single spell for the given client</summary>
 	/// <param name='client'>The client to unlock the spell for</param>
@@ -395,8 +395,8 @@ public:
 
 	void SpellCannotStack(ZoneServer* zone, Client* client, Entity* caster, LuaSpell* lua_spell, LuaSpell* conflictSpell);
 
-	bool ProcessSpell(LuaSpell* spell, bool first_cast = true, const char* function = 0, SpellScriptTimer* timer = 0, bool all_targets = false);
-	std::string ApplyLuaFunction(LuaSpell* spell, bool first_cast, const char* function, SpellScriptTimer* timer, Spawn* altTarget = 0);
+	bool ProcessSpell(LuaSpell* spell, bool first_cast = true, const char* function = nullptr, SpellScriptTimer* timer = nullptr, bool all_targets = false);
+	std::string ApplyLuaFunction(LuaSpell* spell, bool first_cast, const char* function, SpellScriptTimer* timer, Spawn* altTarget = nullptr);
 
 	void AddActiveSpell(LuaSpell* spell);
 	static void AddSelfAndPet(LuaSpell* spell, Spawn* self, bool onlyPet=false);
