@@ -80,6 +80,7 @@ extern int errno;
 #include "SpellProcess.h"
 #include "../common/Log.h"
 #include "Rules/Rules.h"
+#include "Items/LootScaling.h"
 #include "Chat/Chat.h"
 #include "Tradeskills/Tradeskills.h"
 #include "RaceTypes/RaceTypes.h"
@@ -2801,6 +2802,19 @@ void ZoneServer::ProcessSpawnLocations()
 	LogWrite(SPAWN__TRACE, 0, "Spawn", "Exit %s", __FUNCTION__);
 }
 
+static std::optional<loot::Tier> GetLootWeightTier(int32 id) {
+	Item* item = master_item_list.GetItem(id);
+	if (!item)
+		return std::nullopt;
+	if (!item->IsBodyDrop()) {
+		if (item->details.tier == ITEM_TAG_LEGENDARY)
+			return loot::Tier::Legendary;
+		if (item->details.tier == ITEM_TAG_FABLED)
+			return loot::Tier::Fabled;
+	}
+	return loot::Tier::Other;
+}
+
 void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, int8 item_rarity, int32 group_id){
 	// this function is ran twice, first on spawn of mob, then at death of mob (gray mob check and no_drop_quest_completed_id check)
 
@@ -2830,7 +2844,13 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 	// check for starting loot of Spawn and death of Spawn loot (no_drop_quest_completed_id)
 	vector<int32> loot_tables = GetSpawnLootList(npc->GetDatabaseID(), GetZoneID(), npc->GetLevel(), race_types_list.GetRaceType(npc->GetModelType()), npc);
 	if(loot_tables.size() > 0){
-		vector<LootDrop*>* loot_drops = nullptr;
+		// Death-time quest rolls always use the original rules.
+		loot::Multipliers rates;
+		if (!killer) {
+			rates.chance = loot::ParseMultiplier(rule_manager.GetGlobalRule(R_Loot, ItemDropChanceMultiplier)->GetValue());
+			rates.legendary = loot::ParseMultiplier(rule_manager.GetGlobalRule(R_Loot, LegendaryWeightMultiplier)->GetValue());
+			rates.fabled = loot::ParseMultiplier(rule_manager.GetGlobalRule(R_Loot, FabledWeightMultiplier)->GetValue());
+		}
 		vector<LootDrop*>::iterator loot_drop_itr;
 		LootTable* table = nullptr;
 		vector<int32>::iterator loot_list_itr;
@@ -2857,20 +2877,29 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 			//chancetally += table->lootdrop_probability;
 			int maxchance = 0;
 			if (table) {
+				int16 count = 0;
 				maxchance = table->maxlootitems;
 				for (numberchances; numberchances <= maxchance; numberchances++) {
 					chancetable = static_cast <float> (rand()) / (static_cast <float> (RAND_MAX / 100));
 					//LogWrite(PLAYER__DEBUG, 0, "Player", "Table Chance: '%f'", chancetable);
 					float droppercenttotal = 0;
 					//--------------------------------------------------------------------------------------------------------------------------------------------------------------
-					if (table->lootdrop_probability == 100 || table->lootdrop_probability >= chancetable) {
+					if (rates.Passes(table->lootdrop_probability, chancetable)) {
 
 						//LogWrite(PLAYER__DEBUG, 0, "Player", "Probability:%f  Table Chance: '%f'", table->lootdrop_probability, chancetable);
-						loot_drops = GetLootDrops(*loot_list_itr);
+						auto* loot_drops = GetLootDrops(*loot_list_itr);
 						if (loot_drops && loot_drops->size() > 0) {
 							LootDrop* drop = nullptr;
-							int16 count = 0;
+							// Legacy rolls reset this per attempt. Scaled rolls share the table cap.
+							if (!rates.Active())
+								count = 0;
 
+							// Keep the legacy in-place shuffle only for unscaled rolls.
+							vector<LootDrop*> local_drops;
+							if (rates.Active()) {
+								local_drops = *loot_drops;
+								loot_drops = &local_drops;
+							}
 							std::shuffle(loot_drops->begin(), loot_drops->end(), std::default_random_engine(Timer::GetCurrentTime2()));
 
 							int16 IC = 0;
@@ -2884,6 +2913,17 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 							float chancedroptally = 0;
 							bool breakIterMaxLoot = false;
 							chancedrop = static_cast <float> (rand()) / (static_cast <float> (RAND_MAX / 100));
+							const auto selection = loot::Select(*loot_drops, rates, chancedrop,
+								[npc](int32 id) { return npc->HasLootItemID(id); },
+								GetLootWeightTier);
+							if (selection.handled) {
+								if (auto* winner = selection.winner) {
+									npc->AddLootItem(winner->item_id, winner->item_charges);
+									if (++count >= maxchance)
+										break;
+								}
+								continue;
+							}
 							for (loot_drop_itr = loot_drops->begin(); loot_drop_itr != loot_drops->end(); loot_drop_itr++) {
 								drop = *loot_drop_itr;
 
