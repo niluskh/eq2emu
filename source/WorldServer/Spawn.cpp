@@ -3192,7 +3192,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				if (IsEntity())
 					((Entity*)this)->SetSpeed(speed);
 				
-					SetSpeed(speed);
+				SetSpeed(speed);
 			}
 			MovementLocation tmpLoc;
 			MovementLocation* loc = 0;
@@ -3643,7 +3643,7 @@ void Spawn::NewWaypointChange(MovementLocation* data){
 	}
 		
 	if (data && data->lua_function.length() > 0)
-	GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, 0, data->lua_function.c_str());
+		GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, 0, data->lua_function.c_str());
 
 	RemoveRunningLocation();
 }
@@ -3715,7 +3715,7 @@ bool Spawn::CalculateChange(){
 		}
 
 		// Distance less then 0.5 just set the npc to the target location
-			if (len <= snap_threshold || (!(IsFlyingCreature() || IsWaterCreature() || InWater()) && lenNoY <= snap_threshold)) {
+		if (len <= snap_threshold || (!(IsFlyingCreature() || IsWaterCreature() || InWater()) && lenNoY <= snap_threshold)) {
 			SetX(data->x, false);
 			SetZ(data->z, false);
 			SetY(data->y, false, true);

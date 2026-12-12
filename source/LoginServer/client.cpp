@@ -186,13 +186,13 @@ bool Client::Process() {
 
 					LogWrite(LOGIN__DEBUG, 0, "Login", "New Client Version Provided: %i", version);
 
-				if (EQOpcodeManager.count(GetOpcodeVersion(version)) == 0) {
-					LogWrite(LOGIN__ERROR, 0, "Login", "Incompatible client version provided: %i", version);
-					SendLoginDenied();
-					return false;
-				}
+					if (EQOpcodeManager.count(GetOpcodeVersion(version)) == 0) {
+						LogWrite(LOGIN__ERROR, 0, "Login", "Incompatible client version provided: %i", version);
+						SendLoginDenied();
+						return false;
+					}
 				
-						if(EQOpcodeManager.count(GetOpcodeVersion(version)) > 0 && getConnection()){
+					if(EQOpcodeManager.count(GetOpcodeVersion(version)) > 0 && getConnection()){
 						getConnection()->SetClientVersion(GetVersion());
 						EQ2_16BitString username = packet->getType_EQ2_16BitString_ByName("username");
 						EQ2_16BitString password = packet->getType_EQ2_16BitString_ByName("password");
@@ -282,7 +282,7 @@ bool Client::Process() {
 				playWaitTimer->Start ( );
 				
 				LogWrite(WORLD__INFO, 1, "World", "Character creation request from account %s", GetAccountName());
-				if(packet->LoadPacketData(app->pBuffer,app->size, GetVersion() <= 561 ? false : true)){
+				if(packet->LoadPacketData(app->pBuffer,app->size, GetVersion() > 561)){
 					DumpPacket(app->pBuffer, app->size);
 					packet->setDataByName("account_id",GetAccountID());
 					LWorld* world_server = world_list.FindByID(packet->getType_int32_ByName("server_id"));
@@ -432,20 +432,17 @@ void Client::SaveErrorsToDB(EQApplicationPacket* app, char* type, int32 version)
 	char* message = new char[size];
 	memset(message, 0, size);
 	
-	int zerror = 0;
-	
 	zstream.next_out	= (BYTE*)message;
 	zstream.avail_out	= size;
 	zstream.zalloc    = Z_NULL;
 	zstream.zfree     = Z_NULL;
 	zstream.opaque		= Z_NULL;
 
-	zerror = inflateInit( &zstream); 
-	if(zerror != Z_OK) {
+	if (inflateInit(&zstream) != Z_OK) {
 		safe_delete_array(message);
 		return;
 	}
-	zerror = inflate( &zstream, 0 );
+	inflate(&zstream, 0);
 	if(message && strlen(message) > 0)
 		database.SaveClientLog(type, message, GetLoginAccount()->getLoginName(), GetVersion());
 	safe_delete_array(message);
@@ -592,7 +589,6 @@ void Client::SendLoginDenied(){
 
 void Client::SendLoginAccepted(int32 account_id, int8 login_response) {
 	PacketStruct* packet = configReader.getStruct("LS_LoginReplyMsg", GetVersion());
-	int i = 0;
 	if (packet)
 	{
 		packet->setDataByName("account_id", account_id);
@@ -653,7 +649,6 @@ void Client::SendWorldList(){
 	QueuePacket(dupe);
 
 	SendLoginAccepted(0, 10); // triggers a different code path in the client to set certain flags
-	return;
 }
 
 void Client::QueuePacket(EQ2Packet* app){
@@ -690,7 +685,6 @@ void Client::WorldResponse(int32 worldid, int8 response, char* ip_address, int32
 		QueuePacket(outapp);
 		safe_delete(response_packet);
 	}
-	return;
 }
 void Client::FatalError(int8 response) {
 	safe_delete(playWaitTimer);
@@ -764,7 +758,6 @@ Client* ClientList::FindByLSID(int32 lsaccountid) {
 	return client;
 }
 void ClientList::SendPacketToAllClients(EQ2Packet* app){
-	Client* client = 0;
 	map<Client*, bool>::iterator itr;
 	MClientList.readlock();
 	if(client_list.size() > 0){

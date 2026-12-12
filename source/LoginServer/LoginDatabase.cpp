@@ -229,7 +229,6 @@ void LoginDatabase::LoadCharacters(LoginAccount* acct, int16 version){
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT lc.char_id, lc.server_id, lc.name, lc.race, lc.class, lc.gender, lc.deity, lc.body_size, lc.body_age, lc.current_zone_id, lc.level, lc.soga_wing_type, lc.soga_chest_type, lc.soga_legs_type, lc.soga_hair_type, lc.legs_type, lc.chest_type, lc.wing_type, lc.hair_type, unix_timestamp(lc.created_date), unix_timestamp(lc.last_played), lc.id, lw.name, lc.facial_hair_type, lc.soga_facial_hair_type, lc.soga_model_type, lc.model_type from login_characters lc, login_worldservers lw where lw.id = lc.server_id and lc.account_id=%i and lc.deleted=0",acct->getLoginAccountID());
 	if(result) {
 		MYSQL_ROW row;
-		MYSQL_ROW row2;
 		MYSQL_ROW row3;
 		while ((row = mysql_fetch_row(result))) {
 			CharSelectProfile* player = new CharSelectProfile(version);
@@ -338,21 +337,18 @@ void LoginDatabase::CheckCharacterTimeStamps(LoginAccount* acct){
 		ServerPacket* outpack = new ServerPacket(ServerOP_CharTimeStamp, sizeof(CharacterTimeStamp_Struct));
 		CharacterTimeStamp_Struct* cts = (CharacterTimeStamp_Struct*) outpack->pBuffer;
 		cts->account_id = acct->getLoginAccountID();
-		int32 server_id = 0;
-		LWorld* world_server = 0;
 		while ((row = mysql_fetch_row(result))) {
-			server_id = atoi(row[1]);
-			if(server_id != 0)
-			world_server = world_list.FindByAccount(server_id, World);
-			if(world_server) // If the pointer is 0, the world server must be down, we can't do any updates...
-			{
+			const int32 server_id = atoi(row[1]);
+			if (!server_id)
+				continue;
+
+			LWorld* world_server = world_list.FindByAccount(server_id, World);
+			if (!world_server)
+				continue;
+
 			cts->char_id = atoi(row[0]);
 			cts->unix_timestamp = atoi(row[1]);
 			world_server->SendPacket(outpack);
-			//Reset for next character
-			world_server = 0;
-			server_id = 0;
-			}
 		}
 		safe_delete(outpack);
 	}
@@ -518,13 +514,7 @@ bool LoginDatabase::DeleteCharacter(int32 account_id, int32 character_id, int32 
 	Query query;
 	string delete_char = string("delete from login_characters where char_id=%i and account_id=%i and server_id=%i");
 	query.RunQuery2(Q_DELETE, delete_char.c_str(),character_id,account_id,server_id);
-	if(!query.GetAffectedRows())
-	{
-		//No error just in case ppl try doing stupid stuff
-		return false;
-	}
-
-	return true;
+	return query.GetAffectedRows() != 0;
 }
 
 string LoginDatabase::GetCharacterName(int32 char_id, int32 server_id, int32 account_id){
@@ -698,13 +688,12 @@ int32 LoginDatabase::CheckServerAccount(char* name, char* passwd){
 
 bool LoginDatabase::IsServerAccountDisabled(char* name){
 	Query query;
-	MYSQL_ROW row;
 	query.escaped_name = getEscapeString(name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id from login_worldservers where account='%s' and disabled = 1", query.escaped_name);
 
 	LogWrite(LOGIN__DEBUG, 0, "Login", "WorldServer IsServerAccountDisabled Account=%s", (char*)query.escaped_name);
 	if(result && mysql_num_rows(result) > 0){
-		row = mysql_fetch_row(result);
+		mysql_fetch_row(result);
 
 		LogWrite(LOGIN__INFO, 0, "Login", "WorldServer IsServerAccountDisabled Match Account=%s", (char*)query.escaped_name);
 
@@ -752,10 +741,7 @@ bool  LoginDatabase::VerifyDelete(int32 account_id, int32 character_id, const ch
 	Query query;
 	query.escaped_name = getEscapeString(name);
 	query.RunQuery2(Q_UPDATE, "update login_characters set deleted = 1 where char_id=%i and account_id=%i and name='%s'", character_id, account_id, query.escaped_name);
-	if(query.GetAffectedRows() == 1)
-		return true;
-	else
-		return false;
+	return query.GetAffectedRows() == 1;
 }
 char* LoginDatabase::GetServerAccountName(int32 id){
 	Query query;
@@ -793,10 +779,7 @@ bool LoginDatabase::CheckVersion(char* in_version){
 	Query query;
 	query.escaped_data1 = getEscapeString(in_version);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id from login_versions where version='%s' or version='*'", query.escaped_data1);
-	if(result && mysql_num_rows(result) > 0)
-		return true;
-	else
-		return false;
+	return result && mysql_num_rows(result) > 0;
 }
 void LoginDatabase::GetLatestTableVersions(LatestTableVersions* table_versions){
 	Query query;
@@ -818,9 +801,7 @@ void LoginDatabase::GetLatestTableVersions(LatestTableVersions* table_versions){
 bool LoginDatabase::VerifyDataTable(char* name){
 	Query query;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT table_name from download_tables where table_name='%s'", name);
-	if(result && mysql_num_rows(result) > 0)
-		return true;
-	return false;
+	return result && mysql_num_rows(result) > 0;
 }
 string LoginDatabase::GetColumnNames(char* name){
 	Query query;
@@ -906,7 +887,6 @@ TableQuery* LoginDatabase::GetLatestTableQuery(int32 server_ip, char* name, int1
 	TableQuery* table_query = 0;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT query, version from login_table_versions where name = '%s' and version>=%i order by version", query.escaped_name, version + 1);
 	if(result && mysql_num_rows(result) > 0){
-		int16 i = 0;
 		table_query = new TableQuery;
 		while((row = mysql_fetch_row(result))){
 			char* rowdata = row[0];

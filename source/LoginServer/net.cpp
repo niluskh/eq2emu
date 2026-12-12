@@ -13,7 +13,6 @@
 
 #include <sstream>
 #include <string>
-#include <iostream>
 
 #include "../common/queue.h"
 #include "../common/timer.h"
@@ -64,7 +63,6 @@ bool ReadLoginConfig();
 #ifdef PUBLICLOGIN
 char version[200], consoletitle[200];
 #endif
-#include "../common/timer.h"
 
 #include "../common/CRC16.h"
 #include <fstream>
@@ -232,7 +230,7 @@ bool NetConnection::ReadLoginConfig() {
 	std::string acctcreate_str = parser.getValue("loginconfig.accountcreation");
 	int16 allow_acct = 0;
     parser.convertStringToUnsignedShort(acctcreate_str, allow_acct);
-	allowAccountCreation = allow_acct > 0 ? true : false;
+	allowAccountCreation = allow_acct > 0;
 	
 	std::string expflag_str = parser.getValue("loginconfig.expansionflag");
 	parser.convertStringToUnsignedInt(expflag_str, expansionFlag);

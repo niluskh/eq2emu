@@ -46,7 +46,6 @@ using namespace std;
 #include "../common/opcodemgr.h"
 #include "../common/Common_Defines.h"
 #include "../common/JsonParser.h"
-#include "../common/Common_Defines.h"
 
 #include "LoginServer.h"
 #include "Commands/Commands.h"

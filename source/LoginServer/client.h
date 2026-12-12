@@ -56,10 +56,7 @@ public:
 	void	FatalError(int8 response);
 	void	WorldResponse(int32 worldid, int8 response, char* ip_address, int32 port, int32 access_key);
 	bool	AwaitingCharCreationRequest(){
-		if(createRequest)
-			return true;
-		else
-			return false;
+		return createRequest != nullptr;
 	}
 	Timer*	updatetimer;
 	Timer*	updatelisttimer;

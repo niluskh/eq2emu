@@ -25,12 +25,10 @@
 #include "../common/Log.h"
 #include "zoneserver.h"
 #include "Skills.h"
-#include "classes.h"
 #include "World.h"
 #include "LuaInterface.h"
 #include "Rules/Rules.h"
 #include "SpellProcess.h"
-#include "World.h"
 #include <cmath>
 #include <algorithm>
 #include <math.h>
@@ -648,7 +646,7 @@ bool Entity::ProcAttack(Spawn* victim, int8 damage_type, int32 low_damage, int32
 // this is used exclusively by LUA, heal_type is forced lower case via boost::lower(heal_type); in the LUA Functions used by this
 bool Entity::SpellHeal(Spawn* target, float distance, LuaSpell* luaspell, string heal_type, int32 low_heal, int32 high_heal, int8 crit_mod, bool no_calcs, string custom_spell_name){
 	 if(!target || !luaspell || !luaspell->spell || (target->IsPrivateSpawn() && !target->AllowedAccess(this)))
-		return false;
+		 return false;
 
 	 if (!target->Alive())
 		 return false;
@@ -887,7 +885,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 			roll_chance -= skill->current_val / 25;
 
 		if(entity_victim->IsImmune(IMMUNITY_TYPE_RIPOSTE))
-		return DAMAGE_PACKET_RESULT_RIPOSTE;
+			return DAMAGE_PACKET_RESULT_RIPOSTE;
 
 		// Avoidance Instructions: https://forums.daybreakgames.com/eq2/index.php?threads/avoidance-faq.482979/
 

@@ -92,12 +92,7 @@ public:
 
     bool empty()
     {
-        if (head == 0)
-        {
-            return true;
-        }
-
-        return false;
+		return head == nullptr;
     }
 
     void clear()
@@ -106,7 +101,6 @@ public:
         while((d = pop())) {
 			delete d;
 		}
-        return;
     }
 
     int count()

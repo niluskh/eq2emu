@@ -1133,9 +1133,9 @@ LWorld*	LWorldList::FindByAccount(int32 in_accountid, ConType in_type) {
 }
 
 int8 LWorld::GetWorldStatus(){
-	if(IsDevelServer() && IsLocked() == false)
+	if(IsDevelServer() && !IsLocked())
 		return 1;
-	else if(IsInit && IsLocked() == false)
+	else if(IsInit && !IsLocked())
 		return 0;
 	else
 		return 2;

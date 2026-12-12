@@ -28,9 +28,7 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/json_parser.hpp>
-#include <sstream>
 #include <string>
-#include <iostream>
 
 #include "../version.h"
 

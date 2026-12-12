@@ -28,7 +28,6 @@
 #include <unordered_map>
 #include <deque>
 #include <boost/asio/executor_work_guard.hpp>
-#include <boost/asio/ssl.hpp>
 #include <openssl/ssl.h>            // for SSL_set_tlsext_host_name
 
 namespace ssl = boost::asio::ssl;

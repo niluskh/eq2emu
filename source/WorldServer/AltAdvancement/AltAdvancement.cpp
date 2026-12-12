@@ -549,37 +549,37 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			if (index == 0)
 				class_node_id = (*itr3)->spellID;
 			//if (spell) {
-				packet->setArrayDataByName("class_parent_id", (*itr3)->rankPrereqID, index);
-				packet->setArrayDataByName("class_req_tier", (*itr3)->rankPrereq, index);
-				packet->setArrayDataByName("class_spell_id", (*itr3)->spellID, index);
-				int myrank = (current_rank == 0 ? 0 : (current_rank >= (*itr3)->maxRank) ? 2 : 1);
-				packet->setArrayDataByName("class_active", (current_rank == 0 ? 0 : (current_rank >= (*itr3)->maxRank) ? 2 : 1), index);  //1= have tier >= 1;  3 = not available for selection; 0 available for selection
-				packet->setArrayDataByName("class_spell_name", (*itr3)->name.c_str(), index);
-				packet->setArrayDataByName("class_spell_description", (*itr3)->description.c_str(), index);
-				packet->setArrayDataByName("class_icon", (*itr3)->icon, index);
-				packet->setArrayDataByName("class_icon2",(*itr3)->icon2, index);
-				packet->setArrayDataByName("class_current_rank", current_rank, index); // TODO: need to get this value from the DB
-				packet->setArrayDataByName("class_max_rank", (*itr3)->maxRank , index);
-				packet->setArrayDataByName("class_rank_cost", (*itr3)->rankCost, index);
-				packet->setArrayDataByName("class_min_lev", (*itr3)->min_level, index);
-				packet->setSubArrayLengthByName("class_unknown5_numitems", 0,index, 0);
-				//packet->setSubArrayDataByName("class_unknown5", 308397057, index, 0);
-				//packet->setSubArrayDataByName("class_unknown5", 3215564363, index, 1);
-				//packet->setSubArrayDataByName("class_unknown5", 445192837, index, 2);
-				//packet->setSubArrayDataByName("class_unknown5", 3345493294, index, 3);
-				//packet->setSubArrayDataByName("class_unknown5", 696953971, index, 4);
-				packet->setArrayDataByName("class_unknown6", 4294967295, index);
-				packet->setArrayDataByName("class_unknown7", 1, index);
-				packet->setArrayDataByName("class_classification1", (*itr3)->class_name.c_str(), index);
-				packet->setArrayDataByName("class_points_req", (*itr3)->req_points, index);
-				packet->setArrayDataByName("class_unknown8", 0, index);
-				packet->setArrayDataByName("class_classification2", (*itr3)->subclass_name.c_str(), index);
-				packet->setArrayDataByName("class_col", (*itr3)->col, index);
-				packet->setArrayDataByName("class_row", (*itr3)->row, index);
-				packet->setArrayDataByName("class_line_title", (*itr3)->line_title.c_str(), index);
-				packet->setArrayDataByName("class_unknown9", ((*itr3)->title_level > 0 ? 258 : 0 ), index);
-				packet->setArrayDataByName("class_points_to_unlock", (*itr3)->req_tree_points, index);
-				packet->setArrayDataByName("class_unknown9b", current_rank, index);// aom
+			packet->setArrayDataByName("class_parent_id", (*itr3)->rankPrereqID, index);
+			packet->setArrayDataByName("class_req_tier", (*itr3)->rankPrereq, index);
+			packet->setArrayDataByName("class_spell_id", (*itr3)->spellID, index);
+			int myrank = (current_rank == 0 ? 0 : (current_rank >= (*itr3)->maxRank) ? 2 : 1);
+			packet->setArrayDataByName("class_active", (current_rank == 0 ? 0 : (current_rank >= (*itr3)->maxRank) ? 2 : 1), index);  //1= have tier >= 1;  3 = not available for selection; 0 available for selection
+			packet->setArrayDataByName("class_spell_name", (*itr3)->name.c_str(), index);
+			packet->setArrayDataByName("class_spell_description", (*itr3)->description.c_str(), index);
+			packet->setArrayDataByName("class_icon", (*itr3)->icon, index);
+			packet->setArrayDataByName("class_icon2",(*itr3)->icon2, index);
+			packet->setArrayDataByName("class_current_rank", current_rank, index); // TODO: need to get this value from the DB
+			packet->setArrayDataByName("class_max_rank", (*itr3)->maxRank , index);
+			packet->setArrayDataByName("class_rank_cost", (*itr3)->rankCost, index);
+			packet->setArrayDataByName("class_min_lev", (*itr3)->min_level, index);
+			packet->setSubArrayLengthByName("class_unknown5_numitems", 0,index, 0);
+			//packet->setSubArrayDataByName("class_unknown5", 308397057, index, 0);
+			//packet->setSubArrayDataByName("class_unknown5", 3215564363, index, 1);
+			//packet->setSubArrayDataByName("class_unknown5", 445192837, index, 2);
+			//packet->setSubArrayDataByName("class_unknown5", 3345493294, index, 3);
+			//packet->setSubArrayDataByName("class_unknown5", 696953971, index, 4);
+			packet->setArrayDataByName("class_unknown6", 4294967295, index);
+			packet->setArrayDataByName("class_unknown7", 1, index);
+			packet->setArrayDataByName("class_classification1", (*itr3)->class_name.c_str(), index);
+			packet->setArrayDataByName("class_points_req", (*itr3)->req_points, index);
+			packet->setArrayDataByName("class_unknown8", 0, index);
+			packet->setArrayDataByName("class_classification2", (*itr3)->subclass_name.c_str(), index);
+			packet->setArrayDataByName("class_col", (*itr3)->col, index);
+			packet->setArrayDataByName("class_row", (*itr3)->row, index);
+			packet->setArrayDataByName("class_line_title", (*itr3)->line_title.c_str(), index);
+			packet->setArrayDataByName("class_unknown9", ((*itr3)->title_level > 0 ? 258 : 0 ), index);
+			packet->setArrayDataByName("class_points_to_unlock", (*itr3)->req_tree_points, index);
+			packet->setArrayDataByName("class_unknown9b", current_rank, index);// aom
 			//}
 			//else
 				//LogWrite(SPELL__ERROR, 0, "AltAdvancement","Could not find Spell ID %u and Tier %i in Master Spell List", (*itr3)->spellID, (*itr3)->tier);

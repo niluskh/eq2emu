@@ -20,7 +20,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdarg.h>
-#include <string.h>
 #include "Log.h"
 #include "DatabaseNew.h"
 #include <errmsg.h>

@@ -2030,7 +2030,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 						packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value
 					}
 				}
-				 else if (client->GetVersion() >= 1028) {
+				else if (client->GetVersion() >= 1028) {
 					if (stat->stat_type == 6){
 						packet->setArrayDataByName("value", statValue , i - dropstat);//63119 or when diety started (this is actually the infused modified stat
 						packet->setArrayDataByName("value2", stat->value, i - dropstat);//63119 temp will be replace by modified value (this is the unmodified stat
@@ -2404,51 +2404,51 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 					if (bag_info->num_slots > max_slots)
 						bag_info->num_slots = max_slots;
 				
-						int16 free_slots = bag_info->num_slots;
-						if (player) {
-							Item* bag = player->GetPlayerItemList()->GetItemFromUniqueID(details.unique_id, true);
-							if (bag && bag->IsBag()) {
-								vector<Item*>* bag_items = player->GetPlayerItemList()->GetItemsInBag(bag);
-								if (bag_items->size() > bag->bag_info->num_slots) {
-									free_slots = 0;
-									packet->setArrayLengthByName("num_names", bag->bag_info->num_slots);
-								}
-								else {
-									free_slots = bag->bag_info->num_slots - bag_items->size();
-									packet->setArrayLengthByName("num_names", bag_items->size());
-								}
-								vector<Item*>::iterator itr;
-								int16 i = 0;
-								Item* tmp_bag_item = 0;
-								for (itr = bag_items->begin(); itr != bag_items->end(); itr++) {
-									tmp_bag_item = *itr;
-									if (tmp_bag_item && tmp_bag_item->details.slot_id < bag->bag_info->num_slots) {
-										packet->setArrayDataByName("item_name", tmp_bag_item->name.c_str(), i);
-										i++;
-									}
-								}
-								safe_delete(bag_items);
+					int16 free_slots = bag_info->num_slots;
+					if (player) {
+						Item* bag = player->GetPlayerItemList()->GetItemFromUniqueID(details.unique_id, true);
+						if (bag && bag->IsBag()) {
+							vector<Item*>* bag_items = player->GetPlayerItemList()->GetItemsInBag(bag);
+							if (bag_items->size() > bag->bag_info->num_slots) {
+								free_slots = 0;
+								packet->setArrayLengthByName("num_names", bag->bag_info->num_slots);
 							}
+							else {
+								free_slots = bag->bag_info->num_slots - bag_items->size();
+								packet->setArrayLengthByName("num_names", bag_items->size());
+							}
+							vector<Item*>::iterator itr;
+							int16 i = 0;
+							Item* tmp_bag_item = 0;
+							for (itr = bag_items->begin(); itr != bag_items->end(); itr++) {
+								tmp_bag_item = *itr;
+								if (tmp_bag_item && tmp_bag_item->details.slot_id < bag->bag_info->num_slots) {
+									packet->setArrayDataByName("item_name", tmp_bag_item->name.c_str(), i);
+									i++;
+								}
+							}
+							safe_delete(bag_items);
 						}
-						packet->setDataByName("num_slots", bag_info->num_slots);
-						packet->setDataByName("num_empty", free_slots);
-						packet->setDataByName("weight_reduction", bag_info->weight_reduction);
-						packet->setDataByName("item_score", 2);
-						//packet->setDataByName("unknown5", 0x1e50a86f);
-						//packet->setDataByName("unknown6", 0x2c17f61d);
-						//1 armorer
-						//2 weaponsmith
-						//4 tailor
-						//16 jeweler 
-						//32 sage
-						//64 alchemist
-						//120 all scholars
-						//250 all craftsman
-						//int8 blah[] = {0x00,0x00,0x01,0x01,0xb6,0x01,0x01};
-						//int8 blah[] = {0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
-						int8 blah[] = { 0xd8,0x66,0x9b,0x6d,0xb6,0xfb,0x7f };
-						for (int8 i = 0; i < sizeof(blah); i++)
-							packet->setSubstructDataByName("footer", "footer_unknown_0", blah[i], 0, i);
+					}
+					packet->setDataByName("num_slots", bag_info->num_slots);
+					packet->setDataByName("num_empty", free_slots);
+					packet->setDataByName("weight_reduction", bag_info->weight_reduction);
+					packet->setDataByName("item_score", 2);
+					//packet->setDataByName("unknown5", 0x1e50a86f);
+					//packet->setDataByName("unknown6", 0x2c17f61d);
+					//1 armorer
+					//2 weaponsmith
+					//4 tailor
+					//16 jeweler
+					//32 sage
+					//64 alchemist
+					//120 all scholars
+					//250 all craftsman
+					//int8 blah[] = {0x00,0x00,0x01,0x01,0xb6,0x01,0x01};
+					//int8 blah[] = {0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
+					int8 blah[] = { 0xd8,0x66,0x9b,0x6d,0xb6,0xfb,0x7f };
+					for (int8 i = 0; i < sizeof(blah); i++)
+						packet->setSubstructDataByName("footer", "footer_unknown_0", blah[i], 0, i);
 				}
 				break;
 			}
@@ -2594,51 +2594,51 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 					if (bag_info->num_slots > max_slots)
 						bag_info->num_slots = max_slots;
 				
-						int16 free_slots = bag_info->num_slots;
-						if (player) {
-							Item* bag = player->GetPlayerItemList()->GetItemFromUniqueID(details.unique_id, true);
-							if (bag && bag->IsBag()) {
-								vector<Item*>* bag_items = player->GetPlayerItemList()->GetItemsInBag(bag);
-								if (bag_items->size() > bag->bag_info->num_slots) {
-									free_slots = 0;
-									packet->setArrayLengthByName("num_names", bag->bag_info->num_slots);
-								}
-								else {
-									free_slots = bag->bag_info->num_slots - bag_items->size();
-									packet->setArrayLengthByName("num_names", bag_items->size());
-								}
-								vector<Item*>::iterator itr;
-								int16 i = 0;
-								Item* tmp_bag_item = 0;
-								for (itr = bag_items->begin(); itr != bag_items->end(); itr++) {
-									tmp_bag_item = *itr;
-									if (tmp_bag_item && tmp_bag_item->details.slot_id < bag->bag_info->num_slots) {
-										packet->setArrayDataByName("item_name", tmp_bag_item->name.c_str(), i);
-										i++;
-									}
-								}
-								safe_delete(bag_items);
+					int16 free_slots = bag_info->num_slots;
+					if (player) {
+						Item* bag = player->GetPlayerItemList()->GetItemFromUniqueID(details.unique_id, true);
+						if (bag && bag->IsBag()) {
+							vector<Item*>* bag_items = player->GetPlayerItemList()->GetItemsInBag(bag);
+							if (bag_items->size() > bag->bag_info->num_slots) {
+								free_slots = 0;
+								packet->setArrayLengthByName("num_names", bag->bag_info->num_slots);
 							}
+							else {
+								free_slots = bag->bag_info->num_slots - bag_items->size();
+								packet->setArrayLengthByName("num_names", bag_items->size());
+							}
+							vector<Item*>::iterator itr;
+							int16 i = 0;
+							Item* tmp_bag_item = 0;
+							for (itr = bag_items->begin(); itr != bag_items->end(); itr++) {
+								tmp_bag_item = *itr;
+								if (tmp_bag_item && tmp_bag_item->details.slot_id < bag->bag_info->num_slots) {
+									packet->setArrayDataByName("item_name", tmp_bag_item->name.c_str(), i);
+									i++;
+								}
+							}
+							safe_delete(bag_items);
 						}
-						packet->setDataByName("num_slots", bag_info->num_slots);
-						packet->setDataByName("num_empty", free_slots);
-						packet->setDataByName("weight_reduction", bag_info->weight_reduction);
-						packet->setDataByName("item_score", 2);
-						//packet->setDataByName("unknown5", 0x1e50a86f);
-						//packet->setDataByName("unknown6", 0x2c17f61d);
-						//1 armorer
-						//2 weaponsmith
-						//4 tailor
-						//16 jeweler 
-						//32 sage
-						//64 alchemist
-						//120 all scholars
-						//250 all craftsman
-						//int8 blah[] = {0x00,0x00,0x01,0x01,0xb6,0x01,0x01};
-						//int8 blah[] = {0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
-						int8 blah[] = { 0xd8,0x66,0x9b,0x6d,0xb6,0xfb,0x7f };
-						for (int8 i = 0; i < sizeof(blah); i++)
-							packet->setSubstructDataByName("footer", "footer_unknown_0", blah[i], 0, i);
+					}
+					packet->setDataByName("num_slots", bag_info->num_slots);
+					packet->setDataByName("num_empty", free_slots);
+					packet->setDataByName("weight_reduction", bag_info->weight_reduction);
+					packet->setDataByName("item_score", 2);
+					//packet->setDataByName("unknown5", 0x1e50a86f);
+					//packet->setDataByName("unknown6", 0x2c17f61d);
+					//1 armorer
+					//2 weaponsmith
+					//4 tailor
+					//16 jeweler
+					//32 sage
+					//64 alchemist
+					//120 all scholars
+					//250 all craftsman
+					//int8 blah[] = {0x00,0x00,0x01,0x01,0xb6,0x01,0x01};
+					//int8 blah[] = {0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
+					int8 blah[] = { 0xd8,0x66,0x9b,0x6d,0xb6,0xfb,0x7f };
+					for (int8 i = 0; i < sizeof(blah); i++)
+						packet->setSubstructDataByName("footer", "footer_unknown_0", blah[i], 0, i);
 				}
 			}
 		}

@@ -1242,11 +1242,11 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 						}
 					}
 				}
-					else
-					{
-						SpellCannotStack(zone, client, lua_spell->caster, lua_spell, conflictSpell);
-						return;
-					}	
+				else
+				{
+					SpellCannotStack(zone, client, lua_spell->caster, lua_spell, conflictSpell);
+					return;
+				}
 			}
 		}
 

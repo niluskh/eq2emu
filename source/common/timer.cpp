@@ -46,12 +46,7 @@ Timer::Timer(int32 in_timer_time, bool iUseAcurateTiming) {
 	start_time = current_time;
 	set_at_trigger = timer_time;
 	pUseAcurateTiming = iUseAcurateTiming;
-	if (timer_time == 0) {
-		enabled = false;
-	}
-	else {
-		enabled = true;
-	}
+	enabled = timer_time != 0;
 }
 
 Timer::Timer(int32 start, int32 timer, bool iUseAcurateTiming = false) {
@@ -59,12 +54,7 @@ Timer::Timer(int32 start, int32 timer, bool iUseAcurateTiming = false) {
 	start_time = start;
 	set_at_trigger = timer_time;
 	pUseAcurateTiming = iUseAcurateTiming;
-	if (timer_time == 0) {
-		enabled = false;
-	}
-	else {
-		enabled = true;
-	}
+	enabled = timer_time != 0;
 }
 
 /* Reimplemented for MSVC - Bounce */
@@ -134,24 +124,17 @@ void Timer::SetTimer(int32 set_timer_time) {
 }
 
 int32 Timer::GetElapsedTime() const {
-	if (enabled) {
-	    return current_time - start_time;
-    }
-	else {
+	if (!enabled)
 		return 0xFFFFFFFF;
-	}
+	return current_time - start_time;
 }
 
 int32 Timer::GetRemainingTime() const {
-    if (enabled) {
-	    if (current_time-start_time > timer_time)
-			return 0;
-		else
-			return (start_time + timer_time) - current_time;
-    }
-	else {
+	if (!enabled)
 		return 0xFFFFFFFF;
-	}
+	if (current_time - start_time > timer_time)
+		return 0;
+	return (start_time + timer_time) - current_time;
 }
 
 void Timer::SetAtTrigger(int32 in_set_at_trigger, bool iEnableIfDisabled) {

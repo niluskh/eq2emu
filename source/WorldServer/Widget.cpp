@@ -335,7 +335,7 @@ void Widget::ProcessUse(Spawn* caller){
 	else
 	{
 		bool wasOpen = IsOpen();
-			if(wasOpen) //close
+		if(wasOpen) //close
 			CloseDoor();
 		else //open
 			OpenDoor();

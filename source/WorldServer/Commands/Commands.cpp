@@ -12683,8 +12683,8 @@ void Commands::Command_AutoAttack(Client* client, Seperator* sep) {
 	if(type == 0){
 		if(incombat)
 			client->SimpleMessage(CHANNEL_GENERAL_COMBAT, "You stop fighting.");
-			player->StopCombat(type);
-			update = true;
+		player->StopCombat(type);
+		update = true;
 	}
 	else {
 		if(type == 2){

@@ -532,22 +532,22 @@ bool Quest::CheckQuestReferencedSpawns(Spawn* spawn){
 		step = quest_steps[i];
 		if(!step || step->Complete())
 			continue;
-			switch(step->GetStepType())
-			{
-				case QUEST_STEP_TYPE_KILL:
-				case QUEST_STEP_TYPE_NORMAL: {
-					if(step->CheckStepReferencedID(spawnDBID))
-						ret = true;
+		switch(step->GetStepType())
+		{
+			case QUEST_STEP_TYPE_KILL:
+			case QUEST_STEP_TYPE_NORMAL: {
+				if(step->CheckStepReferencedID(spawnDBID))
+					ret = true;
 					
-					break;
-				}
-				case QUEST_STEP_TYPE_KILL_RACE_REQ: {
-					if(step->CheckStepKillRaceReqUpdate(spawn))
-						ret = true;
-
-					break;
-				}
+				break;
 			}
+			case QUEST_STEP_TYPE_KILL_RACE_REQ: {
+				if(step->CheckStepKillRaceReqUpdate(spawn))
+					ret = true;
+
+				break;
+			}
+		}
 	}
 	MQuestSteps.unlock();
 	return ret;
@@ -566,28 +566,28 @@ bool Quest::CheckQuestKillUpdate(Spawn* spawn, bool update, bool killer_in_encou
 		if(step->IsSelfOnlyUpdate() && !killer_in_encounter)
 			continue;
 			
-			if((step->GetStepType() == QUEST_STEP_TYPE_KILL && !step->Complete() && step->CheckStepReferencedID(id)) ||
-			 (step->GetStepType() == QUEST_STEP_TYPE_KILL_RACE_REQ && !step->Complete() && step->CheckStepKillRaceReqUpdate(spawn)))
-			{
-				if (update == true) {
-					bool passed = true;
-					if (step->GetPercentage() < 100)
-						passed = (step->GetPercentage() > MakeRandomFloat(0, 100));
-					if (passed) {
-						//Call the progress action function with the total amount of progress actually granted
-						prog_added = step->AddStepProgress(1);
-						if (lua_interface && progress_actions[step->GetStepID()].length() > 0 && prog_added > 0)
-							lua_interface->CallQuestFunction(this, progress_actions[step->GetStepID()].c_str(), player, prog_added);
-						step_updates.push_back(step);
-						step->SetUpdateName(spawn->GetName());
-						ret = true;
-					}
-					else
-						step_failures.push_back(step);
-				}
-				else {
+		if((step->GetStepType() == QUEST_STEP_TYPE_KILL && !step->Complete() && step->CheckStepReferencedID(id)) ||
+		 (step->GetStepType() == QUEST_STEP_TYPE_KILL_RACE_REQ && !step->Complete() && step->CheckStepKillRaceReqUpdate(spawn)))
+		{
+			if (update == true) {
+				bool passed = true;
+				if (step->GetPercentage() < 100)
+					passed = (step->GetPercentage() > MakeRandomFloat(0, 100));
+				if (passed) {
+					//Call the progress action function with the total amount of progress actually granted
+					prog_added = step->AddStepProgress(1);
+					if (lua_interface && progress_actions[step->GetStepID()].length() > 0 && prog_added > 0)
+						lua_interface->CallQuestFunction(this, progress_actions[step->GetStepID()].c_str(), player, prog_added);
+					step_updates.push_back(step);
+					step->SetUpdateName(spawn->GetName());
 					ret = true;
 				}
+				else
+					step_failures.push_back(step);
+			}
+			else {
+				ret = true;
+			}
 		}
 	}
 	MQuestSteps.unlock();
