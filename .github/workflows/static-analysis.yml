@@ -1,0 +1,88 @@
+name: Static analysis
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-analysis-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LC_ALL: C
+      TIDY: clang-tidy-18
+      JOBS: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out Recast Navigation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: recastnavigation/recastnavigation
+          ref: 6dc1667f580357e8a2154c28b7867bea7e8ad3a7 # v1.6.0
+          path: build/recastnavigation
+          persist-credentials: false
+
+      - name: Install Ubuntu build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ cmake ninja-build pkg-config clang-tidy-18 libclang-common-18-dev \
+            libmariadb-dev libboost-filesystem-dev libboost-iostreams-dev \
+            libboost-program-options-dev libboost-regex-dev libfmt-dev \
+            libssl-dev zlib1g-dev liblua5.4-dev libglm-dev
+
+      - name: Configure Debug
+        run: |
+          mkdir -p build/reports
+          {
+            cmake --version
+            g++ --version
+            "$TIDY" --version
+          } > build/reports/versions.txt
+          cmake --preset debug -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DEQ2EMU_NATIVE_ARCH=OFF \
+            -DEQ2EMU_RECAST_SOURCE_DIR="$PWD/build/recastnavigation"
+          test -s .clang-tidy
+          test -s build/debug/compile_commands.json
+          "$TIDY" -p build/debug --verify-config source/LoginServer/net.cpp
+
+      - name: Build Login and WorldServer
+        id: compile
+        run: |
+          cmake --build --preset debug --target Login WorldServer --parallel "$JOBS" \
+            > build/reports/build.log 2>&1
+
+      - name: Summarize compiler diagnostics
+        if: always() && steps.compile.outcome != 'skipped'
+        run: |
+          python3 tools/clang-tidy.py --compiler-log build/reports/build.log \
+            > build/reports/compiler.md
+          echo '## GCC diagnostics' >> "$GITHUB_STEP_SUMMARY"
+          cat build/reports/compiler.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run Clang-Tidy and Clang Static Analyzer
+        run: |
+          status=0
+          python3 tools/clang-tidy.py build/debug --tool "$TIDY" -j "$JOBS" \
+            > build/reports/analysis.md 2> build/reports/analysis.log || status=$?
+          echo '## Clang-Tidy and Clang Static Analyzer' >> "$GITHUB_STEP_SUMMARY"
+          cat build/reports/analysis.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Archive diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static-analysis
+          path: build/reports/
+          if-no-files-found: error
+          retention-days: 14

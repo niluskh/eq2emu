@@ -4,6 +4,24 @@ Use the Linux build dependencies listed in the [build guide](../README.md),
 Python 3.9 or newer and Clang-Tidy with its matching Clang resource headers.
 Run from the checkout root, inside Ubuntu when working with WSL.
 
+## Pull request checks
+
+For pull requests targeting `develop`, open **Checks → Static analysis**
+and follow the run link. The job summary groups compiler and Clang-Tidy
+findings by check, severity and component. Download the `static-analysis`
+artifact within 14 days for the Markdown reports, tool versions, build
+log and per-file analysis log. If a step fails, check its output and
+any available reports. Warnings are advisory. A build error, failed tool
+or incomplete analysis fails the job.
+
+The [workflow](../.github/workflows/static-analysis.yml) builds `Login`
+and `WorldServer` on Ubuntu 24.04 with the Ninja Debug preset, native CPU
+tuning disabled and Recast Navigation v1.6.0. It uses Clang-Tidy 18 with
+the root checks, including the Clang Static Analyzer dead-store check.
+To reproduce the job, use its dependency list and commands in a fresh
+checkout with Recast at `build/recastnavigation`, `TIDY=clang-tidy-18`,
+`LC_ALL=C` and `JOBS=3`. The commands below cover local WSL builds.
+
 ## Reproduce the Debug baseline
 
 Use a fresh build directory for the compiler log. Incremental builds report
@@ -47,7 +65,8 @@ The runner selects compilation database entries in `source/LoginServer`,
 command, including the LOGIN and WORLD variants of common sources.
 Headers are covered through their includers. Counts follow the diagnostic
 file's directory. Generated build trees, dependencies and the bundled
-`common/xmlParser` and `common/string_util` sources and headers are excluded.
+`common/xmlParser`, `common/string_util` and `WorldServer/Zone/raycast_mesh`
+sources and headers are excluded.
 Keep this list current when importing code.
 
 Each table counts a diagnostic once per resolved path, line, column,
@@ -55,6 +74,12 @@ severity, message and check. Notes are excluded. Repeated header findings
 collapse across targets. A missing warning option appears as
 `unclassified`. Counts vary by tool version, dependencies and build flags.
 A zero count can also mean the check emitted nothing for a partial run.
+
+The current scope covers 120 distinct source files. The initial baseline
+included the bundled raycast implementation and had incomplete results.
+For a meaningful comparison, rerun both revisions with the same runner,
+toolchain, flags, checks and exclusions. Counts from separate focused
+checks cannot be added to calculate a reduction from the initial baseline.
 
 ## Initial baseline
 

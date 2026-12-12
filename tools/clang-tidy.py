@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = ("LoginServer", "WorldServer", "common")
-VENDORED = {"common/xmlParser", "common/string_util"}
+VENDORED = {"common/xmlParser", "common/string_util", "WorldServer/Zone/raycast_mesh"}
 DIAGNOSTIC = re.compile(
     r"^(.+):(\d+):(\d+): (warning|error|fatal error): (.*?)(?: \[([^]]+)\])?$"
 )
