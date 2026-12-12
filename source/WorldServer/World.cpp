@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../common/FixedField.h"
 #include <boost/algorithm/string.hpp>
 #include <string>
 #include <iostream>
@@ -1078,21 +1079,21 @@ void PeerManager::sendZonePeerList(Client* client) {
 			int32 zone_id = zone.second.get<int32>("zone_id");
 			int32 instance_id = zone.second.get<int32>("instance_id");
 			bool shutting_down = zone.second.get<std::string>("shutting_down") == "true";
-			bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
+			zone.second.get<std::string>("instance_zone");
 			int32 num_players = zone.second.get<int32>("num_players");
-			bool city_zone = zone.second.get<std::string>("city_zone") == "true";
-			float safe_x = zone.second.get<float>("safe_x");
-			float safe_y = zone.second.get<float>("safe_y");
-			float safe_z = zone.second.get<float>("safe_z");
-			float safe_heading = zone.second.get<float>("safe_heading");
+			zone.second.get<std::string>("city_zone");
+			zone.second.get<float>("safe_x");
+			zone.second.get<float>("safe_y");
+			zone.second.get<float>("safe_z");
+			zone.second.get<float>("safe_heading");
 			bool lock_state = zone.second.get<bool>("lock_state");
-			sint16 min_status = zone.second.get<sint16>("min_status");
-			int16 min_level = zone.second.get<int16>("min_level");
-			int16 max_level = zone.second.get<int16>("max_level");
-			int16 min_version = zone.second.get<int16>("min_version");
-			int32 default_lockout_time = zone.second.get<int32>("default_lockout_time");
-			int32 default_reenter_time = zone.second.get<int32>("default_reenter_time");
-			int8 instance_type = zone.second.get<int8>("instance_type");
+			zone.second.get<sint16>("min_status");
+			zone.second.get<int16>("min_level");
+			zone.second.get<int16>("max_level");
+			zone.second.get<int16>("min_version");
+			zone.second.get<int32>("default_lockout_time");
+			zone.second.get<int32>("default_reenter_time");
+			zone.second.get<int8>("instance_type");
 			bool duplicated_zone = zone.second.get<std::string>("duplicated_zone") == "true";
 			bool shutdown_timer_enabled = zone.second.get<std::string>("shutdown_timer_enabled") == "true";
 			int32 shutdown_time_remaining = zone.second.get<int32>("shutdown_remaining_time") / 1000;
@@ -1218,11 +1219,11 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 				std::string zone_name = player.second.get<std::string>("zonedescription");
 				int8 adventure_class = player.second.get<int8>("adventure_class");
 				int8 tradeskill_class = player.second.get<int8>("tradeskill_class");
-				int8 deity = player.second.get<int8>("deity");
-				int8 race = player.second.get<int8>("race");
-				sint16 status = player.second.get<sint16>("status");
-				int flags = player.second.get<int>("flags");
-				int flags2 = player.second.get<int>("flags2");
+				player.second.get<int8>("deity");
+				player.second.get<int8>("race");
+				player.second.get<sint16>("status");
+				player.second.get<int>("flags");
+				player.second.get<int>("flags2");
 				int16 level = player.second.get<int16>("level");
 				int16 tradeskill_level = player.second.get<int16>("tradeskill_level");
 				const int32 character_id = player.second.get<int32>("character_id");
@@ -1231,7 +1232,7 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 				if(character_id == matchCharID) {
 					member_details->account_id = account_id;
 					member_details->character_id = character_id;
-					strncpy(member_details->name, char_name.c_str(), sizeof(member_details->name));
+					CopyPaddedField(member_details->name, char_name.c_str());
 					member_details->guild_status = 0;
 					member_details->points = 0.0;
 					member_details->adventure_class = adventure_class;
@@ -1264,7 +1265,6 @@ void ZoneList::SendZoneList(Client* client) {
 	list<ZoneServer*>::iterator zone_iter;
 	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
-	int zonesListed = 0;
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++){
 		tmp = *zone_iter;
 		client->Message(CHANNEL_COLOR_YELLOW,"Zone (ID) (InstanceID): %s (%u) (%u), Description: %s, NumPlayers: %u, Locked: %s, ShuttingDown: %s, DuplicateZone: %s, ShutdownTimerEnabled: %s, ShutdownTimeRemaining: %u seconds..",tmp->GetZoneName(),tmp->GetZoneID(),
@@ -1565,7 +1565,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 			packet->setArrayDataByName("race", player->GetRace(), i);
 			if(player->GetZone() && player->GetZone()->GetZoneDescription())
 				packet->setArrayDataByName("zone", player->GetZone()->GetZoneDescription(), i);
-			if(player->appearance.sub_title) {
+			{
 				int32 sub_title_length = strlen(player->appearance.sub_title);
 				char tmp_title[255];
 				int32 index = 0;
@@ -1755,13 +1755,13 @@ bool World::ReportBug(string data, char* player_name, int32 account_id, const ch
 	BugReport* report = (BugReport*)outpack->pBuffer;
 
 	if (list.size() < 7) {
-		strncpy(report->category, "AutoBug", 7);
-		strncpy(report->subcategory, "AutoGenerate", 12);
-		strncpy(report->causes_crash, "N", 1);
-		strncpy(report->reproducible, "Y", 1);
+		memcpy(report->category, "AutoBug", 7);
+		memcpy(report->subcategory, "AutoGenerate", 12);
+		memcpy(report->causes_crash, "N", 1);
+		memcpy(report->reproducible, "Y", 1);
 		strncpy(report->summary, data.c_str(), data.length() > 127 ? 127 : data.length());
 		strncpy(report->description, data.c_str(), data.length() > 1999 ? 1999 : data.length());
-		strncpy(report->version, "CUR", 3);
+		memcpy(report->version, "CUR", 3);
 	}
 	else
 	{
@@ -1774,8 +1774,8 @@ bool World::ReportBug(string data, char* player_name, int32 account_id, const ch
 		strncpy(report->version, list[6].c_str(), list[6].length() > 31 ? 31 : list[6].length());
 	}
 
-	strncpy(report->player, player_name, strlen(player_name) > 63 ? 63 : strlen(player_name));
-	strncpy(report->spawn_name, spawn_name, strlen(spawn_name) > 63 ? 63 : strlen(spawn_name));
+	memcpy(report->player, player_name, strlen(player_name) > 63 ? 63 : strlen(player_name));
+	memcpy(report->spawn_name, spawn_name, strlen(spawn_name) > 63 ? 63 : strlen(spawn_name));
 	report->spawn_id = spawn_id;
 	report->account_id = account_id;
 	report->zone_id = zone_id;
@@ -1852,7 +1852,6 @@ void World::AddZoneScript(int32 id, const char* name) {
 
 void World::LoadPlayerScripts() {
 	const fs::path scriptDir = "PlayerScripts";
-	bool hasGlobalLua = false;
 
 	if (!fs::exists(scriptDir) || !fs::is_directory(scriptDir)) {
 		std::cerr << "Directory does not exist: " << scriptDir << std::endl;
@@ -1869,7 +1868,6 @@ void World::LoadPlayerScripts() {
 			}
 			else if (baseName == "global") {
 				AddPlayerScript(0, filename.c_str());
-				hasGlobalLua = true;
 			}
 		}
 	}
@@ -3099,7 +3097,6 @@ void World::SyncCharacterAbilities(Client* client)
 	multimap<int8, multimap<int8, StartingSkill>*>::iterator skill_itr = starting_skills.begin();
 	multimap<int8, multimap<int8, StartingSpell>*>::iterator spell_itr = starting_spells.begin();
 	bool isProcessing = false;
-	int8 wait_iterations = 0; // wait 5 iterations and give up if db takes too long
 	do
 	{
 		isProcessing = false;
@@ -3638,7 +3635,6 @@ void World::PurgeNPCSpells() {
     std::unique_lock lock(MNPCSpells);
 	map<int32, map<int32, NPCSpell*> >::iterator list_itr;
 	map<int32, NPCSpell*>::iterator spell_itr;
-	Spell* tmpSpell = nullptr;
 	for(list_itr = npc_spell_list.begin(); list_itr != npc_spell_list.end(); list_itr++) {
 		for(spell_itr = npc_spell_list[list_itr->first].begin(); spell_itr != npc_spell_list[list_itr->first].end(); spell_itr++){
 			safe_delete(spell_itr->second);

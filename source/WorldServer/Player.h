@@ -627,7 +627,7 @@ public:
 	float	CalculateXP(Spawn* victim);
 	float	CalculateTSXP(int8 level);
 	void	CalculateOfflineDebtRecovery(int32 unix_timestamp);
-	void	InCombat(bool val, bool range = false);
+	void	SetPlayerCombat(bool val, bool range = false);
 	void	PrepareIncomingMovementPacket(int32 len, uchar* data, int16 version, bool dead_window_sent = false);
 	uchar*	GetMovementPacketData(){
 		return movement_packet;
@@ -1040,11 +1040,11 @@ public:
 		{
 			case 2:
 				SetRangeAttack(false);
-				InCombat(false, true);
+				SetPlayerCombat(false, true);
 			break;
 			default:
-				InCombat(false);
-				InCombat(false, true);
+				SetPlayerCombat(false);
+				SetPlayerCombat(false, true);
 				SetRangeAttack(false);
 			break;
 		}

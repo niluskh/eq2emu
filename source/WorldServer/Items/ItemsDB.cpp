@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../common/FixedField.h"
 #ifdef WIN32
 	#include <WinSock2.h>
 	#include <windows.h>
@@ -215,13 +216,13 @@ void WorldDatabase::LoadDataFromRow(DatabaseResult* result, Item* item)
 
 	const char* offerQuestName = result->GetFieldValueStr("offers_quest_name");
 	if(offerQuestName)
-		strncpy(item->generic_info.offers_quest_name,offerQuestName,255);
+		CopyPaddedPrefix<255>(item->generic_info.offers_quest_name, offerQuestName);
 	else
 		strcpy(item->generic_info.offers_quest_name,"");
 
 	const char* requiredQuestName = result->GetFieldValueStr("required_by_quest_name");
 	if(requiredQuestName)
-		strncpy(item->generic_info.required_by_quest_name,requiredQuestName,255);
+		CopyPaddedPrefix<255>(item->generic_info.required_by_quest_name, requiredQuestName);
 	else
 		strcpy(item->generic_info.required_by_quest_name,"");
 		
@@ -338,7 +339,6 @@ int32 WorldDatabase::LoadAdornments(int32 item_id)
 int32 WorldDatabase::LoadClassifications()
 {
 	int32 total = 0;
-	int32 id = 0;
 	return total;
 }
 
@@ -1330,7 +1330,6 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 			if(master_item)
 			{
 				Item* item = new Item(master_item);
-				int32 xxx = 0;
 				if(master_item->recipebook_info)
 					item->recipebook_info->recipe_id = master_item->recipebook_info->recipe_id;
 				item->details.unique_id = strtoul(row[1], nullptr, 0);
@@ -1382,7 +1381,6 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 
 					if(result2)
 					{
-						bool ret = true;
 
 						while(result2 && (row2 = mysql_fetch_row(result2)))
 						{

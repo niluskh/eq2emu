@@ -46,7 +46,7 @@ int32 Transmute::CreateItemRequest(Client* client, Player* player) {
 
 	p->setArrayLengthByName("item_array_size", transmutables.size());
 
-	for (int i = 0; i < transmutables.size(); i++) {
+	for (int i = 0; static_cast<std::size_t>(i) < transmutables.size(); i++) {
 		p->setArrayDataByName("item_id", transmutables[i], i);
 	}
 
@@ -95,7 +95,7 @@ void Transmute::HandleItemResponse(Client* client, Player* player, int32 req_id,
 
 	const int32 required_skill = (std::max<int32>(item_level, 5) - 5) * 5;
 	const sint32 item_stat_bonus = player->GetStat(ITEM_STAT_TRANSMUTING);
-	if (!skill || (skill->current_val+item_stat_bonus) < required_skill) {
+	if (!skill || static_cast<int32>(skill->current_val+item_stat_bonus) < required_skill) {
 		client->Message(CHANNEL_COLOR_RED, "You need at least %u Transmuting skill to transmute the %s."
 			" You have %u Transmuting skill.", required_skill, item->name.c_str(), skill ? (skill->current_val+item_stat_bonus) : 0);
 		return;
@@ -200,7 +200,6 @@ void Transmute::CompleteTransmutation(Client* client, Player* player) {
 	const int32 BOTH_ITEMS_CHANCE_PERCENT = 15;
 	//The common/rare roll only applies if the both items roll fails
 	const int32 COMMON_MAT_CHANCE_PERCENT = 75;
-	const int32 RARE_MAT_CHANCE_PERCENT = 25;
 
 	Item* item1 = nullptr;
 	Item* item2 = nullptr;

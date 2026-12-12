@@ -156,7 +156,6 @@ void SendGlobalMessage(boost::property_tree::ptree tree) {
 	int16 in_channel = 0;
 	std::string toName, fromName, msg, awaymsg;
 	int8 away_language = 0;
-	int32 group_id = 0;
 	if (auto successful = tree.get_optional<int32>("success")) {
 		success = successful.get();
 	}
@@ -181,9 +180,6 @@ void SendGlobalMessage(boost::property_tree::ptree tree) {
 	}
 	if (auto away_lang = tree.get_optional<int8>("away_language")) {
 		away_language = away_lang.get();
-	}
-	if (auto group = tree.get_optional<int32>("group_id")) {
-		group_id = group.get();
 	}
 
 	switch (in_channel) {
@@ -213,7 +209,6 @@ void HandleNewGroup(boost::property_tree::ptree tree) {
 	}
 	if (!net.is_primary) {
 		// we are a peer we ask primary for a new group and get the response
-		GroupOptions options;
 		std::string leader, member;
 		int32 group_id = 0;
 		int32 member_entity_id = 0;
@@ -222,33 +217,6 @@ void HandleNewGroup(boost::property_tree::ptree tree) {
 		}
 		if (auto member_name = tree.get_optional<std::string>("member_name")) {
 			member = member_name.get();
-		}
-		if (auto lootmethod = tree.get_optional<int8>("loot_method")) {
-			options.loot_method = lootmethod.get();
-		}
-		if (auto itemrarity = tree.get_optional<int8>("loot_item_rarity")) {
-			options.loot_items_rarity = itemrarity.get();
-		}
-		if (auto autosplit = tree.get_optional<int8>("auto_split")) {
-			options.auto_split = autosplit.get();
-		}
-		if (auto defaultyell = tree.get_optional<int8>("default_yell")) {
-			options.default_yell = defaultyell.get();
-		}
-		if (auto grouplockmethod = tree.get_optional<int8>("group_lock_method")) {
-			options.group_lock_method = grouplockmethod.get();
-		}
-		if (auto groupautolock = tree.get_optional<int8>("group_auto_lock")) {
-			options.group_autolock = groupautolock.get();
-		}
-		if (auto soloautolock = tree.get_optional<int8>("solo_auto_lock")) {
-			options.solo_autolock = soloautolock.get();
-		}
-		if (auto autoloot = tree.get_optional<int8>("auto_loot_method")) {
-			options.auto_loot_method = autoloot.get();
-		}
-		if (auto lastlootindex = tree.get_optional<int8>("last_looted_index")) {
-			options.last_looted_index = lastlootindex.get();
 		}
 		if (auto groupid = tree.get_optional<int32>("group_id")) {
 			group_id = groupid.get();
@@ -291,14 +259,10 @@ void HandleNewGroup(boost::property_tree::ptree tree) {
 
 void HandleCreateGuild(boost::property_tree::ptree tree) {
 
-	bool success = false;
 	int32 guildID = 0;
 	std::string leaderName;
 	bool promptedDialog = false;
 	int32 spawnID = 0;
-	if (auto successful = tree.get_optional<bool>("success")) {
-		success = successful.get();
-	}
 
 	if (auto guild_id = tree.get_optional<int32>("guild_id")) {
 		guildID = guild_id.get();
@@ -527,7 +491,6 @@ void HTTPSClientPool::pollPeerHealth(const std::string& server, const std::strin
 	}
 	else {
 		auto client = getOrCreateClient(id, server, port);
-		int16 interval = pollingInterval;
 		HealthStatus curStatus = peer_manager.getPeerStatus(server, web_worldport);
 		id = peer_manager.isPeer(server, web_worldport);
 		try {
@@ -602,6 +565,8 @@ void HTTPSClientPool::pollPeerHealth(const std::string& server, const std::strin
 			}
 
 			switch (curStatus) {
+			case HealthStatus::UNKNOWN:
+				break;
 			case HealthStatus::STARTUP: {
 				if (online_status == "offline") {
 					std::shared_ptr<Peer> peer = peer_manager.getPeerById(id);
@@ -705,7 +670,6 @@ void HTTPSClientPool::pollPeerHealth(const std::string& server, const std::strin
 			}
 			LogWrite(PEERING__ERROR, 0, "Peering", "%s: ERROR POLLING %s:%s reason: %s", __FUNCTION__, server.c_str(), port.c_str(), e.what() ? e.what() : "??");
 		}
-		interval = 0;
 	}
 }
 

@@ -376,8 +376,6 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 	vector<RecipeComp> comp_list;
 	
 	int8 i = 0;
-	int32 firstID = 0;
-	int32 primary_comp_id = 0;
 	if(client)
 		version = client->GetVersion();
 	if(!struct_name)
@@ -533,7 +531,6 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 			item = nullptr;
 			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			if (itemss.size() > 0) {
-				int16 needed_qty = recipe->GetPrimaryComponentQuantity();
 				for (int8 i = 0; i < itemss.size(); i++) {
 					have_qty += itemss[i]->details.count;
 				}
@@ -761,7 +758,6 @@ int8 Recipe::GetItemRequiredQuantity(int32 item_id) {
 		vector<int32> rc = components[index + 1];
 		string comp_title;
 		int8 comp_qty = 0;
-		bool matched = false;
 		for (itr = rc.begin(); itr != rc.end(); itr++) {
 				if (index == 0) {
 					comp_qty = build1_comp_qty;

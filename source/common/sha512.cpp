@@ -149,7 +149,7 @@ std::string sha512(std::string input)
  
     char buf[2*SHA512::DIGEST_SIZE+1];
     buf[2*SHA512::DIGEST_SIZE] = 0;
-    for (int i = 0; i < SHA512::DIGEST_SIZE; i++)
+    for (int i = 0; static_cast<unsigned int>(i) < SHA512::DIGEST_SIZE; i++)
         sprintf(buf+i*2, "%02x", digest[i]);
     return std::string(buf);
 }

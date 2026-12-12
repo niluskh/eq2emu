@@ -488,7 +488,6 @@ bool PlayerGroupManager::RemoveGroupMember(int32 group_id, Entity* member) {
 bool PlayerGroupManager::RemoveGroupMember(int32 group_id, std::string name, bool is_client, int32 charID) {
 	bool ret = false;
 	bool remove = false;
-	Client* client = nullptr;
 
 	GroupLock(__FUNCTION__, __LINE__);
 
@@ -599,7 +598,7 @@ int8 PlayerGroupManager::Invite(Player* leader, Entity* member) {
 	else if (leader->GetGroupMemberInfo()) {
 		// Read lock the group list so we can get the size of the inviters group
 		GroupLock(__FUNCTION__, __LINE__);
-		int32 group_size = m_groups[leader->GetGroupMemberInfo()->group_id]->Size();
+		m_groups[leader->GetGroupMemberInfo()->group_id]->Size();
 		ReleaseGroupLock(__FUNCTION__, __LINE__);
 
 		// Check to see if the group is full
@@ -652,7 +651,6 @@ int8 PlayerGroupManager::Invite(Player* leader, Entity* member) {
 			}
 		}
 		else {
-			GroupOptions options;
 			if (leader && leader->GetClient()) {
 				GroupOptions options;
 				leader->GetClient()->SetGroupOptionsReference(&options);
@@ -1494,7 +1492,7 @@ void PlayerGroupManager::RemoveGroupFromRaid(int32 groupID, int32 targetGroupID)
 		PlayerGroup* group = m_groups[groupID];
 
 		std::vector<int32> raidGroups;
-		m_groups[groupID]->GetRaidGroups(&raidGroups);
+		group->GetRaidGroups(&raidGroups);
 		if (raidGroups.size() > 0) {
 			std::vector<int32>::iterator group_itr;
 			for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
@@ -1647,7 +1645,6 @@ int8 PlayerGroupManager::AcceptRaidInvite(std::string acceptorName, int32 groupI
 
 	std::string raidLeaderName;
 	MPendingInvites.writelock(__FUNCTION__, __LINE__);
-	bool inviteAccept = true;
 	if (m_raidPendingInvites.count(acceptorName.c_str()) > 0) {
 		raidLeaderName = m_raidPendingInvites[acceptorName.c_str()];
 		m_raidPendingInvites.erase(acceptorName.c_str());
@@ -1784,7 +1781,7 @@ void PlayerGroupManager::SplitWithGroupOrRaid(Client* client, int32 coin_plat, i
 	PlayerGroup* group = m_groups[groupID];
 	if (group)
 	{
-		bool isLeadGroup = group->IsInRaidGroup(group->GetID(), true);
+		group->IsInRaidGroup(group->GetID(), true);
 		bool isInRaid = group->IsInRaidGroup(group->GetID());
 		std::vector<int32> raidGroups;
 		group->GetRaidGroups(&raidGroups);
@@ -1828,13 +1825,12 @@ void PlayerGroupManager::SplitWithGroupOrRaid(Client* client, int32 coin_plat, i
 		client->GetPlayer()->GetInfoStruct()->set_coin_gold(client->GetPlayer()->GetInfoStruct()->get_coin_gold() - coin_gold);
 		client->GetPlayer()->GetInfoStruct()->set_coin_silver(client->GetPlayer()->GetInfoStruct()->get_coin_silver() - coin_silver);
 		client->GetPlayer()->GetInfoStruct()->set_coin_copper(client->GetPlayer()->GetInfoStruct()->get_coin_copper() - coin_copper);
-		int32 lootGroup = 0;
 		for (group_itr = raidGroups.begin(); group_itr != raidGroups.end();) {
 			group = m_groups[(*group_itr)];
 			if (!group)
 				continue;
 
-			isLeadGroup = group->IsInRaidGroup((*group_itr), true);
+			group->IsInRaidGroup((*group_itr), true);
 
 			group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 			deque<GroupMemberInfo*>* members = group->GetMembers();

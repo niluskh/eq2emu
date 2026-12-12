@@ -51,7 +51,10 @@ RegionMap* RegionMap::LoadRegionMapfile(std::string filename, std::string zone_n
 	// Read the string for the zone file name this was created for
 	int8 strSize;
 	char name[256];
-	fread(&strSize, sizeof(int8), 1, f);
+	if (fread(&strSize, sizeof(int8), 1, f) != 1) {
+		fclose(f);
+		return nullptr;
+	}
 	LogWrite(REGION__DEBUG, 7, "Region", "strSize = %u", strSize);
 
 	size_t len = fread(&name, sizeof(char), strSize, f);
@@ -72,7 +75,10 @@ RegionMap* RegionMap::LoadRegionMapfile(std::string filename, std::string zone_n
 	}
 	
 	int32 regionMapVersion;
-	fread(&regionMapVersion, sizeof(int32), 1, f);
+	if (fread(&regionMapVersion, sizeof(int32), 1, f) != 1) {
+		fclose(f);
+		return nullptr;
+	}
 	LogWrite(REGION__INFO, 0, "Region", "Loading %s RegionMapVersion = %u", name, regionMapVersion);
 
 	RegionMapV1* regionmap = new RegionMapV1();

@@ -916,11 +916,17 @@ uint32 float_to_int(const float x) { // IEEE-754 16-bit floating-point format (w
 }
 
 uint32 as_uint(const float x) {
-	return *(uint32*)&x;
+	uint32 result;
+	static_assert(sizeof(result) == sizeof(x));
+	memcpy(&result, &x, sizeof(result));
+	return result;
 }
 
 float as_float(const uint32 x) {
-	return *(float*)&x;
+	float result;
+	static_assert(sizeof(result) == sizeof(x));
+	memcpy(&result, &x, sizeof(result));
+	return result;
 }
 
 // Function to get the current timestamp in milliseconds

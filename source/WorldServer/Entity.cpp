@@ -873,7 +873,7 @@ void Entity::GetWeaponDamage(Item* item, int32* low_damage, int32* high_damage) 
 		Skill* masterySkill = static_cast<Player*>(this)->skill_list.GetSkill(item->generic_info.skill_req2);
 		if(masterySkill) {
 		LogWrite(PLAYER__DEBUG, 0, "Player", "Item %s has skill %s %u requirement", item->name.c_str(), masterySkill->name.data.c_str(), item->generic_info.skill_req2);
-			int16 skillID = master_item_list.GetItemStatIDByName(masterySkill->name.data);
+			master_item_list.GetItemStatIDByName(masterySkill->name.data);
 			const int32 skill_chance = static_cast<int32>(CalculateSkillWithBonus(masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false));
 			if(skill_chance >= min_level_skill && skill_chance < rec_level_skill) {
 				int32 diff_skill = rec_level_skill - skill_chance;
@@ -1772,7 +1772,7 @@ float Entity::CalculateLevelStatBonus(int16 stat_value) {
 
 void Entity::CalculateApplyWeight() {
 	if (IsPlayer()) {
-		int32 prev_weight = GetInfoStruct()->get_weight();
+		GetInfoStruct()->get_weight();
 		int32 inv_weight = static_cast<Player*>(this)->item_list.GetWeight();
 		
 		// calculate coin
@@ -1798,7 +1798,7 @@ void Entity::CalculateApplyWeight() {
 		GetInfoStruct()->set_weight(total_weight);
 		
 		SetSpeedMultiplier(GetHighestSnare());
-		static_cast<Player*>(this)->SetSpeed(GetSpeed());
+		static_cast<Player*>(this)->SetEntitySpeed(GetSpeed());
 		if(static_cast<Player*>(this)->GetClient()) {
 			static_cast<Player*>(this)->GetClient()->SendControlGhost();
 		}
@@ -2020,7 +2020,7 @@ void Entity::CalculateSpellBonuses(ItemStatsValues* stats){
 			int64 const class1 = pow(2.0, (GetAdventureClass() - 1));
 			int64 const class2 = pow(2.0, (classes.GetSecondaryBaseClass(GetAdventureClass()) - 1));
 			int64 const class3 = pow(2.0, (classes.GetBaseClass(GetAdventureClass()) - 1));
-			if (itr.value->class_req == 0 || (itr.value->class_req & class1) == class1 || (itr.value->class_req & class2) == class2 || (itr.value->class_req & class3) == class3 && race_match )
+			if (itr.value->class_req == 0 || (itr.value->class_req & class1) == class1 || (itr.value->class_req & class2) == class2 || ((itr.value->class_req & class3) == class3 && race_match) )
 				bv.push_back(itr.value);
 		}
 		//Sort the bonuses by spell id and luaspell
@@ -2645,10 +2645,6 @@ void Entity::CureDetrimentByType(int8 cure_count, int8 det_type, string cure_nam
 	vector<LuaSpell*> remove_list;
 	LuaSpell* spell = nullptr;
 	vector<LevelArray*>* levels;
-	int8 caster_class1 = 0;
-	int8 caster_class2 = 0;
-	int8 caster_class3 = 0;
-	InfoStruct* info_struct = nullptr;
 	bool pass_level_check = false;
 
 	MDetriments.readlock(__FUNCTION__, __LINE__);
@@ -2656,7 +2652,6 @@ void Entity::CureDetrimentByType(int8 cure_count, int8 det_type, string cure_nam
 		det = &det_list->at(i);
 		if (det && det->det_type == det_type && !det->incurable){
 			levels = det->spell->spell->GetSpellLevels();
-			info_struct = det->caster->GetInfoStruct();
 			pass_level_check = false;
 			bool has_level_checks = false;
 			for (int32 x = 0; x < levels->size(); x++){
@@ -2700,10 +2695,6 @@ void Entity::CureDetrimentByControlEffect(int8 cure_count, int8 control_type, st
 	vector<LuaSpell*> remove_list;
 	LuaSpell* spell = nullptr;
 	vector<LevelArray*>* levels;
-	int8 caster_class1 = 0;
-	int8 caster_class2 = 0;
-	int8 caster_class3 = 0;
-	InfoStruct* info_struct = nullptr;
 	bool pass_level_check = false;
 
 	MDetriments.readlock(__FUNCTION__, __LINE__);
@@ -2711,7 +2702,6 @@ void Entity::CureDetrimentByControlEffect(int8 cure_count, int8 control_type, st
 		det = &det_list->at(i);
 		if (det && det->control_effect == control_type && !det->incurable){
 			levels = det->spell->spell->GetSpellLevels();
-			info_struct = det->caster->GetInfoStruct();
 			pass_level_check = false;
 			for (int32 x = 0; x < levels->size(); x++){
 				int8 use_classic_lvls = rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8();
@@ -3466,7 +3456,7 @@ void Entity::CustomizeAppearance(PacketStruct* packet) {
 	bool		is_soga						= packet->getType_int8_ByName("is_soga") == 1 ? true : false;
 	const int16		model_id					= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("race_file").data);
 	EQ2_Color	skin_color					= packet->getType_EQ2_Color_ByName("skin_color");
-	EQ2_Color	skin_color2					= packet->getType_EQ2_Color_ByName("skin_color2");
+	packet->getType_EQ2_Color_ByName("skin_color2");
 	EQ2_Color	eye_color					= packet->getType_EQ2_Color_ByName("eye_color");
 	EQ2_Color	hair_color1					= packet->getType_EQ2_Color_ByName("hair_color1");
 	EQ2_Color	hair_color2					= packet->getType_EQ2_Color_ByName("hair_color2");
@@ -3482,11 +3472,11 @@ void Entity::CustomizeAppearance(PacketStruct* packet) {
 	EQ2_Color	wing_color2					= packet->getType_EQ2_Color_ByName("wing_color2");
 	const int16		chest_id					= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("chest_file").data);
 	EQ2_Color	shirt_color					= packet->getType_EQ2_Color_ByName("shirt_color");
-	EQ2_Color	unknown_chest_color			= packet->getType_EQ2_Color_ByName("unknown_chest_color");
+	packet->getType_EQ2_Color_ByName("unknown_chest_color");
 	const int16		legs_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("legs_file").data);
 	EQ2_Color	pants_color					= packet->getType_EQ2_Color_ByName("pants_color");
-	EQ2_Color	unknown_legs_color			= packet->getType_EQ2_Color_ByName("unknown_legs_color");
-	EQ2_Color	unknown2					= packet->getType_EQ2_Color_ByName("unknown2");
+	packet->getType_EQ2_Color_ByName("unknown_legs_color");
+	packet->getType_EQ2_Color_ByName("unknown2");
 
 	float eyes2[3];
 	eyes2[0] = packet->getType_float_ByName("eyes2", 0) * 100;

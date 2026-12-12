@@ -17,6 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../../common/FixedField.h"
 #ifdef WIN32
 	#include <WinSock2.h>
 	#include <windows.h>
@@ -169,7 +170,7 @@ int32 WorldDatabase::LoadGuildMembers(Guild* guild) {
 			gm->recruiter_picture_data_size = 0;
 			gm->recruiter_picture_data = nullptr;
 		}
-		strncpy(gm->name, name, sizeof(gm->name));
+		CopyPaddedField(gm->name, name);
 		gm->account_id = GetCharacterAccountID(char_id);
 		gm->adventure_class = GetCharacterClass(char_id);
 		gm->adventure_level = GetCharacterLevel(char_id);
@@ -579,7 +580,7 @@ bool WorldDatabase::AddNewPlayerToServerGuild(int32 account_id, int32 char_id)
 			gm->account_id = account_id;
 			gm->character_id = char_id;
 			char* name = GetCharacterName(gm->character_id);
-			strncpy(gm->name, name, sizeof(gm->name));
+			CopyPaddedField(gm->name, name);
 			gm->guild_status = 0;
 			gm->points = 0.0;
 			//gm->adventure_class = player->GetAdventureClass();

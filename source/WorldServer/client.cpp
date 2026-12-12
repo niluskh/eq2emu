@@ -751,7 +751,7 @@ void Client::BeginPreCharInfo() {
 			if(!firstlogin || !GetPlayer()->GetLocation()) { // find the appropriate grid id
 				auto loc = glm::vec3(GetPlayer()->GetX(), GetPlayer()->GetZ(), GetPlayer()->GetY());
 				uint32 GridID = 0;
-				float new_z = GetPlayer()->FindBestZ(loc, nullptr, &GridID);
+				GetPlayer()->FindBestZ(loc, nullptr, &GridID);
 				GetPlayer()->SetLocation(GridID);
 			}
 		}
@@ -2391,7 +2391,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 	case OP_BuyPlayerHouseMsg: {
 		LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode 0x%X (%i): OP_BuyPlayerHouseMsg", opcode, opcode);
 		//DumpPacket(app);
-		int64 bank_money = GetPlayer()->GetBankCoinsPlat();
+		GetPlayer()->GetBankCoinsPlat();
 		PacketStruct* packet = configReader.getStruct("WS_BuyHouse", GetVersion());
 		if (packet) {
 			if (packet->LoadPacketData(app->pBuffer, app->size)) {
@@ -2494,8 +2494,6 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		PacketStruct* packet = configReader.getStruct("WS_EnterHouse", GetVersion());
 		if (packet) {
 			if (packet->LoadPacketData(app->pBuffer, app->size)) {
-				PlayerHouse* ph = nullptr;
-				HouseZone* hz = nullptr;
 				int64 house_id = 0;
 				int32 spawn_index = 0;
 
@@ -2924,6 +2922,10 @@ bool Client::HandleLootItem(Spawn* entity, Item* item, Spawn* target, bool overr
 		}
 		if (entity->GetLootMethod() != GroupLootMethod::METHOD_FFA) {
 			switch (entity->GetLootMethod()) {
+			case GroupLootMethod::METHOD_FFA:
+			case GroupLootMethod::METHOD_ROUND_ROBIN:
+			case GroupLootMethod::METHOD_MAX_COUNT:
+				break;
 			case GroupLootMethod::METHOD_LEADER: {
 				bool inRaid = false;
 				bool isLeaderRaid = false;
@@ -3077,7 +3079,6 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 			Item* item = nullptr;
 			vector<Item*>* items = player->GetPendingLootItems(loot_id);
 			if (items) {
-				int32 items_looted = 0;
 				const int32 item_id = packet->getType_int32_ByName("item_id_0");
 				for (int32 i = 0; i < items->size(); i++) {
 					Item* master_item = items->at(i);
@@ -3575,7 +3576,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			return;
 		}
 		const int32 id = request->getType_int32_ByName("id");
-		int16 display = request->getType_int8_ByName("partial_info");
+		request->getType_int8_ByName("partial_info");
 		SpellEffects* effect = player->GetSpellEffect(id);
 		//printf("Type: (%i) Unknown5: (%i) Item ID: (%u)\n",type,unknown5,id);
 		if (effect) {
@@ -3588,7 +3589,6 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			{
 				lua_interface->FindCustomSpellLock();
 				LuaSpell* tmpSpell = lua_interface->FindCustomSpell(id);
-				EQ2Packet* pack = nullptr;
 				if (tmpSpell)
 					spell = tmpSpell->spell;
 				lua_interface->FindCustomSpellUnlock();
@@ -3758,6 +3758,8 @@ bool Client::Process(bool zone_process) {
 	}
 
 	switch (new_client_login) {
+	case NewLoginState::LOGIN_NONE:
+		break;
 	case NewLoginState::LOGIN_SEND: {
 		LogWrite(CCLIENT__DEBUG, 0, "Client", "SendLoginInfo to new client...");
 		SendLoginInfo();
@@ -3779,15 +3781,14 @@ bool Client::Process(bool zone_process) {
 		break;
 	}
 	case NewLoginState::LOGIN_ALLOWED: {
-		int32 count = 0;
 
 		if (!GetPlayer()->IsReturningFromLD())
 		{
 			LogWrite(CCLIENT__DEBUG, 0, "Client", "Loading Character Skills for player '%s'...", player->GetName());
-			count = database.LoadCharacterSkills(GetCharacterID(), player);
+			database.LoadCharacterSkills(GetCharacterID(), player);
 
 			LogWrite(CCLIENT__DEBUG, 0, "Client", "Loading Character Spells for player '%s'...", player->GetName());
-			count = database.LoadCharacterSpells(GetCharacterID(), player);
+			database.LoadCharacterSpells(GetCharacterID(), player);
 		}
 		else
 		{
@@ -4270,7 +4271,7 @@ void Client::SetCurrentZone(int32 id, int32 duplicate_zone_id) {
 	duplicate_zoning_id = 0;
 	bool foundDupeZone = false;
 	ZoneChangeDetails zone_details;
-	if(foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", id, duplicate_zone_id))
+	if((foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", id, duplicate_zone_id)))
 		duplicate_zoning_id = duplicate_zone_id;
 	
 	if (foundDupeZone || zone_list.GetZone(&zone_details, id, "", true, false, true, false)) {
@@ -4715,7 +4716,6 @@ std::string Client::IdentifyInstanceLockout(int32 zoneID, bool displayClient) {
 	if (instanceType < 1)
 		return std::string("");
 
-	ZoneServer* instance_zone = nullptr;
 	InstanceData* data = GetPlayer()->GetCharacterInstances()->FindInstanceByZoneID(zoneID);
 	if (data) {
 		// If lockout instances check to see if we are locked out
@@ -5001,7 +5001,7 @@ bool Client::CheckZoneAccess(const char* zoneName) {
 
 	bool zoneFound = false;
 	ZoneChangeDetails zone_details;
-	if (zoneFound = zone_list.GetZone(&zone_details, 0, std::string(zoneName), false, false, false)) {
+	if ((zoneFound = zone_list.GetZone(&zone_details, 0, std::string(zoneName), false, false, false))) {
 		// JA: implemented /zone lock|unlock commands (2012.07.28)
 		if (zone_details.lockState)
 		{
@@ -6090,7 +6090,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 		uchar* data = nullptr;
 		vector<Item*> send_items;
 		if (items && items->size() > 0) {
-			for (int i = 0; i < items->size(); i++) {
+			for (int i = 0; static_cast<std::size_t>(i) < items->size(); i++) {
 				Item* item = (*items)[i];
 
 				if (entity->GetLootMethod() > GroupLootMethod::METHOD_FFA && !ignore_loot_tier) {
@@ -6189,7 +6189,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 		else {
 			if (send_items.size() > 0) {
 				packet->setArrayLengthByName("loot_count", send_items.size());
-				for (int i = 0; i < send_items.size(); i++) {
+				for (int i = 0; static_cast<std::size_t>(i) < send_items.size(); i++) {
 					Item* item = send_items[i];
 					packet->setArrayDataByName("name", item->name.c_str(), i);
 					packet->setArrayDataByName("item_id", item->details.item_id, i);
@@ -6276,7 +6276,6 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 				coins_remain_after_split = entity->GetLootCoins() - (split_coin_per_player * members_in_zone);
 				entity->SetLootCoins(0, false);
 			}
-			int32 lootGroup = 0;
 			for (group_itr = raidGroups.begin(); group_itr != raidGroups.end();) {
 				group = world.GetGroupManager()->GetGroup(*group_itr);
 				if (!group)
@@ -6319,6 +6318,8 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 						}
 					}
 					switch (entity->GetLootMethod()) {
+					case GroupLootMethod::METHOD_MAX_COUNT:
+						break;
 					case GroupLootMethod::METHOD_LOTTO:
 					case GroupLootMethod::METHOD_NEED_BEFORE_GREED: {
 						if (static_cast<Player*>(member)->GetClient()) {
@@ -6567,11 +6568,11 @@ void Client::Bank(Spawn* banker, bool cancel) {
 			packet->setDataByName("spawn_id", GetPlayer()->GetIDWithPlayerSpawn(banker));
 			int64 coins = GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + GetPlayer()->GetInfoStruct()->get_bank_coin_silver() * 100 +
 				GetPlayer()->GetInfoStruct()->get_bank_coin_gold() * 10000 + static_cast<int64>(GetPlayer()->GetInfoStruct()->get_bank_coin_plat()) * 1000000;
-			int32 coins1, coins2;
-			coins1 = ((int32*)&coins)[0];
-			coins2 = ((int32*)&coins)[1];
-			packet->setDataByName("bank_coins", coins1);
-			packet->setDataByName("bank_coins2", coins2);
+			int32 words[2];
+			static_assert(sizeof(words) == sizeof(coins));
+			memcpy(words, &coins, sizeof(words));
+			packet->setDataByName("bank_coins", words[0]);
+			packet->setDataByName("bank_coins2", words[1]);
 			packet->setDataByName("copper", GetPlayer()->GetInfoStruct()->get_coin_copper());
 			packet->setDataByName("silver", GetPlayer()->GetInfoStruct()->get_coin_silver());
 			packet->setDataByName("gold", GetPlayer()->GetInfoStruct()->get_coin_gold());
@@ -7493,7 +7494,6 @@ void Client::ReloadQuests() {
 
 Quest* Client::GetPendingQuestAcceptance(int32 item_id) {
 	std::unique_lock lock(MPendingQuestAccept);
-	bool found_quest = false;
 	vector<int32>::iterator itr;
 	int32 questID = 0;
 	Quest* quest = nullptr;
@@ -7664,7 +7664,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 			packet2->setSubstructArrayLengthByName("reward_data", "num_rewards", item_count);
 			int i = 0;
 			if (rewards) {
-				for (i = 0; i < rewards->size(); i++) {
+				for (i = 0; static_cast<std::size_t>(i) < rewards->size(); i++) {
 					Item* item = rewards->at(i);
 					if (item) {
 						packet2->setArrayDataByName("reward_id", item->details.item_id, i);
@@ -7675,7 +7675,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 				}
 			}
 
-			for (int j = 0; j < items.size(); j++) {
+			for (int j = 0; static_cast<std::size_t>(j) < items.size(); j++) {
 				Item* item = items.at(j);
 				if (item) {
 					packet2->setArrayDataByName("reward_id", item->details.item_id, i);
@@ -7689,7 +7689,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 		}
 		if (selectable_rewards) {
 			packet2->setSubstructArrayLengthByName("reward_data", "num_select_rewards", selectable_rewards->size());
-			for (int i = 0; i < selectable_rewards->size(); i++) {
+			for (int i = 0; static_cast<std::size_t>(i) < selectable_rewards->size(); i++) {
 				Item* item = selectable_rewards->at(i);
 				if (item) {
 					packet2->setArrayDataByName("select_reward_id", item->details.item_id, i);
@@ -7736,7 +7736,7 @@ void Client::PopulateQuestRewardItems(vector <Item*>* items, PacketStruct* packe
 	if (items) {
 		int32 total_item_count = 0;
 		if(GetVersion() < 546 || GetVersion() > 561) {
-			for (int s = 0; s < items->size(); s++) {
+			for (int s = 0; static_cast<std::size_t>(s) < items->size(); s++) {
 				Item* tmpItem = items->at(s);
 				if (tmpItem) {
 					if (tmpItem->details.count > 1) {
@@ -7831,7 +7831,6 @@ void Client::DisplayQuestComplete(Quest* quest, bool tempReward, std::string cus
 		}
 		else
 		{
-			vector<Item*>* items2 = quest->GetSelectableRewardItems();
 			PopulateQuestRewardItems(quest->GetRewardItems(), packet);
 			PopulateQuestRewardItems(quest->GetSelectableRewardItems(), packet, std::string("num_select_rewards"),
 				std::string("select_reward_id"), std::string("select_item"));
@@ -8430,7 +8429,6 @@ void Client::SellItem(int32 item_id, int16 quantity, int32 unique_id) {
 		int32 total_sell_price = 0;
 		int32 total_status_sell_price = 0; //for status
 		const float multiplier = CalculateBuyMultiplier(spawn->GetMerchantID());
-		int32 sell_price = 0;
 		int32 status_sell_price = 0; //for status
 		Item* master_item = master_item_list.GetItem(item_id);
 		Item* item = nullptr;
@@ -10495,7 +10493,7 @@ void Client::ProcessTeleportLocation(EQApplicationPacket* app) {
 							duplicate_zoning_id = 0;
 							int32 additional_zones = zone_list.GetHighestDuplicateID("", destination->destination_zone_id, false);
 							if(additional_zones) {
-								if(foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", destination->destination_zone_id, duplicateId))
+								if((foundDupeZone = zone_list.GetDuplicateZoneDetails(&zone_details, "", destination->destination_zone_id, duplicateId)))
 									duplicate_zoning_id = duplicateId;
 							}
 							
@@ -10628,7 +10626,7 @@ void Client::BuySellerItemByItemUniqueId(int64 unique_id, int16 quantity) {
 
 void Client::SetSellerStatus() {
 	bool sellInv = broker.CanSellFromInventory(GetPlayer()->GetCharacterID());
-	bool itemsSelling = broker.IsSellingItems(GetPlayer()->GetCharacterID());
+	broker.IsSellingItems(GetPlayer()->GetCharacterID());
 	broker.AddSeller(GetPlayer()->GetCharacterID(), std::string(GetPlayer()->GetName()), 
 	GetPlayer()->GetPlayerInfo()->GetHouseZoneID(), true, sellInv);
 }
@@ -11047,7 +11045,7 @@ void Client::InspectPlayer(Player* player_to_inspect) {
 				for (int32 s = 0; s < 20; s++) {
 					int32 slot = s;
 
-					char item_slot_name[64], item_slot_name_appearance[64];
+					char item_slot_name[64];
 					_snprintf(item_slot_name, 64, "slot_%u", slot);
 					Item* pw = player_to_inspect->GetEquipmentList()->GetItem(GetPlayer()->ConvertSlotFromClient(s, GetVersion()));
 					packet->setItemByName(item_slot_name, pw, this->GetPlayer(), 0, 7, true, true, true);
@@ -11057,7 +11055,7 @@ void Client::InspectPlayer(Player* player_to_inspect) {
 				for (int32 s = 0; s < 22; s++) {
 					int32 slot = s;
 
-					char item_slot_name[64], item_slot_name_appearance[64];
+					char item_slot_name[64];
 					_snprintf(item_slot_name, 64, "slot_%u", slot);
 					Item* pw = player_to_inspect->GetEquipmentList()->GetItem(GetPlayer()->ConvertSlotFromClient(s, GetVersion()));
 					packet->setItemByName(item_slot_name, pw, this->GetPlayer(), 0, 5, true, true);
@@ -11111,22 +11109,14 @@ void Client::ShowClaimWindow() {
 		packet->setArrayLengthByName("num_claim_items", loaded);
 
 		int j = 0; //use this to track skipped vet items.
-		for (int i = 0; i < claim.size(); i++)
+		for (int i = 0; static_cast<std::size_t>(i) < claim.size(); i++)
 		{
-			if (j == claim.size()) {
+			if (static_cast<std::size_t>(j) == claim.size()) {
 				Message(CHANNEL_COLOR_RED, "You have nothing to claim.");
 				return;
 			}
 
 			Item* item = master_item_list.GetItem(claim[i].item_id);
-			int16 claimed = 0;
-
-			if (claim[i].curr_claim < claim[i].max_claim) {
-				claimed = claim[i].max_claim - claim[i].curr_claim;
-			}
-			else {
-				claimed = 0;
-			}
 
 			//dont display vet rewards until they reach the age required
 			if (account_age < claim[i].vet_reward_time) {
@@ -11467,7 +11457,7 @@ void Client::DisplayCollectionComplete(Collection* collection) {
 	selectable_reward_items = collection->GetSelectableRewardItems();
 
 	if (GetVersion() <= 561) {
-		int32 source_id = collection->GetID();
+		collection->GetID();
 		PacketStruct* packet2 = configReader.getStruct("WS_QuestRewardPackMsg", GetVersion());
 		if (packet2) {
 			packet2->setSubstructDataByName("reward_data", "unknown1", 255);
@@ -11698,20 +11688,16 @@ void Client::SendRecipeList() {
 		return;
 	}
 	const int8 level = player->GetTSLevel();
-	int index = 0;
 	for (itr = recipes->begin(); itr != recipes->end(); itr++) {
 		recipe = itr->second;
 		auto res = std::find(devices.begin(), devices.end(), recipe->GetDevice());
 
-		if (res != devices.end())
-			index = res - devices.begin();
-		else
+		if (res == devices.end())
 			devices.push_back(recipe->GetDevice());
 	}
 
 	packet->setDataByName("command_type", 0);
 	packet->setArrayLengthByName("num_recipes", recipes->size());
-	int stringsize = 0;
 	for (itr = recipes->begin(); itr != recipes->end(); itr++) {
 		recipe = itr->second;
 		int32 myid = recipe->GetID();
@@ -11729,8 +11715,6 @@ void Client::SendRecipeList() {
 			packet->setArrayDataByName("tier", 1, i);
 		else if ((rlevel <= veasymin) & (rlevel >= 0))
 			packet->setArrayDataByName("tier", 0, i);
-		if (rlevel == 2)
-			int xxx = 1;
 		packet->setArrayDataByName("recipe_id", myid, i);
 		packet->setArrayDataByName("level", recipe->GetLevel(), i);
 		packet->setArrayDataByName("unknown1", recipe->GetLevel(), i);
@@ -12071,7 +12055,7 @@ void Client::SavePlayerImages() {
 void Client::AttemptStartAutoMount() {
 	const int32 index = GetCurrentZone()->GetFlightPathIndex(GetPendingFlightPath());
 	if (GetPendingFlightPath() > 0) {
-		if (index != -1) {
+		if (index != static_cast<int32>(-1)) {
 			PacketStruct* packet = configReader.getStruct("WS_ClearForTakeOff", GetVersion());
 			if (packet) {
 				packet->setDataByName("spawn_id", GetPlayer()->GetIDWithPlayerSpawn(GetPlayer()));
@@ -13444,7 +13428,7 @@ void Client::SaveQuestRewardData(bool force_refresh) {
 					query.AddQueryAsync(GetCharacterID(), &database, Q_REPLACE, "delete from character_quest_temporary_rewards where char_id = %u and quest_id = %u",
 						GetCharacterID(), questID);
 				}
-				for (int i = 0; i < items.size(); i++) {
+				for (int i = 0; static_cast<std::size_t>(i) < items.size(); i++) {
 					query.AddQueryAsync(GetCharacterID(), &database, Q_REPLACE, "replace into character_quest_temporary_rewards (char_id, quest_id, item_id, count) values(%u, %u, %u, %u)",
 						GetCharacterID(), questID, items[i]->details.item_id, items[i]->details.count);
 				}
@@ -13469,7 +13453,6 @@ void Client::UpdateCharacterRewardData(QuestRewardData* data) {
 void Client::AddRecipeToPlayerPack(Recipe* recipe, PacketStruct* packet, int16* i) {
 
 
-	int  index = 0;
 	if (recipe == nullptr)
 		return;
 
@@ -13480,9 +13463,7 @@ void Client::AddRecipeToPlayerPack(Recipe* recipe, PacketStruct* packet, int16* 
 	}
 	auto res = std::find(devices.begin(), devices.end(), recipe->GetDevice());
 
-	if (res != devices.end())
-		index = res - devices.begin();
-	else
+	if (res == devices.end())
 		devices.push_back(recipe->GetDevice());
 
 
@@ -13820,8 +13801,6 @@ bool Client::RemoveRecipeFromPlayer(int32 recipe_id) {
 			packet->setArrayDataByName("tier", 1, 0);
 		else if ((rlevel <= veasymin) & (rlevel >= 0))
 			packet->setArrayDataByName("tier", 0, 0);
-		if (rlevel == 2)
-			int xxx = 1;
 		packet->setArrayDataByName("recipe_id", myid, 0);
 		packet->setArrayDataByName("level", recipe->GetLevel(), 0);
 		packet->setArrayDataByName("unknown1", recipe->GetLevel(), 0);
@@ -13909,8 +13888,6 @@ void Client::PopulateRecipeData(Recipe* recipe, PacketStruct* packet, int i) {
 		packet->setArrayDataByName("tier", 1, i);
 	else if ((rlevel <= veasymin) & (rlevel >= 0))
 		packet->setArrayDataByName("tier", 0, i);
-	if (rlevel == 2)
-		int xxx = 1;
 	packet->setArrayDataByName("recipe_id", myid, i);
 	packet->setArrayDataByName("level", recipe->GetLevel(), i);
 	packet->setArrayDataByName("icon", recipe->GetIcon(), i);
@@ -14165,7 +14142,7 @@ void Client::SendMerchantWindow(Spawn* spawn, bool sell) {
 					auto items = broker.GetActiveForSaleItems(spawn->GetHouseCharacterID());
 					int32 itemCount = 0;
 					for (auto const& itm : items) {
-						if(itm.inv_slot_id != spawn->GetPickupUniqueItemID())
+						if(static_cast<int32>(itm.inv_slot_id) != spawn->GetPickupUniqueItemID())
 							continue;
 						if (!itm.for_sale) {
 							continue;
@@ -14175,7 +14152,7 @@ void Client::SendMerchantWindow(Spawn* spawn, bool sell) {
 					packet->setArrayLengthByName("num_items", itemCount);
 					
 					for (auto const& itm : items) {
-						if(itm.inv_slot_id != spawn->GetPickupUniqueItemID())
+						if(static_cast<int32>(itm.inv_slot_id) != spawn->GetPickupUniqueItemID())
 							continue;
 						if (!itm.for_sale) {
 							continue;

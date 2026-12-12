@@ -29,7 +29,7 @@ public:
 	void SetClickable(bool click){
 		clickable = click;
 	}
-	void SetZone(char* zone){
+	void SetObjectZoneName(char* zone){
 		zone_name = zone;
 	}
 	Object*	Copy();

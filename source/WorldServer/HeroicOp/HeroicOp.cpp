@@ -305,7 +305,7 @@ HeroicOPWheel* MasterHeroicOPList::GetWheel(HeroicOPStarter* starter) {
 
 	const int index = MakeRandomInt(0, m_hoList[starter->start_class][starter].size() - 1);
 
-	if(index < m_hoList[starter->start_class][starter].size())
+	if(static_cast<std::size_t>(index) < m_hoList[starter->start_class][starter].size())
 		return m_hoList[starter->start_class][starter].at(index);
 	else
 		LogWrite(SPELL__ERROR, 0, "HO", "Wheel index %u for heroic_ops starter ID %u NOT Found!! Wheel starter_class %u, wheel size: %u.  Wheels that match starter_link_id -> Starter 'id' missing.", index, starter->id, starter->start_class, m_hoList[starter->start_class][starter].size());

@@ -219,7 +219,7 @@ std::string EscapeString(const char *src, size_t sz) {
 
 bool StringIsNumber(const std::string &s) {
 	try {
-		auto r = stod(s);
+		stod(s);
 		return true;
 	}
 	catch (std::exception &) {
@@ -353,7 +353,7 @@ uint32 AppendAnyLenString(char** ret, uint32* bufsize, uint32* strlen, const cha
 	char* oldret = 0;
 	va_list argptr, tmpargptr;
 	va_start(argptr, format);
-	while (chars == -1 || chars >= (int32)(*bufsize - *strlen)) {
+	while (chars == -1 || static_cast<int32>(chars) >= (int32)(*bufsize - *strlen)) {
 		if (chars == -1)
 			*bufsize += 256;
 		else

@@ -511,7 +511,7 @@ uint32 flag_offset=0;
 		newlen=Inflate(const_cast<unsigned char *>(buffer+flag_offset+1),length-(flag_offset+1)-2,newbuf+flag_offset,newbufsize-flag_offset)+2;
 
 		// something went bad with zlib
-		if (newlen == -1)
+		if (newlen == static_cast<uint32>(-1))
 		{
 			LogWrite(PACKET__ERROR, 0, "Packet", "Debug Bad Inflate!");
 			DumpPacket(buffer, length);
@@ -606,7 +606,9 @@ void EQProtocolPacket::ChatEncode(unsigned char *buffer, int size, int EncodeKey
 
 bool EQProtocolPacket::IsProtocolPacket(const unsigned char* in_buff, uint32_t len, bool bTrimCRC) {
 	bool ret = false;
-	uint16_t opcode = ntohs(*(uint16_t*)in_buff);
+	uint16_t wire_opcode;
+	memcpy(&wire_opcode, in_buff, sizeof(wire_opcode));
+	const uint16_t opcode = ntohs(wire_opcode);
 
 	switch (opcode) {
 	case OP_SessionRequest:

@@ -355,7 +355,7 @@ public:
 	int16 GetDissonanceRequired(Spawn* spawn);
 	SpellData* GetSpellData();
 	SpellDisplayEffect* GetSpellDisplayEffectSafe(int index) const {
-		if (index < 0 || index >= effects.size())
+		if (index < 0 || static_cast<std::size_t>(index) >= effects.size())
 			return nullptr;
 		return effects[index];
 	}

@@ -428,7 +428,7 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 			
 			int16 classic_avail = 0;
 			
-			if(use_classic_table && PersonalTraitLevelLimits.size() > total_used+1) {
+			if(use_classic_table && PersonalTraitLevelLimits.size() > static_cast<std::size_t>(total_used+1)) {
 				int16 classic_level_req = PersonalTraitLevelLimits.at(total_used+1);
 				if(client->GetPlayer()->GetLevel() >= classic_level_req)
 					classic_avail = num_available_selections = total_used+1;
@@ -453,7 +453,7 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 			
 			int16 classic_avail = 0;
 			
-			if(use_classic_table && TrainingTraitLevelLimits.size() > total_used+1) {
+			if(use_classic_table && TrainingTraitLevelLimits.size() > static_cast<std::size_t>(total_used+1)) {
 				int16 classic_level_req = TrainingTraitLevelLimits.at(total_used+1);
 				if(client->GetPlayer()->GetLevel() >= classic_level_req)
 					classic_avail = num_available_selections = total_used+1;
@@ -480,7 +480,7 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 					
 					int16 classic_avail = 0;
 					
-					if(use_classic_table && RacialTraitLevelLimits.size() > total_used+total_used2+1) {
+					if(use_classic_table && RacialTraitLevelLimits.size() > static_cast<std::size_t>(total_used+total_used2+1)) {
 						int16 classic_level_req = RacialTraitLevelLimits.at(total_used+total_used2+1);
 						if(client->GetPlayer()->GetLevel() >= classic_level_req)
 							classic_avail = num_available_selections = total_used+total_used2+1;
@@ -508,7 +508,7 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 					
 					int16 classic_avail = 0;
 					
-					if(use_classic_table && CharacterTraitLevelLimits.size() > total_used+1) {
+					if(use_classic_table && CharacterTraitLevelLimits.size() > static_cast<std::size_t>(total_used+1)) {
 						int16 classic_level_req = CharacterTraitLevelLimits.at(total_used+1);
 						if(client->GetPlayer()->GetLevel() >= classic_level_req)
 							classic_avail = num_available_selections = total_used+1;

@@ -840,7 +840,7 @@ TableDataQuery* LoginDatabase::GetTableDataQuery(int32 server_ip, char* name, in
 		table_query->columns_size = columns.length() + 1;
 		table_query->columns = new char[table_query->columns_size + 1];
 		table_query->version = GetDataVersion(query.escaped_name);
-		strcpy(table_query->columns, (char*)columns.c_str());
+		strcpy(table_query->columns, columns.c_str());
 		string query_data;
 		MYSQL_FIELD* field;
 		int* int_list = new int[mysql_num_fields(result)];
@@ -854,7 +854,7 @@ TableDataQuery* LoginDatabase::GetTableDataQuery(int32 server_ip, char* name, in
 		ndx = 0;
 		while((row = mysql_fetch_row(result))){
 			query_data = "";
-			for(int i=0;i<mysql_num_fields(result);i++){
+			for(int i=0;static_cast<unsigned int>(i)<mysql_num_fields(result);i++){
 				if(int_list[i]<2){
 					if(i>0)
 						query_data.append(",");
@@ -876,7 +876,7 @@ TableDataQuery* LoginDatabase::GetTableDataQuery(int32 server_ip, char* name, in
 	}
 	else{
 		string query2 = string("The user tried to download the following table: ").append(query.escaped_name);
-		SaveClientLog("Possible Hacking Attempt",  (char*)query2.c_str(), "Hacking Data", server_ip);
+		SaveClientLog("Possible Hacking Attempt",  query2.c_str(), "Hacking Data", server_ip);
 	}
 	return table_query;	
 }
@@ -908,7 +908,7 @@ TableQuery* LoginDatabase::GetLatestTableQuery(int32 server_ip, char* name, int1
 	}
 	else{
 		string query2 = string("The following was the DB Query: ").append(query.GetQuery());
-		SaveClientLog("Possible Hacking Attempt",  (char*)query2.c_str(), "Hacking Query", server_ip);
+		SaveClientLog("Possible Hacking Attempt",  query2.c_str(), "Hacking Query", server_ip);
 	}
 	return table_query;
 }

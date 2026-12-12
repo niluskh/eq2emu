@@ -20,6 +20,7 @@
 #ifndef RULES_H_
 #define RULES_H_
 
+#include "../../common/FixedField.h"
 #include <string.h>
 #include <map>
 #include "../../common/Mutex.h"
@@ -278,7 +279,7 @@ public:
 	Rule (Rule *rule_in);
 	virtual ~Rule();
 
-	void SetValue(const char *value) {strncpy(this->value, value, sizeof(this->value));}
+	void SetValue(const char *value) {CopyPaddedField(this->value, value);}
 
 	int32 GetCategory() const {return category;}
 	int32 GetType() const {return type;}
@@ -314,7 +315,7 @@ public:
 	void CopyRulesInto(RuleSet *in_rule_set);
 
 	void SetID(int32 id) {this->id = id;}
-	void SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
+	void SetName(const char *name) {CopyPaddedField(this->name, name);}
 
 	int32 GetID() const {return id;}
 	const char *GetName() {return name;}

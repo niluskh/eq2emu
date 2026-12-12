@@ -367,12 +367,11 @@ void World::Web_worldhandle_reloadcommand(const http::request<http::string_body>
 			lua_interface->DestroyZoneScripts();
 		}
 
-		int32 quest_count = database.LoadQuests();
+		database.LoadQuests();
 
-		int32 spell_count = 0;
 
 		if (lua_interface) {
-			spell_count = database.LoadSpellScriptData();
+			database.LoadSpellScriptData();
 			lua_interface->SetLuaSystemReloading(false);
 		}
 
@@ -444,7 +443,6 @@ void World::Web_worldhandle_addpeer(const http::request<http::string_body>& req,
 	else if (got_port)
 		got_port = false;
 
-	sint32 success = 0;
 	std::string peerName = peer_manager.isPeer(web_addr, web_port);
 	if (got_port && got_addr && peerName.size() < 1) {
 		std::string name = peer_manager.assignUniqueNameForSecondary("eq2emu_", client_addr, client_internal_addr, client_port, web_addr, web_port);
@@ -895,7 +893,6 @@ void World::Web_worldhandle_newgroup(const http::request<http::string_body>& req
 
 	GroupOptions options;
 	int32 group_id = 0;
-	bool is_client = false;
 	std::string leader, member;
 	std::string web_address;
 	int16 web_port = 0;
@@ -913,9 +910,6 @@ void World::Web_worldhandle_newgroup(const http::request<http::string_body>& req
 	}
 	if (auto member_name = json_tree.get_optional<std::string>("member_name")) {
 		member = member_name.get();
-	}
-	if (auto isclient = json_tree.get_optional<bool>("is_client")) {
-		is_client = isclient.get();
 	}
 	if (auto lootmethod = json_tree.get_optional<int8>("loot_method")) {
 		options.loot_method = lootmethod.get();

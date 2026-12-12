@@ -252,7 +252,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 	int32 val = 0;
 	try{
 		if(type != SPAWN_SET_VALUE_NAME && 
-			!(type >= SPAWN_SET_VALUE_SPAWN_SCRIPT && type <= SPAWN_SET_VALUE_SUB_TITLE) && !(type >= SPAWN_SET_VALUE_PREFIX && type <= SPAWN_SET_VALUE_EXPANSION_FLAG || type == SPAWN_SET_VALUE_HOLIDAY_FLAG))
+			!(type >= SPAWN_SET_VALUE_SPAWN_SCRIPT && type <= SPAWN_SET_VALUE_SUB_TITLE) && !((type >= SPAWN_SET_VALUE_PREFIX && type <= SPAWN_SET_VALUE_EXPANSION_FLAG) || type == SPAWN_SET_VALUE_HOLIDAY_FLAG))
 			{
 				switch(type)
 				{
@@ -2077,7 +2077,6 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				int32 item_index = atol(sep->arg[1]);
 				Item* item = client->GetPlayer()->item_list.GetItemFromIndex(item_index);
 				if (item) {
-					Spawn* spawn = cmdTarget;
 					client->SendShowBook(client->GetPlayer(), item->name, item->book_language, item->book_pages);
 					break;
 				}
@@ -2238,8 +2237,6 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					const sint32 spell_id = atol(sep->arg[2]);
 					
 					const int8 group = atoi(sep->arg[1]);
-					AltAdvanceData* data = nullptr;
-					SpellBookEntry* spellentry = nullptr;
 					int8 tier = client->GetPlayer()->GetSpellTier(spell_id);
 				
 					LogWrite(COMMAND__ERROR, 0, "Command", "/info achievement: AA Spell ID and/or Tier, ID: %u, Group: %i", spell_id, group);
@@ -2277,7 +2274,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					PlayerRecipeList* prl = client->GetPlayer()->GetRecipeList();
 					Recipe* recipe = nullptr;
 					if ((recipe = prl->GetRecipe(recipe_id)) && recipe->GetProductID()) {
-						RecipeProducts* rp = recipe->products[1];
+						recipe->products.try_emplace(1, nullptr);
 						if (recipe->GetProductID() > 0) {
 							Item* item = master_item_list.GetItem(recipe->GetProductID());
 							if(item){
@@ -2496,9 +2493,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_WAYPOINT: {
-			bool success = false;
 			client->ClearWaypoint();
-			    float x, y, z;
 			if (sep && sep->IsNumber(0) && sep->IsNumber(1) && sep->IsNumber(2)) {
 				if (!client->ShowPathToTarget(atof(sep->arg[0]), atof(sep->arg[1]), atof(sep->arg[2]), 0))
 					client->Message(CHANNEL_COLOR_RED, "Invalid coordinates given");
@@ -3625,7 +3620,6 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			int32 zone_id = 0;
 			bool listSearch = false;
 			bool isInstance = false;
-			bool notZoningCommand = false;
 			ZoneServer* zsZone = nullptr;
 			ZoneChangeDetails zone_details;
 			if(sep && sep->arg[0][0])
@@ -3636,7 +3630,6 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				else if(strncasecmp(sep->arg[0], "active", 6) == 0)
 				{
 					zone_list.SendZoneList(client);
-					notZoningCommand = true;
 					break;
 				}
 
@@ -3674,7 +3667,6 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					}
 					else
 						client->Message(CHANNEL_COLOR_RED, "Zone %s is not running and cannot be locked.", sep->arg[1]);
-					notZoningCommand = true;
 					break;
 				}
 				else if(strncasecmp(sep->arg[0], "unlock", 6) == 0)
@@ -3705,7 +3697,6 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					}
 					else
 						client->Message(CHANNEL_COLOR_RED, "Zone %s is not running and cannot be unlocked.", sep->arg[1]);
-					notZoningCommand = true;
 					break;
 				}
 				else
@@ -3857,7 +3848,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		}
 		case COMMAND_KNOWLEDGEWINDOWSORT: {
 
-			if (sep && (client->GetVersion() <= 561 && sep->GetArgNumber() == 3) || sep->GetArgNumber() == 4)
+			if ((sep && (client->GetVersion() <= 561 && sep->GetArgNumber() == 3)) || sep->GetArgNumber() == 4)
 			{
 				const int32 book = atoul(sep->arg[0]); // 0 - spells, 1 - combat, 2 - abilities, 3 - tradeskill
 				
@@ -4137,7 +4128,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					int32 value = 0;
 					int16 tag_icon = 0;
 					// groundspawn has special exception -1 argument so it needs to be handled here
-					if(sep->arg[2] && sep->arg[3] && ((tag_icon = atoul(sep->arg[3])) > 0) || (strncasecmp(sep->arg[1], "groundspawn", 11) == 0)) {
+					if((sep->arg[2] && sep->arg[3] && ((tag_icon = atoul(sep->arg[3])) > 0)) || (strncasecmp(sep->arg[1], "groundspawn", 11) == 0)) {
 						value = atoul(sep->arg[2]);
 						if(strncasecmp(sep->arg[1], "faction", 7) == 0){
 							if(!value) {
@@ -7024,7 +7015,6 @@ void Commands::Command_GuildsRemove(Client* client, Seperator* sep)
 
 		if (found) 
 		{
-			Client* to_client = nullptr;
 			char* charName = nullptr;
 			if(sep->arg[1][0])
 				charName = sep->arg[1];
@@ -7224,13 +7214,10 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 		{
 				int16 index = atoi(sep->arg[1]);
 				int8 slot_id = 255;
-				int8 unk3 = 0;
 				int8 appearance_equip = 0;
 				
 				if(sep->arg[2][0] && sep->IsNumber(2))
 					slot_id = player->ConvertSlotFromClient(atoi(sep->arg[2]), client->GetVersion());
-				if(sep->arg[3][0] && sep->IsNumber(3))
-					unk3 = atoul(sep->arg[3]);
 				if(sep->arg[4][0] && sep->IsNumber(4))
 					appearance_equip = atoul(sep->arg[4]);
 
@@ -7296,10 +7283,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 					to_slot = atoi(sep->arg[3]);
 			}
 
-			sint8 unk4 = 0;
 			int8 appearance_equip = 0;
-			if(sep->arg[4][0] && sep->IsNumber(4))
-				unk4 = atoi(sep->arg[4]);
 			if(sep->arg[5][0] && sep->IsNumber(5))
 				appearance_equip = atoul(sep->arg[5]);
 
@@ -7437,7 +7421,6 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 			const sint64 data = strtoull(sep->arg[1], nullptr, 0);
 			
 			int32 character_item_id = static_cast<int32>(data >> 32);
-			int32 item_id = static_cast<int32>(data & 0xffffffffL);
 
 			int8 sale_setting = atoi(sep->arg[2]);
 			Item* item = client->GetPlayer()->item_list.GetItemFromUniqueID(character_item_id);
@@ -8129,7 +8112,6 @@ void Commands::Command_ModifyQuest(Client* client, Seperator* sep)
 {
 	PrintSep(sep, "COMMAND_MODIFY");
 
-	int64 value = 0;
 
 	Player* player = client->GetPlayer();
 	Client* targetClient = client;
@@ -8197,7 +8179,7 @@ void Commands::Command_ModifyQuest(Client* client, Seperator* sep)
 				if (lua_interface && client->GetPlayer()->player_quests.count(quest_id) > 0)
 				{
 					Quest* quest = client->GetPlayer()->player_quests[quest_id];
-					if (quest)
+					if (quest) {
 						if (client->GetPlayer() == player)
 						{
 							client->Message(CHANNEL_COLOR_YELLOW, "The quest %s has been removed from your journal", quest->GetName());
@@ -8209,6 +8191,7 @@ void Commands::Command_ModifyQuest(Client* client, Seperator* sep)
 								targetClient->Message(CHANNEL_COLOR_YELLOW, "%s has removed the quest %s from your journal", client->GetPlayer()->GetName(), quest->GetName());
 							}
 						}
+					}
 					LogWrite(COMMAND__INFO, 0, "GM Command", "%s removed the quest %s from %s", client->GetPlayer()->GetName(), quest->GetName(), player->GetName());
 					lua_interface->CallQuestFunction(quest, "Deleted", client->GetPlayer());
 				}
@@ -9323,7 +9306,7 @@ void Commands::Command_Speed(Client* client, Seperator* sep) {
 		const float new_speed = atof(sep->arg[0]);
 		if (new_speed > 0.0f)
 		{
-			client->GetPlayer()->SetSpeed(new_speed, true);
+			client->GetPlayer()->SetEntitySpeed(new_speed, true);
 			client->GetPlayer()->SetCharSheetChanged(true);
 			database.insertCharacterProperty(client, CHAR_PROPERTY_SPEED, sep->arg[0]);
 			client->Message(CHANNEL_STATUS, "Setting speed to %.2f.", new_speed);
@@ -10299,11 +10282,10 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 			if (!spawn)
 				spawn = client->GetPlayer();
 			else if (spawn->IsEntity())
-				static_cast<Entity*>(spawn)->SetSpeed(atof(sep->arg[4]));
+				static_cast<Entity*>(spawn)->SetEntitySpeed(atof(sep->arg[4]));
 			spawn->RunToLocation(atof(sep->arg[1]), atof(sep->arg[2]), atof(sep->arg[3]));
 		}
 		else if (atoi(sep->arg[0]) == 7) {
-			int32 id = 0;
 			Spawn* spawn = client->GetCurrentZone()->GetSpawn(7720001);
 			if (spawn) {
 				spawn->SetX(client->GetPlayer()->GetX() + .5, false);
@@ -12258,7 +12240,6 @@ Player* player = client->GetPlayer();
 		//char properties vals
 		const char* pname = "mood";
 		const char* pval; // mood value
-		bool pt; //used to verify return from DB.
 
 		//This should never be seen.
 		sprintf(tmp, " ");
@@ -12268,7 +12249,7 @@ Player* player = client->GetPlayer();
 			pval = "11852";
 			player->SetMoodState(11852, 1);
 			info->set_mood(11852);
-			pt = database.insertCharacterProperty(client, pname, pval);
+			database.insertCharacterProperty(client, pname, pval);
 		}
 		else if( strncasecmp(value, "afraid", strlen(value)) == 0 ) 
 		{
@@ -12276,7 +12257,7 @@ Player* player = client->GetPlayer();
 			pval = "11851";
 			player->SetMoodState(11851, 1);
 			info->set_mood(11851);
-			pt = database.insertCharacterProperty(client, pname, pval);
+			database.insertCharacterProperty(client, pname, pval);
 		} 
 		else if( strncasecmp(value, "happy", strlen(value)) == 0 ) 
 		{
@@ -12284,14 +12265,14 @@ Player* player = client->GetPlayer();
 			pval = "11854";
 			player->SetMoodState(11854, 1);
 			info->set_mood(11854);
-			pt = database.insertCharacterProperty(client, pname, pval);
+			database.insertCharacterProperty(client, pname, pval);
 		} 
 		else if( strncasecmp(value, "sad", strlen(value)) == 0 ) {
 			sprintf(tmp, "%s appears sad", characterName);
 			pval = "11856";
 			player->SetMoodState(11856, 1);
 			info->set_mood(11856);
-			pt = database.insertCharacterProperty(client, pname, pval);
+			database.insertCharacterProperty(client, pname, pval);
 		}
 		else if( strncasecmp(value, "tired", strlen(value)) == 0 ) 
 		{
@@ -12299,7 +12280,7 @@ Player* player = client->GetPlayer();
 			pval = "11857";
 			player->SetMoodState(11857, 1);
 			info->set_mood(11857);
-			pt = database.insertCharacterProperty(client, pname, pval);
+			database.insertCharacterProperty(client, pname, pval);
 		}
 		else if( strncasecmp(value, "none", strlen(value)) == 0 ) 
 		{
@@ -12307,7 +12288,7 @@ Player* player = client->GetPlayer();
 			pval = "11855";
 			player->SetMoodState(11855, 1);
 			info->set_mood(11855);
-			pt = database.insertCharacterProperty(client, pname, pval);
+			database.insertCharacterProperty(client, pname, pval);
 			//return since we have nothing left to do. No emote for none.
 			return;
 		}else{
@@ -12432,7 +12413,6 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 		
 		ItemEffectType type = EFFECT_CURE_TYPE_ALL;
 		bool successful_spell = false;
-		bool successful_potion = false;
 		if(target) {
 			SpellBookEntry* entry = nullptr;
 			std::string str(sep->arg[1]);
@@ -12492,7 +12472,6 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 				{
 					Item* item = *itr;
 					if(client->UseItem(item, target)) {
-						successful_potion = true;
 						break;
 					}
 				}
@@ -12670,7 +12649,7 @@ void Commands::Command_AutoAttack(Client* client, Seperator* sep) {
 	}
 	else {
 		if(type == 2){
-			player->InCombat(false);
+			player->SetPlayerCombat(false);
 			if(incombat && player->GetRangeAttack()){
 				player->StopCombat(type);
 				client->SimpleMessage(CHANNEL_GENERAL_COMBAT, "You stop fighting.");
@@ -12678,15 +12657,15 @@ void Commands::Command_AutoAttack(Client* client, Seperator* sep) {
 			}
 			else{
 				player->SetRangeAttack(true);
-				player->InCombat(true, true);
+				player->SetPlayerCombat(true, true);
 				client->SimpleMessage(CHANNEL_GENERAL_COMBAT, "You start fighting.");
 				update = true;
 			}
 		}
 		else {
-			player->InCombat(false, true);
+			player->SetPlayerCombat(false, true);
 			player->SetRangeAttack(false);
-			player->InCombat(true);
+			player->SetPlayerCombat(true);
 			if(!incombat) {
 				client->SimpleMessage(CHANNEL_GENERAL_COMBAT, "You start fighting.");
 				update = true;
@@ -12749,7 +12728,6 @@ void Commands::Command_Assist(Client* client, Seperator* sep) {
 */ 
 void Commands::Command_Target(Client* client, Seperator* sep) {
 	Entity* player = static_cast<Entity*>(client->GetPlayer());
-	Spawn* res = nullptr;
 	if(sep && sep->arg[0] && player->GetZone()) {
 		float max_distance = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxTargetCommandDistance)->GetFloat();
 		
@@ -12769,7 +12747,6 @@ void Commands::Command_Target(Client* client, Seperator* sep) {
 	* Use to target pet
 */ 
 void Commands::Command_Target_Pet(Client* client, Seperator* sep) {
-	Entity* player = static_cast<Entity*>(client->GetPlayer());
 	Spawn* res = client->GetPlayer()->GetPet();
 
 	if(res) {

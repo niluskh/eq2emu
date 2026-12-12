@@ -130,7 +130,7 @@ void Brain::Think() {
 		}
 		else {
 			// Nothing in the hate list
-			bool wasInCombat = m_body->EngagedInCombat();
+			m_body->EngagedInCombat();
 			// Check to see if the NPC is still flagged as in combat for some reason
 			if (m_body->EngagedInCombat()) {
 				// If it is set the combat flag to false

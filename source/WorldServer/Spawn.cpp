@@ -17,6 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../common/FixedField.h"
 #include "Spawn.h"
 #include <stdio.h>
 #include "../common/timer.h"
@@ -358,7 +359,7 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 			}
 			if(IsNPC() && (static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_BROKEN ||
 					(static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_OVERMATCHED) ||
-					static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED && !static_cast<NPC*>(this)->Brain()->IsEntityInEncounter(player->GetID()))) {
+					(static_cast<Entity*>(this)->GetLockedNoLoot() == ENCOUNTER_STATE_LOCKED && !static_cast<NPC*>(this)->Brain()->IsEntityInEncounter(player->GetID())))) {
 				vis_packet->setDataByName("arrow_color", ARROW_COLOR_GRAY);
 			}
 			else {
@@ -493,7 +494,7 @@ void Spawn::InitializeFooterPacketData(Player* player, PacketStruct* footer) {
 
 
 	if (strlen(appearance.name) < 1)
-		strncpy(appearance.name,to_string(GetID()).c_str(),128);
+		CopyPaddedPrefix<128>(appearance.name, to_string(GetID()).c_str());
 	if(footer->GetVersion() > 561) {
 		footer->setMediumStringByName("name", appearance.name);
 		footer->setMediumStringByName("guild", appearance.sub_title);
@@ -612,9 +613,6 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 	player->AddSpawnVisPacketForXOR(id, (uchar*)vis_data->c_str(), vis_data->length());
 	player->AddSpawnInfoPacketForXOR(id, (uchar*)info_data->c_str(), info_data->length());
 
-	int32 vislength = vis_data->length();
-	int32 poslength = pos_data->length();
-	int32 infolength = info_data->length();
 
 	uchar* ptr = part2;
 	memcpy(ptr, pos_data->c_str(), pos_data->length());
@@ -805,7 +803,7 @@ uchar* Spawn::spawn_info_changes(Player* player, int16 version, int16* info_pack
 
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_info_packet[i]) {
 			changed = true;
 			break;
@@ -864,7 +862,7 @@ uchar* Spawn::spawn_vis_changes(Player* player, int16 version, int16* vis_packet
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_vis_packet[i]) {
 			changed = true;
 			break;
@@ -923,7 +921,7 @@ uchar* Spawn::spawn_pos_changes(Player* player, int16 version, int16* pos_packet
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_pos_packet[i]) {
 			changed = true;
 			break;
@@ -1193,7 +1191,7 @@ uchar* Spawn::spawn_info_changes_ex(Player* player, int16 version, int16* info_p
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_info_packet[i]) {
 			changed = true;
 			break;
@@ -1260,7 +1258,7 @@ uchar* Spawn::spawn_vis_changes_ex(Player* player, int16 version, int16* vis_pac
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_vis_packet[i]) {
 			changed = true;
 			break;
@@ -1329,7 +1327,7 @@ uchar* Spawn::spawn_pos_changes_ex(Player* player, int16 version, int16* pos_pac
 	}
 
 	bool changed = false;
-	for (int i = 0; i < size; ++i) {
+	for (int i = 0; static_cast<unsigned int>(i) < size; ++i) {
 		if (xor_pos_packet[i]) {
 			changed = true;
 			break;
@@ -1454,7 +1452,7 @@ bool Spawn::TakeDamage(int32 damage){
 	if(damage >= hp) {
 		SetHP(0);
 		if (IsPlayer()) {
-			static_cast<Player*>(this)->InCombat(false);
+			static_cast<Player*>(this)->SetPlayerCombat(false);
 			static_cast<Player*>(this)->SetRangeAttack(false);
 			GetZone()->TriggerCharSheetTimer(); // force char sheet updates now
 		}
@@ -3117,9 +3115,8 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 		//Check if player is riding a boat, if so update pos (boat's current location + XYZ offsets)
 		Player* player = static_cast<Player*>(this);
 		const int32 boat_id = player->GetBoatSpawn();
-		Spawn* boat = nullptr;
 		if(boat_id > 0)
-			boat = GetZone()->GetSpawnByID(boat_id, isSpawnListLocked);
+			GetZone()->GetSpawnByID(boat_id, isSpawnListLocked);
 
 		//TODO: MAYBE do this for real boats, not lifts... GetWidgetTypeNameByTypeID
 		/*if(boat){
@@ -3154,7 +3151,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 		if(IsEntity() && (static_cast<Entity*>(this)->IsMezzedOrStunned() || static_cast<Entity*>(this)->IsRooted())) {
 			SetAppearancePosition(GetX(),GetY(),GetZ());
 			if ( IsEntity() )
-				static_cast<Entity*>(this)->SetSpeed(0.0f);
+				static_cast<Entity*>(this)->SetEntitySpeed(0.0f);
 			
 			SetSpeed(0.0f);
 			position_changed = true;
@@ -3198,7 +3195,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				if (IsEntity())
 					speed = static_cast<Entity*>(this)->GetMaxSpeed();
 				if (IsEntity())
-					static_cast<Entity*>(this)->SetSpeed(speed);
+					static_cast<Entity*>(this)->SetEntitySpeed(speed);
 				
 				SetSpeed(speed);
 			}
@@ -3278,7 +3275,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				if(data)
 				{
 					if(IsEntity()) {
-						static_cast<Entity*>(this)->SetSpeed(data->speed);
+						static_cast<Entity*>(this)->SetEntitySpeed(data->speed);
 					}
 					SetSpeed(data->speed);
 					if(data->use_movement_location_heading)
@@ -3333,7 +3330,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 					}
 				}
 				// If this waypoint has no delay or we have waited the required time (current time >= delay + movement_start_time)
-				else if(data && data->delay == 0 || (data && data->delay > 0 && Timer::GetCurrentTime2() >= (data->delay+movement_start_time))) {
+				else if((data && data->delay == 0) || (data && data->delay > 0 && Timer::GetCurrentTime2() >= (data->delay+movement_start_time))) {
 					// if no delay at this waypoint but a lua function for it then call the function
 					if(data->delay == 0 && data->lua_function.length() > 0)
 						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, nullptr, data->lua_function.c_str());
@@ -3560,7 +3557,7 @@ void Spawn::AddRunningLocation(float x, float y, float z, float speed, float dis
 		return;
 
 	if ( IsEntity() )
-		static_cast<Entity*>(this)->SetSpeed(speed);
+		static_cast<Entity*>(this)->SetEntitySpeed(speed);
 	else
 		this->SetSpeed(speed);
 
@@ -4976,7 +4973,6 @@ void Spawn::RemoveRailPassenger(int32 char_id)
 
 vector<Spawn*> Spawn::GetPassengersOnRail() {
 	vector<Spawn*> tmp_list;
-	Spawn* spawn;
 	m_RailMutex.lock();
 	std::map<int32, bool>::iterator itr = rail_passengers.begin();
 	while(itr != rail_passengers.end()){

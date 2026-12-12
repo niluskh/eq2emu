@@ -345,7 +345,8 @@ bool Map::LoadV2(FILE* f) {
 	// Read the string for the zone file name this was created for
 	int8 strSize;
 	char name[256];
-	fread(&strSize, sizeof(int8), 1, f);
+	if (fread(&strSize, sizeof(int8), 1, f) != 1)
+		return false;
 	LogWrite(MAP__DEBUG, 0, "Map", "strSize = %u", strSize);
 
 	size_t len = fread(&name, sizeof(char), strSize, f);
@@ -361,16 +362,19 @@ bool Map::LoadV2(FILE* f) {
 		return false;
 	}
 	// Read the min bounds
-	fread(&m_MinX, sizeof(float), 1, f);
-	fread(&m_MinZ, sizeof(float), 1, f);
+	if (fread(&m_MinX, sizeof(float), 1, f) != 1 ||
+		fread(&m_MinZ, sizeof(float), 1, f) != 1)
+		return false;
 
 	// Read the max bounds
-	fread(&m_MaxX, sizeof(float), 1, f);
-	fread(&m_MaxZ, sizeof(float), 1, f);
+	if (fread(&m_MaxX, sizeof(float), 1, f) != 1 ||
+		fread(&m_MaxZ, sizeof(float), 1, f) != 1)
+		return false;
 
 	// Read the number of grids
 	int32 NumGrids;
-	fread(&NumGrids, sizeof(int32), 1, f);
+	if (fread(&NumGrids, sizeof(int32), 1, f) != 1)
+		return false;
 
 	std::vector<glm::vec3> verts;
 	std::vector<uint32> indices;
@@ -382,11 +386,13 @@ bool Map::LoadV2(FILE* f) {
 	for (int32 i = 0; i < NumGrids; i++) {
 		// Read the grid id
 		int32 GridID;
-		fread(&GridID, sizeof(int32), 1, f);
+		if (fread(&GridID, sizeof(int32), 1, f) != 1)
+			return false;
 
 		// Read the number of vertices
 		int32 NumFaces;
-		fread(&NumFaces, sizeof(int32), 1, f);
+		if (fread(&NumFaces, sizeof(int32), 1, f) != 1)
+			return false;
 
 		face_count += NumFaces;
 		// Loop through the vertices list reading
@@ -401,21 +407,24 @@ bool Map::LoadV2(FILE* f) {
 			float z1, z2, z3;
 
 			// Read the first vertex
-			fread(&x1, sizeof(float), 1, f);
-			fread(&y1, sizeof(float), 1, f);
-			fread(&z1, sizeof(float), 1, f);
+			if (fread(&x1, sizeof(float), 1, f) != 1 ||
+				fread(&y1, sizeof(float), 1, f) != 1 ||
+				fread(&z1, sizeof(float), 1, f) != 1)
+				return false;
 			y++;
 
 			// Read the second vertex
-			fread(&x2, sizeof(float), 1, f);
-			fread(&y2, sizeof(float), 1, f);
-			fread(&z2, sizeof(float), 1, f);
+			if (fread(&x2, sizeof(float), 1, f) != 1 ||
+				fread(&y2, sizeof(float), 1, f) != 1 ||
+				fread(&z2, sizeof(float), 1, f) != 1)
+				return false;
 			y++;
 
 			// Read the third (final) vertex
-			fread(&x3, sizeof(float), 1, f);
-			fread(&y3, sizeof(float), 1, f);
-			fread(&z3, sizeof(float), 1, f);
+			if (fread(&x3, sizeof(float), 1, f) != 1 ||
+				fread(&y3, sizeof(float), 1, f) != 1 ||
+				fread(&z3, sizeof(float), 1, f) != 1)
+				return false;
 			y++;
 
 			glm::vec3 a(x1, z1, y1);

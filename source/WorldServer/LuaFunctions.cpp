@@ -499,7 +499,7 @@ int EQ2Emu_lua_GetSpawnFromList(lua_State* state) {
 	
 	if(lua_istable(state, 1)) {
         size_t len = lua_rawlen(state, 1);
-        for(int i=1;i <= len; i++)
+        for(int i=1;static_cast<std::size_t>(i) <= len; i++)
         {
             // get the entry to stack
 			lua_rawgeti(state, 1, i);
@@ -540,7 +540,7 @@ int EQ2Emu_lua_GetSpawnListSize(lua_State* state) {
 	
 	if(lua_istable(state, 1)) {
         size_t len = lua_rawlen(state, 1);
-        for(int i=1;i <= len; i++)
+        for(int i=1;static_cast<std::size_t>(i) <= len; i++)
         {
             // get the entry to stack
 			lua_rawgeti(state, 1, i);
@@ -1956,7 +1956,7 @@ int EQ2Emu_lua_SpellDamage(lua_State* state) {
 		if (success) {
 			Spell* spell = luaspell->spell;
 			if (caster->IsPlayer() && spell && spell->GetSpellData()->target_type == 1 && spell->GetSpellData()->spell_book_type == 1) { //offense combat art
-				static_cast<Player*>(caster)->InCombat(true);
+				static_cast<Player*>(caster)->SetPlayerCombat(true);
 				if (caster->GetZone())
 					caster->GetZone()->TriggerCharSheetTimer();
 			}
@@ -2062,7 +2062,7 @@ int EQ2Emu_lua_SpellDamageExt(lua_State* state) {
 		if (success) {
 			Spell* spell = luaspell->spell;
 			if (caster->IsPlayer() && spell && spell->GetSpellData()->target_type == 1 && spell->GetSpellData()->spell_book_type == 1) { //offense combat art
-				static_cast<Player*>(caster)->InCombat(true);
+				static_cast<Player*>(caster)->SetPlayerCombat(true);
 				if (caster->GetZone())
 					caster->GetZone()->TriggerCharSheetTimer();
 			}
@@ -2392,7 +2392,7 @@ int EQ2Emu_lua_SetSpeed(lua_State* state) {
 		spawn->SetSpeed(value);
 		
 		if(spawn->IsEntity())
-			static_cast<Entity*>(spawn)->SetSpeed(value);
+			static_cast<Entity*>(spawn)->SetEntitySpeed(value);
 		if (spawn->IsPlayer()) {
 			Client* client = static_cast<Player*>(spawn)->GetClient();
 			if (client) {
@@ -4345,7 +4345,6 @@ int EQ2Emu_lua_AddQuestStepZoneLoc(lua_State* state) {
 			taskgroup = str_taskgroup.c_str();
 		vector<Location>* locations = nullptr;
 		int8 i = 7;
-		int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
 		while (true) {
 			Location loc;
 			loc.x = lua_interface->GetFloatValue(state, i);
@@ -4388,7 +4387,6 @@ int EQ2Emu_lua_AddQuestStepLocation(lua_State* state) {
 			taskgroup = str_taskgroup.c_str();
 		vector<Location>* locations = nullptr;
 		int8 i = 7;
-		int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
 		while (true) {
 			Location loc;
 			loc.x = lua_interface->GetFloatValue(state, i);
@@ -14200,7 +14198,6 @@ int EQ2Emu_lua_ReplaceWidgetFromClient(lua_State* state) {
 }
 
 int EQ2Emu_lua_RemoveWidgetFromSpawnMap(lua_State* state) {
-	Client* client = nullptr;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	int32 widget_id = lua_interface->GetInt32Value(state, 2);
 	

@@ -228,7 +228,6 @@ Item* Entity::GetAmmoFromSlot(bool is_ammo, bool is_thrown) {
 		vector<Item*>* items = static_cast<Player*>(this)->GetPlayerItemList()->GetItemsInBag(ammo_bag);
 		
 		vector<Item*>::iterator itr;
-		int16 i = 0;
 		Item* tmp_bag_item = nullptr;
 		for (itr = items->begin(); itr != items->end(); itr++) {
 			tmp_bag_item = *itr;
@@ -476,7 +475,6 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 		return false;
 
 	Spell* spell = luaspell->spell;
-	Skill* skill = nullptr;
 	int8 packet_type = DAMAGE_PACKET_TYPE_SPELL_DAMAGE;
 	
 	if(override_packet_type) {
@@ -561,7 +559,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 				if(IsPlayer())
 					client = static_cast<Player*>(this)->GetClient();
 				if(client) {
-					client->GetPlayer()->InCombat(true, client->GetPlayer()->GetRangeAttack());
+					client->GetPlayer()->SetPlayerCombat(true, client->GetPlayer()->GetRangeAttack());
 				}
 				InCombat(true);
 			}
@@ -1393,7 +1391,7 @@ bool Entity::CheckFizzleSpell(LuaSpell* spell) {
 
 	const float fizzleMaxSkill = rule_manager.GetZoneRule(GetZoneID(), R_Spells, FizzleMaxSkill)->GetFloat();
 	float baseFizzle = rule_manager.GetZoneRule(GetZoneID(), R_Spells, DefaultFizzleChance)->GetFloat()/100.0f; // 10%
-	float skillObtained = rule_manager.GetZoneRule(GetZoneID(), R_Spells, FizzleDefaultSkill)->GetFloat(); // default of .2f so we don't go over the threshold if no skill
+	rule_manager.GetZoneRule(GetZoneID(), R_Spells, FizzleDefaultSkill)->GetFloat();
 	Skill* skill = GetSkillByID(spell->spell->GetSpellData()->mastery_skill, false);
 	if(skill && spell->spell->GetSpellData()->min_class_skill_req > 0)
 	{
@@ -1458,7 +1456,7 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 			safe_delete(packet);
 		}
 
-		static_cast<Player*>(this)->InCombat(false);
+		static_cast<Player*>(this)->SetPlayerCombat(false);
 	}
 
 	if (IsPlayer() && dead->IsEntity())

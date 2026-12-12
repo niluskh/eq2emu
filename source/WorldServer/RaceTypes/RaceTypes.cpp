@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../common/FixedField.h"
 #include "RaceTypes.h"
 #include <string.h>
 
@@ -31,16 +32,15 @@ MasterRaceTypeList::~MasterRaceTypeList() {
 
 bool MasterRaceTypeList::AddRaceType(int16 model_id, int16 race_type_id, const char* category, const char* subcategory, const char* modelname, bool allow_override) {
 	if (m_raceList.count(model_id) == 0 || allow_override) {
-		RaceTypeStructure rts;
 		m_raceList[model_id].race_type_id = race_type_id;
 		if(category != nullptr) {
-			strncpy(m_raceList[model_id].category, category, 64);
+			CopyPaddedPrefix<64>(m_raceList[model_id].category, category);
 		} else {
 			strcpy(m_raceList[model_id].category,"");
 		}
 		
 		if(subcategory != nullptr) {
-			strncpy(m_raceList[model_id].subcategory, subcategory, 64);
+			CopyPaddedPrefix<64>(m_raceList[model_id].subcategory, subcategory);
 		} else {
 			strcpy(m_raceList[model_id].subcategory,"");
 		}

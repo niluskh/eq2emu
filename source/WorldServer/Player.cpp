@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../common/FixedField.h"
 #include "Player.h"
 #include "../common/MiscFunctions.h"
 #include "World.h"
@@ -388,7 +389,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 
 	if (packet) {
 		char name[40];
-		strncpy(name,info_struct->get_name().c_str(),40);
+		CopyPaddedPrefix<40>(name, info_struct->get_name().c_str());
 		packet->setDataByName("character_name", name);
 		packet->setDataByName("race", info_struct->get_race());
 		packet->setDataByName("gender", info_struct->get_gender());
@@ -409,7 +410,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 			packet->setDataByName("account_age_bonus", 0);
 		//TODO: 2021 FIX THIS CASTING
 		char deity[32];
-		strncpy(deity, info_struct->get_deity().c_str(), 32);
+		CopyPaddedPrefix<32>(deity, info_struct->get_deity().c_str());
 		packet->setDataByName("deity", deity);
 		
 		packet->setDataByName("last_name", player->GetLastName());
@@ -1005,7 +1006,7 @@ EQ2Packet* PlayerInfo::serializePet(int16 version) {
 			if(info_struct->get_pet_id() != 0xFFFFFFFF) {
 				packet->setDataByName("pet_id", info_struct->get_pet_id());
 				char pet_name[32];
-				strncpy(pet_name, info_struct->get_pet_name().c_str(), 32);
+				CopyPaddedPrefix<32>(pet_name, info_struct->get_pet_name().c_str());
 				packet->setDataByName("name", pet_name);
 			}
 			else {
@@ -2453,7 +2454,7 @@ void Player::UnlockAllSpells(bool modify_recast, Spell* exception) {
 
 		if ((*itr)->in_use == false && 
 			 (((*itr)->spell_id != exception_spell_id || 
-			 (*itr)->timer > 0 && (*itr)->timer != exception->GetSpellData()->linked_timer)
+			 ((*itr)->timer > 0 && (*itr)->timer != exception->GetSpellData()->linked_timer))
 		&& (*itr)->type != SPELL_BOOK_TYPE_TRADESKILL)) {
 			AddSpellStatus((*itr), SPELL_STATUS_LOCK, modify_recast);
 			(*itr)->recast_available = 0;
@@ -2863,10 +2864,9 @@ EQ2Packet* Player::GetRaidUpdatePacket(int16 version) {
 	int8 det_count = 0;
 	int8 total_groups = 0;
 	if (packet) {
-		int16 ptr = 0;
 		// Get the packet size
 		PacketStruct* packet2 = configReader.getStruct("Substruct_RaidMember", version);
-		int32 total_bytes = packet2->GetTotalPacketSize();
+		packet2->GetTotalPacketSize();
 		safe_delete(packet2);
 			world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
 			if (GetGroupMemberInfo()) {
@@ -3933,7 +3933,7 @@ PlayerSkillList* Player::GetSkills(){
 	return &skill_list;
 }
 
-void Player::InCombat(bool val, bool range) {
+void Player::SetPlayerCombat(bool val, bool range) {
 	if (val)
 		GetInfoStruct()->set_flags(GetInfoStruct()->get_flags() | (1 << (range?CF_RANGED_AUTO_ATTACK:CF_AUTO_ATTACK)));
 	else
@@ -4341,7 +4341,6 @@ bool Player::AddXP(int32 xp_amount){
 		return true;
 	}
 
-	int32 prev_level = GetLevel();
 	float current_xp_percent = (static_cast<float>(GetXP())/static_cast<float>(GetNeededXP()))*100;
 	int32 mini_ding_pct = rule_manager.GetGlobalRule(R_Player, MiniDingPercentage)->GetInt32();
 	float miniding_min_percent = 0.0f;
@@ -5432,7 +5431,7 @@ bool Player::AcceptQuestReward(int32 item_id, int32 selectable_item_id) {
 		vector<Item*> items = client->GetPlayer()->GetPendingItemRewards();
 		if (items.size() > 0) {
 			collectedItems = true;
-			for (int i = 0; i < items.size(); i++) {
+			for (int i = 0; static_cast<std::size_t>(i) < items.size(); i++) {
 				client->GetPlayer()->AddItem(new Item(items[i]));
 			}
 			client->GetPlayer()->ClearPendingItemRewards();
@@ -5449,7 +5448,7 @@ bool Player::AcceptQuestReward(int32 item_id, int32 selectable_item_id) {
 			client->GetPlayer()->SetActiveReward(false);
 		}
 	}
-	else if (collection = GetPendingCollectionReward())
+	else if ((collection = GetPendingCollectionReward()))
 	{
 		client->AcceptCollectionRewards(collection, (selectable_item_id > 0) ? selectable_item_id : item_id);
 		collectedItems = true;
@@ -6641,7 +6640,6 @@ void Player::SendQuestRequiredSpawns(int32 quest_id){
 			m_playerSpawnQuestsRequired.releasereadlock(__FUNCTION__, __LINE__);
 			return;
 		}
-		int xxx = player_spawn_quests_required.count(quest_id);
 		if (player_spawn_quests_required.count(quest_id) > 0){
 			vector<int32> spawns = *player_spawn_quests_required[quest_id];
 			m_playerSpawnQuestsRequired.releasereadlock(__FUNCTION__, __LINE__);
@@ -7197,7 +7195,7 @@ void Player::SaveCustomSpellDataIndex(LuaSpell* luaspell) {
 	auto& vec = luaspell->spell->lua_data;
 
 	Query savedEffects;
-	for (int i = 0; i < vec.size(); ++i) {
+	for (int i = 0; static_cast<std::size_t>(i) < vec.size(); ++i) {
 		LUAData* data = vec[i];
 		if (!data || !data->needs_db_save)
 			continue;
@@ -7241,7 +7239,7 @@ void Player::SaveCustomSpellEffectsDisplay(LuaSpell* luaspell) {
 	auto& vec = luaspell->spell->effects;
 
 	Query savedEffects;
-	for (int i = 0; i < vec.size(); ++i) {
+	for (int i = 0; static_cast<std::size_t>(i) < vec.size(); ++i) {
 		SpellDisplayEffect* eff = vec[i];
 		if (!eff || !eff->needs_db_save)
 			continue;

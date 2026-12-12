@@ -21,6 +21,7 @@
 #ifndef LANGUAGES_H_
 #define LANGUAGES_H_
 
+#include "../common/FixedField.h"
 #include <string>
 #include <list>
 #include "../common/types.h"
@@ -32,7 +33,7 @@ public:
 	Language();
 	Language(Language* language);
 	void		SetID(int32 id) {this->id = id;}
-	void		SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
+	void		SetName(const char *name) {CopyPaddedField(this->name, name);}
 	void		SetSaveNeeded(bool save_needed) {this->save_needed = save_needed;}
 
 	int32		GetID() const {return id;}

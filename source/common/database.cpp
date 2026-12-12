@@ -157,7 +157,7 @@ map<string, uint16> Database::GetOpcodes(int16 version){
 	return opcodes;
 }
 
-int32 Database::AuthenticateWebUser(char* userName, char* passwd, int32* status){
+int32 Database::AuthenticateWebUser(const char* userName, const char* passwd, int32* status){
 	if(status) {
 		*status = 0;
 	}
@@ -174,7 +174,7 @@ int32 Database::AuthenticateWebUser(char* userName, char* passwd, int32* status)
 	return id;
 }
 
-int32 Database::NoAuthRoute(char* route){
+int32 Database::NoAuthRoute(const char* route){
 	Query query;
 	MYSQL_ROW row;
 	int32 status = 0xFFFFFFFF;

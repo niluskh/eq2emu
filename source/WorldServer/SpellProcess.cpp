@@ -741,7 +741,7 @@ void SpellProcess::SendFinishedCast(LuaSpell* spell, Client* client){
 			AddConcentration(spell);
 			if (client && spell->spell && !spell->spell->GetSpellData()->friendly_spell) {
 				if(!client->GetPlayer()->EngagedInCombat()) {
-					client->GetPlayer()->InCombat(true, false);
+					client->GetPlayer()->SetPlayerCombat(true, false);
 					client->GetPlayer()->SetRangeAttack(false);
 				}
 				else if(client->GetPlayer()->EngagedInCombat() && 
@@ -750,7 +750,7 @@ void SpellProcess::SendFinishedCast(LuaSpell* spell, Client* client){
 					if(target) {
 						float distance = client->GetPlayer()->GetDistance(target);
 						if(distance <= rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Combat, MaxCombatRange)->GetFloat()) {
-							client->GetPlayer()->InCombat(true, false);
+							client->GetPlayer()->SetPlayerCombat(true, false);
 							client->GetPlayer()->SetRangeAttack(false);
 						}
 					}
@@ -2096,7 +2096,6 @@ void SpellProcess::RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, boo
 	if(lock_spell_process)
 		MSpellProcess.lock_shared();
 
-	int32 i = 0;
 	if(cast_timers.size() > 0){		
 		CastTimer* cast_timer = nullptr;
 		MutexList<CastTimer*>::iterator itr = cast_timers.begin();
@@ -2708,7 +2707,7 @@ void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Spell target is NULL!  SpellProcess::ProcessSpell for Spell '%s' target id %u", (luaspell->spell != nullptr) ? luaspell->spell->GetName() : "Unknown", target_id);
 				}
 				//If we have already added this spawn, check the next spawn in the list
-				if (spawn && spawn->GetID() == ignore_target || (spawn->IsEntity() && !luaspell->caster->AttackAllowed(static_cast<Entity*>(spawn)))){
+				if ((spawn && spawn->GetID() == ignore_target) || (spawn->IsEntity() && !luaspell->caster->AttackAllowed(static_cast<Entity*>(spawn)))){
 					continue;
 				}
 				if (spawn){
@@ -2819,7 +2818,6 @@ bool SpellProcess::SpellScriptTimersHasSpell(LuaSpell* spell) {
 }
 
 std::string SpellProcess::SpellScriptTimerCustomFunction(LuaSpell* spell) {
-	bool ret = false;
 	std::string val = string("");
 	vector<SpellScriptTimer*>::iterator itr;
 
@@ -2880,7 +2878,6 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 		vector<int32>* remove_targets = nullptr;
 		Spawn* remove_spawn = nullptr;
 		bool should_delete = false;
-		bool dropped_lock = false;
 		bool targets_empty = false;
 		auto it = remove_target_list.find(spell);
 		if (it != remove_target_list.end()) {
@@ -2889,14 +2886,12 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 				for (remove_target_itr = remove_targets->begin(); remove_target_itr != remove_targets->end(); remove_target_itr++){
 					remove_spawn = spell->zone->GetSpawnByID(*remove_target_itr);
 					if (remove_spawn) {
-						bool found_target = false;
 						if(remove_spawn->IsPlayer())
 						{
 							spell->RemoveCharIDTarget(static_cast<Player*>(remove_spawn)->GetCharacterID());
 						}
 						for (int32 id : spell->GetTargets()) {
 							if (remove_spawn->GetID() == id) {
-								found_target = true;
 								
 								spell->RemoveTarget(id);
 								LogWrite(SPELL__DEBUG, 0, "Spell", "SpellProcess::CheckRemoveTargetFromSpell Spell: %s, Spawn: %s (%u).", spell->spell->GetName(), remove_spawn->GetName(), remove_spawn->GetID());
@@ -2923,10 +2918,10 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 			remove_targets->clear();
 		safe_delete(remove_targets);
 		MRemoveTargetList.releasewritelock(__FUNCTION__, __LINE__);
-		for(int s=0;s<spawnsToRemove.size();s++) {
+		for(int s=0;static_cast<std::size_t>(s)<spawnsToRemove.size();s++) {
 			Spawn* target = spawnsToRemove.at(s);
 			if(target) {
-				bool not_last_itr = (s != spawnsToRemove.size() - 1);
+				bool not_last_itr = (static_cast<std::size_t>(s) != spawnsToRemove.size() - 1);
 				lua_interface->RemoveSpawnFromSpell(spell, target);
 				if(targets_empty && allow_delete) {
 					lua_interface->RemoveSpell(spell, true, false, !target->Alive() ? "target_dead" : "target_removed", false, not_last_itr, target);

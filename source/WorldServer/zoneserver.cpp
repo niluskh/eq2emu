@@ -984,7 +984,6 @@ bool ZoneServer::CheckNPCAttacks(NPC* npc, Spawn* victim, Client* client){
 		return true;
 
 	if (client) {
-		int8 arrow = 0;
 		if (client->IsReadyForUpdates() && npc->CanSeeInvis(client->GetPlayer()) && client->GetPlayer()->GetFactions()->ShouldAttack(npc->GetFactionID()) && npc->AttackAllowed(static_cast<Entity*>(victim), false)) {
 			if (!npc->EngagedInCombat()) {
 				if(client->GetPlayer()->GetArrowColor(npc->GetLevel()) != ARROW_COLOR_GRAY) {
@@ -1197,7 +1196,7 @@ void ZoneServer::CheckSendSpawnToClient(Client* client, bool initial_login) {
 		return;
 	}
 
-	if (!initial_login && !client->GetInitialSpawnsSent() || (!initial_login && !client->IsReadyForSpawns()))
+	if ((!initial_login && !client->GetInitialSpawnsSent()) || (!initial_login && !client->IsReadyForSpawns()))
 		return;
 
 	Spawn* spawn = nullptr;
@@ -1333,7 +1332,6 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 					}
 				}
 
-				int32 item_id = 0;
 				std::vector<int32> item_list;
 				spawn->GetLootItemsList(&item_list);
 				spawn->UnlockLoot();
@@ -1367,7 +1365,6 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 				}
 			}
 			else if (spawn->GetLootGroupID() > 0) {
-				int32 item_id = 0;
 				std::vector<int32> item_list;
 				spawn->GetLootItemsList(&item_list);
 				spawn->UnlockLoot();
@@ -1400,7 +1397,6 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 			CloseSpawnLootWindow(spawn);
 
 			// lotto items while we have loot items in the list
-			int32 item_id = 0;
 			std::vector<int32> item_list;
 			spawn->GetLootItemsList(&item_list);
 			spawn->UnlockLoot();
@@ -1420,6 +1416,11 @@ void ZoneServer::LootProcess(Spawn* spawn) {
 				std::map<int32, int32>::iterator out_itr;
 				bool itemNeed = true;
 				switch (spawn->GetLootMethod()) {
+				case GroupLootMethod::METHOD_LEADER:
+				case GroupLootMethod::METHOD_FFA:
+				case GroupLootMethod::METHOD_ROUND_ROBIN:
+				case GroupLootMethod::METHOD_MAX_COUNT:
+					break;
 				case GroupLootMethod::METHOD_LOTTO: {
 					spawn->GetSpawnLottoEntries(item_id, &out_entries);
 					break;
@@ -1817,7 +1818,6 @@ bool ZoneServer::Process()
 
 		world.MWorldTime.readlock(__FUNCTION__, __LINE__);
 		const int hour = world.GetWorldTimeStruct()->hour;
-		int minute = world.GetWorldTimeStruct()->minute;
 		world.MWorldTime.releasereadlock(__FUNCTION__, __LINE__);
 
 		if (!isDusk && (hour >= 19 || hour < 8)) {//((hour > dusk_hour || hour < dawn_hour) || ((dusk_hour == hour && minute >= dusk_minute) || (hour == dawn_hour && minute < dawn_minute)))) {
@@ -2857,8 +2857,6 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 		float chancecoin = 0;
 		float chancetable = 0;
 		float chancedrop = 0;
-		float chancetally = 0;
-		float droptally = 0;
 		// the following loop,loops through each table
 		for(loot_list_itr = loot_tables.begin(); loot_list_itr != loot_tables.end(); loot_list_itr++){
 			table = GetLootTable(*loot_list_itr);
@@ -2879,7 +2877,7 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 			if (table) {
 				int16 count = 0;
 				maxchance = table->maxlootitems;
-				for (numberchances; numberchances <= maxchance; numberchances++) {
+				for (; numberchances <= maxchance; numberchances++) {
 					chancetable = static_cast <float> (rand()) / (static_cast <float> (RAND_MAX / 100));
 					//LogWrite(PLAYER__DEBUG, 0, "Player", "Table Chance: '%f'", chancetable);
 					float droppercenttotal = 0;
@@ -2902,14 +2900,12 @@ void ZoneServer::AddLoot(NPC* npc, Spawn* killer, GroupLootMethod loot_method, i
 							}
 							std::shuffle(loot_drops->begin(), loot_drops->end(), std::default_random_engine(Timer::GetCurrentTime2()));
 
-							int16 IC = 0;
 							for (loot_drop_itr = loot_drops->begin(); loot_drop_itr != loot_drops->end(); loot_drop_itr++) {
 								drop = *loot_drop_itr;
 								droppercenttotal += drop->probability;
 							}
 
 							
-							int droplistsize = loot_drops->size();
 							float chancedroptally = 0;
 							bool breakIterMaxLoot = false;
 							chancedrop = static_cast <float> (rand()) / (static_cast <float> (RAND_MAX / 100));
@@ -3274,7 +3270,7 @@ bool ZoneServer::CallSpawnScript(Spawn* npc, int8 type, Spawn* spawn, const char
 			tmpScript.append(npc->GetZone()->GetZoneName());
 			tmpScript.append("/");
 			int count = 0;
-			for (int s = 0; s < strlen(npc->GetName()); s++)
+			for (int s = 0; static_cast<std::size_t>(s) < strlen(npc->GetName()); s++)
 			{
 				if (isalnum(static_cast<unsigned char>(npc->GetName()[s])))
 				{
@@ -3743,7 +3739,6 @@ void ZoneServer::RemoveClient(Client* client)
 }
 
 void ZoneServer::RemoveClientImmediately(Client* client) {
-	Guild *guild;
 
 	if(client) 
 	{
@@ -3902,7 +3897,6 @@ void ZoneServer::HandleChatMessage(Client* client, Spawn* from, const char* to, 
 				packet->setMediumStringByName("from", from->GetName());
 			if (client->GetPlayer() != from)
 				packet->setMediumStringByName("to", client->GetPlayer()->GetName());
-			int8 clientchannel = client->GetMessageChannelColor(channel);
 			packet->setDataByName("channel", client->GetMessageChannelColor(channel));
 			if (from && ((from == client->GetPlayer()) || (client->GetPlayer()->WasSentSpawn(from->GetID()))))
 				packet->setDataByName("from_spawn_id", client->GetPlayer()->GetIDWithPlayerSpawn(from));
@@ -3935,7 +3929,6 @@ void ZoneServer::HandleChatMessage(Client* client, std::string fromName, const c
 		if (packet) {
 			packet->setMediumStringByName("from", fromName.c_str());
 			
-			int8 clientchannel = client->GetMessageChannelColor(channel);
 			packet->setDataByName("channel", client->GetMessageChannelColor(channel));
 			packet->setDataByName("from_spawn_id", 0xFFFFFFFF);
 			packet->setDataByName("to_spawn_id", 0xFFFFFFFF);
@@ -4235,7 +4228,6 @@ void ZoneServer::PlayFlavorID(Spawn* spawn, int8 type, int32 id, int16 index, in
 	bool garble_success = false;
 	bool success = world.FindVoiceOver(type, id, index, &non_garble, &garble_success, &garble);
 	
-	VoiceOverStruct* resStruct = nullptr;
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (client_itr = clients.begin(); client_itr != clients.end(); client_itr++) {
 		client = *client_itr;
@@ -4764,7 +4756,6 @@ void ZoneServer::RemoveSpawn(Spawn* spawn, bool delete_spawn, bool respawn, bool
 	LogWrite(ZONE__DEBUG, 3, "Zone", "Processing RemoveSpawn function for %s (%i)...", spawn->GetName(),spawn->GetID());
 
 	PacketStruct* packet = nullptr;
-	int16 packet_version = 0;
 	Client* client = nullptr;
 
 	vector<Client*>::iterator client_itr;
@@ -5258,7 +5249,6 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 	// If dead is an npc get the encounter and loop through it giving out the rewards, no rewards for pets
 	if (dead->IsNPC() && !dead->IsPet() && !dead->IsBot()) {
 		Spawn* spawn = nullptr;
-		int8 size = encounter->size();
 
 		for (int8 i = 0; i < encounter->size(); i++) {
 			spawn = GetSpawnByID(encounter->at(i), spawnListLocked);
@@ -6139,7 +6129,6 @@ EQ2Packet* ZoneServer::GetZoneInfoPacket(Client* client){
 	packet->setSmallStringByName("server1",net.GetWorldName());
 	packet->setSmallStringByName("server2",net.GetWorldName());
 	packet->setDataByName("unknown1", 1, 1);//1, 1
-	int32 expansions = EXPANSION_UNKNOWN + EXPANSION_DOF + EXPANSION_KOS + EXPANSION_EOF + EXPANSION_ROK + EXPANSION_TSO + EXPANSION_DOV;
 	//packet->setDataByName("expansions_enabled", 82313211);//expansions 63181
 	//packet->setDataByName("expansions_enabled", 552075103);//expansions 63182 
 	packet->setDataByName("expansions_enabled", 4294967295);//expansions 1096 //612499455 works
@@ -7754,7 +7743,6 @@ bool ZoneServer::SetPlayerTargetByName(Client* originator, char* targetName, flo
 		grids_by_radius.push_back(originator->GetPlayer()->GetLocation());
 	}
 	
-	bool found_target = false;
 	float spawn_dist = 999999.0f;
 	Spawn* target_spawn = nullptr;
 	float tmp_dist = 0.0f;
@@ -7770,7 +7758,6 @@ bool ZoneServer::SetPlayerTargetByName(Client* originator, char* targetName, flo
 				
 				bool inSameGroup = false;
 				if(spawn->IsEntity()) {
-					GroupMemberInfo* gmi = originator->GetPlayer()->GetGroupMemberInfo();
 					inSameGroup = (static_cast<Entity*>(spawn)->GetGroupMemberInfo() && originator->GetPlayer()->GetGroupMemberInfo() && static_cast<Entity*>(spawn)->GetGroupMemberInfo()->group_id == originator->GetPlayer()->GetGroupMemberInfo()->group_id);
 				}
 				if (spawn && spawn->appearance.targetable > 0 && !strncasecmp(spawn->GetName(), targetName, name_size) && (inSameGroup || (((tmp_dist = spawn->GetDistance(originator->GetPlayer(), true)) <= distance) && tmp_dist < spawn_dist && originator->GetPlayer()->CheckLoS(spawn)))) {
@@ -7816,7 +7803,6 @@ std::vector<int32> ZoneServer::GetGridsByLocation(Spawn* originator, glm::vec3 l
 
 std::vector<std::pair<int32, float>> ZoneServer::GetAttackableSpawnsByDistance(Spawn* caster, float distance) {
 	std::vector<std::pair<int32, float>> spawns_by_distance;
-	Spawn* spawn = nullptr;
 	auto loc = glm::vec3(caster->GetX(), caster->GetZ(), caster->GetY());
 	std::vector<int32> grids_by_radius;
 	if(caster->GetMap()) {
@@ -7906,7 +7892,6 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 	bool no_calcs = rez->no_calcs;
 	const int8 crit_mod = rez->crit_mod;
 	Entity* caster = nullptr;
-	InfoStruct* info = nullptr;
 	bool crit = false;
 	string heal_spell = rez->heal_name;
 	int16 heal_packet_type = 0;
@@ -7920,7 +7905,6 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 
 	if(caster_spawn->IsEntity()){
 		caster = static_cast<Entity*>(caster_spawn);
-		info = caster->GetInfoStruct();
 	}
 
 	if(!no_calcs && caster){
@@ -8710,7 +8694,7 @@ void ZoneServer::GetTransporters(vector<TransportDestination*>* returnList, Clie
 	if (transporters.count(transport_id) > 0)
 	{
 		vector<TransportDestination*> list;
-		for (int i = 0; i < transporters[transport_id].size(); i++)
+		for (int i = 0; static_cast<std::size_t>(i) < transporters[transport_id].size(); i++)
 		{
 			if (transporters[transport_id][i]->min_client_version && client->GetVersion() < transporters[transport_id][i]->min_client_version)
 				continue;
@@ -9130,7 +9114,7 @@ void ZoneServer::SendHouseItems(Client* client)
 	// setting this to 1 puts it on the door widget
 	packet->setDataByName("is_widget_door", 1);
 	packet->setArrayLengthByName("num_items", items.size());
-	for (int i = 0; i < items.size(); i++)
+	for (int i = 0; static_cast<std::size_t>(i) < items.size(); i++)
 	{
 		HouseItem tmpItem = items[i];
 		packet->setArrayDataByName("unique_id", tmpItem.unique_id, i); // unique_id is in fact the item_id...

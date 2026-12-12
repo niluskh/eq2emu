@@ -34,7 +34,7 @@ public:
 		charlist.push_back(profile);
 	}
 	void removeCharacter(PacketStruct* profile);
-	void removeCharacter(char* name, int16 version);
+	void removeCharacter(const char* name, int16 version);
 	void serializeCharacter(uchar* buffer, CharSelectProfile* profile);
 
 	void flushCharacters ( );

@@ -20,6 +20,7 @@
 #ifndef RECIPE_H_
 #define RECIPE_H_
 
+#include "../../common/FixedField.h"
 #include "../../common/types.h"
 #include "../../common/Mutex.h"
 #include "../classes.h"
@@ -53,11 +54,11 @@ public:
 	void SetID(int32 id) {this->id = id;}
 	void SetSoeID(int32 soe_id) { this->soe_id = soe_id; }
 	void SetBookID(int32 book_id) {this->book_id = book_id;}
-	void SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
-	void SetDescription(const char* description) { strncpy(this->description, description, sizeof(this->description)); }
-	void SetBookName(const char *book_name) {strncpy(this->book_name, book_name, sizeof(this->book_name));}
-	void SetBook(const char *book) {strncpy(this->book, book, sizeof(this->book));}
-	void SetDevice(const char *device) {strncpy(this->device, device, sizeof(this->device));}
+	void SetName(const char *name) {CopyPaddedField(this->name, name);}
+	void SetDescription(const char* description) { CopyPaddedField(this->description, description); }
+	void SetBookName(const char *book_name) {CopyPaddedField(this->book_name, book_name);}
+	void SetBook(const char *book) {CopyPaddedField(this->book, book);}
+	void SetDevice(const char *device) {CopyPaddedField(this->device, device);}
 	void SetLevel(int8 level) {this->level = level;}
 	void SetTier(int8 tier) {this->tier = tier;}
 	void SetIcon(int16 icon) {this->icon = icon;}
@@ -72,13 +73,13 @@ public:
 	void SetUnknown4(int32 unknown4) {this->unknown4 = unknown4;}
 	void SetProductID(int32 itemID) { product_item_id = itemID; }
 	void SetProductQuantity(int8 qty) { product_qty = qty; }
-	void SetProductName(const char* productName) { strncpy(product_name, productName, sizeof(product_name)); }
-	void SetBuild1ComponentTitle(const char* title) { strncpy(build1_comp_title, title, sizeof(build1_comp_title)); }
-	void SetBuild2ComponentTitle(const char* title) { strncpy(build2_comp_title, title, sizeof(build2_comp_title)); }
-	void SetBuild3ComponentTitle(const char* title) { strncpy(build3_comp_title, title, sizeof(build3_comp_title)); }
-	void SetBuild4ComponentTitle(const char* title) { strncpy(build4_comp_title, title, sizeof(build4_comp_title)); }
-	void SetFuelComponentTitle(const char* title) { strncpy(fuel_comp_title, title, sizeof(fuel_comp_title)); }
-	void SetPrimaryComponentTitle(const char* title) { strncpy(primary_build_comp_title, title, sizeof(primary_build_comp_title)); }
+	void SetProductName(const char* productName) { CopyPaddedField(product_name, productName); }
+	void SetBuild1ComponentTitle(const char* title) { CopyPaddedField(build1_comp_title, title); }
+	void SetBuild2ComponentTitle(const char* title) { CopyPaddedField(build2_comp_title, title); }
+	void SetBuild3ComponentTitle(const char* title) { CopyPaddedField(build3_comp_title, title); }
+	void SetBuild4ComponentTitle(const char* title) { CopyPaddedField(build4_comp_title, title); }
+	void SetFuelComponentTitle(const char* title) { CopyPaddedField(fuel_comp_title, title); }
+	void SetPrimaryComponentTitle(const char* title) { CopyPaddedField(primary_build_comp_title, title); }
 	void SetBuild1ComponentQuantity(int8 qty) { build1_comp_qty = qty; }
 	void SetBuild2ComponentQuantity(int8 qty) { build2_comp_qty = qty; }
 	void SetBuild3ComponentQuantity(int8 qty) { build3_comp_qty = qty; }

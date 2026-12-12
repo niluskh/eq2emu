@@ -198,7 +198,10 @@ void PathfinderWaypoint::Load(const std::string &filename) {
 	if (f) {
 		char Magic[10];
 	
-		fread(&Magic, 9, 1, f);
+		if (fread(&Magic, 9, 1, f) != 1) {
+			fclose(f);
+			return;
+		}
 	
 		if (strncmp(Magic, "EQEMUPATH", 9))
 		{
@@ -207,7 +210,10 @@ void PathfinderWaypoint::Load(const std::string &filename) {
 			return;
 		}
 	
-		fread(&Head, sizeof(Head), 1, f);
+		if (fread(&Head, sizeof(Head), 1, f) != 1) {
+			fclose(f);
+			return;
+		}
 	
 		/*LogInfo("Path File Header: Version [{}], PathNodes [{}]",
 			(long)Head.version, (long)Head.PathNodeCount);
@@ -233,7 +239,10 @@ void PathfinderWaypoint::LoadV2(FILE *f, const PathFileHeader &header)
 {
 	std::unique_ptr<PathNode[]> PathNodes(new PathNode[header.PathNodeCount]);
 	
-	fread(PathNodes.get(), sizeof(PathNode), header.PathNodeCount, f);
+	if (fread(PathNodes.get(), sizeof(PathNode), header.PathNodeCount, f) != header.PathNodeCount) {
+		fclose(f);
+		return;
+	}
 	
 	int MaxNodeID = header.PathNodeCount - 1;
 	
@@ -250,7 +259,6 @@ void PathfinderWaypoint::LoadV2(FILE *f, const PathFileHeader &header)
 		m_impl->Nodes.push_back(node);
 	}
 	
-	auto weightmap = boost::get(boost::edge_weight, m_impl->Graph);
 	for (uint32 i = 0; i < header.PathNodeCount; ++i) {
 		for (uint32 j = 0; j < 50; ++j)
 		{
@@ -281,7 +289,10 @@ void PathfinderWaypoint::LoadV3(FILE *f, const PathFileHeader &header)
 	m_impl->Nodes.reserve(header.PathNodeCount);
 
 	uint32 edge_count = 0;
-	fread(&edge_count, sizeof(uint32), 1, f);
+	if (fread(&edge_count, sizeof(uint32), 1, f) != 1) {
+		fclose(f);
+		return;
+	}
 
 	for (uint32 i = 0; i < header.PathNodeCount; ++i)
 	{
@@ -291,11 +302,14 @@ void PathfinderWaypoint::LoadV3(FILE *f, const PathFileHeader &header)
 		float z = 0.0f;
 		float best_z = 0.0f;
 	
-		fread(&id, sizeof(uint32), 1, f);
-		fread(&x, sizeof(float), 1, f);
-		fread(&y, sizeof(float), 1, f);
-		fread(&z, sizeof(float), 1, f);
-		fread(&best_z, sizeof(float), 1, f);
+		if (fread(&id, sizeof(uint32), 1, f) != 1 ||
+			fread(&x, sizeof(float), 1, f) != 1 ||
+			fread(&y, sizeof(float), 1, f) != 1 ||
+			fread(&z, sizeof(float), 1, f) != 1 ||
+			fread(&best_z, sizeof(float), 1, f) != 1) {
+			fclose(f);
+			return;
+		}
 
 		Node n;
 		n.id = id;
@@ -314,11 +328,14 @@ void PathfinderWaypoint::LoadV3(FILE *f, const PathFileHeader &header)
 		float distance = 0.0f;
 		int32 door_id = 0;
 
-		fread(&from, sizeof(uint32), 1, f);
-		fread(&to, sizeof(uint32), 1, f);
-		fread(&teleport, sizeof(int8), 1, f);
-		fread(&distance, sizeof(float), 1, f);
-		fread(&door_id, sizeof(int32), 1, f);
+		if (fread(&from, sizeof(uint32), 1, f) != 1 ||
+			fread(&to, sizeof(uint32), 1, f) != 1 ||
+			fread(&teleport, sizeof(int8), 1, f) != 1 ||
+			fread(&distance, sizeof(float), 1, f) != 1 ||
+			fread(&door_id, sizeof(int32), 1, f) != 1) {
+			fclose(f);
+			return;
+		}
 
 		Edge e;
 		e.teleport = teleport > 0 ? true : false;

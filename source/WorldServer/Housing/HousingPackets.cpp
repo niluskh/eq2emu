@@ -81,7 +81,7 @@ void ClientPacketFunctions::SendHousingList(Client* client) {
 		return;
 	}
 	packet->setArrayLengthByName("num_houses", houses.size());
-	for (int i = 0; i < houses.size(); i++)
+	for (int i = 0; static_cast<std::size_t>(i) < houses.size(); i++)
 	{
 		PlayerHouse* ph = houses[i];
 		HouseZone* hz = world.GetHouseZone(ph->house_id);
@@ -101,10 +101,6 @@ void ClientPacketFunctions::SendHousingList(Client* client) {
 		// this seems to be some kind of timestamp, if we keep updating then in conjunction with upkeep_due
 		// in SendBaseHouseWindow/WS_PlayerHouseBaseScreen being a >0 number we can access 'enter house'
 		
-		int32 upkeep_due = 0;
-
-		if ((static_cast<sint64>(ph->upkeep_due) - static_cast<sint64>(Timer::GetUnixTimeStamp())) > 0)
-			upkeep_due = ph->upkeep_due - Timer::GetUnixTimeStamp();
 		
 		if ( client->GetVersion() >= 63119 )
 			packet->setArrayDataByName("unknown2a", 0xFFFFFFFF, i);

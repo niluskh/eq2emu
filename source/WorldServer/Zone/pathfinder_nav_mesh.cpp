@@ -169,7 +169,7 @@ IPathfinder::IPath PathfinderNavmesh::FindPath(const glm::vec3 &start, const glm
 	
 	int npoly = 0;
 	dtPolyRef path[max_polys] = { 0 };
-	auto status = m_impl->query->findPath(start_ref, end_ref, &current_location[0], &dest_location[0], &filter, path, &npoly, max_polys);
+	m_impl->query->findPath(start_ref, end_ref, &current_location[0], &dest_location[0], &filter, path, &npoly, max_polys);
 	
 	if (npoly) {
 		glm::vec3 epos = dest_location;
@@ -225,7 +225,6 @@ IPathfinder::IPath PathfinderNavmesh::FindPath(const glm::vec3 &start, const glm
 					auto &flag = straight_path_flags[i];
 	
 					if (flag & DT_STRAIGHTPATH_OFFMESH_CONNECTION) {
-						auto &poly = straight_path_polys[i];
 	
 						auto &p2 = straight_path[i + 1];
 						glm::vec3 node(p2.x, p2.z, p2.y);

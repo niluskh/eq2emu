@@ -589,7 +589,7 @@ bool LWorld::Process() {
 				}
 
 				LogWrite(LOGIN__DEBUG, 1, "Login", "Processing %i Login Appearance Updates...", num_updates);
-				if(equip_updates.size() == updates->total_updates)
+				if(equip_updates.size() == static_cast<std::size_t>(updates->total_updates))
 				{
 					world_list.AddServerEquipmentUpdates(this, equip_updates);
 				}

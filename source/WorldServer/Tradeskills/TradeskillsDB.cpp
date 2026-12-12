@@ -17,6 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../../common/FixedField.h"
 #ifdef WIN32
 	#include <WinSock2.h>
 	#include <windows.h>
@@ -41,7 +42,7 @@ void WorldDatabase::LoadTradeskillEvents() {
 		while ((row = mysql_fetch_row(res))) {
 			TSEvent = new TradeskillEvent;
 
-			strncpy(TSEvent->Name, row[0], sizeof(TSEvent->Name));
+			CopyPaddedField(TSEvent->Name, row[0]);
 			TSEvent->Icon = atoi(row[1]);
 			TSEvent->Technique = atoul(row[2]);
 			TSEvent->SuccessProgress = atoi(row[3]);
