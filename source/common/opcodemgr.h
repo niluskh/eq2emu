@@ -32,7 +32,7 @@ public:
 	OpcodeManager();
 	virtual ~OpcodeManager() {}
 	
-	virtual bool Mutable() { return(false); }
+	virtual bool Mutable() { return false; }
 	virtual bool LoadOpcodes(const char *filename) = 0;
 	virtual bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr) = 0;
 	virtual bool ReloadOpcodes(const char *filename) = 0;
@@ -65,7 +65,7 @@ extern std::map<int16, OpcodeManager*> EQOpcodeManager;
 class MutableOpcodeManager : public OpcodeManager {
 public:
 	MutableOpcodeManager() = default;
-	bool Mutable() override { return(true); }
+	bool Mutable() override { return true; }
 	virtual void SetOpcode(EmuOpcode emu_op, uint16 eq_op) = 0;
 };
 
@@ -97,7 +97,7 @@ public:
 	RegularOpcodeManager();
 	~RegularOpcodeManager() override;
 	
-	virtual bool Editable() { return(true); }
+	virtual bool Editable() { return true; }
 	bool LoadOpcodes(const char *filename) override;
 	bool LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes = nullptr) override;
 	bool ReloadOpcodes(const char *filename) override;

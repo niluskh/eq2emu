@@ -593,7 +593,7 @@ void ZoneServer::DeleteData(bool boot_clients){
 	// Moved this up so we only read lock the list once in this list
 	vector<Spawn*>::iterator spawn_iter2;
 	for (spawn_iter2 = tmp_player_list.begin(); spawn_iter2 != tmp_player_list.end(); spawn_iter2++) {
-		spawn_list[(*spawn_iter2)->GetID()] = (*spawn_iter2);
+		spawn_list[(*spawn_iter2)->GetID()] = *spawn_iter2;
 	}
 	MSpawnList.releasewritelock(__FUNCTION__, __LINE__);
 
@@ -1869,7 +1869,7 @@ bool ZoneServer::Process()
 	}
 #endif
 	MMasterZoneLock->unlock();
-	return (zoneShuttingDown == false);
+	return zoneShuttingDown == false;
 }
 
 bool ZoneServer::SpawnProcess(){
@@ -1992,7 +1992,7 @@ bool ZoneServer::SpawnProcess(){
 
 	MMasterSpawnLock.releasewritelock(__FUNCTION__, __LINE__);
 	
-	return (zoneShuttingDown == false);
+	return zoneShuttingDown == false;
 }
 
 void ZoneServer::CheckDeadSpawnRemoval() {
@@ -2237,7 +2237,7 @@ void ZoneServer::RemoveDrowningVictim(Player* player){
 Client* ZoneServer::GetDrowningVictim(Player* player){
 	Client* client = player->GetClient();
 	if(client && drowning_victims.count(client) > 0)
-		return(client);
+		return client;
 	return nullptr;
 }
 
@@ -2345,7 +2345,7 @@ void ZoneServer::SendRaidSheetChanges(){
 
 	MClientList.readlock(__FUNCTION__, __LINE__);
 	for (client_itr = clients.begin(); client_itr != clients.end(); client_itr++) {
-		Client* client = (*client_itr);
+		Client* client = *client_itr;
 		if(client && client->IsConnected() && client->GetPlayer()->GetRaidSheetChanged()) {
 			client->GetPlayer()->SetRaidSheetChanged(false);
 			EQ2Packet* packet = client->GetPlayer()->GetRaidUpdatePacket(client->GetVersion());
@@ -4687,7 +4687,7 @@ void ZoneServer::SpawnSetByDistance(Spawn* spawn, float max_distance, string fie
     MGridMaps.lock_shared();
 	std::vector<int32>::iterator grid_radius_itr;
 	for(grid_radius_itr = grids_by_radius.begin(); grid_radius_itr != grids_by_radius.end(); grid_radius_itr++) {
-		std::map<int32, GridMap*>::iterator grids = grid_maps.find((*grid_radius_itr));
+		std::map<int32, GridMap*>::iterator grids = grid_maps.find(*grid_radius_itr);
 		grids->second->MSpawns.lock_shared();
 		typedef map <int32, Spawn*> SpawnMapType;
 		for( SpawnMapType::iterator it = grids->second->spawns.begin(); it != grids->second->spawns.end(); ++it ) {
@@ -7721,7 +7721,7 @@ bool ZoneServer::SetPlayerTargetByName(Client* originator, char* targetName, flo
     MGridMaps.lock_shared();
 	std::vector<int32>::iterator grid_radius_itr;
 	for(grid_radius_itr = grids_by_radius.begin(); grid_radius_itr != grids_by_radius.end(); grid_radius_itr++) {
-		std::map<int32, GridMap*>::iterator grids = grid_maps.find((*grid_radius_itr));
+		std::map<int32, GridMap*>::iterator grids = grid_maps.find(*grid_radius_itr);
 		if(grids != grid_maps.end()) {
 			grids->second->MSpawns.lock_shared();
 			typedef map <int32, Spawn*> SpawnMapType;
@@ -7747,7 +7747,7 @@ bool ZoneServer::SetPlayerTargetByName(Client* originator, char* targetName, flo
 		originator->TargetSpawn(target_spawn);
 	}
 	
-	return (target_spawn != nullptr);
+	return target_spawn != nullptr;
 }
 
 std::vector<int32> ZoneServer::GetGridsByLocation(Spawn* originator, glm::vec3 loc, float distance) {
@@ -7790,7 +7790,7 @@ std::vector<std::pair<int32, float>> ZoneServer::GetAttackableSpawnsByDistance(S
     MGridMaps.lock_shared();
 	std::vector<int32>::iterator grid_radius_itr;
 	for(grid_radius_itr = grids_by_radius.begin(); grid_radius_itr != grids_by_radius.end(); grid_radius_itr++) {
-		std::map<int32, GridMap*>::iterator grids = grid_maps.find((*grid_radius_itr));
+		std::map<int32, GridMap*>::iterator grids = grid_maps.find(*grid_radius_itr);
 		if(grids != grid_maps.end()) {
 			grids->second->MSpawns.lock_shared();
 			typedef map <int32, Spawn*> SpawnMapType;
@@ -7825,7 +7825,7 @@ std::vector<std::pair<int32, float>> ZoneServer::GetSpawnsByDistance(Spawn* spaw
     MGridMaps.lock_shared();
 	std::vector<int32>::iterator grid_radius_itr;
 	for(grid_radius_itr = grids_by_radius.begin(); grid_radius_itr != grids_by_radius.end(); grid_radius_itr++) {
-		std::map<int32, GridMap*>::iterator grids = grid_maps.find((*grid_radius_itr));
+		std::map<int32, GridMap*>::iterator grids = grid_maps.find(*grid_radius_itr);
 		if(grids != grid_maps.end()) {
 			grids->second->MSpawns.lock_shared();
 			typedef map <int32, Spawn*> SpawnMapType;
@@ -7879,7 +7879,7 @@ void ZoneServer::ResurrectSpawn(Spawn* spawn, Client* client) {
 		power_amt = (spawn->GetTotalPower() * (power_perc / 100));
 
 	if(caster_spawn->IsEntity()){
-		caster = (static_cast<Entity*>(caster_spawn));
+		caster = static_cast<Entity*>(caster_spawn);
 		info = caster->GetInfoStruct();
 	}
 
@@ -8221,7 +8221,7 @@ EntityCommand* ZoneServer::GetEntityCommand(int32 id, string name) {
 	vector<EntityCommand*>::iterator itr;
 	for (itr = entity_command_list[id]->begin(); itr != entity_command_list[id]->end(); itr++) {
 		if ((*itr)->name == name) {
-			ret = (*itr);
+			ret = *itr;
 			break;
 		}
 	}

@@ -514,7 +514,7 @@ int32 WorldDatabase::LoadRecipeBookItems(int32 item_id)
 				LogWrite(ITEM__DEBUG, 5, "Items", "\tRecipe Book for item_id %u", id);
 				LogWrite(ITEM__DEBUG, 5, "Items", "\tType: %i, '%s'", ITEM_TYPE_RECIPE, row[2]);
 				item->SetItemType(ITEM_TYPE_RECIPE);
-				item->recipebook_info->recipe_id = (atoi(row[1]));
+				item->recipebook_info->recipe_id = atoi(row[1]);
 				item->recipebook_info->recipes.push_back(soe_id);
 				//item->recipebook_info->recipe_id(row[1]);
 				total++;

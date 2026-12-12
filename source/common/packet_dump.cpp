@@ -175,7 +175,7 @@ void DumpPacketBin(const void* iData, int32 len) {
 		else
 			cout << "0";
 	}
-	int8 tmp = (k % 4);
+	int8 tmp = k % 4;
 	if (!tmp)
 		tmp = 4;
 	if (tmp <= 3)

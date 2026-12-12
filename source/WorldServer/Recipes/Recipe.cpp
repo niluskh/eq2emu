@@ -531,7 +531,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 			packet->setSubstructDataByName("recipe_info", "primary_comp", recipe->primary_build_comp_title);
 			packet->setSubstructDataByName("recipe_info", "primary_qty", recipe->GetPrimaryComponentQuantity());
 			item = nullptr;
-			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			if (itemss.size() > 0) {
 				int16 needed_qty = recipe->GetPrimaryComponentQuantity();
 				for (int8 i = 0; i < itemss.size(); i++) {
@@ -576,7 +576,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 					comp_title = recipe->build4_comp_title;
 					comp_qty = recipe->build4_comp_qty;
 				}
-				itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+				itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 				for (int8 j = 0; j < itemss.size(); j++) {
 					have_qty += itemss[j]->details.count;
 				}
@@ -601,7 +601,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 			packet->setSubstructDataByName("recipe_info", "fuel_comp", recipe->fuel_comp_title);
 			packet->setSubstructDataByName("recipe_info", "fuel_comp_qty", recipe->fuel_comp_qty);
 			item = nullptr;
-			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			if (itemss.size() > 0) {
 				int16 have_qty = 0;
 				for (int8 i = 0; i < itemss.size(); i++) {

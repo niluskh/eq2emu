@@ -1574,7 +1574,7 @@ bool Player::CanEquipItem(Item* item, int8 slot) {
 					client->Message(0, "%s requires a good race.", item->name.c_str());
 			}
 			else if (item->IsArmor() || item->IsWeapon() || item->IsFood() || item->IsRanged() || item->IsShield() || item->IsBauble() || item->IsAmmo() || item->IsThrown()) {
-				if (((item->generic_info.skill_req1 == 0 || item->generic_info.skill_req1 == 0xFFFFFFFF || skill_list.HasSkill(item->generic_info.skill_req1)) && (item->generic_info.skill_req2 == 0 || item->generic_info.skill_req2 == 0xFFFFFFFF || skill_list.HasSkill(item->generic_info.skill_req2)))) {
+				if ((item->generic_info.skill_req1 == 0 || item->generic_info.skill_req1 == 0xFFFFFFFF || skill_list.HasSkill(item->generic_info.skill_req1)) && (item->generic_info.skill_req2 == 0 || item->generic_info.skill_req2 == 0xFFFFFFFF || skill_list.HasSkill(item->generic_info.skill_req2))) {
 					int16 override_level = item->GetOverrideLevel(GetAdventureClass(), GetTradeskillClass());
 					if (override_level > 0 && override_level <= GetLevel())
 						return true;
@@ -2276,7 +2276,7 @@ bool Player::SortSpellEntryByName(SpellBookEntry* s1, SpellBookEntry* s2)
 	if (!spell1 || !spell2)
 		return false;
 
-	return (string(spell1->GetName()) < string(spell2->GetName()));
+	return string(spell1->GetName()) < string(spell2->GetName());
 }
 
 bool Player::SortSpellEntryByCategory(SpellBookEntry* s1, SpellBookEntry* s2)
@@ -2287,7 +2287,7 @@ bool Player::SortSpellEntryByCategory(SpellBookEntry* s1, SpellBookEntry* s2)
 	if (!spell1 || !spell2)
 		return false;
 
-	return (spell1->GetSpellIconBackdrop() < spell2->GetSpellIconBackdrop());
+	return spell1->GetSpellIconBackdrop() < spell2->GetSpellIconBackdrop();
 }
 
 bool Player::SortSpellEntryByLevel(SpellBookEntry* s1, SpellBookEntry* s2)
@@ -2305,7 +2305,7 @@ bool Player::SortSpellEntryByLevel(SpellBookEntry* s1, SpellBookEntry* s2)
 	if (lvl2 == 0xFFFF)
 		lvl2 = 0;
 
-	return (lvl1 < lvl2);
+	return lvl1 < lvl2;
 }
 
 bool Player::SortSpellEntryByNameReverse(SpellBookEntry* s1, SpellBookEntry* s2)
@@ -2316,7 +2316,7 @@ bool Player::SortSpellEntryByNameReverse(SpellBookEntry* s1, SpellBookEntry* s2)
 	if (!spell1 || !spell2)
 		return false;
 
-	return (string(spell2->GetName()) < string(spell1->GetName()));
+	return string(spell2->GetName()) < string(spell1->GetName());
 }
 
 bool Player::SortSpellEntryByCategoryReverse(SpellBookEntry* s1, SpellBookEntry* s2)
@@ -2325,7 +2325,7 @@ bool Player::SortSpellEntryByCategoryReverse(SpellBookEntry* s1, SpellBookEntry*
 	Spell* spell2 = master_spell_list.GetSpell(s2->spell_id, s2->tier);
 	if (!spell1 || !spell2)
 		return false;
-	return (spell2->GetSpellIconBackdrop() < spell1->GetSpellIconBackdrop());
+	return spell2->GetSpellIconBackdrop() < spell1->GetSpellIconBackdrop();
 }
 
 bool Player::SortSpellEntryByLevelReverse(SpellBookEntry* s1, SpellBookEntry* s2)
@@ -2343,7 +2343,7 @@ bool Player::SortSpellEntryByLevelReverse(SpellBookEntry* s1, SpellBookEntry* s2
 	if (lvl2 == 0xFFFF)
 		lvl2 = 0;
 
-	return (lvl2 < lvl1);
+	return lvl2 < lvl1;
 }
 
 int8 Player::GetSpellSlot(int32 spell_id){
@@ -2877,7 +2877,7 @@ EQ2Packet* Player::GetRaidUpdatePacket(int16 version) {
 					std::vector<int32>::iterator raid_itr;
 					int32 group_pos = 0;
 					for(raid_itr = raidGroups.begin(); raid_itr != raidGroups.end(); raid_itr++) {
-						group = world.GetGroupManager()->GetGroup((*raid_itr));
+						group = world.GetGroupManager()->GetGroup(*raid_itr);
 						if(!group)
 							continue;
 					total_groups++;
@@ -3982,7 +3982,7 @@ bool Player::GetRaidSheetChanged(){
 }
 
 bool Player::AdventureXPEnabled(){
-	return (GetInfoStruct()->get_flags() & (1 << CF_COMBAT_EXPERIENCE_ENABLED));
+	return GetInfoStruct()->get_flags() & (1 << CF_COMBAT_EXPERIENCE_ENABLED);
 }
 
 bool Player::TradeskillXPEnabled() {
@@ -4393,7 +4393,7 @@ bool Player::AddXP(int32 xp_amount){
 
 bool Player::AddTSXP(int32 xp_amount){
 	MStats.lock();
-	xp_amount += ((xp_amount)*stats[ITEM_STAT_TRADESKILLEXPMOD]) / 100;
+	xp_amount += (xp_amount*stats[ITEM_STAT_TRADESKILLEXPMOD]) / 100;
 	MStats.unlock();
 
 	float current_xp_percent = (static_cast<float>(GetTSXP())/static_cast<float>(GetNeededTSXP()))*100;
@@ -4948,7 +4948,7 @@ vector<Quest*>* Player::CheckQuestsLocationUpdate(){
 	map<int32, Quest*>::iterator itr;
 	MPlayerQuests.readlock(__FUNCTION__, __LINE__);
 	for(itr = player_quests.begin(); itr != player_quests.end(); itr++){
-		if(itr->second && itr->second->CheckQuestLocationUpdate(GetX(), GetY(), GetZ(), (GetZoneID()))){
+		if(itr->second && itr->second->CheckQuestLocationUpdate(GetX(), GetY(), GetZ(), GetZoneID())){
 			if(!quest_updates)
 				quest_updates = new vector<Quest*>();
 			quest_updates->push_back(itr->second);
@@ -5645,11 +5645,11 @@ bool Player::HasCoins(int64 val) {
 }
 
 bool Player::HasPendingLootItems(int32 id){
-	return (pending_loot_items.count(id) > 0 && pending_loot_items[id].size() > 0);
+	return pending_loot_items.count(id) > 0 && pending_loot_items[id].size() > 0;
 }
 
 bool Player::HasPendingLootItem(int32 id, int32 item_id){
-	return (pending_loot_items.count(id) > 0 && pending_loot_items[id].count(item_id) > 0);
+	return pending_loot_items.count(id) > 0 && pending_loot_items[id].count(item_id) > 0;
 }
 vector<Item*>* Player::GetPendingLootItems(int32 id){
 	vector<Item*>* ret = nullptr;
@@ -6438,7 +6438,7 @@ void Player::ApplyPassiveSpells()
 
 	for (itr = passive_spells.begin(); itr != passive_spells.end(); itr++)
 	{
-		spell2 = GetSpellBookSpell((*itr));
+		spell2 = GetSpellBookSpell(*itr);
 		spell = master_spell_list.GetSpell(spell2->spell_id, spell2->tier);
 		if (spell) {
 			spellProcess->CastPassives(spell, this);
@@ -7674,7 +7674,7 @@ void Player::ProcessSpawnRangeUpdates() {
 	for(spawn_itr = player_aggro_range_spawns.begin(); spawn_itr != player_aggro_range_spawns.end();) {
 		if(spawn_itr->second) {
 			Spawn* spawn = GetClient()->GetCurrentZone()->GetSpawnByID(spawn_itr->first);
-			if(spawn && spawn->IsNPC() && (GetDistance(spawn)) > (static_cast<NPC*>(spawn))->GetAggroRadius()) {
+			if(spawn && spawn->IsNPC() && GetDistance(spawn) > (static_cast<NPC*>(spawn))->GetAggroRadius()) {
 				GetClient()->GetCurrentZone()->SendSpawnChanges(static_cast<NPC*>(spawn), GetClient(), true, true);
 				spawn_itr->second = false;
 				spawn_itr = player_aggro_range_spawns.erase(spawn_itr);

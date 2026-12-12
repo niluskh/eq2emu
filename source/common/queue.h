@@ -111,7 +111,7 @@ public:
         	count++;
         	d = d->next;
 		}
-        return(count);
+        return count;
     }
 
 private:

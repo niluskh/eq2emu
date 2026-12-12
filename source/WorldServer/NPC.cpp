@@ -207,12 +207,12 @@ void NPC::SetSpells(vector<NPCSpell*>* in_spells){
 		vector<NPCSpell*>::iterator itr;
 		for(itr = spells->begin(); itr != spells->end();){
 			if((*itr)->cast_on_spawn) {
-				cast_on_spells[CAST_TYPE::CAST_ON_SPAWN].push_back((*itr));
+				cast_on_spells[CAST_TYPE::CAST_ON_SPAWN].push_back(*itr);
 				itr = spells->erase(itr); // we don't keep on the master list
 				continue;
 			}
 			if((*itr)->cast_on_initial_aggro) {
-				cast_on_spells[CAST_TYPE::CAST_ON_AGGRO].push_back((*itr));
+				cast_on_spells[CAST_TYPE::CAST_ON_AGGRO].push_back(*itr);
 				itr = spells->erase(itr); // we don't keep on the master list
 				continue;
 			}

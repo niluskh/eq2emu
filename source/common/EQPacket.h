@@ -65,11 +65,11 @@ public:
 
 //no reason to have this method in zone or world
 
-	uint16 GetRawOpcode() const { return(opcode); }
+	uint16 GetRawOpcode() const { return opcode; }
 
 
 	inline bool operator<(const EQPacket &rhs) {
-		return (timestamp.tv_sec < rhs.timestamp.tv_sec || (timestamp.tv_sec==rhs.timestamp.tv_sec && timestamp.tv_usec < rhs.timestamp.tv_usec));
+		return timestamp.tv_sec < rhs.timestamp.tv_sec || (timestamp.tv_sec==rhs.timestamp.tv_sec && timestamp.tv_usec < rhs.timestamp.tv_usec);
 	}
 	void SetProtocolOpcode(int16 new_opcode){
 		opcode = new_opcode;
@@ -167,7 +167,7 @@ public:
 			it->opcode = opcode;
 			it->emu_opcode = emu_opcode;
 			it->version = version;
-			return(it);
+			return it;
 		}
 		catch( bad_alloc &ba )
 		{
@@ -181,9 +181,9 @@ public:
 	void SetOpcodeSize(uint8 s) { app_opcode_size=s; }
 	void SetOpcode(EmuOpcode op);
 	const EmuOpcode GetOpcodeConst() const;
-	inline const EmuOpcode GetOpcode() const { return(GetOpcodeConst()); }
+	inline const EmuOpcode GetOpcode() const { return GetOpcodeConst(); }
 	//caching version of get
-	inline const EmuOpcode GetOpcode() { EmuOpcode r = GetOpcodeConst(); emu_opcode = r; return(r); }
+	inline const EmuOpcode GetOpcode() { EmuOpcode r = GetOpcodeConst(); emu_opcode = r; return r; }
 
 	static uint8 default_opcode_size;
 

@@ -78,7 +78,7 @@ int DeflatePacket(unsigned char* in_data, int in_length, unsigned char* out_data
 	}
 #else
 	if(in_data == nullptr) {
-		return(0);
+		return 0;
 	}
 	
 	z_stream zstream;
@@ -163,7 +163,7 @@ uint32 InflatePacket(uchar* indata, uint32 indatalen, uchar* outdata, uint32 out
 	}
 #else
 	if(indata == nullptr)
-		return(0);
+		return 0;
 	
 	z_stream zstream;
 	int zerror = 0;
@@ -209,19 +209,19 @@ uint32 InflatePacket(uchar* indata, uint32 indatalen, uchar* outdata, uint32 out
 }
 
 int32 roll(int32 in, int8 bits) {
-	return ((in << bits) | (in >> (32-bits)));
+	return (in << bits) | (in >> (32-bits));
 }
 
 int64 roll(int64 in, int8 bits) {
-	return ((in << bits) | (in >> (64-bits)));
+	return (in << bits) | (in >> (64-bits));
 }
 
 int32 rorl(int32 in, int8 bits) {
-	return ((in >> bits) | (in << (32-bits)));
+	return (in >> bits) | (in << (32-bits));
 }
 
 int64 rorl(int64 in, int8 bits) {
-	return ((in >> bits) | (in << (64-bits)));
+	return (in >> bits) | (in << (64-bits));
 }
 
 int32 CRCLookup(uchar idx) {

@@ -326,8 +326,8 @@ class EQStream {
 		void SendAck(uint16 seq);
 		void SendOutOfOrderAck(uint16 seq);
 
-		bool CheckTimeout(uint32 now, uint32 timeout=30) { return  (LastPacket && (now-LastPacket) > timeout); }
-		bool Stale(uint32 now, uint32 timeout=30) { return  (LastPacket && (now-LastPacket) > timeout); }
+		bool CheckTimeout(uint32 now, uint32 timeout=30) { return  LastPacket && (now-LastPacket) > timeout; }
+		bool Stale(uint32 now, uint32 timeout=30) { return  LastPacket && (now-LastPacket) > timeout; }
 
 		void InboundQueuePush(EQApplicationPacket *p);
 		EQApplicationPacket *PopPacket(); // InboundQueuePop
@@ -358,7 +358,7 @@ class EQStream {
 		static EQProtocolPacket *Read(int eq_fd, sockaddr_in *from);
 
 		void Close() { SendDisconnect(); }
-		bool CheckActive() { return (GetState()==ESTABLISHED); }
+		bool CheckActive() { return GetState()==ESTABLISHED; }
 		bool CheckClosed() { return GetState()==CLOSED; }
 		void SetOpcodeSize(uint8 s) { app_opcode_size = s; }
 		void SetStreamType(EQStreamType t);

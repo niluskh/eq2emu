@@ -573,7 +573,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionType(int32 node_number, const glm::v
 		region_num++;
 	}
 
-	return(RegionTypeNormal);
+	return RegionTypeNormal;
 }
 
 WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_node, const ZBSP_Node* BSP_Root, int32 node_number, const glm::vec3& location, float distToNode) const {
@@ -582,7 +582,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 		LogWrite(REGION__DEBUG, 0, "Region", "Region %s grid %u (%s) - Node %u is out of range for region max vert count of %i.  Hit at location %f %f %f.", 
 		region_node->regionName.c_str(), region_node->grid_id, region_node->regionScriptName.c_str(), node_number, region_node->vert_count,
 		location.x, location.y, location.z);
-		return (RegionTypeWater);
+		return RegionTypeWater;
 	}
 		
 	const ZBSP_Node* current_node = &BSP_Root[node_number - 1];
@@ -632,7 +632,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 		else
 		{
 			if (distance > 0)
-				return(RegionTypeWater);
+				return RegionTypeWater;
 			else
 				return RegionTypeNormal;
 		}
@@ -652,7 +652,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 	}
 
 	if (distance == 0.0f) {
-		return(RegionTypeNormal);
+		return RegionTypeNormal;
 	}
 
 	if (distance > 0.0f) {
@@ -683,7 +683,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 			}
 		}
 		else if (current_node->left == -1) {
-				return(RegionTypeNormal);
+				return RegionTypeNormal;
 		}
 		return BSPReturnRegionTypeNode(region_node, BSP_Root, current_node->left + 1, location, distToNode);
 	}
@@ -697,9 +697,9 @@ WaterRegionType RegionMapV1::BSPReturnRegionTypeNode(const Region_Node* region_n
 		else if ((region_node->region_type == ClassWaterOcean || region_node->region_type == ClassWaterOcean2) &&
 			(current_node->normal[1] > 0.0f && distance < 0.0f && absDistance < absSplitDist))
 		{
-			return(RegionTypeWater);
+			return RegionTypeWater;
 		}
-		return(RegionTypeNormal);
+		return RegionTypeNormal;
 	}
 
 	return BSPReturnRegionTypeNode(region_node, BSP_Root, current_node->right + 1, location, distToNode);
@@ -712,7 +712,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionWaterRegion(const Region_Node* regio
 		LogWrite(REGION__DEBUG, 0, "Region", "Region %s grid %u (%s) - Node %u is out of range for region max vert count of %i.  Hit at location %f %f %f.", 
 		region_node->regionName.c_str(), region_node->grid_id, region_node->regionScriptName.c_str(), node_number, region_node->vert_count,
 		location.x, location.y, location.z);
-		return (RegionTypeNormal);
+		return RegionTypeNormal;
 	}
 
 	const ZBSP_Node* current_node = &BSP_Root[node_number - 1];
@@ -737,19 +737,19 @@ WaterRegionType RegionMapV1::BSPReturnRegionWaterRegion(const Region_Node* regio
 		printf("to left node %i\n", current_node->left);
 #endif
 		if (current_node->left == -1) {
-			return(RegionTypeNormal);
+			return RegionTypeNormal;
 		}
 		else if (current_node->left == -2) {
 			switch(current_node->special)
 			{
 				case SPECIAL_REGION_LAVA_OR_DEATH:
-					return(RegionTypeLava);
+					return RegionTypeLava;
 					break;
 				case SPECIAL_REGION_WATER:
-					return(RegionTypeWater);
+					return RegionTypeWater;
 					break;
 				default:
-					return(RegionTypeUntagged);
+					return RegionTypeUntagged;
 					break;
 			}
 		}
@@ -761,7 +761,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionWaterRegion(const Region_Node* regio
 #endif
 
 	if (current_node->right == -1) {
-		return(RegionTypeNormal);
+		return RegionTypeNormal;
 	}
 
 	return BSPReturnRegionWaterRegion(region_node, BSP_Root, current_node->right + 1, location, distToNode);
@@ -784,12 +784,12 @@ WaterRegionType RegionMapV1::EstablishDistanceAtAngle(const Region_Node* region_
 		if (current_node->normal[2] >= 1.0f || current_node->normal[2] <= -1.0f)
 			return RegionTypeNormal;
 		else if (current_node->normal[1] == 0.0f && (current_node->normal[0] < -0.5f || current_node->normal[0] > 0.5f) &&
-			((abs(absDistance * current_node->normal[0]) / 2.0f) < ((abs(absSplitDist * (1.0f / fraction))))))
+			((abs(absDistance * current_node->normal[0]) / 2.0f) < (abs(absSplitDist * (1.0f / fraction)))))
 		{
 			return RegionTypeWater;
 		}
 		else if (current_node->normal[1] == 0.0f && (current_node->normal[2] < -0.5f || current_node->normal[2] > 0.5f) &&
-			((abs(absDistance * current_node->normal[2]) / 2.0f) < ((abs(absSplitDist * (1.0f / fraction))))))
+			((abs(absDistance * current_node->normal[2]) / 2.0f) < (abs(absSplitDist * (1.0f / fraction)))))
 		{
 			return RegionTypeWater;
 		}

@@ -653,7 +653,7 @@ bool Map::LoadV2Deflated(FILE* f) {
 	
 	if(fileName.find("EQ2EmuMapTool") != std::string::npos) {
 		safe_delete_array(buf);
-		return(LoadV3Deflated(&file, srcbuf));
+		return LoadV3Deflated(&file, srcbuf);
 	}
 	
 	

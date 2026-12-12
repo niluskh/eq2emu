@@ -340,7 +340,7 @@ ChatChannel* Chat::GetChannel(const char *channel_name) {
 	m_channels.readlock(__FUNCTION__, __LINE__);
 	for (itr = channels.begin(); itr != channels.end(); itr++) {
 		if (strncasecmp(channel_name, (*itr)->GetName(), CHAT_CHANNEL_MAX_NAME) == 0) {
-			ret = (*itr);
+			ret = *itr;
 			break;
 		}
 	}

@@ -289,7 +289,7 @@ public:
 		if (!data_struct)
 			return;
 		data_struct->SetIsOptional(false);
-		const int8 type_to_use = (use_second_type) ? data_struct->GetType2() : data_struct->GetType();
+		const int8 type_to_use = use_second_type ? data_struct->GetType2() : data_struct->GetType();
 		if (type_to_use >= DATA_STRUCT_EQ2_8BIT_STRING && type_to_use <= DATA_STRUCT_EQ2_32BIT_STRING) {
 			if (type_to_use == DATA_STRUCT_EQ2_8BIT_STRING) {
 				setSmallString(data_struct, data, index);
@@ -319,7 +319,7 @@ public:
 	template<class Data> void setData(DataStruct* data_struct, Data data, int32 index, bool use_second_type = false) {
 		if (data_struct && index < data_struct->GetLength()) {
 			data_struct->SetIsOptional(false);
-			const int8 type_to_use = (use_second_type) ? data_struct->GetType2() : data_struct->GetType();
+			const int8 type_to_use = use_second_type ? data_struct->GetType2() : data_struct->GetType();
 			if (use_second_type) {
 				// Need to figure out why type2 always seems to be 205
 				// since only items use type2 for now just hardcoded the value needed (BAD!!!)

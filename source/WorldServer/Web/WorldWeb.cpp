@@ -70,7 +70,7 @@ void World::Web_populate_status(boost::property_tree::ptree& pt) {
 	pt.put("world_status", world_online ? "online" : "offline");
 	pt.put("world_uptime", (getCurrentTimestamp() - world.world_uptime));
 
-	auto [days, hours, minutes, seconds] = convertTimestampDuration((getCurrentTimestamp() - world.world_uptime));
+	auto [days, hours, minutes, seconds] = convertTimestampDuration(getCurrentTimestamp() - world.world_uptime);
 	std::string uptime_str = "Days: " + std::to_string(days) + ", Hours: " + std::to_string(hours) + ", Minutes: " + std::to_string(minutes) + ", Seconds: " + std::to_string(seconds);
 	pt.put("world_uptime_string", uptime_str);
 
@@ -595,11 +595,11 @@ void World::Web_worldhandle_addcharauth(const http::request<http::string_body>& 
 	ZoneChangeDetails details;
 	if (instanceId || zoneId || zoneName.length() > 0) {
 		if (!instanceId) {
-			if ((zone_list.GetZone(&details, zoneId, zoneName, firstLogin, false, true, false)))
+			if (zone_list.GetZone(&details, zoneId, zoneName, firstLogin, false, true, false))
 				success = 1;
 		}
 		else {
-			if ((zone_list.GetZoneByInstance(&details, instanceId, zoneId, firstLogin, false, true, false)))
+			if (zone_list.GetZoneByInstance(&details, instanceId, zoneId, firstLogin, false, true, false))
 				success = 1;
 		}
 	}
@@ -696,9 +696,9 @@ void World::Web_worldhandle_startzone(const http::request<http::string_body>& re
 	ZoneChangeDetails details;
 	if (instanceId || zoneId || zoneName.length() > 0) {
 		if (!instanceId) {
-			if ((zone_list.GetZone(&details, zoneId, zoneName, true, false, false, false, false, alwaysLoaded, false, duplicatedZone))) {
+			if (zone_list.GetZone(&details, zoneId, zoneName, true, false, false, false, false, alwaysLoaded, false, duplicatedZone)) {
 				if(details.zonePtr) {
-					ZoneServer* tmpZone = (static_cast<ZoneServer*>(details.zonePtr));
+					ZoneServer* tmpZone = static_cast<ZoneServer*>(details.zonePtr);
 					tmpZone->SetDuplicatedZone(duplicatedZone);
 					tmpZone->SetDuplicatedID(duplicatedID);
 					if(duplicatedZone) {
@@ -713,7 +713,7 @@ void World::Web_worldhandle_startzone(const http::request<http::string_body>& re
 			}
 		}
 		else {
-			if ((zone_list.GetZoneByInstance(&details, instanceId, zoneId, true, false, false, false, minLevel, maxLevel, avgLevel, firstLevel)))
+			if (zone_list.GetZoneByInstance(&details, instanceId, zoneId, true, false, false, false, minLevel, maxLevel, avgLevel, firstLevel))
 				success = 1;
 		}
 	}
@@ -976,7 +976,7 @@ void World::Web_worldhandle_newgroup(const http::request<http::string_body>& req
 		for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
 			world.GetGroupManager()->SetGroupOptions((*group_itr), &options);
 			if (self) {
-				world.GetGroupManager()->ClearGroupRaid((*group_itr));
+				world.GetGroupManager()->ClearGroupRaid(*group_itr);
 				world.GetGroupManager()->SendGroupUpdate((*group_itr), nullptr, true);
 			}
 			else {

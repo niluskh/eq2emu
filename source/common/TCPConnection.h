@@ -126,8 +126,8 @@ public:
 	inline int16	GetrPort() const			{ return rPort; }
 	virtual int8	GetState();
 	eTCPMode		GetMode()			{ return TCPMode; }
-	inline bool		Connected()		{ return (GetState() == TCPS_Connected); }
-	inline bool		ConnectReady()	{ return (GetState() == TCPS_Ready && ConnectionType == Outgoing); }
+	inline bool		Connected()		{ return GetState() == TCPS_Connected; }
+	inline bool		ConnectReady()	{ return GetState() == TCPS_Ready && ConnectionType == Outgoing; }
 	void			Free();		// Inform TCPServer that this connection object is no longer referanced
 
 	inline int32	GetID() const			{ return id; }

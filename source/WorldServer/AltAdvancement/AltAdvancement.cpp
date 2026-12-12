@@ -63,7 +63,7 @@ AltAdvanceData* MasterAAList::GetAltAdvancement(int32 spellID) {
 	MMasterAAList.readlock(__FUNCTION__, __LINE__);
 	for (itr = AAList.begin(); itr != AAList.end(); itr++) {
 		if ((*itr)->spellID == spellID) {
-			data = (*itr);
+			data = *itr;
 			break;
 		}
 	}
@@ -236,7 +236,7 @@ EQ2Packet* MasterAAList::GetAAListPacket(Client* client)
 0x00, //template_unknown2
 0x00,0x00}; //num_tabs
 
-			return (new EQ2Packet(OP_AdventureList, blah, sizeof(blah)));
+			return new EQ2Packet(OP_AdventureList, blah, sizeof(blah));
 }
 
 
@@ -307,7 +307,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 			itr_tree2 = Nodes.lower_bound(TreeNodeList[x]->classID);
 			if (itr_tree2 != Nodes.end() && !(Nodes.key_comp()(TreeNodeList[x]->classID, itr_tree2->first)))
 			{
-				(itr_tree2->second).push_back(TreeNodeList[x]);
+				itr_tree2->second.push_back(TreeNodeList[x]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added AA Tree node ID: %u", TreeNodeList[x]->treeID);
 			}
 			else
@@ -352,7 +352,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_CLASS]) {
 			itr2 = ClassTab.lower_bound(AAList[i]->group);
 			if (itr2 != ClassTab.end() && !(ClassTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -366,7 +366,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_SUBCLASS]) {
 			itr2 = SubclassTab.lower_bound(AAList[i]->group);
 			if (itr2 != SubclassTab.end() && !(SubclassTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -380,7 +380,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_SHADOW]) {
 			itr2 = ShadowsTab.lower_bound(AAList[i]->group);
 			if (itr2 != ShadowsTab.end() && !(ShadowsTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -394,7 +394,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_HEROIC]) {
 			itr2 = HeroicTab.lower_bound(AAList[i]->group);
 			if (itr2 != HeroicTab.end() && !(HeroicTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -408,7 +408,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_TRADESKILL]) {
 			itr2 = TradeskillTab.lower_bound(AAList[i]->group);
 			if (itr2 != TradeskillTab.end() && !(TradeskillTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -422,7 +422,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_PRESTIGE]) {
 			itr2 = PrestigeTab.lower_bound(AAList[i]->group);
 			if (itr2 != PrestigeTab.end() && !(PrestigeTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -436,7 +436,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_TRADESKILL_PRESTIGE]) {
 			itr2 = TradeskillPrestigeTab.lower_bound(AAList[i]->group);
 			if (itr2 != TradeskillPrestigeTab.end() && !(TradeskillPrestigeTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -450,7 +450,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_DRAGON]) {
 			itr2 = DragonTab.lower_bound(AAList[i]->group);
 			if (itr2 != DragonTab.end() && !(DragonTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -464,7 +464,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_DRAGONCLASS]) {
 			itr2 = DragonclassTab.lower_bound(AAList[i]->group);
 			if (itr2 != DragonclassTab.end() && !(DragonclassTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -478,7 +478,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		if (AAList[i]->group == node_id[AA_FARSEAS]) {
 			itr2 = FarseasTab.lower_bound(AAList[i]->group);
 			if (itr2 != FarseasTab.end() && !(FarseasTab.key_comp()(AAList[i]->group, itr2->first))) {
-				(itr2->second).push_back(AAList[i]);
+				itr2->second.push_back(AAList[i]);
 				LogWrite(SPELL__TRACE, 0, "AA", "Added...%u ", AAList[i]->spellID);
 			}
 			else {
@@ -530,7 +530,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	//__________________________________________________________START OF CLASS TREE____________________________________________________________________________________
 	// Get the value for num_class_items based on size of ClassTab vector
 	for (itr2 = ClassTab.begin(); itr2 != ClassTab.end(); itr2++) {
-		class_num_items += (itr2->second).size();
+		class_num_items += itr2->second.size();
 	}
 	LogWrite(SPELL__DEBUG, 0, "AA", "ClassTab Size...%i ", class_num_items);
 	index = 0;
@@ -624,7 +624,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	//__________________________________________________________START OF SUBCLASS TREE____________________________________________________________________________________
 	// Get the value for num_class_items based on size of SubclassTab vector
 	for (itr2 = SubclassTab.begin(); itr2 != SubclassTab.end(); itr2++) {
-		subclass_num_items += (itr2->second).size();
+		subclass_num_items += itr2->second.size();
 	}
 	LogWrite(SPELL__DEBUG, 0, "AA", "SubclassTab Size...%i ", subclass_num_items);
 	index = 0;
@@ -739,7 +739,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	//__________________________________________________________START OF SHADOWS TREE____________________________________________________________________________________
 	
 	for (itr2 = ShadowsTab.begin(); itr2 != ShadowsTab.end(); itr2++) {
-		shadows_num_items += (itr2->second).size();
+		shadows_num_items += itr2->second.size();
 	}
 	LogWrite(SPELL__DEBUG, 0, "AA", "ShadowsTab Size...%i ", shadows_num_items);
 	index = 0;
@@ -842,7 +842,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	}
 	//__________________________________________________________START OF HEROIC TREE____________________________________________________________________________________
 	for (itr2 = HeroicTab.begin(); itr2 != HeroicTab.end(); itr2++) {
-		heroic_num_items += (itr2->second).size();
+		heroic_num_items += itr2->second.size();
 	}
 	LogWrite(SPELL__DEBUG, 0, "AA", "HeroicTab Size...%i ", heroic_num_items);
 	index = 0; 
@@ -950,7 +950,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 
 		//__________________________________________________________START OF TRADESKILL TREE____________________________________________________________________________________
 		for (itr2 = TradeskillTab.begin(); itr2 != TradeskillTab.end(); itr2++) {
-			tradeskill_num_items += (itr2->second).size();
+			tradeskill_num_items += itr2->second.size();
 		}
 		LogWrite(SPELL__DEBUG, 0, "AA", "TradeskillTab Size...%i ", tradeskill_num_items);
 		index = 0;
@@ -1042,7 +1042,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		
 		//__________________________________________________________START OF PRESTIGE TREE____________________________________________________________________________________
 		for (itr2 = PrestigeTab.begin(); itr2 != PrestigeTab.end(); itr2++) {
-			prestige_num_items += (itr2->second).size();
+			prestige_num_items += itr2->second.size();
 		}
 		LogWrite(SPELL__DEBUG, 0, "AA", "PrestigeTab Size...%i ", prestige_num_items);
 		index = 0;
@@ -1140,7 +1140,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		
 		//__________________________________________________________START OF TRADESKILL PRESTIGE TREE____________________________________________________________________________________
 		for (itr2 = TradeskillPrestigeTab.begin(); itr2 != TradeskillPrestigeTab.end(); itr2++) {
-			tradeskillprestige_num_items += (itr2->second).size();
+			tradeskillprestige_num_items += itr2->second.size();
 		}
 		LogWrite(SPELL__DEBUG, 0, "AA", "TradeskillPrestigeTab Size...%i ", tradeskillprestige_num_items);
 		index = 0;
@@ -1239,7 +1239,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	if (version >= 58617) {
 		//__________________________________________________________START OF DRAGON TREE____________________________________________________________________________________
 		for (itr2 = DragonTab.begin(); itr2 != DragonTab.end(); itr2++) {
-			dragon_num_items += (itr2->second).size();
+			dragon_num_items += itr2->second.size();
 		}
 		LogWrite(SPELL__DEBUG, 0, "AA", "DragonTab Size...%i ", dragon_num_items);
 		index = 0;
@@ -1318,7 +1318,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 		}
 		//__________________________________________________________START OF DRAGON CLASS TREE____________________________________________________________________________________
 		for (itr2 = DragonclassTab.begin(); itr2 != DragonclassTab.end(); itr2++) {
-			dragonclass_num_items += (itr2->second).size();
+			dragonclass_num_items += itr2->second.size();
 		}
 		LogWrite(SPELL__DEBUG, 0, "AA", "DragonclassTab Size...%i ", dragonclass_num_items);
 		index = 0;
@@ -1396,7 +1396,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 
 		//__________________________________________________________START OF FARSEAS TREE____________________________________________________________________________________
 		for (itr2 = FarseasTab.begin(); itr2 != FarseasTab.end(); itr2++) {
-			farseas_num_items += (itr2->second).size();
+			farseas_num_items += itr2->second.size();
 		}
 		LogWrite(SPELL__DEBUG, 0, "AA", "FarseasTab Size...%i ", farseas_num_items);
 		index = 0;

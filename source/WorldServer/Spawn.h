@@ -1089,7 +1089,7 @@ public:
 		return &quest_ids;
 	}
 	bool			HasProvidedQuests(){
-		return (quest_ids.size() > 0);
+		return quest_ids.size() > 0;
 	}
 	void	SetSpawnScript(string name, bool db_set = false);
 	const char*	GetSpawnScript();

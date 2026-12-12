@@ -355,7 +355,7 @@ bool CriticalSection::trylock() {
 #ifdef WIN32
 	return TryEnterCriticalSection(&CSMutex);
 #else
-	return (pthread_mutex_trylock(&CSMutex) == 0);
+	return pthread_mutex_trylock(&CSMutex) == 0;
 #endif
 }
 

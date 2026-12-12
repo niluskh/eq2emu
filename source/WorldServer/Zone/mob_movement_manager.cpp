@@ -575,7 +575,7 @@ void MobMovementManager::RotateTo(Entity *who, float to, MobMovementMode mob_mov
 		return; // does not exist in navigation
 	}
 
-	auto &ent = (*iter);
+	auto &ent = *iter;
 
 	if (true != ent.second.Commands.empty()) {
 		MobListMutex.releasereadlock();
@@ -604,7 +604,7 @@ void MobMovementManager::Teleport(Entity *who, float x, float y, float z, float 
 		return; // does not exist in navigation
 	}
 
-	auto &ent = (*iter);
+	auto &ent = *iter;
 
 	ent.second.Commands.clear();
 
@@ -636,7 +636,7 @@ void MobMovementManager::NavigateTo(Entity *who, float x, float y, float z, MobM
 		return; // does not exist in navigation
 	}
 
-	auto &ent = (*iter);
+	auto &ent = *iter;
 	auto &nav = ent.second.NavTo;
 
 	const double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
@@ -703,7 +703,7 @@ void MobMovementManager::StopNavigation(Entity *who)
 		return; // does not exist in navigation
 	}
 
-	auto &ent = (*iter);
+	auto &ent = *iter;
 	auto &nav = ent.second.NavTo;
 
 	nav.navigate_to_x       = 0.0;
@@ -745,7 +745,7 @@ void MobMovementManager::DisruptNavigation(Entity* who)
 		return; // does not exist in navigation
 	}
 
-	auto& ent = (*iter);
+	auto& ent = *iter;
 	auto& nav = ent.second.NavTo;
 
 	nav.navigate_to_x = 0.0;
@@ -809,7 +809,7 @@ void MobMovementManager::UpdatePath(Entity *who, float x, float y, float z, MobM
 			return; // does not exist in navigation
 		}
 
-		auto &ent = (*iter);
+		auto &ent = *iter;
 
 		PushMoveTo(ent.second, x, y, z, mob_movement_mode);
 		PushStopMoving(ent.second);
@@ -863,7 +863,7 @@ void MobMovementManager::UpdatePathGround(Entity *who, float x, float y, float z
 		return; // does not exist in navigation
 	}
 
-	auto &ent  = (*eiter);
+	auto &ent  = *eiter;
 
 	if (route.size() == 0) {
 		HandleStuckBehavior(who, x, y, z, mode);
@@ -885,7 +885,7 @@ void MobMovementManager::UpdatePathGround(Entity *who, float x, float y, float z
 		auto routeNode   = route.begin();
 		bool noValidPath = true;
 		while (routeNode != route.end() && noValidPath == true) {
-			auto &currentNode = (*routeNode);
+			auto &currentNode = *routeNode;
 
 			if (routeNode == route.end()) {
 				continue;
@@ -922,7 +922,7 @@ void MobMovementManager::UpdatePathGround(Entity *who, float x, float y, float z
 
 	bool first_node = true;
 	while (iter != route.end()) {
-		auto &current_node = (*iter);
+		auto &current_node = *iter;
 
 		iter++;
 
@@ -931,7 +931,7 @@ void MobMovementManager::UpdatePathGround(Entity *who, float x, float y, float z
 		}
 
 		previous_pos = current_node.pos;
-		auto &next_node = (*iter);
+		auto &next_node = *iter;
 
 		if (first_node) {
 
@@ -997,7 +997,7 @@ void MobMovementManager::UpdatePathUnderwater(Entity *who, float x, float y, flo
 		return; // does not exist in navigation
 	}
 
-	auto &ent  = (*eiter);
+	auto &ent  = *eiter;
 	if (/*zone->watermap->InLiquid(who->GetPosition()) && zone->watermap->InLiquid(glm::vec3(x, y, z)) &&*/
 		who->CheckLoS(glm::vec3(who->GetX(),who->GetZ(),who->GetY()), glm::vec3(x, z, y))) {
 		PushSwimTo(ent.second, x, y, z, movement_mode);
@@ -1035,7 +1035,7 @@ void MobMovementManager::UpdatePathUnderwater(Entity *who, float x, float y, flo
 	bool      first_node = true;
 
 	while (iter != route.end()) {
-		auto &current_node = (*iter);
+		auto &current_node = *iter;
 
 /*		if (!zone->watermap->InLiquid(current_node.pos)) {
 			stuck = true;
@@ -1060,7 +1060,7 @@ void MobMovementManager::UpdatePathUnderwater(Entity *who, float x, float y, flo
 	iter = route.begin();
 
 	while (iter != route.end()) {
-		auto &current_node = (*iter);
+		auto &current_node = *iter;
 
 		iter++;
 
@@ -1069,7 +1069,7 @@ void MobMovementManager::UpdatePathUnderwater(Entity *who, float x, float y, flo
 		}
 
 		previous_pos = current_node.pos;
-		auto &next_node = (*iter);
+		auto &next_node = *iter;
 
 		if (first_node) {
 
@@ -1125,7 +1125,7 @@ void MobMovementManager::UpdatePathBoat(Entity *who, float x, float y, float z, 
 		return; // does not exist in navigation
 	}
 
-	auto &ent  = (*eiter);
+	auto &ent  = *eiter;
 
 	PushSwimTo(ent.second, x, y, z, mode);
 	PushStopMoving(ent.second);
@@ -1239,7 +1239,7 @@ void MobMovementManager::HandleStuckBehavior(Entity *who, float x, float y, floa
 		return; // does not exist in navigation
 	}
 
-	auto &ent = (*eiter);
+	auto &ent = *eiter;
 
 	switch (sb) {
 		case RunToTarget:

@@ -1677,7 +1677,7 @@ int32 ZoneList::GetHighestDuplicateID(const std::string& inc_zone_name, int32 in
 		if(tmp->IsInstanceZone())
 			continue;
 				
-		if(((inc_zone_id > 0 && tmp->GetZoneID() == inc_zone_id) || (inc_zone_name.length() > 0 && strncasecmp(tmp->GetZoneName(), inc_zone_name.c_str(), inc_zone_name.length())==0))){
+		if((inc_zone_id > 0 && tmp->GetZoneID() == inc_zone_id) || (inc_zone_name.length() > 0 && strncasecmp(tmp->GetZoneName(), inc_zone_name.c_str(), inc_zone_name.length())==0)){
 			if(tmp->DuplicatedID() > highest_id) {
 				highest_id = tmp->DuplicatedID();
 				matched_peer = false;
@@ -1713,7 +1713,7 @@ bool ZoneList::GetDuplicateZoneDetails(ZoneChangeDetails* zone_details, const st
 		if(tmp->IsInstanceZone() || tmp->isZoneShuttingDown())
 			continue;
 				
-		if(((inc_zone_id > 0 && tmp->GetZoneID() == inc_zone_id) || (inc_zone_name.length() > 0 && strncasecmp(tmp->GetZoneName(), inc_zone_name.c_str(), inc_zone_name.length())==0))){
+		if((inc_zone_id > 0 && tmp->GetZoneID() == inc_zone_id) || (inc_zone_name.length() > 0 && strncasecmp(tmp->GetZoneName(), inc_zone_name.c_str(), inc_zone_name.length())==0)){
 			if(tmp->DuplicatedID() == matchDuplicateId) {
 				peer_manager.setZonePeerDataSelf(zone_details, std::string(tmp->GetZoneFile()), std::string(tmp->GetZoneName()), tmp->GetZoneID(), 
 												 tmp->GetInstanceID(), tmp->GetSafeX(), tmp->GetSafeY(), tmp->GetSafeZ(), tmp->GetSafeHeading(), 
@@ -2983,16 +2983,16 @@ sint16 World::GetItemStatAOMValue(sint16 subtype) {
 	return tmp_subtype;
 }
 sint16 World::GetItemStatTOVValue(sint16 subtype) {
-	return (tov_itemstat_conversion[subtype] - 600);
+	return tov_itemstat_conversion[subtype] - 600;
 }
 sint16 World::GetItemStatDOVValue(sint16 subtype) {
-	return (dov_itemstat_conversion[subtype] - 600);
+	return dov_itemstat_conversion[subtype] - 600;
 }
 sint16 World::GetItemStatCOEValue(sint16 subtype) {
-	return (coe_itemstat_conversion[subtype] - 600);
+	return coe_itemstat_conversion[subtype] - 600;
 }
 sint16 World::GetItemStatKAValue(sint16 subtype) {
-	return (ka_itemstat_conversion[subtype] - 600);
+	return ka_itemstat_conversion[subtype] - 600;
 }
 
 int8 World::TranslateSlotSubTypeToClient(Client* client, int8 stat_type, sint16 sub_type) {
@@ -3506,7 +3506,7 @@ bool World::FindVoiceOver(int8 type, int32 id, int16 index, VoiceOverStruct* str
 							CopyVoiceOver(struct_, &it->second);
 						}
 						
-						if(!find_garbled || ((*find_garbled))) {
+						if(!find_garbled || (*find_garbled)) {
 							if(find_garbled)
 								*find_garbled = true;
 							tries_attempt = false;
@@ -3659,11 +3659,11 @@ void World::ClientAuthApproval(int32 success, std::string charName, int32 accoun
 			ZoneChangeDetails details;
 			if(instance_id || zone_id || zone_name.length() > 0) {
 				if(!instance_id) {
-					if((zone_list.GetZone(&details, zone_id, zone_name, true, true, false, false)))
+					if(zone_list.GetZone(&details, zone_id, zone_name, true, true, false, false))
 						zone_success = 1;
 				}
 				else {
-					if((zone_list.GetZoneByInstance(&details, instance_id, zone_id, true, true, false, false)))
+					if(zone_list.GetZoneByInstance(&details, instance_id, zone_id, true, true, false, false))
 						zone_success = 1;
 				}
 			}

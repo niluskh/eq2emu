@@ -63,7 +63,7 @@ int print_stacktrace()
           free (names);
         }
     }
-	return(0);
+	return 0;
 }
 #endif //!FREEBSD
 #endif //!WIN32
@@ -273,7 +273,7 @@ char *bptr;
 	}
 
 	*bptr=0;
-	return (bptr-buffer);
+	return bptr-buffer;
 }
 
 bool alpha_check(unsigned char val){

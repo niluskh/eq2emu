@@ -456,7 +456,7 @@ bool BrokerManager::IsSellingItems(int32 cid, bool vaultOnly) const
 	// that means it’s coming from the vault
 	for (auto const& kv : pit->second) {
 		const SaleItem& item = kv.second;
-		if ((item.for_sale && (!item.from_inventory || !vaultOnly)))
+		if (item.for_sale && (!item.from_inventory || !vaultOnly))
 			return true;
 	}
 

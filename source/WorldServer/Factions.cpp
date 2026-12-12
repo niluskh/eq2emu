@@ -39,18 +39,18 @@ sint32 PlayerFaction::GetMinValue(sint8 con){
 	if(con <= 0)
 		return (con * 10000) - 9999;
 	else
-		return (con * 10000);
+		return con * 10000;
 }
 
 bool PlayerFaction::ShouldAttack(int32 faction_id){
-	return (GetCon(faction_id) <= -4);
+	return GetCon(faction_id) <= -4;
 }
 
 sint8 PlayerFaction::GetCon(int32 faction_id){
 	if(faction_id <= 10){
 		if(faction_id == 0)
 			return 0;
-		return (faction_id-5);
+		return faction_id-5;
 	}
 
 	const sint32 value = GetFactionValue(faction_id);
