@@ -170,7 +170,6 @@ void PeerManager::setZonePeerDataSelf(ZoneChangeDetails* opt_details, std::strin
 }
 
 std::string PeerManager::getZonePeerId(const std::string& inc_zone_name, int32 inc_zone_id, int32 inc_instance_id, ZoneChangeDetails* opt_details, bool only_always_loaded, int32 matchDuplicatedId) {
-	bool matchFullZone = false;
 	std::string fullZoneId;
 	for (auto& [peerId, peer] : peers) {
 		if (peer->healthCheck.status != HealthStatus::OK)
@@ -233,7 +232,6 @@ std::string PeerManager::getZonePeerId(const std::string& inc_zone_name, int32 i
 						match = false;
 						setZonePeerData(opt_details, peerId, peer->worldAddr, peer->internalWorldAddr, peer->worldPort, peer->webAddr, peer->webPort, zone_file_name, zone_name, zone_id, instance_id,
 							safe_x, safe_y, safe_z, safe_heading, lock_state, min_status, min_level, max_level, min_version, default_lockout_time, default_reenter_time, instance_type, num_players, city_zone);
-						matchFullZone = true;
 						fullZoneId = peerId;
 					}
 
@@ -268,7 +266,7 @@ int32 PeerManager::getZoneHighestDuplicateId(const std::string& inc_zone_name, i
 				const bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
 				std::string zone_file_name = zone.second.get<std::string>("zone_file_name");
 				int32 zone_id = zone.second.get<int32>("zone_id");
-				int32 instance_id = zone.second.get<int32>("instance_id");
+				zone.second.get<int32>("instance_id");
 				const int32 duplicate_id = zone.second.get<int32>("duplicated_id");
 
 				bool shutdown_timer_enabled = zone.second.get<std::string>("shutdown_timer_enabled") == "true";

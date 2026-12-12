@@ -613,9 +613,6 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 	player->AddSpawnVisPacketForXOR(id, (uchar*)vis_data->c_str(), vis_data->length());
 	player->AddSpawnInfoPacketForXOR(id, (uchar*)info_data->c_str(), info_data->length());
 
-	int32 vislength = vis_data->length();
-	int32 poslength = pos_data->length();
-	int32 infolength = info_data->length();
 
 	uchar* ptr = part2;
 	memcpy(ptr, pos_data->c_str(), pos_data->length());
@@ -3118,9 +3115,8 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 		//Check if player is riding a boat, if so update pos (boat's current location + XYZ offsets)
 		Player* player = static_cast<Player*>(this);
 		const int32 boat_id = player->GetBoatSpawn();
-		Spawn* boat = nullptr;
 		if(boat_id > 0)
-			boat = GetZone()->GetSpawnByID(boat_id, isSpawnListLocked);
+			GetZone()->GetSpawnByID(boat_id, isSpawnListLocked);
 
 		//TODO: MAYBE do this for real boats, not lifts... GetWidgetTypeNameByTypeID
 		/*if(boat){
@@ -4977,7 +4973,6 @@ void Spawn::RemoveRailPassenger(int32 char_id)
 
 vector<Spawn*> Spawn::GetPassengersOnRail() {
 	vector<Spawn*> tmp_list;
-	Spawn* spawn;
 	m_RailMutex.lock();
 	std::map<int32, bool>::iterator itr = rail_passengers.begin();
 	while(itr != rail_passengers.end()){

@@ -1691,7 +1691,6 @@ void PacketStruct::serializePacket(bool clear) {
 					// and get the current index from the end of the data struct's name
 					char name[250] = { 0 };
 					if (varname.find("%i") < 0xFFFFFFFF) {
-						vector<string>* varnames = SplitString(varname, '_');
 						vector<string>* indexes = SplitString(data->GetName(), '_');
 						int index = 0;
 						if (indexes->size() > 0)
