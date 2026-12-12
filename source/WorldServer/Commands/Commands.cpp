@@ -4124,11 +4124,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				if (strcmp(sep->arg[0], "vision") == 0)
 				{
 					client->GetPlayer()->SetGMVision(onOff);
-					#if defined(__GNUC__)
-						database.insertCharacterProperty(client, CHAR_PROPERTY_GMVISION, (onOff) ? (char*)"1" : (char*)"0");
-					#else
-						database.insertCharacterProperty(client, CHAR_PROPERTY_GMVISION, (onOff) ? "1" : "0");
-					#endif
+					database.insertCharacterProperty(client, CHAR_PROPERTY_GMVISION, (onOff) ? "1" : "0");
 					client->GetCurrentZone()->SendAllSpawnsForVisChange(client, false);
 
 					if (onOff)
@@ -4231,11 +4227,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				else if (strcmp(sep->arg[0], "regiondebug") == 0)
 				{
 					client->SetRegionDebug(onOff);
-					#if defined(__GNUC__)
-						database.insertCharacterProperty(client, CHAR_PROPERTY_REGIONDEBUG, (onOff) ? (char*)"1" : (char*)"0");
-					#else
-						database.insertCharacterProperty(client, CHAR_PROPERTY_REGIONDEBUG, (onOff) ? "1" : "0");
-					#endif
+					database.insertCharacterProperty(client, CHAR_PROPERTY_REGIONDEBUG, (onOff) ? "1" : "0");
 
 					if (onOff)
 						client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Region Debug Enabled!");
@@ -4262,11 +4254,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				else if (strcmp(sep->arg[0], "luadebug") == 0)
 				{
 					client->SetLuaDebugClient(onOff);
-#if defined(__GNUC__)
-					database.insertCharacterProperty(client, CHAR_PROPERTY_LUADEBUG, (onOff) ? (char*)"1" : (char*)"0");
-#else
 					database.insertCharacterProperty(client, CHAR_PROPERTY_LUADEBUG, (onOff) ? "1" : "0");
-#endif
 
 					if (onOff)
 					{
@@ -4364,13 +4352,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			if(sep && sep->arg[0] && sep->IsNumber(0)){
 				val = atoi(sep->arg[0]);
 				
-//devn00b: Fix for linux builds
-#if defined(__GNUC__)
- database.insertCharacterProperty(client, CHAR_PROPERTY_INVUL, (val == 1) ? (char*) "1" : (char*) "0");
-#else
- database.insertCharacterProperty(client, CHAR_PROPERTY_INVUL, (val == 1) ? "1" : "0");
-#endif
-//				database.insertCharacterProperty(client, CHAR_PROPERTY_INVUL, (val == 1) ? "1" : "0");
+				database.insertCharacterProperty(client, CHAR_PROPERTY_INVUL, (val == 1) ? "1" : "0");
 
 				client->GetPlayer()->SetInvulnerable(val==1);
 				if(client->GetPlayer()->GetInvulnerable())
@@ -4918,9 +4900,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				
 				int16 race_type = race_types_list.GetRaceType(spawn->GetModelType());
 				int16 race_base_type = race_types_list.GetRaceBaseType(spawn->GetModelType());
-				char* category = race_types_list.GetRaceTypeCategory(spawn->GetModelType());
-				char* subcategory = race_types_list.GetRaceTypeSubCategory(spawn->GetModelType());
-				char* modelname = race_types_list.GetRaceTypeModelName(spawn->GetModelType());
+				const char* category = race_types_list.GetRaceTypeCategory(spawn->GetModelType());
+				const char* subcategory = race_types_list.GetRaceTypeSubCategory(spawn->GetModelType());
+				const char* modelname = race_types_list.GetRaceTypeModelName(spawn->GetModelType());
 				
 				client->Message(CHANNEL_COLOR_YELLOW, "Name: %s, %s ID: %u", spawn->GetName(), type, spawn->GetDatabaseID());
 				client->Message(CHANNEL_COLOR_YELLOW, "Last Name: %s, Sub-Title: %s, Prefix: %s, Suffix: %s", spawn->GetLastName(), spawn->GetSubTitle(), spawn->GetPrefixTitle(), spawn->GetSuffixTitle());
@@ -12274,8 +12256,8 @@ Player* player = client->GetPlayer();
 		char* characterName = database.GetCharacterName(cid);
 		char tmp[1024]; // our emote string "xyz appears zyx"
 		//char properties vals
-		char* pname = "mood";
-		char* pval; // mood value
+		const char* pname = "mood";
+		const char* pval; // mood value
 		bool pt; //used to verify return from DB.
 
 		//This should never be seen.
@@ -12657,7 +12639,7 @@ void Commands::Command_SetAutoLootMode(Client* client, Seperator* sep) {
 		}
 		}
 		client->GetPlayer()->GetInfoStruct()->set_group_auto_loot_method(mode);
-		database.insertCharacterProperty(client, CHAR_PROPERTY_AUTOLOOTMETHOD, (char*)std::to_string(mode).c_str());
+		database.insertCharacterProperty(client, CHAR_PROPERTY_AUTOLOOTMETHOD, std::to_string(mode).c_str());
 		client->SendDefaultGroupOptions();
 	}
 }

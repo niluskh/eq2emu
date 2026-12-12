@@ -628,7 +628,7 @@ void Entity::RegisterProperty(const std::string& name) {
 				GetInfoStruct()->props[name] = v;
 			}
 			if(charID)
-				database.insertCharacterProperty(charID, const_cast<char*>(name.c_str()), const_cast<char*>(v.c_str()));
+				database.insertCharacterProperty(charID, name.c_str(), v.c_str());
 		});
 
 		get_string_funcs.emplace(name, [this, name]() -> std::string {
@@ -650,7 +650,7 @@ void Entity::SetProperty(const std::string& name, const std::string& value) {
 		charID = ((Player*)this)->GetCharacterID();
 	
 	if(charID)
-		database.insertCharacterProperty(charID, const_cast<char*>(name.c_str()), const_cast<char*>(value.c_str()));
+		database.insertCharacterProperty(charID, name.c_str(), value.c_str());
 	
 	return it->second(value);
 }
@@ -874,7 +874,7 @@ void Entity::GetWeaponDamage(Item* item, int32* low_damage, int32* high_damage) 
 		if(masterySkill) {
 		LogWrite(PLAYER__DEBUG, 0, "Player", "Item %s has skill %s %u requirement", item->name.c_str(), masterySkill->name.data.c_str(), item->generic_info.skill_req2);
 			int16 skillID = master_item_list.GetItemStatIDByName(masterySkill->name.data);
-			int32 skill_chance = (int32)CalculateSkillWithBonus((char*)masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false);
+			int32 skill_chance = (int32)CalculateSkillWithBonus(masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false);
 			if(skill_chance >= min_level_skill && skill_chance < rec_level_skill) {
 				int32 diff_skill = rec_level_skill - skill_chance;
 				if(diff_skill < 1) {
@@ -1448,7 +1448,7 @@ void Entity::SetMaxSpeed(float val){
 	max_speed = val;
 }
 
-float Entity::CalculateSkillStatChance(char* skillName, int16 item_stat, float max_cap, float modifier, bool add_to_skill)
+float Entity::CalculateSkillStatChance(const char* skillName, int16 item_stat, float max_cap, float modifier, bool add_to_skill)
 {
 	float skillAndItemsChance = 0.0f;
 	float maxBonusCap = (float)GetLevel()*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
@@ -1483,7 +1483,7 @@ float Entity::CalculateSkillStatChance(char* skillName, int16 item_stat, float m
 	return skillAndItemsChance;
 }
 
-float Entity::CalculateSkillWithBonus(char* skillName, int16 item_stat, bool chance_skill_increase)
+float Entity::CalculateSkillWithBonus(const char* skillName, int16 item_stat, bool chance_skill_increase)
 {
 	float skillAndItemsChance = 0.0f;
 	float maxBonusCap = GetRuleSkillMaxBonus();

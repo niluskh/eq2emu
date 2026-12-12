@@ -7504,7 +7504,7 @@ bool Player::SerializeItemPackets(EquipmentItemList* equipList, vector<EQ2Packet
 	return false;
 }
 
-void Player::AddGMVisualFilter(int32 filter_type, int32 filter_value, char* filter_search_str, int16 visual_tag) {
+void Player::AddGMVisualFilter(int32 filter_type, int32 filter_value, const char* filter_search_str, int16 visual_tag) {
 	if(MatchGMVisualFilter(filter_type, filter_value, filter_search_str) > 0)
 		return;
 
@@ -7521,7 +7521,7 @@ void Player::AddGMVisualFilter(int32 filter_type, int32 filter_value, char* filt
 	vis_mutex.releasewritelock(__FUNCTION__, __LINE__);
 }
 
-int16 Player::MatchGMVisualFilter(int32 filter_type, int32 filter_value, char* filter_search_str, bool in_vismutex_lock) {
+int16 Player::MatchGMVisualFilter(int32 filter_type, int32 filter_value, const char* filter_search_str, bool in_vismutex_lock) {
 	if(!in_vismutex_lock)
 		vis_mutex.readlock(__FUNCTION__, __LINE__);
 	int16 tag_id = 0;
@@ -7746,14 +7746,14 @@ bool Player::IsAllowedCombatEquip(int8 slot, bool send_message) {
 void Player::SetActiveFoodUniqueID(int32 unique_id, bool update_db) {
 	active_food_unique_id = unique_id;
 	if(update_db) {
-		database.insertCharacterProperty(client, CHAR_PROPERTY_SETACTIVEFOOD, (char*)std::to_string(unique_id).c_str());
+		database.insertCharacterProperty(client, CHAR_PROPERTY_SETACTIVEFOOD, std::to_string(unique_id).c_str());
 	}
 }
 
 void Player::SetActiveDrinkUniqueID(int32 unique_id, bool update_db) {
 	active_drink_unique_id = unique_id;
 	if(update_db) {
-	database.insertCharacterProperty(client, CHAR_PROPERTY_SETACTIVEDRINK, (char*)std::to_string(unique_id).c_str());
+	database.insertCharacterProperty(client, CHAR_PROPERTY_SETACTIVEDRINK, std::to_string(unique_id).c_str());
 	}
 }
 	

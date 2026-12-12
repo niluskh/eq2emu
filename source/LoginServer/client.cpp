@@ -414,7 +414,7 @@ bool Client::Process() {
 	return true;
 }
 
-void Client::SaveErrorsToDB(EQApplicationPacket* app, char* type, int32 version){
+void Client::SaveErrorsToDB(EQApplicationPacket* app, const char* type, int32 version){
 	int32 size = 0;
 	z_stream zstream;
 	if (version >= 546) {

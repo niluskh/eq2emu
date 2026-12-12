@@ -404,7 +404,7 @@ void ClientPacketFunctions::SendStateCommand(Client* client, int32 spawn_id, int
 void ClientPacketFunctions::SendFlyMode(Client* client, int8 flymode, bool updateCharProperty)
 {
 	if (updateCharProperty)
-		database.insertCharacterProperty(client, CHAR_PROPERTY_FLYMODE, (char*)std::to_string(flymode).c_str());
+		database.insertCharacterProperty(client, CHAR_PROPERTY_FLYMODE, std::to_string(flymode).c_str());
 	if(client->GetVersion() <= 561) {
 		if(flymode) {
 			// old flymode

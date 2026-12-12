@@ -1448,8 +1448,8 @@ public:
 	EquipmentItemList* GetAppearanceEquipmentList();
 
 	bool 	IsEntity() override{ return true; }
-	float 	CalculateSkillStatChance(char* skill, int16 item_stat, float max_cap = 0.0f, float modifier = 0.0f, bool add_to_skill = false);
-	float 	CalculateSkillWithBonus(char* skillName, int16 item_stat, bool chance_skill_increase);
+	float 	CalculateSkillStatChance(const char* skill, int16 item_stat, float max_cap = 0.0f, float modifier = 0.0f, bool add_to_skill = false);
+	float 	CalculateSkillWithBonus(const char* skillName, int16 item_stat, bool chance_skill_increase);
 	float 	GetRuleSkillMaxBonus();
 	void 	CalculateBonuses();
 	float	CalculateLevelStatBonus(int16 stat_value);

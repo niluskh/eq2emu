@@ -305,9 +305,9 @@ public:
 	/// <summary>Gets the race type for the given model</summary>
 	/// <param name='model_id'>The model id to get the race type for</param>
 	int16 GetRaceType(int16 model_id);
-	char* GetRaceTypeCategory(int16 model_id);
-	char* GetRaceTypeSubCategory(int16 model_id);
-	char* GetRaceTypeModelName(int16 model_id);
+	const char* GetRaceTypeCategory(int16 model_id);
+	const char* GetRaceTypeSubCategory(int16 model_id);
+	const char* GetRaceTypeModelName(int16 model_id);
 	
 	/// <summary>Gets the base race type for the given model</summary>
 	/// <param name='model_id'>The model id to get the base race type for</param>
