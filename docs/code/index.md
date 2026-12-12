@@ -2,6 +2,14 @@
 
 This documentation provides a structured overview of the EQ2Emu server code base, separated by major modules.
 
+## Research
+
+- [Server lifecycle and a spell kill](ServerLifecycle.md)
+- [Database ownership and persistence](Persistence.md)
+- [Client versions from Login to World](ClientVersions.md)
+- [Offline workload measurements](Workloads.md)
+- [Threads and object lifetimes](Lifetimes.md)
+
 ## Modules
 
 - [LoginServer](LoginServer_Index.md)

@@ -1,5 +1,7 @@
 # 🗃️ EQ2Emu WorldDB Schema Documentation
 
+[Database ownership and persistence](./code/Persistence.md)
+
 This document describes the MySQL schema for the **World Server** (`eq2emu`).
 
 ---

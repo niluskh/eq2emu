@@ -1,5 +1,7 @@
 # 🗃️ EQ2Emu LoginDB Schema Documentation
 
+[Database ownership and persistence](./code/Persistence.md)
+
 This document describes the MySQL schema for the **Login Server** (`eq2ls`).
 
 ---
