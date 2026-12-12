@@ -8,19 +8,27 @@ Run from the checkout root, inside Ubuntu when working with WSL.
 
 For pull requests targeting `develop`, open **Checks → Static analysis**
 and follow the run link. The job summary groups compiler and Clang-Tidy
-findings by check, severity and component. Download the `static-analysis`
-artifact within 14 days for the Markdown reports, tool versions, build
+findings by check, severity and component. Download the `static-analysis-debug` or
+`static-analysis-release` artifact within 14 days for the Markdown reports, tool versions, build
 log and per-file analysis log. If a step fails, check its output and
 any available reports. Warnings are advisory. A build error, failed tool
 or incomplete analysis fails the job.
 
 The [workflow](../.github/workflows/static-analysis.yml) builds `Login`
-and `WorldServer` on Ubuntu 24.04 with the Ninja Debug preset, native CPU
-tuning disabled and Recast Navigation v1.6.0. It uses Clang-Tidy 18 with
+and `WorldServer` on Ubuntu 24.04 with both Ninja presets, native CPU
+tuning disabled and Recast Navigation v1.6.0. Each job builds [offline tests](../tests/README.md)
+with pinned Catch2 3.8.1 and archives CTest output. A missing test suite
+or failing test fails the job. Debug also uses Clang-Tidy 18 with
 the root checks, including the Clang Static Analyzer dead-store check.
 To reproduce the job, use its dependency list and commands in a fresh
 checkout with Recast at `build/recastnavigation`, `TIDY=clang-tidy-18`,
 `LC_ALL=C` and `JOBS=3`. The commands below cover local WSL builds.
+
+A future new-warning check could compare normalized diagnostics from
+the PR and its base with identical compiler, dependency versions,
+flags, file scope and checks. Match stable source context across line
+moves and reject partial reports before comparing. The historical
+baseline and raw counts cannot reliably identify a regression.
 
 ## Reproduce the Debug baseline
 

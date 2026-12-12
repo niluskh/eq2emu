@@ -6,26 +6,28 @@ This guide walks you through compiling, installing, and running an **EverQuest I
 
 ## 🛠️ Pre-Requisites
 
-- **MariaDB Server** (MySQL is **not supported**)
-- GCC 8 or newer (required for compilation)
-- CMake 3.20 or newer and Ninja or GNU Make
-
-> Ensure MariaDB is installed and running before continuing.
+- A C++17 compiler, CMake 3.20 or newer and Ninja or GNU Make.
+- See [Linux and WSL2 build dependencies](docs/build-dependencies.md) for the Ubuntu package list, pinned Recast checkout and verified tool versions.
+- A populated MariaDB server is required for running the servers. Compilation and offline tests only need development libraries.
 
 ---
+
+## Contributor quick start
+
+Clone your fork and enter its root. On Windows, run these commands inside Ubuntu WSL2.
+
+```bash
+git clone --branch develop https://github.com/niluskh/eq2emu.git
+cd eq2emu
+```
+
+Follow the [build guide](docs/build-dependencies.md), then run the [offline tests](tests/README.md) and [static analysis](docs/static-analysis.md). Building and testing require no server installation. Stop before staging binaries unless you intend to prepare a runtime directory. See [AGENTS.md](AGENTS.md) for repository conventions.
 
 ## ⚙️ Compilation & Installation
 
 ### Terminal
 
-Install the C++ development dependencies on Debian or Ubuntu.
-
-```bash
-sudo apt install g++ cmake ninja-build pkg-config libmariadb-dev libboost-all-dev \
-  libssl-dev zlib1g-dev liblua5.4-dev libglm-dev
-```
-
-Run the Release preset from the repository root. CMake searches for installed fmt and Recast Navigation packages and falls back to checkouts named `fmt` and `recastnavigation` next to this repository.
+With dependencies available, run the Release preset from the repository root. CMake searches for installed fmt and Recast Navigation packages and falls back to checkouts named `fmt` and `recastnavigation` next to this repository.
 
 ```bash
 cmake --preset release
@@ -43,7 +45,10 @@ See [C++ static analysis](docs/static-analysis.md) for the Clang-Tidy workflow a
 
 ### CLion
 
-Open the repository root as a CMake project and enable the Linux Debug or Linux Release profile. If CLion already has the old Makefile project linked, load the root `CMakeLists.txt` as a CMake project. Select `Login` or `WorldServer` from the shared run configurations. Both use `server/` as their working directory to find the runtime files. Select Linux Debug when setting breakpoints or stepping through code.
+1. Open the folder containing the root `CMakeLists.txt`. On Windows use a WSL path such as `\\wsl.localhost\Ubuntu\home\developer\src\eq2emu`. Choose the Ubuntu WSL toolchain for the active CMake profile. Verify that configuration uses Linux CMake and C++ paths. Use a fresh build directory if switching from MinGW.
+2. Create a Debug profile named `Debug-WSL` to match the tracked [.run configurations](.run/). Use `cmake-build-wsl-debug` for Unix Makefiles or the Linux Debug preset for Ninja. Supply any explicit dependency paths from the build guide. Enable `BUILD_TESTING` to run offline tests without server data.
+3. For server debugging, first prepare an isolated runtime as described below. Select a WSL debugger such as GDB. Set breakpoints at `main` in `source/LoginServer/net.cpp` and `source/WorldServer/net.cpp`. Debug the shared `Login` configuration, then `WorldServer`. Both use `server/` as the working directory and build before launching. A breakpoint at entry verifies debugger attachment only.
+4. With the same profile, run the offline test targets separately. The [startup assessment](tests/integration/startup.md) distinguishes the verified failure path from a full database-backed session. Interactive IDE debugging and client login still need verification on a configured workstation.
 
 Discord chat bridging is disabled by default. To enable it, install DPP with its CMake package files and configure with `-DEQ2EMU_ENABLE_DISCORD=ON`.
 
@@ -76,25 +81,23 @@ The server will not start until the game database is populated.
    SOURCE LOCATIONOFSQL_UPDATES/eq2emuls.sql;
    ```
 
-4. **Create a dedicated user:**
-   ```sql
-   CREATE USER 'eq2emu'@localhost IDENTIFIED BY 'eq2emu';
-   GRANT ALL PRIVILEGES ON *.* TO 'eq2emu'@localhost IDENTIFIED BY 'eq2emu';
-   ```
+4. **Provision local database accounts.** Limit each account to the schema it needs. Login uses `eq2ls` for accounts and registered worlds. WorldServer uses `eq2emu` for content and persistent character state. Use private, distinct credentials. Keep the world registration secret separate from the database credentials.
 
 ---
 
 ## 🚀 Preparing for First Run
 
-Work from the checkout’s `server/` directory.
+Work from an isolated development checkout’s `server/` directory. Preserve existing local files. Copy only missing examples and replace placeholders locally. Keep local configuration, logs, keys, database dumps and runtime data out of commits.
+
+The [runtime layout](server/server_readme.md) lists XML definitions, maps and Lua folders. Use matching game content and schema versions. Supply `Maps/` and `Regions/` for navigation and region data, plus `ItemScripts/`, `PlayerScripts/`, `Quests/`, `RegionScripts/`, `SpawnScripts/`, `Spells/` and `ZoneScripts/` for world behavior. The server binaries alone do not include that content.
 
 ### 1️⃣ Create `login_db.ini` (from `login_db.ini.example`)
 
 ```ini
 [Database]
 host=localhost
-user=eq2emu         # your DB user
-password=eq2emu     # your DB password
+user=<local-login-db-user>
+password=<private-login-db-password>
 database=eq2ls
 ```
 
@@ -103,8 +106,8 @@ database=eq2ls
 ```ini
 [Database]
 host=127.0.0.1
-user=eq2emu         # your DB user
-password=eq2emu     # your DB password
+user=<local-world-db-user>
+password=<private-world-db-password>
 database=eq2emu
 ```
 
@@ -120,8 +123,8 @@ database=eq2emu
     "internalworldaddress": "127.0.0.1",
     "worldport": "9001",
     "locked": "false",
-    "account": "testlabs",
-    "password": "testpass"
+    "account": "<world-account>",
+    "password": "<private-world-secret>"
   },
   "WorldServer": {
     "Defaultstatus": "0",
@@ -135,7 +138,8 @@ database=eq2emu
   "LoginConfig": {
     "ServerMode": "StandAlone",
     "ServerPort": "9100",
-    "AccountCreation": "1",
+    "ServerIP": "127.0.0.1",
+    "AccountCreation": "0",
     "webloginaddress": "",
     "webloginport": "",
     "webcertfile": "",
@@ -175,11 +179,15 @@ Replace the variables:
 
 ## ▶️ Running the Server
 
-Both executables must run:
+Use an isolated network. Advertised addresses alone do not guarantee listener isolation. With staged Release binaries, run Login first and confirm it bound the configured port. Then start WorldServer in another terminal and check that it registers. For Debug use `eq2world_debug`. Both working directories must contain the runtime files.
+
+For a permitted local client, use a pre-provisioned test account and a supported client version. Point the login endpoint at `127.0.0.1:9100` in the same isolated network. Verify the listed world advertises a reachable address on port 9001 and that selecting it reaches character or zone loading. Check version mappings, registration and sanitized logs if the handoff fails.
 
 ```bash
-./login &
-./eq2world &
+# Terminal 1
+./login
+# Terminal 2, after Login is ready
+./eq2world
 ```
 
 Or using `screen`:
@@ -208,14 +216,7 @@ To stay current:
 
 3. Apply the latest SQL updates.
 
-**Optional automation script:**
-```bash
-wget -cO - https://www.dropbox.com/s/32qqmmviblulhwl/updater.sh?dl=1 > updater.sh
-chmod +x updater.sh
-./updater.sh
-```
-
-Then apply new SQL files found in `SQL_UPDATES`.
+Review database updates against the installed schema and test them on a disposable copy first. Avoid running unreviewed updater scripts.
 
 ---
 
