@@ -143,7 +143,7 @@ void WebServer::run() {
 
 
 void WebServer::register_route(const std::string& uri, std::function<void(const http::request<http::string_body>&, http::response<http::string_body>&)> handler, bool auth_req) {
-	const int32 status = database.NoAuthRoute((char*)uri.c_str()); // overrides the default hardcode settings via DB
+	const int32 status = database.NoAuthRoute(uri.c_str()); // overrides the default hardcode settings via DB
 	if(status == 0) {
 			auth_req = false;
 	}
@@ -332,7 +332,7 @@ std::string WebServer::authenticate(const http::request<http::string_body>& req,
             std::getline(credentials_stream, username, ':');
             std::getline(credentials_stream, password);
 			int32 out_status = 0;
-            if ((credentials_.find(username) != credentials_.end() && credentials_[username] == password) || (database.AuthenticateWebUser((char*)username.c_str(),(char*)password.c_str(), &out_status) > 0)) {
+            if ((credentials_.find(username) != credentials_.end() && credentials_[username] == password) || (database.AuthenticateWebUser(username.c_str(),password.c_str(), &out_status) > 0)) {
                 std::string session_id = generate_session_id();
                 sessions_[session_id] = username;
 				sessions_status_[session_id] = out_status;

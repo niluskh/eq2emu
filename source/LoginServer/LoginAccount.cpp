@@ -31,7 +31,7 @@ CharSelectProfile* LoginAccount::getCharacter(char* name){
 	}
 	return nullptr;
 }
-void LoginAccount::removeCharacter(char* name, int16 version){
+void LoginAccount::removeCharacter(const char* name, int16 version){
 	vector<CharSelectProfile*>::iterator iter;
 	CharSelectProfile* profile = nullptr;
 	EQ2_16BitString temp;

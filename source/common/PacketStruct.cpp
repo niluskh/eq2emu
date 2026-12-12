@@ -2251,7 +2251,7 @@ EQ2Packet* PacketStruct::serialize() {
 
 EQ2Packet* PacketStruct::serializeCountPacket(int16 version, int8 offset, uchar* orig_packet, uchar* xor_packet) {
 	string* packet_data = serializeString();
-	uchar* data = (uchar*)packet_data->c_str();
+	uchar* data = reinterpret_cast<uchar*>(packet_data->data());
 	int32 size = packet_data->size();
 	uchar* packed_data = new uchar[size + 1000]; // this size + 20 is poorly defined, depending on the packet data, we could use a additional length of 1K+
 	memset(packed_data, 0, size + 1000);

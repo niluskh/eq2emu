@@ -49,7 +49,7 @@ public:
 	int32	GetIP() const    { return ip; }
 	int16	GetPort() const  { return port; }
 	int32	GetAccountID() const { return account_id; }
-	const char*	GetAccountName(){ return (char*)account_name.c_str(); }
+	const char*	GetAccountName(){ return account_name.c_str(); }
 	void	SetAccountName(const char* name){ account_name = string(name); }
 	void	ProcessLogin(char* name, char* pass,int seq=0);
 	void	QueuePacket(EQ2Packet* app);

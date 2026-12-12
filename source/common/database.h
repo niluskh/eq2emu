@@ -51,8 +51,8 @@ public:
 	bool LoadVariables();
 	void HandleMysqlError(int32 errnum);
 	map<string, uint16> GetOpcodes(int16 version);
-	int32 AuthenticateWebUser(char* userName, char* passwd,int32* status = nullptr);
-	int32 NoAuthRoute(char* route);
+	int32 AuthenticateWebUser(const char* userName, const char* passwd,int32* status = nullptr);
+	int32 NoAuthRoute(const char* route);
 	map<int16, int16> GetVersions();
 
 #ifdef WORLD

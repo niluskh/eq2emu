@@ -33,7 +33,7 @@ using namespace std;
 class DataBuffer{
 public:
 	bool changed = false;
-	uchar*	getData(){ return (uchar*)buffer.c_str(); }
+	uchar*	getData(){ return reinterpret_cast<uchar*>(buffer.data()); }
 	int32	getDataSize() const { return buffer.length(); }
 	string*	getDataString(){ return &buffer; }
 	void	CreateEQ2Color(EQ2_Color& color){
@@ -76,13 +76,13 @@ public:
 		load_pos += sizeof(float);
 	}
 	void	InitializeGetData(){
-		get_buffer = (uchar*)buffer.c_str();
+		get_buffer = reinterpret_cast<uchar*>(buffer.data());
 		get_len = buffer.length();
 		get_pos = 0;
 	}
 	void	InitializeLoadData(uchar* input, int32 size){
 		buffer = string((char*)input, size);
-		load_buffer = (uchar*)buffer.c_str();
+		load_buffer = reinterpret_cast<uchar*>(buffer.data());
 		load_len = size;
 		load_pos = 0;
 	}

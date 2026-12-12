@@ -205,12 +205,12 @@ bool Client::Process() {
 							SetAccountName(username.data.c_str());
 							database.UpdateAccountIPAddress(acct->getLoginAccountID(), getConnection()->GetrIP());
 							database.UpdateAccountClientDataVersion(acct->getLoginAccountID(), version);
-							LogWrite(LOGIN__INFO, 0, "Login", "%s successfully logged in.", (char*)username.data.c_str());
+							LogWrite(LOGIN__INFO, 0, "Login", "%s successfully logged in.", username.data.c_str());
 						}
 						else
 						{
 							if (username.size > 0)
-								LogWrite(LOGIN__ERROR, 0, "Login", "%s login failed!", (char*)username.data.c_str());
+								LogWrite(LOGIN__ERROR, 0, "Login", "%s login failed!", username.data.c_str());
 							else
 								LogWrite(LOGIN__ERROR, 0, "Login", "[UNKNOWN USER] login failed!");
 						}
@@ -373,7 +373,7 @@ bool Client::Process() {
 					const int32 server_id = request->getType_int32_ByName("server_id");
 					if(database.VerifyDelete(acct_id, char_id, name.data.c_str())){
 						response->setDataByName("response", 1);
-						GetLoginAccount()->removeCharacter((char*)name.data.c_str(), GetVersion());
+						GetLoginAccount()->removeCharacter(name.data.c_str(), GetVersion());
 						LWorld* world_server = world_list.FindByID(server_id);
 						if(world_server != nullptr)
 							world_server->SendDeleteCharacter ( char_id , acct_id );
@@ -383,7 +383,7 @@ bool Client::Process() {
 					response->setDataByName("server_id", server_id);
 					response->setDataByName("char_id", char_id);
 					response->setDataByName("account_id", account_id);
-					response->setMediumStringByName("name", (char*)name.data.c_str());
+					response->setMediumStringByName("name", name.data.c_str());
 					response->setDataByName("max_characters", 10);
 
 					EQ2Packet* outapp = response->serialize();
@@ -459,7 +459,7 @@ void Client::CharacterApproved(int32 server_id,int32 char_id)
 			packet->setDataByName("account_id", GetAccountID());
 			packet->setDataByName("unknown", 0xFFFFFFFF);
 			packet->setDataByName("response", CREATESUCCESS_REPLY);
-			packet->setMediumStringByName("name", (char*)createRequest->getType_EQ2_16BitString_ByName("name").data.c_str());
+			packet->setMediumStringByName("name", createRequest->getType_EQ2_16BitString_ByName("name").data.c_str());
 			EQ2Packet* outapp = packet->serialize();
 			QueuePacket(outapp);
 			safe_delete(packet);
@@ -665,7 +665,7 @@ void Client::WorldResponse(int32 worldid, int8 response, char* ip_address, int32
 		if(response == PLAY_ERROR_CHAR_NOT_LOADED){
 			string pending_play_char_name = database.GetCharacterName(pending_play_char_id, worldid, GetAccountID());
 			if(database.VerifyDelete(GetAccountID(), pending_play_char_id, pending_play_char_name.c_str())){
-				GetLoginAccount()->removeCharacter((char*)pending_play_char_name.c_str(), GetVersion());
+				GetLoginAccount()->removeCharacter(pending_play_char_name.c_str(), GetVersion());
 			}
 		}
 		FatalError(response);
