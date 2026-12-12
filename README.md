@@ -120,7 +120,6 @@ database=eq2emu
     "loginport": "9100",
     "worldname": "TestLabs",
     "worldaddress": "127.0.0.1",
-    "internalworldaddress": "127.0.0.1",
     "worldport": "9001",
     "locked": "false",
     "account": "<world-account>",
@@ -150,11 +149,30 @@ database=eq2emu
 }
 ```
 
-Replace:
-- **loginserver** – IP of login server (e.g. `127.0.0.1`)
-- **worldname** – Your in-game server name
-- **worldaddress/internalworldaddress** – IP of world server
+**Login and World endpoints**
+
+- Login reads `LoginConfig.ServerIP` and `LoginConfig.ServerPort`. Point
+  World at that Login endpoint with `LoginServer.loginserver` and
+  `LoginServer.loginport` (here `127.0.0.1` and `9100`).
+- Set `LoginServer.worldname` to the in-game server name (at least four
+  characters) and `LoginServer.worldaddress` to the advertised World address.
+  The example explicitly sets `LoginServer.worldport` to **9001**. If omitted,
+  World keeps its [initial port of 9000](source/WorldServer/net.h#L47-L69).
 - **account/password** – Server account credentials
+- The optional web settings are separate. Leave `LoginConfig.webloginport`
+  and `WorldServer.webport` blank when unused.
+
+[World command-line options](source/WorldServer/net.cpp#L815-L856) apply
+after JSON. Nonempty `--worldaddress` and `--webworldaddress` override
+`LoginServer.worldaddress` and `WorldServer.webaddress` respectively.
+Nonzero `--worldport` and `--webworldport` override the World client and
+World web ports respectively. These options do not replace the required
+Login endpoint or world name.
+
+For an internal World address, pass `--internalworldaddress 127.0.0.1`
+(loopback example). World ignores the legacy JSON field
+`LoginServer.internalworldaddress`. Existing files can keep it without
+migration.
 
 ### 4️⃣ Create `log_config.xml` (from `log_config.xml.example`)
 

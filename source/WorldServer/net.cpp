@@ -824,7 +824,7 @@ bool NetConnection::ReadLoginINI(int argc, char** argv) {
     desc.add_options()
         ("worldaddress", po::value<std::string>(&worldAddress), "World address")
         ("internalworldaddress", po::value<std::string>(&internalWorldAddress), "Internal world address")
-        ("worldport", po::value<uint16>(&worldPort)->default_value(0), "Web world port")
+        ("worldport", po::value<uint16>(&worldPort)->default_value(0), "World client listener port")
         ("webworldaddress", po::value<std::string>(&webWorldAddress), "Web world address")
         ("webworldport", po::value<uint16>(&webWorldPort)->default_value(0), "Web world port")
         ("peerpriority", po::value<uint16>(&peerPriority)->default_value(0), "Peer priority");
