@@ -117,7 +117,7 @@ void WorldDatabase::LoadHistory(PlayerHouse* ph)
 }
 
 
-void WorldDatabase::AddHistory(PlayerHouse* house, char* name, char* reason, int32 timestamp, int64 amount, int32 status, int8 pos_flag)
+void WorldDatabase::AddHistory(PlayerHouse* house, char* name, const char* reason, int32 timestamp, int64 amount, int32 status, int8 pos_flag)
 {
 	if (!house)
 		return;

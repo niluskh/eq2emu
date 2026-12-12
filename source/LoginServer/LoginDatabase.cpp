@@ -354,13 +354,13 @@ void LoginDatabase::CheckCharacterTimeStamps(LoginAccount* acct){
 	}
 }
 
-void LoginDatabase::SaveCharacterFloats(int32 char_id, char* type, float float1, float float2, float float3,float multiplier){
+void LoginDatabase::SaveCharacterFloats(int32 char_id, const char* type, float float1, float float2, float float3,float multiplier){
 	Query query;
 	string create_char = string("insert into login_char_colors (login_characters_id, type, red, green, blue, signed_value) values(%i,'%s',%i,%i,%i, 1)");
 	query.RunQuery2(Q_INSERT, create_char.c_str(), char_id, type, (sint8)(float1*multiplier), (sint8)(float2*multiplier), (sint8)(float3*multiplier));
 }
 
-void LoginDatabase::SaveCharacterColors(int32 char_id, char* type, EQ2_Color color){
+void LoginDatabase::SaveCharacterColors(int32 char_id, const char* type, EQ2_Color color){
 	Query query;
 	string create_char = string("insert into login_char_colors (login_characters_id, type, red, green, blue) values(%i,'%s',%i,%i,%i)");
 	query.RunQuery2(Q_INSERT, create_char.c_str(), char_id, type, color.red, color.green, color.blue);

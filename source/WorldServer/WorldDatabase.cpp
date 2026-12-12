@@ -2126,7 +2126,7 @@ bool WorldDatabase::UpdateCharacterTimeStamp(int32 account_id, int32 character_i
 	return true;
 }
 
-bool WorldDatabase::insertCharacterProperty(Client* client, char* propName, char* propValue) {
+bool WorldDatabase::insertCharacterProperty(Client* client, const char* propName, const char* propValue) {
 	Query query, query2;
 
 	string update_status = string("update character_properties set propvalue='%s' where charid=%i and propname='%s'");
@@ -2142,7 +2142,7 @@ bool WorldDatabase::insertCharacterProperty(Client* client, char* propName, char
 	return true;
 }
 
-bool WorldDatabase::insertCharacterProperty(int32 charID, char* propName, char* propValue) {
+bool WorldDatabase::insertCharacterProperty(int32 charID, const char* propName, const char* propValue) {
 	Query query, query2;
 
 	string update_status = string("update character_properties set propvalue='%s' where charid=%i and propname='%s'");
@@ -8117,9 +8117,7 @@ int32 WorldDatabase::CreateSpiritShard(const char* name, int32 level, int8 race,
 	Query query;
 	char* name_escaped = getEscapeString(name);
 	
-	if(!sub_title)
-		sub_title = "";
-	char* subtitle_escaped = getEscapeString(sub_title);
+	char* subtitle_escaped = getEscapeString(sub_title ? sub_title : "");
 	char* prefix_escaped = getEscapeString(prefix_title);
 	char* suffix_escaped = getEscapeString(suffix_title);
 	char* lastname_escaped = getEscapeString(lastname);

@@ -66,14 +66,14 @@ int16 MasterRaceTypeList::GetRaceType(int16 model_id) {
 	return ret;
 }
 
-char* MasterRaceTypeList::GetRaceTypeCategory(int16 model_id) {
+const char* MasterRaceTypeList::GetRaceTypeCategory(int16 model_id) {
 	if(m_raceList.count(model_id)  > 0 && strlen(m_raceList[model_id].category) > 0)
 		return m_raceList[model_id].category;
 	
 	return "";
 }
 
-char* MasterRaceTypeList::GetRaceTypeSubCategory(int16 model_id) {
+const char* MasterRaceTypeList::GetRaceTypeSubCategory(int16 model_id) {
 	if(m_raceList.count(model_id)  > 0 && strlen(m_raceList[model_id].subcategory) > 0)
 		return m_raceList[model_id].subcategory;
 	
@@ -81,7 +81,7 @@ char* MasterRaceTypeList::GetRaceTypeSubCategory(int16 model_id) {
 }
 
 
-char* MasterRaceTypeList::GetRaceTypeModelName(int16 model_id) {
+const char* MasterRaceTypeList::GetRaceTypeModelName(int16 model_id) {
 	if(m_raceList.count(model_id)  > 0 && strlen(m_raceList[model_id].modelname) > 0)
 		return m_raceList[model_id].modelname;
 	

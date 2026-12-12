@@ -1213,14 +1213,14 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 				GetPlayer()->GetInfoStruct()->set_group_solo_autolock(solo_autolock);
 				GetPlayer()->GetInfoStruct()->set_group_auto_loot_method(auto_loot_method);
 
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPLOOTMETHOD, (char*)std::to_string(loot_method).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPLOOTITEMRARITY, (char*)std::to_string(loot_items_rarity).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPAUTOSPLIT, (char*)std::to_string(auto_split_coin).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPDEFAULTYELL, (char*)std::to_string(default_yell_method).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPAUTOLOCK, (char*)std::to_string(autolock).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPLOCKMETHOD, (char*)std::to_string(group_lock_method).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPSOLOAUTOLOCK, (char*)std::to_string(solo_autolock).c_str());
-				database.insertCharacterProperty(this, CHAR_PROPERTY_AUTOLOOTMETHOD, (char*)std::to_string(auto_loot_method).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPLOOTMETHOD, std::to_string(loot_method).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPLOOTITEMRARITY, std::to_string(loot_items_rarity).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPAUTOSPLIT, std::to_string(auto_split_coin).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPDEFAULTYELL, std::to_string(default_yell_method).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPAUTOLOCK, std::to_string(autolock).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPLOCKMETHOD, std::to_string(group_lock_method).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_GROUPSOLOAUTOLOCK, std::to_string(solo_autolock).c_str());
+				database.insertCharacterProperty(this, CHAR_PROPERTY_AUTOLOOTMETHOD, std::to_string(auto_loot_method).c_str());
 
 				if (this->GetPlayer()->GetGroupMemberInfo() && this->GetPlayer()->GetGroupMemberInfo()->leader)
 				{

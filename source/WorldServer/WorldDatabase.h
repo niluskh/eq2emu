@@ -332,8 +332,8 @@ public:
 	void	LoadCharacterQuestTemporaryRewards(Client* client, int32 quest_id);
 	bool	InsertCharacterStats(int32 character_id, int8 class_id, int8 race_id);
 	bool	UpdateCharacterTimeStamp(int32 account_id, int32 character_id, int32 timestamp);
-	bool	insertCharacterProperty(Client* client, char* propName, char* propValue);
-	bool	insertCharacterProperty(int32 charID, char* propName, char* propValue);
+	bool	insertCharacterProperty(Client* client, const char* propName, const char* propValue);
+	bool	insertCharacterProperty(int32 charID, const char* propName, const char* propValue);
 	bool	loadCharacterProperties(Client* client, bool preload = false);
 	string	GetPlayerName(char* name);
 	int32	GetCharacterTimeStamp(int32 character_id, int32 account_id,bool* char_exists);
@@ -560,7 +560,7 @@ public:
 	void				LoadPlayerHouses();
 	void				LoadDeposits(PlayerHouse* house);
 	void				LoadHistory(PlayerHouse* house);
-	void				AddHistory(PlayerHouse* house, char* name, char* reason, int32 timestamp, int64 amount = 0, int32 status = 0, int8 pos_flag = 0);
+	void				AddHistory(PlayerHouse* house, char* name, const char* reason, int32 timestamp, int64 amount = 0, int32 status = 0, int8 pos_flag = 0);
 
 	/* World */
 	bool				CheckBannedIPs(const char* loginIP);

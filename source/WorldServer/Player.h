@@ -1087,8 +1087,8 @@ public:
 	
 	bool SerializeItemPackets(EquipmentItemList* equipList, vector<EQ2Packet*>* packets, Item* item, int16 version, Item* to_item = 0);
 
-	void AddGMVisualFilter(int32 filter_type, int32 filter_value, char* filter_search_str, int16 visual_tag);
-	int16 MatchGMVisualFilter(int32 filter_type, int32 filter_value, char* filter_search_str, bool in_vismutex_lock = false);
+	void AddGMVisualFilter(int32 filter_type, int32 filter_value, const char* filter_search_str, int16 visual_tag);
+	int16 MatchGMVisualFilter(int32 filter_type, int32 filter_value, const char* filter_search_str, bool in_vismutex_lock = false);
 	void ClearGMVisualFilters();
 	int GetPVPAlignment();
 	

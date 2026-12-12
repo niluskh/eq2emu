@@ -3,6 +3,8 @@ include(Catch)
 
 add_executable(eq2emu_tests
     unit/timer.cpp
+    unit/race_labels.cpp
+    ../source/WorldServer/RaceTypes/RaceTypes.cpp
     characterization/movement.cpp
     ../source/WorldServer/Zone/position.cpp
     ../source/common/string_util.cpp
