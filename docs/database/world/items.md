@@ -1,5 +1,7 @@
 ## Table: `items`
 
+[Database ownership and persistence](../../code/Persistence.md)
+
 **Description:**
 
 Defines `items` table in the World database.

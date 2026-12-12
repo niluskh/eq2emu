@@ -1,5 +1,7 @@
 ## Table: `account`
 
+[Database ownership and persistence](../../code/Persistence.md)
+
 **Description:**
 
 Defines `account` table in the Login database.

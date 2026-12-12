@@ -1,5 +1,7 @@
 ## Table: `characters`
 
+[Database ownership and persistence](../../code/Persistence.md)
+
 **Description:**
 
 Defines `characters` table in the World database.

@@ -5,6 +5,7 @@ This documentation provides a structured overview of the EQ2Emu server code base
 ## Research
 
 - [Server lifecycle and a spell kill](ServerLifecycle.md)
+- [Database ownership and persistence](Persistence.md)
 
 ## Modules
 
