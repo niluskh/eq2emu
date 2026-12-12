@@ -6,11 +6,9 @@ This guide walks you through compiling, installing, and running an **EverQuest I
 
 ## 🛠️ Pre-Requisites
 
-- **MariaDB Server** (MySQL is **not supported**)
-- GCC 8 or newer (required for compilation)
-- CMake 3.20 or newer and Ninja or GNU Make
-
-> Ensure MariaDB is installed and running before continuing.
+- A C++17 compiler, CMake 3.20 or newer and Ninja or GNU Make.
+- See [Linux and WSL2 build dependencies](docs/build-dependencies.md) for the Ubuntu package list, pinned Recast checkout and verified tool versions.
+- A populated MariaDB server is required for running the servers. Compilation and offline tests only need development libraries.
 
 ---
 
@@ -18,14 +16,7 @@ This guide walks you through compiling, installing, and running an **EverQuest I
 
 ### Terminal
 
-Install the C++ development dependencies on Debian or Ubuntu.
-
-```bash
-sudo apt install g++ cmake ninja-build pkg-config libmariadb-dev libboost-all-dev \
-  libssl-dev zlib1g-dev liblua5.4-dev libglm-dev
-```
-
-Run the Release preset from the repository root. CMake searches for installed fmt and Recast Navigation packages and falls back to checkouts named `fmt` and `recastnavigation` next to this repository.
+With dependencies available, run the Release preset from the repository root. CMake searches for installed fmt and Recast Navigation packages and falls back to checkouts named `fmt` and `recastnavigation` next to this repository.
 
 ```bash
 cmake --preset release
