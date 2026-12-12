@@ -22,3 +22,9 @@ add_subdirectory(source/LoginServer)
 add_subdirectory(source/WorldServer)
 
 install(TARGETS Login WorldServer RUNTIME DESTINATION .)
+
+option(BUILD_TESTING "Build the offline EQ2Emu tests" OFF)
+if(BUILD_TESTING)
+    include(CTest)
+    add_subdirectory(tests)
+endif()
