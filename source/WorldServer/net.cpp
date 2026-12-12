@@ -200,7 +200,6 @@ int main(int argc, char** argv) {
 	EQOpcodeVersions = database.GetVersions();
 	map<int16,int16>::iterator version_itr;
 	int16 version1 = 0;
-	int16 prevVersion = 0;
 	std::string prevString = std::string("");
 	std::string builtString = std::string("");
 	for (version_itr = EQOpcodeVersions.begin(); version_itr != EQOpcodeVersions.end(); version_itr++) {

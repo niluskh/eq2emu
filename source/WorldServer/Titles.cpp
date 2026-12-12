@@ -116,7 +116,6 @@ PlayerTitlesList::~PlayerTitlesList(){
 
 Title* PlayerTitlesList::GetTitle(sint32 index){
 	MPlayerTitleMutex.readlock();
-	Title* title = nullptr;
 	Title* ret = nullptr;
 	if ( static_cast<std::size_t>(index) < player_titles_list.size() )
 		ret = player_titles_list[index];

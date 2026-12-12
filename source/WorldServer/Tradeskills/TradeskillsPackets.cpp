@@ -75,9 +75,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	int32 firstID = 0;
 	int32 IDcount = 0;
 	int32 primary_comp_id = 0;
-	Item* first_item = nullptr;
 	Item* item = nullptr;
-	Item* item_player = nullptr;
 	Spawn* target = client->GetPlayer()->GetTarget();
 	const int32 device_id = GetDeviceID(std::string(recipe->GetDevice()));
 	if (!target || !target->IsObject() || device_id == 0 || (device_id != 0xFFFFFFFF && static_cast<Object*>(target)->GetDeviceID() != device_id)) {
@@ -113,7 +111,6 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	packet->setDataByName("unknown6", 11);
 	packet->setDataByName("unknown3", 18);
 	// Reset item to 0
-	item_player = nullptr;
 	
 	// Check to see if we have a primary component (slot = 0)
 	if (recipe->components.count(0) > 0) {
@@ -143,8 +140,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				safe_delete(packet);
 				return;
 			}
-			item_player = nullptr;
-			item_player = client->GetPlayer()->item_list.GetItemFromID(*itr);
+			client->GetPlayer()->item_list.GetItemFromID(*itr);
 
 			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			if (itemss.size() > 0) {
@@ -238,7 +234,6 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			}
 			packet->setSubArrayLengthByName("num_build_choices", total_component_items, index);// get # build choces first
 			hasComp = 0;
-			char msgbuf[200] = "";
 			for (itr = rc.begin(); itr != rc.end(); itr++) {// iterates through each recipe component to find the stacks in inventory
 				item = master_item_list.GetItem(*itr);
 				itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
@@ -330,7 +325,6 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			}
 		
 		
-		int32 xxx = 0;
 	}
 
 
@@ -349,8 +343,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				safe_delete(packet);
 				return;
 			}
-			item_player = nullptr;
-			item_player = client->GetPlayer()->item_list.GetItemFromID(*itr);
+			client->GetPlayer()->item_list.GetItemFromID(*itr);
 
 			if(client->GetVersion() <= 561) {
 				packet->setDataByName("fuel_qty", item->details.count);
@@ -566,7 +559,6 @@ void ClientPacketFunctions::SendItemCreationUI(Client* client, Recipe* recipe) {
 
 	// Start of basic work to get the skills to show on the tradeskill window
 	// not even close to accurate but skills do get put on the ui
-	int8 index = 0;
 	int8 size = 0;
 	vector<int32>::iterator itr;
 	vector<int32> spells = client->GetPlayer()->GetSpellBookSpellIDBySkill(recipe->GetTechnique());

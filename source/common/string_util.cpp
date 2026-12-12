@@ -219,7 +219,7 @@ std::string EscapeString(const char *src, size_t sz) {
 
 bool StringIsNumber(const std::string &s) {
 	try {
-		auto r = stod(s);
+		stod(s);
 		return true;
 	}
 	catch (std::exception &) {

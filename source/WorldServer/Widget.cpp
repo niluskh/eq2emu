@@ -456,7 +456,7 @@ void Widget::HandleUse(Client* client, string command, int8 overrideWidgetType){
 	else if (client && m_houseID > 0 && cmdlower == "visit") {
 		HouseZone* hz = nullptr;
 		int32 id = client->GetPlayer()->GetIDWithPlayerSpawn(this);
-		PlayerHouse* ph = world.GetPlayerHouse(client, id, 0, &hz);
+		world.GetPlayerHouse(client, id, 0, &hz);
 		ClientPacketFunctions::SendHousingList(client);
 		if(hz != nullptr) {
 			ClientPacketFunctions::SendHouseVisitWindow(client, world.GetAllPlayerHousesByHouseID(hz->id));

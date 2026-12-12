@@ -265,7 +265,6 @@ bool ConsoleZoneCommand(Seperator *sep)
 	if( strlen(sep->arg[1]) == 0 ) // has to be at least 1 arg (command)
 		return false;
 
-	ZoneServer* zone = nullptr;
 
 	if( strlen(sep->arg[2]) == 0 )
 	{

@@ -32,7 +32,6 @@ MasterRaceTypeList::~MasterRaceTypeList() {
 
 bool MasterRaceTypeList::AddRaceType(int16 model_id, int16 race_type_id, const char* category, const char* subcategory, const char* modelname, bool allow_override) {
 	if (m_raceList.count(model_id) == 0 || allow_override) {
-		RaceTypeStructure rts;
 		m_raceList[model_id].race_type_id = race_type_id;
 		if(category != nullptr) {
 			CopyPaddedPrefix<64>(m_raceList[model_id].category, category);

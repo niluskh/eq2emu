@@ -3076,7 +3076,6 @@ Item* PlayerItemList::GetItem(sint32 bag_slot, int16 slot, int8 appearance_type)
 
 int32 PlayerItemList::SetMaxItemIndex() {
 	int32 max_index = indexed_items.size();
-	int32 new_index = 0;
 	map<int32, Item*>::iterator itr;
 	MPlayerItems.writelock(__FUNCTION__, __LINE__);
 	for(itr = indexed_items.begin();itr != indexed_items.end(); itr++){
@@ -3806,7 +3805,6 @@ EQ2Packet* PlayerItemList::serialize(Player* player, int16 version){
 }
 
 int16 PlayerItemList::GetFirstNewItem() {
-	int16 new_item_slot = 0;
 	for(int16 i = 0; i < indexed_items.size(); i++){
 		Item* item = indexed_items[i];
 		if(item && item->details.new_item) {
@@ -4515,7 +4513,6 @@ void PlayerItemList::PopulateHouseStoragePacket(Client* client, PacketStruct* pa
 }
 
 void PlayerItemList::GetVaultItems(Client* client, int32 spawn_id, int8 maxSlots, bool isSelling) {
-	int8 ret = 0;
 	int8 numItems = 0;
 	MPlayerItems.readlock(__FUNCTION__, __LINE__);
 	for (int8 i = 0; i < maxSlots; i++) {

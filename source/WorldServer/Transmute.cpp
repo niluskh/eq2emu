@@ -200,7 +200,6 @@ void Transmute::CompleteTransmutation(Client* client, Player* player) {
 	const int32 BOTH_ITEMS_CHANCE_PERCENT = 15;
 	//The common/rare roll only applies if the both items roll fails
 	const int32 COMMON_MAT_CHANCE_PERCENT = 75;
-	const int32 RARE_MAT_CHANCE_PERCENT = 25;
 
 	Item* item1 = nullptr;
 	Item* item2 = nullptr;

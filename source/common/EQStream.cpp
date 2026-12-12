@@ -1312,7 +1312,6 @@ void EQStream::AckPackets(uint16 seq)
 void EQStream::Write(int eq_fd)
 {
 	queue<EQProtocolPacket *> ReadyToSend;
-	long maxack;
 
 	// Check our rate to make sure we can send more
 	MRate.lock();
@@ -1334,7 +1333,6 @@ void EQStream::Write(int eq_fd)
 
 	// If we got more packets to we need to ack, send an ack on the highest one
 	MAcks.lock();
-	maxack=MaxAckReceived;
 	// Added from peaks findings
 	if (NextAckToSend>LastAckSent || LastAckSent == 0x0000ffff)
 		SendAck(NextAckToSend);

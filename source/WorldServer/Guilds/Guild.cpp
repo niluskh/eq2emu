@@ -1077,7 +1077,6 @@ bool Guild::AddPointsToAllOnline(Client *client, float points, const char *comme
 bool Guild::AddPointsToGroup(Client *client, float points, const char *comment, bool send_packet) {
 
 	deque<GroupMemberInfo*>::iterator itr;
-	deque<GroupMemberInfo*>* group_members;
 	vector<int32> character_ids;
 	GroupMemberInfo *gmi;
 	GuildMember *gm;
@@ -2263,7 +2262,6 @@ bool Guild::HandleGuildSay(Client* sender, const char* message) {
 void Guild::HandleGuildSay(std::string senderName, const char* message, int8 language) {
 
 	map<int32, GuildMember *>::iterator itr;
-	GuildMember *gm;
 
 	assert(message);
 	Client* client = nullptr;

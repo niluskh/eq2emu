@@ -1079,21 +1079,21 @@ void PeerManager::sendZonePeerList(Client* client) {
 			int32 zone_id = zone.second.get<int32>("zone_id");
 			int32 instance_id = zone.second.get<int32>("instance_id");
 			bool shutting_down = zone.second.get<std::string>("shutting_down") == "true";
-			bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
+			zone.second.get<std::string>("instance_zone");
 			int32 num_players = zone.second.get<int32>("num_players");
-			bool city_zone = zone.second.get<std::string>("city_zone") == "true";
-			float safe_x = zone.second.get<float>("safe_x");
-			float safe_y = zone.second.get<float>("safe_y");
-			float safe_z = zone.second.get<float>("safe_z");
-			float safe_heading = zone.second.get<float>("safe_heading");
+			zone.second.get<std::string>("city_zone");
+			zone.second.get<float>("safe_x");
+			zone.second.get<float>("safe_y");
+			zone.second.get<float>("safe_z");
+			zone.second.get<float>("safe_heading");
 			bool lock_state = zone.second.get<bool>("lock_state");
-			sint16 min_status = zone.second.get<sint16>("min_status");
-			int16 min_level = zone.second.get<int16>("min_level");
-			int16 max_level = zone.second.get<int16>("max_level");
-			int16 min_version = zone.second.get<int16>("min_version");
-			int32 default_lockout_time = zone.second.get<int32>("default_lockout_time");
-			int32 default_reenter_time = zone.second.get<int32>("default_reenter_time");
-			int8 instance_type = zone.second.get<int8>("instance_type");
+			zone.second.get<sint16>("min_status");
+			zone.second.get<int16>("min_level");
+			zone.second.get<int16>("max_level");
+			zone.second.get<int16>("min_version");
+			zone.second.get<int32>("default_lockout_time");
+			zone.second.get<int32>("default_reenter_time");
+			zone.second.get<int8>("instance_type");
 			bool duplicated_zone = zone.second.get<std::string>("duplicated_zone") == "true";
 			bool shutdown_timer_enabled = zone.second.get<std::string>("shutdown_timer_enabled") == "true";
 			int32 shutdown_time_remaining = zone.second.get<int32>("shutdown_remaining_time") / 1000;
@@ -1219,11 +1219,11 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 				std::string zone_name = player.second.get<std::string>("zonedescription");
 				int8 adventure_class = player.second.get<int8>("adventure_class");
 				int8 tradeskill_class = player.second.get<int8>("tradeskill_class");
-				int8 deity = player.second.get<int8>("deity");
-				int8 race = player.second.get<int8>("race");
-				sint16 status = player.second.get<sint16>("status");
-				int flags = player.second.get<int>("flags");
-				int flags2 = player.second.get<int>("flags2");
+				player.second.get<int8>("deity");
+				player.second.get<int8>("race");
+				player.second.get<sint16>("status");
+				player.second.get<int>("flags");
+				player.second.get<int>("flags2");
 				int16 level = player.second.get<int16>("level");
 				int16 tradeskill_level = player.second.get<int16>("tradeskill_level");
 				const int32 character_id = player.second.get<int32>("character_id");
@@ -1265,7 +1265,6 @@ void ZoneList::SendZoneList(Client* client) {
 	list<ZoneServer*>::iterator zone_iter;
 	ZoneServer* tmp = nullptr;
 	MZoneList.readlock(__FUNCTION__, __LINE__);
-	int zonesListed = 0;
 	for(zone_iter=zlist.begin(); zone_iter!=zlist.end(); zone_iter++){
 		tmp = *zone_iter;
 		client->Message(CHANNEL_COLOR_YELLOW,"Zone (ID) (InstanceID): %s (%u) (%u), Description: %s, NumPlayers: %u, Locked: %s, ShuttingDown: %s, DuplicateZone: %s, ShutdownTimerEnabled: %s, ShutdownTimeRemaining: %u seconds..",tmp->GetZoneName(),tmp->GetZoneID(),
@@ -1853,7 +1852,6 @@ void World::AddZoneScript(int32 id, const char* name) {
 
 void World::LoadPlayerScripts() {
 	const fs::path scriptDir = "PlayerScripts";
-	bool hasGlobalLua = false;
 
 	if (!fs::exists(scriptDir) || !fs::is_directory(scriptDir)) {
 		std::cerr << "Directory does not exist: " << scriptDir << std::endl;
@@ -1870,7 +1868,6 @@ void World::LoadPlayerScripts() {
 			}
 			else if (baseName == "global") {
 				AddPlayerScript(0, filename.c_str());
-				hasGlobalLua = true;
 			}
 		}
 	}
@@ -3100,7 +3097,6 @@ void World::SyncCharacterAbilities(Client* client)
 	multimap<int8, multimap<int8, StartingSkill>*>::iterator skill_itr = starting_skills.begin();
 	multimap<int8, multimap<int8, StartingSpell>*>::iterator spell_itr = starting_spells.begin();
 	bool isProcessing = false;
-	int8 wait_iterations = 0; // wait 5 iterations and give up if db takes too long
 	do
 	{
 		isProcessing = false;
@@ -3639,7 +3635,6 @@ void World::PurgeNPCSpells() {
     std::unique_lock lock(MNPCSpells);
 	map<int32, map<int32, NPCSpell*> >::iterator list_itr;
 	map<int32, NPCSpell*>::iterator spell_itr;
-	Spell* tmpSpell = nullptr;
 	for(list_itr = npc_spell_list.begin(); list_itr != npc_spell_list.end(); list_itr++) {
 		for(spell_itr = npc_spell_list[list_itr->first].begin(); spell_itr != npc_spell_list[list_itr->first].end(); spell_itr++){
 			safe_delete(spell_itr->second);

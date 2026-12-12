@@ -105,7 +105,6 @@ PlayerLanguagesList::~PlayerLanguagesList(){
 void PlayerLanguagesList::Clear() {
 	list<Language*>::iterator itr;
 	Language* language = nullptr;
-	Language* ret = nullptr;
 	for(itr = player_languages_list.begin(); itr != player_languages_list.end(); itr++){
 		language = *itr;
 		safe_delete(language);

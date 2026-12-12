@@ -1890,7 +1890,7 @@ SOGA chars looked ok in LoginServer screen tho... odd.
 			client->UpdateCharacterInstances();
 
 		int32 zone_duplicate_id = atoul(row[32]);
-		InstanceData* data = client->GetPlayer()->GetCharacterInstances()->FindInstanceByZoneID(zoneid);
+		client->GetPlayer()->GetCharacterInstances()->FindInstanceByZoneID(zoneid);
 		// housing doesn't have a data pointer here is why the data check was removed.. hmm
 		if (instanceid > 0)
 			client->SetCurrentZoneByInstanceID(instanceid, zoneid);
@@ -2041,7 +2041,6 @@ void WorldDatabase::LoadCharacterQuestTemporaryRewards(Client* client, int32 que
 		Query query;
 	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT item_id, count FROM character_quest_temporary_rewards where char_id = %u and quest_id = %u", client->GetCharacterID(), quest_id);
-	int8 count = 0;
 	if(result)
 	{
 		while(result && (row = mysql_fetch_row(result)))
@@ -2162,7 +2161,6 @@ bool WorldDatabase::insertCharacterProperty(int32 charID, const char* propName, 
 bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 	Query query;
 	MYSQL_ROW row;
-	int32 id = 0;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT,
 		"SELECT propname, propvalue FROM character_properties WHERE charid = %i",
 		client->GetCharacterID());
@@ -2181,10 +2179,8 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		if (!prop_name || !prop_value)
 			continue;
 
-		bool matched = false;
 
 		if (!stricmp(prop_name, CHAR_PROPERTY_SPEED)) {
-			matched = true;
 			if (!preload) {
 				float new_speed = static_cast<float>(atof(prop_value));
 				client->GetPlayer()->SetEntitySpeed(new_speed, true);
@@ -2192,7 +2188,6 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_FLYMODE)) {
-			matched = true;
 			if (!preload) {
 				const int8 flymode = static_cast<int8>(atoul(prop_value));
 				if (flymode) // avoid fly mode notification unless enabled
@@ -2200,7 +2195,6 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_INVUL)) {
-			matched = true;
 			if (!preload) {
 				int8 invul = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->SetInvulnerable(invul == 1);
@@ -2209,7 +2203,6 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GMVISION)) {
-			matched = true;
 			if (!preload) {
 				const int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->SetGMVision(val == 1);
@@ -2219,7 +2212,6 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_REGIONDEBUG)) {
-			matched = true;
 			if (!preload) {
 				const int8 val = static_cast<int8>(atoul(prop_value));
 				client->SetRegionDebug(val == 1);
@@ -2228,7 +2220,6 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_LUADEBUG)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				if (val) {
@@ -2240,77 +2231,66 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPLOOTMETHOD)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_loot_method(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPLOOTITEMRARITY)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_loot_items_rarity(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPAUTOSPLIT)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_auto_split(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPDEFAULTYELL)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_default_yell(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPAUTOLOCK)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_autolock(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPSOLOAUTOLOCK)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_solo_autolock(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_AUTOLOOTMETHOD)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_auto_loot_method(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GROUPLOCKMETHOD)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_group_lock_method(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_ASSISTAUTOATTACK)) {
-			matched = true;
 			if (!preload) {
 				int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->GetInfoStruct()->set_assist_auto_attack(val);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_SETACTIVEFOOD)) {
-			matched = true;
 			if (!preload) {
 				int32 val = static_cast<int32>(atoul(prop_value));
 				client->GetPlayer()->SetActiveFoodUniqueID(val, false);
 			}
 		}
 		else if (!stricmp(prop_name, CHAR_PROPERTY_SETACTIVEDRINK)) {
-			matched = true;
 			if (!preload) {
 				int32 val = static_cast<int32>(atoul(prop_value));
 				client->GetPlayer()->SetActiveDrinkUniqueID(val, false);
@@ -2318,7 +2298,6 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		}
 		else {
 			// Unknown property: only act during preload AND only if no stricmp matched
-			// (we're in the 'else', so matched == false by definition)
 			if (preload) {
 				client->GetPlayer()->RegisterProperty(std::string(prop_name));
 				client->GetPlayer()->SetProperty(std::string(prop_name), std::string(prop_value));
@@ -3069,7 +3048,6 @@ void WorldDatabase::LoadCharacterFriendsIgnoreList(Player* player) {
 
 void WorldDatabase::LoadZoneInfo(ZoneServer* zone, int32 minLevel, int32 maxLevel, int32 avgLevel, int32 firstLevel){
 	Query query;
-	int32 ruleset_id;
 	zone->setGroupRaidLevels(minLevel, maxLevel, avgLevel, firstLevel);
 	
 	char* escaped = getEscapeString(zone->GetZoneName());
@@ -3145,7 +3123,6 @@ void WorldDatabase::LoadZoneInfo(ZoneServer* zone, int32 minLevel, int32 maxLeve
 
 void WorldDatabase::LoadZonePlayerLevels(ZoneServer* zone) {
 	Query query;
-	int32 ruleset_id;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT player_minlevel, player_maxlevel, player_avglevel, player_firstlevel FROM instances WHERE id = %u and zone_id = %u", zone->GetInstanceID(), zone->GetZoneID());
 	if (result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
@@ -3413,7 +3390,7 @@ void WorldDatabase::LoadSpecialZones(bool silent){
 				gotZonePeer = zone_list.GetZone(&zone_details_peer, 0, std::string(row[1]), /*loadZone*/true, /*skip_existing_zones*/true, /*increment_zone*/false, /*check_peers*/true, /*check_instances*/false, 
 												/*only_always_loaded*/true, /*skip_self*/true);
 				if(!gotZonePeer) {
-					bool gotZoneSelf = zone_list.GetZone(&zone_details_self, 0, std::string(row[1]), /*loadZone*/true, /*skip_existing_zones*/true, /*increment_zone*/false, /*check_peers*/false, /*check_instances*/false, 
+					zone_list.GetZone(&zone_details_self, 0, std::string(row[1]), /*loadZone*/true, /*skip_existing_zones*/true, /*increment_zone*/false, /*check_peers*/false, /*check_instances*/false,
 													/*only_always_loaded*/true, /*skip_self*/false);
 				}
 			}
@@ -4196,7 +4173,6 @@ void WorldDatabase::UpdateStartingZone(int32 char_id, int8 class_id, int8 race_i
 		string zone_name = "ERROR";
 		MYSQL_ROW row;
 
-		bool zoneSet = false;
 
 		float safeX = 0.0f, safeY = 0.0f, safeZ = 0.0f, x = 0.0f, y = 0.0f, z = 0.0f, heading = 0.0f;
 		int8 is_instance = 0;
@@ -4209,7 +4185,6 @@ void WorldDatabase::UpdateStartingZone(int32 char_id, int8 class_id, int8 race_i
 		{
 			int8 i=0;
 
-			zoneSet = true;
 
 			zone_name = string(row[i++]);
 
@@ -7872,12 +7847,10 @@ void WorldDatabase::FindSpell(Client* client, char* findString)
 
 void WorldDatabase::LoadChestTraps() {
 	chest_trap_list.Clear();
-	int32 index = 0;
 	Query query;
 	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, applicable_zone_id, chest_min_difficulty, chest_max_difficulty, spell_id, spell_tier FROM chest_traps");
 	if (result && mysql_num_rows(result) > 0) {
-		Title* title = nullptr;
 		while (result && (row = mysql_fetch_row(result))) {
 			int32 dbid = atoul(row[0]);
 			sint32 applicable_zone_id = atoi(row[1]);
@@ -7945,7 +7918,7 @@ void WorldDatabase::GetHouseSpawnInstanceData(ZoneServer* zone, Spawn* spawn)
 		{
 			auto loc = glm::vec3(spawn->GetX(),spawn->GetZ(),spawn->GetY());
 			uint32 GridID = 0;
-			float new_z = spawn->FindBestZ(loc, nullptr, &GridID);
+			spawn->FindBestZ(loc, nullptr, &GridID);
 			spawn->SetPos(&(spawn->appearance.pos.grid_id), GridID);
 		}
 	}
@@ -7981,7 +7954,6 @@ void WorldDatabase::LoadStartingSkills(World* world)
 	{
 		if (mysql_num_rows(result) > 0)
 		{
-			Skill* skill = nullptr;
 
 			while (result && (row = mysql_fetch_row(result)))
 			{
@@ -8025,7 +7997,6 @@ void WorldDatabase::LoadVoiceOvers(World* world)
 	{
 		if (mysql_num_rows(result) > 0)
 		{
-			Skill* skill = nullptr;
 
 			while (result && (row = mysql_fetch_row(result)))
 			{
@@ -8063,7 +8034,6 @@ void WorldDatabase::LoadStartingSpells(World* world)
 	{
 		if (mysql_num_rows(result) > 0)
 		{
-			Skill* skill = nullptr;
 
 			while (result && (row = mysql_fetch_row(result)))
 			{
@@ -8143,7 +8113,6 @@ void WorldDatabase::LoadCustomSpellData(Client* client, LuaSpell* luaspell) {
 	if (!luaspell || !luaspell->spell || !luaspell->spell->GetSpellData() || !luaspell->spell->IsCopiedSpell())
 		return;
 
-	auto spell_data = luaspell->spell->GetSpellData();
 
 	DatabaseResult result;
 	if (!database_new.Select(&result, "SELECT field, type, value FROM character_custom_spell_data WHERE charid = %u AND spell_id = %u",
@@ -8269,11 +8238,11 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 		int64 effect_bitmask = result.GetInt64Str("effect_bitmask");
 		const int16 num_triggers = result.GetInt32Str("num_triggers");
 		int8 had_triggers = result.GetInt32Str("had_triggers");
-		int8 cancel_after_triggers = result.GetInt32Str("cancel_after_triggers");
+		result.GetInt32Str("cancel_after_triggers");
 		int8 crit = result.GetInt32Str("crit");
 		int8 last_spellattack_hit = result.GetInt32Str("last_spellattack_hit");
 		int8 interrupted = result.GetInt32Str("interrupted");
-		int8 resisted = result.GetInt32Str("resisted");
+		result.GetInt32Str("resisted");
 		const int8 has_damaged = result.GetInt32Str("has_damaged");
 		std::string custom_function = std::string(result.GetStringStr("custom_function"));
 		int16 caster_level = result.GetInt16Str("caster_level");
@@ -8512,7 +8481,6 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 					if(spell_id != in_spell_id)
 						continue;
 					
-					int32 idToAdd = 0;
 
 					if(target_char == 0xFFFFFFFF)
 					{
@@ -8806,7 +8774,7 @@ void WorldDatabase::LoadClaimItems(int32 char_id)
 					curr_claim	= 1;
 				}
 				Query query2;
-				MYSQL_RES* res = query2.RunQuery2(Q_INSERT, "insert ignore into character_claim_items (char_id, item_id, max_claim, curr_claim, one_per_char, veteran_reward_time, account_id) values  (%i, %i, %i, %i, %i, %I64i, %i)", char_id, item_id, max_claim, curr_claim, one_per_char, vet_reward_time, acct_id);
+				query2.RunQuery2(Q_INSERT, "insert ignore into character_claim_items (char_id, item_id, max_claim, curr_claim, one_per_char, veteran_reward_time, account_id) values  (%i, %i, %i, %i, %i, %I64i, %i)", char_id, item_id, max_claim, curr_claim, one_per_char, vet_reward_time, acct_id);
 				total++;
 			}
 		}
@@ -8816,7 +8784,6 @@ void WorldDatabase::LoadClaimItems(int32 char_id)
 
 int16 WorldDatabase::CountCharClaimItems(int32 char_id) {
 	Query query;
-	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT count(*) from character_claim_items where char_id=%i and curr_claim >0", char_id);
 
 	if (result && mysql_num_rows(result) > 0) {
@@ -8866,7 +8833,6 @@ vector<ClaimItems> WorldDatabase::LoadCharacterClaimItems(int32 char_id) {
 
 					//our current claim is now the lowest.
 					if (result2 && (row2 = mysql_fetch_row(result2)) && row2[0] != nullptr) {
-					int8 curr_claim = atoi(row2[0]);
 					}
 
 				}
@@ -8906,10 +8872,7 @@ void WorldDatabase::ClaimItem(int32 char_id, int32 item_id, Client* client) {
 				InfoStruct* info = player->GetInfoStruct();
 
 				const int32 item_id = atoi(row[0]);
-				int8 max_claim = atoi(row[1]);
-				int8 min_claim = 0;
 				int8 curr_claim = atoi(row[2]);
-				int32 vet_reward_req = atoi(row[5]);
 				int8 one_per_char = atoi(row[6]);
 				int32 acct_id = GetCharacterAccountID(char_id);
 				char claim_msg[512] = { 0 };
@@ -8949,7 +8912,6 @@ void WorldDatabase::ClaimItem(int32 char_id, int32 item_id, Client* client) {
 					MYSQL_RES* result3 = query3.RunQuery2(Q_SELECT, "SELECT min(curr_claim) AS min_claim FROM character_claim_items WHERE account_id=%i and item_id=%i", acct_id, item_id);
 					
 					if (result3 && (row3 = mysql_fetch_row(result3)) && row3[0] != nullptr) {
-						int16 min_claim = atoi(row3[0]);
 
 					//remove 1 from claim on one per char
 					int32 acct_id = GetCharacterAccountID(char_id);
@@ -9037,7 +8999,6 @@ string WorldDatabase::GetSignMark(int32 char_id, int32 sign_id, char* char_name)
 
 int32 WorldDatabase::GetMysqlExpCurve(int level) {
     Query query;
-    MYSQL_ROW row;
 	//this should never happen but just in case.
 	if(!level){
 		level = 95;

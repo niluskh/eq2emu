@@ -261,7 +261,6 @@ void TradeskillMgr::BeginCrafting(Client* client, vector<pair<int32,int16>> comp
 	for (itr = components.begin(); itr != components.end(); itr++) {
 		itemid = itr->first;
 		Item* item = client->GetPlayer()->item_list.GetItemFromUniqueID(itemid);
-		int8 qty_req = 0;
 		if(!item)
 		{
 			missingItem = true;

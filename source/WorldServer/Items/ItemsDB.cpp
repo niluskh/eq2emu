@@ -339,7 +339,6 @@ int32 WorldDatabase::LoadAdornments(int32 item_id)
 int32 WorldDatabase::LoadClassifications()
 {
 	int32 total = 0;
-	int32 id = 0;
 	return total;
 }
 
@@ -1331,7 +1330,6 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 			if(master_item)
 			{
 				Item* item = new Item(master_item);
-				int32 xxx = 0;
 				if(master_item->recipebook_info)
 					item->recipebook_info->recipe_id = master_item->recipebook_info->recipe_id;
 				item->details.unique_id = strtoul(row[1], nullptr, 0);
@@ -1383,7 +1381,6 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 
 					if(result2)
 					{
-						bool ret = true;
 
 						while(result2 && (row2 = mysql_fetch_row(result2)))
 						{
