@@ -1008,7 +1008,7 @@ int32 Entity::GetStrengthDamage() {
 			str_offset = 1;
 		
 	}
-	int32 str_offset_dmg = static_cast<int32>((GetInfoStruct()->get_str() / str_offset));
+	int32 str_offset_dmg = static_cast<int32>(GetInfoStruct()->get_str() / str_offset);
 	return str_offset_dmg;
 }
 
@@ -1705,7 +1705,7 @@ void Entity::CalculateBonuses(){
 				if(effective_level > mitigation)
 					block_pct = log10f(static_cast<float>(mitigation)/(static_cast<float>(effective_level)*10.0f));
 				else
-					block_pct = log10f((static_cast<float>(effective_level)/static_cast<float>(mitigation))) * log10f(effective_level) * 2.0f;
+					block_pct = log10f(static_cast<float>(effective_level)/static_cast<float>(mitigation)) * log10f(effective_level) * 2.0f;
 				
 				if(block_pct < 0.0f)
 					block_pct *= -1.0f;
@@ -1786,10 +1786,10 @@ void Entity::CalculateApplyWeight() {
 			weight_per_stone = 0.0f;
 		}
 		
-		const double weight_copper = (static_cast<double>(coin_copper) / weight_per_stone);
-		const double weight_silver = (static_cast<double>(coin_silver) / weight_per_stone);
-		const double weight_gold = (static_cast<double>(coin_gold) / weight_per_stone);
-		const double weight_platinum = (static_cast<double>(coin_plat) / weight_per_stone);
+		const double weight_copper = static_cast<double>(coin_copper) / weight_per_stone;
+		const double weight_silver = static_cast<double>(coin_silver) / weight_per_stone;
+		const double weight_gold = static_cast<double>(coin_gold) / weight_per_stone;
+		const double weight_platinum = static_cast<double>(coin_plat) / weight_per_stone;
 		int32 total_weight = static_cast<int32>(weight_copper + weight_silver + weight_gold + weight_platinum);
 		LogWrite(PLAYER__DEBUG, 0, "Debug", "Coin Weight Calculated to: %u.  Weight_Copper: %f, Weight_Silver: %f, Weight_Gold: %f, Weight_Platinum: %f", total_weight, weight_copper, weight_silver, weight_gold, weight_platinum);
 		
@@ -2268,15 +2268,15 @@ float Entity::CalculateDPSMultiplier(){
 
 	if (dps > 0){
 		if (dps <= 100)
-			return (dps / 100 + 1);
+			return dps / 100 + 1;
 		else if (dps <= 200)
-			return (((dps - 100) * .25 + 100) / 100 + 1);
+			return ((dps - 100) * .25 + 100) / 100 + 1;
 		else if (dps <= 300)
-			return (((dps - 200) * .1 + 125) / 100 + 1);
+			return ((dps - 200) * .1 + 125) / 100 + 1;
 		else if (dps <= 900)
-			return (((dps - 300) * .05 + 135) / 100 + 1);
+			return ((dps - 300) * .05 + 135) / 100 + 1;
 		else
-			return (((dps - 900) * .01 + 165) / 100 + 1);
+			return ((dps - 900) * .01 + 165) / 100 + 1;
 	}
 	return 1;
 }	

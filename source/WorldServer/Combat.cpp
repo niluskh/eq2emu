@@ -848,7 +848,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 			
 			Skill* master_skill = GetSkillByID(lua_spell->spell->GetSpellData()->mastery_skill, true);
 			if(master_skill && (lua_spell->spell->GetSpellData()->spell_book_type == SPELL_BOOK_TYPE_TRADESKILL || 
-			  ((master_skill->name.data == "Subjugation" || master_skill->name.data == "Disruption" || master_skill->name.data == "Ordination" || master_skill->name.data == "Aggression")))) {
+			  (master_skill->name.data == "Subjugation" || master_skill->name.data == "Disruption" || master_skill->name.data == "Ordination" || master_skill->name.data == "Aggression"))) {
 				float item_stat_bonus = 0.0f;
 				const int32 item_stat = master_item_list.GetItemStatIDByName(::ToLower(master_skill->name.data));
 				if(item_stat != 0xFFFFFFFF) {
@@ -897,7 +897,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 		skill = entity_victim->GetSkillByName("Parry", true);
 		if(skill){
 			const float parryChance = entity_victim->GetInfoStruct()->get_parry();
-			float chanceValue = (100.0f - parryChance);
+			float chanceValue = 100.0f - parryChance;
 
 			if(chanceValue < 10.0f) { // min default per https://eq2.fandom.com/wiki/Update:29
 				chanceValue = 10.0f; // this becomes 5.0f at EoF
@@ -931,7 +931,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 		if(blockChance > 0.0f)
 		{
 			blockChance += (blockChance*(entity_victim->GetInfoStruct()->get_block_chance()/100.0f));
-			float chanceValue = (100.0f - blockChance);
+			float chanceValue = 100.0f - blockChance;
 			\
 			if(chanceValue < 30.0f) { // min default per https://eq2.fandom.com/wiki/Update:29
 				chanceValue = 30.0f; // this becomes 25.0f at EoF
@@ -954,7 +954,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 		const float dodgeChance = entity_victim->GetInfoStruct()->get_avoidance_base();
 		if(dodgeChance > 0.0f)
 		{
-			float chanceValue = (100.0f - dodgeChance);
+			float chanceValue = 100.0f - dodgeChance;
 			float rnd = rand()%roll_chance;	
 			if(rnd >= chanceValue){ //successful dodge
 				entity_victim->CheckProcs(PROC_TYPE_EVADE, this);
@@ -968,7 +968,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 		float focus_skill_with_bonus = entity_victim->CalculateSkillWithBonus("Spell Avoidance", ITEM_STAT_SPELL_AVOIDANCE, true);
 		int16 effective_level = entity_victim->GetInfoStruct()->get_effective_level() != 0 ? entity_victim->GetInfoStruct()->get_effective_level() : entity_victim->GetLevel();
 		focus_skill_with_bonus += entity_victim->CalculateLevelStatBonus(entity_victim->GetWis());
-		chance -= ((focus_skill_with_bonus)/10);
+		chance -= (focus_skill_with_bonus/10);
 		LogWrite(COMBAT__DEBUG, 9, "Combat", "SpellAvoidChance: fchance %f, focus with skill bonus %f", chance, focus_skill_with_bonus);
 		if(rand()%roll_chance >= chance) {
 			return DAMAGE_PACKET_RESULT_RESIST; //successfully resisted	
@@ -1133,7 +1133,7 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 		if(type == DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE || type == DAMAGE_PACKET_TYPE_SIMPLE_CRIT_DMG || type == DAMAGE_PACKET_TYPE_RANGE_DAMAGE) {			
 			int16 effective_level_attacker = GetInfoStruct()->get_effective_level() != 0 ? GetInfoStruct()->get_effective_level() : GetLevel();
 			float mit_percentage = CalculateMitigation(type, damage_type, effective_level_attacker, (IsPlayer() && victim->IsPlayer()));
-			const sint32 damage_to_reduce = (damage * mit_percentage);
+			const sint32 damage_to_reduce = damage * mit_percentage;
 			if(damage_to_reduce > damage)
 				damage = 0;
 			else
@@ -1342,7 +1342,7 @@ void Entity::AddHate(Entity* attacker, sint32 hate, bool ignore_pet_behavior) {
 		static_cast<NPC*>(this)->Brain()->AddHate(attacker, hate);
 		int8 loot_state = static_cast<NPC*>(this)->GetLockedNoLoot();
 		// if encounter size is 0 then add the attacker to the encounter
-		if ((loot_state != ENCOUNTER_STATE_BROKEN && static_cast<NPC*>(this)->Brain()->GetEncounterSize() == 0)) {
+		if (loot_state != ENCOUNTER_STATE_BROKEN && static_cast<NPC*>(this)->Brain()->GetEncounterSize() == 0) {
 			static_cast<NPC*>(this)->Brain()->AddToEncounter(attacker);
 			AddTargetToEncounter(attacker);
 		}
@@ -1676,7 +1676,7 @@ float Entity::CalculateAttackSpeedMod(){
 	
 	if(aspeed > 0) {
 		if (aspeed <= 100)
-			return (aspeed / 100 + 1);
+			return aspeed / 100 + 1;
 		else if (aspeed <= 200)
 			return 2.25;
 	}

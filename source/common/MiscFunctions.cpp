@@ -898,7 +898,7 @@ strlcpy(char *dst, const char *src, size_t size) noexcept {
 			;
 	}
 
-	return(s - src - 1);
+	return s - src - 1;
 }
 
 float short_to_float(const ushort x) { // IEEE-754 16-bit floating-point format (without infinity): 1-5-10, exp-15, +-131008.0, +-6.1035156E-5, +-5.9604645E-8, 3.311 digits

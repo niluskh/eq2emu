@@ -240,7 +240,7 @@ int32 QuestStep::AddStepProgress(int32 val){
 	updated = true;
 	if (val > (quantity - step_progress)){
 		step_progress += (quantity - step_progress);
-		return (quantity - step_progress);
+		return quantity - step_progress;
 	}
 	else
 		step_progress += val;

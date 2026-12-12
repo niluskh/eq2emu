@@ -1245,7 +1245,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 							group->GetRaidGroups(&raidGroups);
 							std::vector<int32>::iterator group_itr;
 							for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-								PlayerGroup* otherGroup = world.GetGroupManager()->GetGroup((*group_itr));
+								PlayerGroup* otherGroup = world.GetGroupManager()->GetGroup(*group_itr);
 								if (otherGroup)
 									otherGroup->SetDefaultGroupOptions(&goptions);
 							}
@@ -2978,7 +2978,7 @@ bool Client::HandleLootItem(Spawn* entity, Item* item, Spawn* target, bool overr
 								if (!member)
 									continue;
 
-								if ((member->GetZone() != lootingClient->GetPlayer()->GetZone()))
+								if (member->GetZone() != lootingClient->GetPlayer()->GetZone())
 									continue;
 
 								if (member->IsPlayer()) {
@@ -6190,7 +6190,7 @@ void Client::SendLootResponsePacket(int32 total_coins, vector<Item*>* items, Spa
 			if (send_items.size() > 0) {
 				packet->setArrayLengthByName("loot_count", send_items.size());
 				for (int i = 0; i < send_items.size(); i++) {
-					Item* item = (send_items)[i];
+					Item* item = send_items[i];
 					packet->setArrayDataByName("name", item->name.c_str(), i);
 					packet->setArrayDataByName("item_id", item->details.item_id, i);
 					packet->setArrayDataByName("count", item->details.count, i);
@@ -6252,7 +6252,7 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 			bool foundLooterResetRaidRun = false;
 			int8 members_in_zone = 0;
 			for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-				group = world.GetGroupManager()->GetGroup((*group_itr));
+				group = world.GetGroupManager()->GetGroup(*group_itr);
 				if (!group)
 					continue;
 
@@ -6278,7 +6278,7 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 			}
 			int32 lootGroup = 0;
 			for (group_itr = raidGroups.begin(); group_itr != raidGroups.end();) {
-				group = world.GetGroupManager()->GetGroup((*group_itr));
+				group = world.GetGroupManager()->GetGroup(*group_itr);
 				if (!group)
 					continue;
 
@@ -7016,12 +7016,12 @@ void Client::ProcessQuestUpdates() {
 				GetPlayer()->SetActiveReward(true);
 				(*itr)->has_displayed = true;
 
-				UpdateCharacterRewardData((*itr));
+				UpdateCharacterRewardData(*itr);
 				break;
 			}
 			else if (questID > 0 && GetPlayer()->UpdateQuestReward(questID, (*itr))) {
 				(*itr)->has_displayed = true;
-				UpdateCharacterRewardData((*itr));
+				UpdateCharacterRewardData(*itr);
 				// only able to display one reward at a time
 				break;
 			}
@@ -10928,7 +10928,7 @@ bool Client::ShowPathToTarget(float x, float y, float z, float y_offset) {
 			if (i > 0)
 				QueuePacket(packet->serialize());
 			safe_delete(packet);
-			return (i > 0);
+			return i > 0;
 		}
 	}
 	return false;

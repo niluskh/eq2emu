@@ -89,7 +89,7 @@ public:
 	float GetMaxZ() const { return m_MaxZ; }
 	
 	bool isPointWithinMap(double x, double y, double z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-    return (x >= m_MinX && x <= m_MaxX && y >= m_MinY && y <= m_MaxY && z >= m_MinZ && z <= m_MaxZ);
+    return x >= m_MinX && x <= m_MaxX && y >= m_MinY && y <= m_MaxY && z >= m_MinZ && z <= m_MaxZ;
 	}
 
 	void SetFileName(std::string newfile) { m_FileName = string(newfile); }

@@ -122,7 +122,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 
 			int32 total_primary_items = 0;
 		for (itr = rc.begin(); itr != rc.end(); itr++) {
-			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			if (itemss.size() > 0)
 				total_primary_items += itemss.size();
 		}
@@ -144,9 +144,9 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				return;
 			}
 			item_player = nullptr;
-			item_player = client->GetPlayer()->item_list.GetItemFromID((*itr));
+			item_player = client->GetPlayer()->item_list.GetItemFromID(*itr);
 
-			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			if (itemss.size() > 0) {
 				
 				const int16 needed_qty = recipe->GetPrimaryComponentQuantity();
@@ -232,7 +232,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			int8 hasComp = 0;
 			vector <pair<int32, int16>> selected_items;
 			for (itr = rc.begin(); itr != rc.end(); itr++) {
-				itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+				itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 				if (itemss.size() > 0)
 					total_component_items += itemss.size();
 			}
@@ -241,7 +241,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			char msgbuf[200] = "";
 			for (itr = rc.begin(); itr != rc.end(); itr++) {// iterates through each recipe component to find the stacks in inventory
 				item = master_item_list.GetItem(*itr);
-				itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+				itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 				if (itemss.size() > 0) { 
 					int16 needed_qty = 0;
 					int16 have_qty = 0;
@@ -350,14 +350,14 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				return;
 			}
 			item_player = nullptr;
-			item_player = client->GetPlayer()->item_list.GetItemFromID((*itr));
+			item_player = client->GetPlayer()->item_list.GetItemFromID(*itr);
 
 			if(client->GetVersion() <= 561) {
 				packet->setDataByName("fuel_qty", item->details.count);
 				packet->setDataByName("fuel_icon", item->GetIcon(client->GetVersion()));
 			}
 			
-			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
+			itemss = client->GetPlayer()->item_list.GetAllItemsFromID(*itr);
 			packet->setArrayLengthByName("num_fuel_choices", itemss.size());
 			if (itemss.size() > 0) {
 				

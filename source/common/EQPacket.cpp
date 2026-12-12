@@ -126,7 +126,7 @@ uint32 EQProtocolPacket::serialize(unsigned char *dest, int8 offset) const
 	if (opcode>0xff)  {
 		*(uint16 *)dest=opcode;
 	} else {
-		*(dest)=0;
+		*dest=0;
 		*(dest+1)=opcode;
 	}
 	memcpy(dest+2,pBuffer+offset,size-offset);
@@ -440,10 +440,10 @@ void EQApplicationPacket::SetOpcode(EmuOpcode emu_op) {
 
 const EmuOpcode EQApplicationPacket::GetOpcodeConst() const {
 	if(emu_opcode != OP_Unknown) {
-		return(emu_opcode);
+		return emu_opcode;
 	}
 	if(opcode == 10000) {
-		return(OP_Unknown);
+		return OP_Unknown;
 	}
 
 	EmuOpcode emu_op;
@@ -452,7 +452,7 @@ const EmuOpcode EQApplicationPacket::GetOpcodeConst() const {
 		LogWrite(PACKET__DEBUG, 1, "Packet", "Unable to convert EQ opcode 0x%.4X (%i) to an emu opcode (%s)", opcode, opcode, __FUNCTION__);
 	}
 	
-	return(emu_op);
+	return emu_op;
 }
 
 EQApplicationPacket *EQProtocolPacket::MakeApplicationPacket(uint8 opcode_size) const {
@@ -471,7 +471,7 @@ EQApplicationPacket *EQProtocolPacket::MakeApplicationPacket(uint8 opcode_size) 
 		res->size=size;
 	}
 	res->copyInfo(this);
-	return(res);
+	return res;
 }
 bool EQProtocolPacket::ValidateCRC(const unsigned char *buffer, int length, uint32 Key)
 {
@@ -566,7 +566,7 @@ void EQProtocolPacket::ChatDecode(unsigned char *buffer, int size, int DecodeKey
         	int i;
 		for (i = 0 ; i+4 <= size ; i+=4)
 		{
-			int pt = (*(int*)&buffer[i])^(Key);
+			int pt = (*(int*)&buffer[i])^Key;
 			Key = (*(int*)&buffer[i]);
 			*(int*)&test[i]=pt;
 		}
@@ -590,7 +590,7 @@ void EQProtocolPacket::ChatEncode(unsigned char *buffer, int size, int EncodeKey
 		size-=2;
 		for ( i = 0 ; i+4 <= size ; i+=4)
 		{
-			const int pt = (*(int*)&buffer[i])^(Key);
+			const int pt = (*(int*)&buffer[i])^Key;
 			Key = pt;
 			*(int*)&test[i]=pt;
 		}

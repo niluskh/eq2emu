@@ -3536,7 +3536,7 @@ int EQ2Emu_lua_SetStepComplete(lua_State* state) {
 	if (quest_id <= 0) {
 		lua_interface->LogError("%s: LUA SetStepComplete command error: quest_id is not valid", lua_interface->GetScriptName(state));
 		return 0;
-	} else if ((static_cast<Player*>(player)->player_quests.count(quest_id) <= 0)) {
+	} else if (static_cast<Player*>(player)->player_quests.count(quest_id) <= 0) {
 		lua_interface->LogError("%s: LUA SetStepComplete command error: player does not have quest", lua_interface->GetScriptName(state));
 		return 0;
 	}
@@ -3719,7 +3719,7 @@ int EQ2Emu_lua_HasPendingQuest(lua_State* state) {
 		lua_interface->LogError("%s: LUA HasPendingQuest command error: client is not valid", lua_interface->GetScriptName(state));
 		return 0;
 	}
-	lua_interface->SetBooleanValue(state, (static_cast<Player*>(player)->GetClient()->HasPendingQuest(quest_id)));
+	lua_interface->SetBooleanValue(state, static_cast<Player*>(player)->GetClient()->HasPendingQuest(quest_id));
 	return 1;
 }
 
@@ -4200,8 +4200,8 @@ int EQ2Emu_lua_AddQuestStep(lua_State* state) {
 		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_NORMAL, description, ids, quantity, taskgroup, nullptr, 0, percentage, usableitemid);
 		if (quest_step && icon && quantity > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 	}
@@ -4237,8 +4237,8 @@ int EQ2Emu_lua_AddQuestStepKillLogic(lua_State* state, int8 type, bool self_only
 
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 		safe_delete(ids);
@@ -4283,8 +4283,8 @@ int EQ2Emu_lua_AddQuestStepChat(lua_State* state) {
 		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_CHAT, description, ids, quantity, taskgroup);
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			if(client)
 				quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
@@ -4320,8 +4320,8 @@ int EQ2Emu_lua_AddQuestStepObtainItem(lua_State* state) {
 		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_OBTAIN_ITEM, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 		safe_delete(ids);
@@ -4364,8 +4364,8 @@ int EQ2Emu_lua_AddQuestStepZoneLoc(lua_State* state) {
 		safe_delete(locations); // gets duplicated into new table in QuestStep constructor
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 	}
@@ -4407,8 +4407,8 @@ int EQ2Emu_lua_AddQuestStepLocation(lua_State* state) {
 		safe_delete(locations); // gets duplicated into new table in QuestStep constructor
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 	}
@@ -4446,8 +4446,8 @@ int EQ2Emu_lua_AddQuestUsableItem(lua_State* state) {
 		safe_delete(locations); // gets duplicated into new table in QuestStep constructor
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 	}
@@ -4478,8 +4478,8 @@ int EQ2Emu_lua_AddQuestStepSpell(lua_State* state) {
 		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_SPELL, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 		safe_delete(ids);
@@ -4514,8 +4514,8 @@ int EQ2Emu_lua_AddQuestStepCraft(lua_State* state) {
 		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_CRAFT, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 		safe_delete(ids);
@@ -4550,8 +4550,8 @@ int EQ2Emu_lua_AddQuestStepHarvest(lua_State* state) {
 		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_HARVEST, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
-		if (quest->GetPlayer() && (quest->GetPlayer())->GetClient()) {
-			Client* client = (quest->GetPlayer())->GetClient();
+		if (quest->GetPlayer() && quest->GetPlayer()->GetClient()) {
+			Client* client = quest->GetPlayer()->GetClient();
 			quest->GetPlayer()->GetZone()->SendQuestUpdates(client);
 		}
 		safe_delete(ids);
@@ -7549,7 +7549,7 @@ int EQ2Emu_lua_ClearHate(lua_State* state) {
 			lua_interface->LogError("%s: LUA ClearHate command error: second param is not entity", lua_interface->GetScriptName(state));
 			return 0;
 		}
-		static_cast<NPC*>(spawn)->Brain()->ClearHate((static_cast<Entity*>(hated)));
+		static_cast<NPC*>(spawn)->Brain()->ClearHate(static_cast<Entity*>(hated));
 		return 0;
 	}
 	return 0;
@@ -8816,7 +8816,7 @@ int EQ2Emu_lua_Knockback(lua_State* state) {
 		return 0;
 	}
 
-	if ((vertical != 0 || horizontal != 0)) {
+	if (vertical != 0 || horizontal != 0) {
 		if(spawn->IsPlayer()) {
 			Client* client = static_cast<Player*>(spawn)->GetClient();
 			PacketStruct* packet = configReader.getStruct("WS_PlayerKnockback", client->GetVersion());
@@ -10013,7 +10013,7 @@ int EQ2Emu_lua_AddImmunitySpell(lua_State* state) {
 			lua_interface->LogError("%s: LUA AddImmunitySpell command error: The spawn provided is not an entity", lua_interface->GetScriptName(state));
 			return 0;
 		}
-		Entity* entity = (static_cast<Entity*>(spawn));
+		Entity* entity = static_cast<Entity*>(spawn);
 		entity->AddImmunity(spell, type);
 	}
 	else if(spell->zone) {
@@ -10021,7 +10021,7 @@ int EQ2Emu_lua_AddImmunitySpell(lua_State* state) {
 			spawn = spell->zone->GetSpawnByID(id);
 			if (!spawn || !spawn->IsEntity())
 				continue;
-			Entity* entity = (static_cast<Entity*>(spawn));
+			Entity* entity = static_cast<Entity*>(spawn);
 			entity->AddImmunity(spell, type);
 			}
 	}
@@ -10048,7 +10048,7 @@ int EQ2Emu_lua_RemoveImmunitySpell(lua_State* state) {
 			lua_interface->LogError("%s: LUA RemoveImmunitySpell command error: The spawn provided is not an entity", lua_interface->GetScriptName(state));
 			return 0;
 		}
-		Entity* entity = (static_cast<Entity*>(spawn));
+		Entity* entity = static_cast<Entity*>(spawn);
 		entity->RemoveImmunity(spell, type);
 	}
 	else if(spell->zone) {
@@ -10056,7 +10056,7 @@ int EQ2Emu_lua_RemoveImmunitySpell(lua_State* state) {
 			spawn = spell->zone->GetSpawnByID(id);
 			if (!spawn || !spawn->IsEntity())
 				continue;
-			Entity* entity = (static_cast<Entity*>(spawn));
+			Entity* entity = static_cast<Entity*>(spawn);
 			entity->RemoveImmunity(spell, type);
 		}
 	}

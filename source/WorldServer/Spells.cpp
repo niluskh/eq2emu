@@ -365,7 +365,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 			packet->setSubstructDataByName("spell_info", "current_spell_text_color", (xxx == 1 ? 0xFFFFFFFF : 3));
 		}
 		packet->setSubstructDataByName("spell_info", "current_spell_text_color", (xxx == 1 ? 0xFFFFFFFF : 3));
-		packet->setSubstructDataByName("spell_info", "current_tier", (spell->tier));
+		packet->setSubstructDataByName("spell_info", "current_tier", spell->tier);
 
 		if (spell->type != 2) {
 			packet->setArrayLengthByName("current_num_levels", 0);
@@ -1177,7 +1177,7 @@ int16 Spell::GetHPRequired(Spawn* spawn){
 int16 Spell::GetPowerRequired(Spawn* spawn){
 	int16 power_req;
 	if (spell->power_by_level == true) {
-		power_req =round( (spell->power_req) * spawn->GetLevel());
+		power_req =round( spell->power_req * spawn->GetLevel());
 	}
 	else {
 		power_req = round(spell->power_req);

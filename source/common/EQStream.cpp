@@ -1377,7 +1377,7 @@ void EQStream::Write(int eq_fd)
 			else if (!p->combine(NonSequencedQueue.front())) {
 				// Trying to combine this packet with the base didn't work (too big maybe)
 				// So just send the base packet (we'll try this packet again later)
-				LogWrite(PACKET__DEBUG, 9, "Packet", "Combined packet full at len %u, next non-seq packet is len %u", p->size, (NonSequencedQueue.front())->size);
+				LogWrite(PACKET__DEBUG, 9, "Packet", "Combined packet full at len %u, next non-seq packet is len %u", p->size, NonSequencedQueue.front()->size);
 				ReadyToSend.push(p);
 				BytesWritten += p->size;
 				p = nullptr;
@@ -1390,7 +1390,7 @@ void EQStream::Write(int eq_fd)
 			}
 			else {
 				// Combine worked, so just remove this packet and it's spot in the queue
-				LogWrite(PACKET__DEBUG, 9, "Packet", "Combined non-seq packet of len %u, yeilding %u combined", (NonSequencedQueue.front())->size, p->size);
+				LogWrite(PACKET__DEBUG, 9, "Packet", "Combined non-seq packet of len %u, yeilding %u combined", NonSequencedQueue.front()->size, p->size);
 				delete NonSequencedQueue.front();
 				NonSequencedQueue.pop();
 			}
@@ -1647,12 +1647,12 @@ bool flag;
 	
 	//once closed, we have nothing more to say
 	if(CheckClosed())
-		return(false);
+		return false;
 	
 	MOutboundQueue.lock();
-	flag=(!NonSequencedQueue.empty());
+	flag=!NonSequencedQueue.empty();
 	if (!flag) {
-		flag = (!SequencedQueue.empty());
+		flag = !SequencedQueue.empty();
 	}
 	MOutboundQueue.unlock();
 

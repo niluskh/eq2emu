@@ -188,7 +188,7 @@ bool PlayerGroup::RemoveMember(std::string name, bool is_client, int32 charID) {
 	deque<GroupMemberInfo*>::iterator itr;
 	for (itr = m_members.begin(); itr != m_members.end(); itr++) {
 		if ((*itr)->name == name && (*itr)->is_client == is_client) {
-			gmi = (*itr);
+			gmi = *itr;
 			erase_itr = itr;
 		}
 
@@ -565,7 +565,7 @@ void PlayerGroupManager::RemoveGroup(int32 group_id) {
 		if (raidGroups.size() > 0) {
 			std::vector<int32>::iterator group_itr;
 			for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-				if (m_groups.count((*group_itr))) {
+				if (m_groups.count(*group_itr)) {
 					m_groups[(*group_itr)]->ReplaceRaidGroups(&raidGroups);
 				}
 			}
@@ -792,7 +792,7 @@ void PlayerGroupManager::SendGroupUpdate(int32 group_id, Client* exclude, bool f
 			raidGroups.push_back(group_id);
 		std::vector<int32>::iterator group_itr;
 		for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-			if (m_groups.count((*group_itr))) {
+			if (m_groups.count(*group_itr)) {
 				m_groups[(*group_itr)]->SendGroupUpdate(exclude, forceRaidUpdate);
 			}
 		}
@@ -976,7 +976,7 @@ void PlayerGroupManager::GroupChatMessage(int32 group_id, Spawn* from, int32 lan
 
 		std::vector<int32>::iterator group_itr;
 		for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-			if (m_groups.count((*group_itr))) {
+			if (m_groups.count(*group_itr)) {
 				m_groups[(*group_itr)]->GroupChatMessage(from, language, message, channel);
 			}
 		}
@@ -997,7 +997,7 @@ void PlayerGroupManager::GroupChatMessage(int32 group_id, std::string fromName, 
 
 		std::vector<int32>::iterator group_itr;
 		for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-			if (m_groups.count((*group_itr))) {
+			if (m_groups.count(*group_itr)) {
 				m_groups[(*group_itr)]->GroupChatMessage(fromName, language, message, channel);
 			}
 		}
@@ -1025,7 +1025,7 @@ void PlayerGroupManager::SendGroupChatMessage(int32 group_id, int16 channel, con
 
 		std::vector<int32>::iterator group_itr;
 		for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-			if (m_groups.count((*group_itr))) {
+			if (m_groups.count(*group_itr)) {
 				m_groups[(*group_itr)]->SendGroupMessage(channel, buffer);
 			}
 		}
@@ -1435,7 +1435,7 @@ void PlayerGroup::RemoveGroupFromRaid(int32 groupID) {
 
 bool PlayerGroup::IsGroupRaid() {
 	std::unique_lock lock(MRaidGroups);
-	return (m_raidgroups.size() > 1);
+	return m_raidgroups.size() > 1;
 }
 
 void PlayerGroup::ClearGroupRaid() {
@@ -1498,7 +1498,7 @@ void PlayerGroupManager::RemoveGroupFromRaid(int32 groupID, int32 targetGroupID)
 		if (raidGroups.size() > 0) {
 			std::vector<int32>::iterator group_itr;
 			for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-				if (m_groups.count((*group_itr))) {
+				if (m_groups.count(*group_itr)) {
 					m_groups[(*group_itr)]->RemoveGroupFromRaid(targetGroupID);
 				}
 			}
@@ -1599,7 +1599,7 @@ void PlayerGroupManager::SendWhoRaidMembers(Client* client, int32 groupID) {
 			packet->setDataByName("unknown", 0xFFFFFFFF);
 			int8 num_characters = 0;
 			for (group_itr = groups.begin(); group_itr != groups.end(); group_itr++) {
-				if (m_groups.count((*group_itr))) {
+				if (m_groups.count(*group_itr)) {
 					// we will release this lock after we submit the data out below in the second group_itr
 					m_groups[(*group_itr)]->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 					deque<GroupMemberInfo*>* members = m_groups[(*group_itr)]->GetMembers();
@@ -1615,7 +1615,7 @@ void PlayerGroupManager::SendWhoRaidMembers(Client* client, int32 groupID) {
 			packet->setArrayLengthByName("num_characters", static_cast<int8>(num_characters));
 			int8 pos = 0;
 			for (group_itr = groups.begin(); group_itr != groups.end(); group_itr++) {
-				if (m_groups.count((*group_itr))) {
+				if (m_groups.count(*group_itr)) {
 					deque<GroupMemberInfo*>* members = m_groups[(*group_itr)]->GetMembers();
 					for (int8 i = 0; i < members->size(); i++) {
 						GroupMemberInfo* curinfo = members->at(i);
@@ -1688,7 +1688,7 @@ int8 PlayerGroupManager::AcceptRaidInvite(std::string acceptorName, int32 groupI
 					player_group->GetRaidGroups(&groups);
 					std::vector<int32>::iterator group_itr;
 					for (group_itr = groups.begin(); group_itr != groups.end(); group_itr++) {
-						int32 cur_group_id = (*group_itr);
+						int32 cur_group_id = *group_itr;
 						if (cur_group_id == player_group->GetID() || m_groups.count(cur_group_id) < 1) // we already set the player_group above, skip
 							continue;
 						PlayerGroup* temp_group = m_groups[cur_group_id];
@@ -1950,7 +1950,7 @@ bool PlayerGroupManager::IdentifyMemberInGroupOrRaid(ZoneChangeDetails* details,
 
 
 	for (group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-		if (m_groups.count((*group_itr))) {
+		if (m_groups.count(*group_itr)) {
 			group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 			deque<GroupMemberInfo*>* members = group->GetMembers();
 			deque<GroupMemberInfo*>::iterator itr;

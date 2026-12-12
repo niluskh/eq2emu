@@ -16,7 +16,7 @@ void NetConnection::Web_loginhandle_status(const http::request<http::string_body
     pt.put("web_status", "online");
     pt.put("login_status", net.login_running ? "online" : "offline");
     pt.put("login_uptime", (getCurrentTimestamp() - net.login_uptime));
-	auto [days, hours, minutes, seconds] = convertTimestampDuration((getCurrentTimestamp() - net.login_uptime));
+	auto [days, hours, minutes, seconds] = convertTimestampDuration(getCurrentTimestamp() - net.login_uptime);
 	std::string uptime_str("Days: " + std::to_string(days) + ", " + "Hours: " + std::to_string(hours) + ", " + "Minutes: " + std::to_string(minutes) + ", " + "Seconds: " + std::to_string(seconds));
     pt.put("login_uptime_string", uptime_str);
     pt.put("world_count", world_list.GetCount(ConType::World));

@@ -270,7 +270,7 @@ void Spawn::InitializeHeaderPacketData(Player* player, PacketStruct* header, int
 		int i = 0;
 		for (itr = spawn_group_list->begin(); itr != spawn_group_list->end(); itr++, i++){
 			int32 idx = 0;
-			idx = player->GetIDWithPlayerSpawn((*itr));
+			idx = player->GetIDWithPlayerSpawn(*itr);
 			header->setArrayDataByName("group_spawn_id", idx, i);
 		}
 		MSpawnGroup->releasereadlock(__FUNCTION__, __LINE__);
@@ -1891,7 +1891,7 @@ float Spawn::CalculateRadius(Spawn* target)
 		return (targRadius / 32.0f) + (srcRadius / 32.0f);
 	}
 	else
-		return (srcRadius / 32.0f);
+		return srcRadius / 32.0f;
 }
 
 int32 Spawn::GetRespawnTime(){
@@ -2165,7 +2165,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	{
 		m_GridMutex.writelock(__FUNCTION__, __LINE__);
 		std::map<int32,TimedGridData>::iterator itr = established_grid_id.find(version);
-		if ( itr == established_grid_id.end() || itr->second.npc_save || itr->second.timestamp <= (Timer::GetCurrentTime2()))
+		if ( itr == established_grid_id.end() || itr->second.npc_save || itr->second.timestamp <= Timer::GetCurrentTime2())
 		{
 			if(itr != established_grid_id.end() && itr->second.x == GetX() && itr->second.z == GetZ() && !itr->second.npc_save) {
 				itr->second.timestamp = Timer::GetCurrentTime2()+100;
@@ -2359,7 +2359,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	bool bSendSpeed = true;
 
 	// fixes lifts dropping back to the floor in zones like northfreeport when set as TransportSpawn (Some zones do not support multifloor lifts)
-	if (IsWidget() && (static_cast<Widget*>(this)->GetMultiFloorLift() || (IsTransportSpawn()))) {
+	if (IsWidget() && (static_cast<Widget*>(this)->GetMultiFloorLift() || IsTransportSpawn())) {
 		Widget* widget = static_cast<Widget*>(this);
 
 		float x;
@@ -2439,7 +2439,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 			movement_mode = 2;
 		}
 	}
-	else if(((IsWidget() && static_cast<Widget*>(this)->GetMultiFloorLift()) || (!IsNPC() && version <= 561 && !IsRunning()))) {
+	else if((IsWidget() && static_cast<Widget*>(this)->GetMultiFloorLift()) || (!IsNPC() && version <= 561 && !IsRunning())) {
 		movement_mode = 2;
 	}
 	if(IsFlyingCreature() || IsWaterCreature() || InWater()) {
@@ -2594,7 +2594,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	if(IsCollector() && spawn->GetCollectionList()->HasCollectionsToHandIn())
 		packet->setDataByName("visual_state", VISUAL_STATE_COLLECTION_TURN_IN);
 	else if(!IsRunning() && IsNPC() && IsScaredByStrongPlayers() && spawn->GetArrowColor(GetLevel()) == ARROW_COLOR_GRAY &&
-	(GetDistance(spawn)) <= static_cast<NPC*>(this)->GetAggroRadius() && CheckLoS(spawn)) {
+	GetDistance(spawn) <= static_cast<NPC*>(this)->GetAggroRadius() && CheckLoS(spawn)) {
 		packet->setDataByName("visual_state", VISUAL_STATE_IDLE_AFRAID);
 		scaredOfPlayer = true;
 	}
@@ -2623,7 +2623,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 	packet->setDataByName("gender", appearance.gender);
 	packet->setDataByName("race", appearance.race);
 	if (IsEntity()) {
-		Entity* entity = (static_cast<Entity*>(this));
+		Entity* entity = static_cast<Entity*>(this);
 		packet->setDataByName("combat_voice", entity->GetCombatVoice());
 		packet->setDataByName("emote_voice", entity->GetEmoteVoice());
 		for (int i = 0; i < 25; i++) {
@@ -3107,7 +3107,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 	} 
 	if(IsPlayer()){
 		//Check if player is riding a boat, if so update pos (boat's current location + XYZ offsets)
-		Player* player = (static_cast<Player*>(this));
+		Player* player = static_cast<Player*>(this);
 		const int32 boat_id = player->GetBoatSpawn();
 		Spawn* boat = nullptr;
 		if(boat_id > 0)
@@ -3737,7 +3737,7 @@ bool Spawn::CalculateChange(){
 		if (GetMap() != nullptr) {
 			m_GridMutex.writelock(__FUNCTION__, __LINE__);
 			std::map<int32,TimedGridData>::iterator itr = established_grid_id.begin();
-			if ( itr == established_grid_id.end() || itr->second.timestamp <= (Timer::GetCurrentTime2()))
+			if ( itr == established_grid_id.end() || itr->second.timestamp <= Timer::GetCurrentTime2())
 			{
 				if(itr != established_grid_id.end() && itr->second.x == GetX() && itr->second.z == GetZ()) {
 					itr->second.timestamp = Timer::GetCurrentTime2()+1000;
@@ -4013,7 +4013,7 @@ Spawn* Spawn::IsSpawnGroupMembersAlive(Spawn* ignore_spawn, bool npc_only) {
 		vector<Spawn*>::iterator itr;
 		for (itr = spawn_group_list->begin(); itr != spawn_group_list->end(); itr++) {
 			if ((*itr) != ignore_spawn && (*itr)->Alive() && (!npc_only || (npc_only && (*itr)->IsNPC()))) {
-				ret = (*itr);
+				ret = *itr;
 				break;
 			}
 		}
@@ -4043,7 +4043,7 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 	if (!IsEntity() || !victim->IsNPC())
 		return;
 
-	Entity* ent = (static_cast<Entity*>(this));
+	Entity* ent = static_cast<Entity*>(this);
 	if (victim->GetLockedNoLoot() == ENCOUNTER_STATE_AVAILABLE) {
 		if(IsInSpawnGroup(victim))
 			return; // can't aggro your own members
@@ -4835,8 +4835,8 @@ float Spawn::SpawnAngle(Spawn* target, float selfx, float selfz)
 		return 0.0f;
 
 	float angle, lengthb, vectorx, vectorz, dotp;
-	const float spx = (target->GetX());	// mob xloc (inverse because eq)
-	const float spz = -(target->GetZ());		// mob yloc
+	const float spx = target->GetX();	// mob xloc (inverse because eq)
+	const float spz = -target->GetZ();		// mob yloc
 	float heading = target->GetHeading();	// mob heading
 	if (heading < 270)
 		heading += 90;
@@ -5299,7 +5299,7 @@ void Spawn::DistributeGroupLoot_RoundRobin(std::vector<int32>* item_list, bool r
 			int8 index = group->GetLastLooterIndex();
 			int8 actual_index = index;
 			if(raidGroups.size() > 0) {
-				group_idx = (index / 6);
+				group_idx = index / 6;
 				if(group_idx < raidGroups.size()) {
 					group = world.GetGroupManager()->GetGroup(raidGroups.at(group_idx));
 					if(!group) {
@@ -5342,7 +5342,7 @@ void Spawn::DistributeGroupLoot_RoundRobin(std::vector<int32>* item_list, bool r
 				else {
 					index = (group_idx + 1) * 6;
 					actual_index = 0;
-					group_idx = (index / 6);
+					group_idx = index / 6;
 					if(group_idx < raidGroups.size()) {
 						group = world.GetGroupManager()->GetGroup(raidGroups.at(group_idx));
 						if(!group) {
@@ -5387,7 +5387,7 @@ void Spawn::DistributeGroupLoot_RoundRobin(std::vector<int32>* item_list, bool r
 						group_idx = 0;
 					}
 					
-					index = (group_idx) * 6;
+					index = group_idx * 6;
 					actual_index = 0;
 
 					// Update the group pointer to the next group

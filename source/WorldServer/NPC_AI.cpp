@@ -513,7 +513,7 @@ bool Brain::CheckBuffs() {
 		if(group && group->size() > 0){
 			vector<Spawn*>::iterator itr;
 			for(itr = group->begin(); itr != group->end(); itr++){
-				Spawn* spawn = (*itr);
+				Spawn* spawn = *itr;
 				if(spawn->IsEntity() && spawn != m_body) {
 					if(target) {
 						Spell* spell = m_body->GetNextBuffSpell(spawn);
@@ -605,7 +605,7 @@ void Brain::AddToEncounter(Entity* entity) {
 			
 			std::vector<int32>::iterator group_itr;
 			for(group_itr = raidGroups.begin(); group_itr != raidGroups.end(); group_itr++) {
-				group = world.GetGroupManager()->GetGroup((*group_itr));
+				group = world.GetGroupManager()->GetGroup(*group_itr);
 				if(group) {
 					group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 					deque<GroupMemberInfo*>* members = group->GetMembers();
@@ -748,7 +748,7 @@ int32 Brain::CountPlayerBotInEncounter() {
 	vector<int32>::iterator itr;
 	MEncounter.readlock(__FUNCTION__, __LINE__);	
 	for (itr = m_encounter.begin(); itr != m_encounter.end(); itr++) {
-		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID((*itr)));
+		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID(*itr));
 		if (ent && (ent->IsPlayer() || ent->IsBot())) {
 			count++;
 		}
@@ -785,7 +785,7 @@ void Brain::SendEncounterList(Client* client) {
 	MEncounter.readlock(__FUNCTION__, __LINE__);
 
 	for (itr = m_encounter.begin(); itr != m_encounter.end(); itr++) {
-		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID((*itr)));
+		Entity* ent = static_cast<Entity*>(GetBody()->GetZone()->GetSpawnByID(*itr));
 			// Compare the hate value for the current iteration to our stored highest value
 			if(ent) {
 				client->Message(CHANNEL_COLOR_YELLOW, "%s", ent->GetName());

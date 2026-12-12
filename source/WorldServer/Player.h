@@ -825,7 +825,7 @@ public:
 	void AddPendingItemReward(Item* item) { 
 		pending_item_rewards.push_back(item);
 	}
-	bool HasPendingItemRewards() { return (pending_item_rewards.size() > 0 || pending_selectable_item_rewards.size() > 0); }
+	bool HasPendingItemRewards() { return pending_item_rewards.size() > 0 || pending_selectable_item_rewards.size() > 0; }
 	vector<Item*> GetPendingItemRewards() { return pending_item_rewards; }
 	map<int32, Item*> GetPendingSelectableItemReward(int32 item_id) { //since the client sends the selected item id, we need to have the associated source and remove all of them.  Yes, there is an edge case if multiple sources have the same Item in them, but limited on what the client sends (just a single item id)
 		map<int32, Item*> ret;

@@ -2485,7 +2485,7 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 					}
 					else if (target->IsPlayer() || target->IsBot() || (target->IsNPC() && static_cast<Entity*>(target)->GetInfoStruct()->get_friendly_target_npc())) // else it is not raid, group only or group spell
 						AddLuaSpellTarget(luaspell, target->GetID(), false); // return target for single spell
-					else if ((luaspell->HasNoTargets()) || (!target->IsPet() || (static_cast<Entity*>(target)->GetOwner() && !static_cast<Entity*>(target)->GetOwner()->IsPlayer())))
+					else if (luaspell->HasNoTargets() || (!target->IsPet() || (static_cast<Entity*>(target)->GetOwner() && !static_cast<Entity*>(target)->GetOwner()->IsPlayer())))
 						AddLuaSpellTarget(luaspell, caster->GetID(), false); // and if no target, cast on self
 				}
 				else if (caster->IsNPC()) // caster is an NPC
@@ -2790,7 +2790,7 @@ void SpellProcess::CheckSpellScriptTimers() {
 	MSpellScriptTimers.writelock(__FUNCTION__, __LINE__);
 	for (itr = m_spellScriptList.begin(); itr != m_spellScriptList.end(); itr++) {
 		if (Timer::GetCurrentTime2() >= (*itr)->time) {
-			temp_list.push_back((*itr));
+			temp_list.push_back(*itr);
 			ProcessSpell((*itr)->spell, false, (*itr)->customFunction.c_str(), (*itr));
 		}
 	}
@@ -2887,7 +2887,7 @@ void SpellProcess::CheckRemoveTargetFromSpell(LuaSpell* spell, bool allow_delete
 			remove_targets = it->second;
 			if (remove_targets){
 				for (remove_target_itr = remove_targets->begin(); remove_target_itr != remove_targets->end(); remove_target_itr++){
-					remove_spawn = spell->zone->GetSpawnByID((*remove_target_itr));
+					remove_spawn = spell->zone->GetSpawnByID(*remove_target_itr);
 					if (remove_spawn) {
 						bool found_target = false;
 						if(remove_spawn->IsPlayer())
@@ -3116,7 +3116,7 @@ void SpellProcess::AddSelfAndPetToCharTargets(LuaSpell* spell, Spawn* caster, bo
 	if(!caster->IsPlayer())
 		return;
 	
-	Player* player = (static_cast<Player*>(caster));
+	Player* player = static_cast<Player*>(caster);
 	const int32 charID = player->GetCharacterID();
 	
 	if(player->HasPet() && player->GetPet())
@@ -3189,7 +3189,7 @@ void SpellProcess::AddNPCGroupOrSelfTarget(LuaSpell* luaspell, Spawn* target) {
 		{
 			Spawn* group_member = *itr;
 
-			if (group_member->IsNPC() && group_member->Alive() && static_cast<Entity*>(caster)->AttackAllowed((static_cast<Entity*>(group_member)))){
+			if (group_member->IsNPC() && group_member->Alive() && static_cast<Entity*>(caster)->AttackAllowed(static_cast<Entity*>(group_member))){
 				AddLuaSpellTarget(luaspell, group_member->GetID(), false);
 				if (static_cast<Entity*>(group_member)->HasPet()){
 					Entity* pet = static_cast<Entity*>(group_member)->GetPet();

@@ -2650,7 +2650,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_SAY:{
 			if (sep && sep->arg[0][0]) {
 				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_SAY, sep->argplus[0], HEAR_SPAWN_DISTANCE, nullptr, true, client->GetPlayer()->GetCurrentLanguage());
-				if (cmdTarget && !(cmdTarget->IsPlayer()))
+				if (cmdTarget && !cmdTarget->IsPlayer())
 					client->GetCurrentZone()->CallSpawnScript(cmdTarget, SPAWN_SCRIPT_HEAR_SAY, client->GetPlayer(), sep->argplus[0]);
 			}
 			else
@@ -3112,7 +3112,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						client->OpenChest(cmdTarget, true);
 					else
 						client->LootSpawnRequest(cmdTarget, rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Loot, AutoDisarmChest)->GetBool());
-					if (!(cmdTarget)->HasLoot()){
+					if (!cmdTarget->HasLoot()){
 						if (static_cast<Entity*>(cmdTarget)->IsNPC())
 							client->GetCurrentZone()->RemoveDeadSpawn(cmdTarget);
 					}
@@ -3615,7 +3615,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_VERSION:{
 			client->Message(CHANNEL_COLOR_YELLOW,"%s %s", EQ2EMU_MODULE, CURRENT_VERSION);
 			client->Message(CHANNEL_COLOR_YELLOW,"Last Compiled on %s %s", COMPILE_DATE, COMPILE_TIME);
-			auto [days, hours, minutes, seconds] = convertTimestampDuration((getCurrentTimestamp() - world.world_uptime));
+			auto [days, hours, minutes, seconds] = convertTimestampDuration(getCurrentTimestamp() - world.world_uptime);
 			client->Message(CHANNEL_COLOR_YELLOW,"Uptime %u day(s), %u hour(s), %u minute(s), %u second(s).", days, hours, minutes, seconds);
 			break;
 							 }
@@ -12960,7 +12960,7 @@ void Commands::Command_LeaveRaid(Client* client, Seperator* sep) {
 		
 		for(cur_group_itr = raidGroups.begin(); cur_group_itr != raidGroups.end(); cur_group_itr++) {
 			if(sendEmpty) {
-				world.GetGroupManager()->ClearGroupRaid((*cur_group_itr));
+				world.GetGroupManager()->ClearGroupRaid(*cur_group_itr);
 				peer_manager.sendPeersNewGroupRequest("", 0, (*cur_group_itr), "", "", &goptions, "", &emptyRaid, true);
 				world.GetGroupManager()->SendGroupUpdate((*cur_group_itr), nullptr, true);
 			}
@@ -13036,7 +13036,7 @@ void Commands::Command_SetLocationEntry(Client* client, Seperator* sep) {
 		return;
 	}
 	
-	if (!sep->IsSet(1) || (sep->IsNumber(0))) {
+	if (!sep->IsSet(1) || sep->IsNumber(0)) {
 		client->Message(CHANNEL_COLOR_YELLOW, "Usage: /sle <column_name> <new_value>");
 		return;
 	}

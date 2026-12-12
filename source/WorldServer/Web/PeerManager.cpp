@@ -401,7 +401,7 @@ HealthStatus PeerManager::getPeerStatus(const std::string& web_address, int16 we
 }
 
 bool PeerManager::hasPeers() {
-	return (peers.size() > 0);
+	return peers.size() > 0;
 }
 
 std::string PeerManager::assignUniqueNameForSecondary(const std::string& baseName, std::string client_address, std::string client_internal_address, int16 client_port, std::string web_address, int16 web_port) {

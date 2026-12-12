@@ -83,7 +83,7 @@ bool OpcodeManager::LoadOpcodesFile(const char *filename, OpcodeSetStrategy *s) 
 	FILE *opf = fopen(filename, "r");
 	if(opf == nullptr) {
 		LogWrite(OPCODE__ERROR, 0, "Opcode", "Unable to open opcodes file '%s'. Thats bad.", filename);
-		return(false);
+		return false;
 	}
 	
 	map<string, uint16> eq;
@@ -133,7 +133,7 @@ const char *OpcodeManager::EmuToName(const EmuOpcode emu_op) {
 	if(emu_op > _maxEmuOpcode)
 		return "OP_Unknown";
 	
-	return(OpcodeNames[emu_op]);
+	return OpcodeNames[emu_op];
 }
 
 const char *OpcodeManager::EQToName(const uint16 eq_op) {
@@ -142,7 +142,7 @@ const char *OpcodeManager::EQToName(const uint16 eq_op) {
 	if(emu_op > _maxEmuOpcode)
 		return "OP_Unknown";
 	
-	return(OpcodeNames[emu_op]);
+	return OpcodeNames[emu_op];
 }
 
 EmuOpcode OpcodeManager::NameSearch(const char *name) {
@@ -152,10 +152,10 @@ EmuOpcode OpcodeManager::NameSearch(const char *name) {
 		//get the name of this emu opcode
 		const char *op_name = OpcodeNames[emu_op];
 		if(!strcasecmp(op_name, name)) {
-			return(emu_op);
+			return emu_op;
 		}
 	}
-	return(OP_Unknown);
+	return OP_Unknown;
 }
 
 RegularOpcodeManager::RegularOpcodeManager()
@@ -213,7 +213,7 @@ bool RegularOpcodeManager::LoadOpcodes(const char *filename) {
 
 bool RegularOpcodeManager::ReloadOpcodes(const char *filename) {
 	if(!loaded)
-		return(LoadOpcodes(filename));
+		return LoadOpcodes(filename);
 	
 	NormalMemStrategy s;
 	s.it = this;
@@ -224,7 +224,7 @@ bool RegularOpcodeManager::ReloadOpcodes(const char *filename) {
 	bool ret = LoadOpcodesFile(filename, &s);
 	
 	MOpcodes.unlock();
-	return(ret);
+	return ret;
 }
 
 
@@ -242,7 +242,7 @@ uint16 RegularOpcodeManager::EmuToEQ(const EmuOpcode emu_op) {
 #ifdef _DEBUG_TRANSLATE
 	fprintf(stderr, "M Translate Emu %s (%d) to EQ 0x%.4x\n", OpcodeNames[emu_op], emu_op, res);
 #endif
-	return(res);
+	return res;
 }
 
 EmuOpcode RegularOpcodeManager::EQToEmu(const uint16 eq_op) {
@@ -260,7 +260,7 @@ EmuOpcode RegularOpcodeManager::EQToEmu(const uint16 eq_op) {
 #ifdef _DEBUG_TRANSLATE
 	fprintf(stderr, "M Translate EQ 0x%.4x to Emu %s (%d)\n", eq_op, OpcodeNames[res], res);
 #endif
-	return(res);
+	return res;
 }
 
 void RegularOpcodeManager::SetOpcode(EmuOpcode emu_op, uint16 eq_op) {
@@ -291,50 +291,50 @@ void RegularOpcodeManager::NormalMemStrategy::Set(EmuOpcode emu_op, uint16 eq_op
 NullOpcodeManager::NullOpcodeManager() = default;
 
 bool NullOpcodeManager::LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes) {
-	return(true);
+	return true;
 }
 
 bool NullOpcodeManager::LoadOpcodes(const char *filename) {
-	return(true);
+	return true;
 }
 
 bool NullOpcodeManager::ReloadOpcodes(const char *filename) {
-	return(true);
+	return true;
 }
 	
 uint16 NullOpcodeManager::EmuToEQ(const EmuOpcode emu_op) {
-	return(0);
+	return 0;
 }
 
 EmuOpcode NullOpcodeManager::EQToEmu(const uint16 eq_op) {
-	return(OP_Unknown);
+	return OP_Unknown;
 }
 
 EmptyOpcodeManager::EmptyOpcodeManager() = default;
 
 	
 bool EmptyOpcodeManager::LoadOpcodes(const char *filename) {
-	return(true);
+	return true;
 }
 
 bool EmptyOpcodeManager::LoadOpcodes(map<string, uint16>* eq, std::string* missingOpcodes) {
-	return(true);
+	return true;
 }
 
 bool EmptyOpcodeManager::ReloadOpcodes(const char *filename) {
-	return(true);
+	return true;
 }
 	
 uint16 EmptyOpcodeManager::EmuToEQ(const EmuOpcode emu_op) {
 	map<EmuOpcode, uint16>::iterator f;
 	f = emu_to_eq.find(emu_op);
-	return(f == emu_to_eq.end()? 0 : f->second);
+	return f == emu_to_eq.end()? 0 : f->second;
 }
 
 EmuOpcode EmptyOpcodeManager::EQToEmu(const uint16 eq_op) {
 	map<uint16, EmuOpcode>::iterator f;
 	f = eq_to_emu.find(eq_op);
-	return(f == eq_to_emu.end()?OP_Unknown:f->second);
+	return f == eq_to_emu.end()?OP_Unknown:f->second;
 }
 
 void EmptyOpcodeManager::SetOpcode(EmuOpcode emu_op, uint16 eq_op) {

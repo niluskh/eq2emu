@@ -51,8 +51,8 @@ public:
 	void SetAtTrigger(int32 set_at_trigger, bool iEnableIfDisabled = false);
 
 	inline bool Enabled() const { return enabled; }
-	inline int32 GetStartTime() const { return(start_time); }
-	inline int32 GetDuration() const { return(timer_time); }
+	inline int32 GetStartTime() const { return start_time; }
+	inline int32 GetDuration() const { return timer_time; }
 
 	static const int32& SetCurrentTime();
 	static const int32& GetCurrentTime2();

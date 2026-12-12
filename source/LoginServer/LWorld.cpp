@@ -738,7 +738,7 @@ bool LWorld::SetupWorld(char* in_worldname, char* in_worldaddress, char* in_acco
 		strncpy(account,tmpAccount,30);
 		char* name = database.GetServerAccountName(id);
 		if(name)
-			snprintf(worldname, (sizeof(worldname)) - 1, "%s", name);
+			snprintf(worldname, sizeof(worldname) - 1, "%s", name);
 		else{ //failed to get account
 			account[0] = 0;
 			IsInit = false;
@@ -981,7 +981,7 @@ void LWorldList::Process() {
 		else if (!world->Process()) {
 			//struct in_addr  in;
 			//in.s_addr = world->GetIP();
-			if (world->GetAccountID() == 0 || !(world->ShowDown()) || world->GetType() == Chat) {
+			if (world->GetAccountID() == 0 || !world->ShowDown() || world->GetType() == Chat) {
 				map_list++;
 				worldmap.erase ( account_id );
 

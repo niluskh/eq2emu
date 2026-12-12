@@ -206,7 +206,7 @@ void PlayerSkillList::IncreaseAllSkillCaps(int16 value){
 
 bool PlayerSkillList::HasSkill(int32 skill_id){
 	std::shared_lock lock(MPlayerSkills);
-	return (skills.count(skill_id) > 0 && skills[skill_id]->active_skill);
+	return skills.count(skill_id) > 0 && skills[skill_id]->active_skill;
 }
 
 Skill* PlayerSkillList::GetSkill(int32 skill_id){

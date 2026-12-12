@@ -1512,8 +1512,8 @@ public:
 	int32	GetFlags2() { return info_struct.get_flags2(); }
 	bool query_flags(int flag) {
 			if (flag > 63) return false;
-			if (flag < 32) return ((info_struct.get_flags() & (1 << flag))?true:false);
-			return ((info_struct.get_flags2() & (1 << (flag - 32)))?true:false);
+			if (flag < 32) return (info_struct.get_flags() & (1 << flag))?true:false;
+			return (info_struct.get_flags2() & (1 << (flag - 32)))?true:false;
 	}
 	float	GetMaxSpeed();
 	void	SetMaxSpeed(float val);

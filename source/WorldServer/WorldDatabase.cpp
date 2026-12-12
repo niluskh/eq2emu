@@ -1959,11 +1959,11 @@ std::string WorldDatabase::loadCharacterFromLogin(ZoneChangeDetails* details, in
 		details->zoneId = current_zone_id;
 		if(instance_id || current_zone_id) {
 			if(!instance_id) {
-				if((zone_list.GetZone(details, current_zone_id, "", false, false, false, true)))
+				if(zone_list.GetZone(details, current_zone_id, "", false, false, false, true))
 					success = 1;
 			}
 			else {
-				if((zone_list.GetZoneByInstance(details, instance_id, current_zone_id, false, false, false, true)))
+				if(zone_list.GetZoneByInstance(details, instance_id, current_zone_id, false, false, false, true))
 					success = 1;
 			}
 		}
@@ -3078,7 +3078,7 @@ void WorldDatabase::LoadZoneInfo(ZoneServer* zone, int32 minLevel, int32 maxLeve
 	
 	if(zoneInfo == nullptr)
 		result = query.RunQuery2(Q_SELECT, "SELECT id, file, description, underworld, safe_x, safe_y, safe_z, min_status, min_level, max_level, instance_type+0, shutdown_timer, zone_motd, default_reenter_time, default_reset_time, default_lockout_time, force_group_to_zone, safe_heading, xp_modifier, ruleset_id, expansion_id, weather_allowed, sky_file, can_bind, can_gate, city_zone, can_evac, lua_script FROM zones where name='%s'",escaped);
-	if((zoneInfo || (result && mysql_num_rows(result) > 0))) {
+	if(zoneInfo || (result && mysql_num_rows(result) > 0)) {
 		if(result && zoneInfo == nullptr) 
 		{	
 			MYSQL_ROW row;
@@ -8437,7 +8437,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 				Client* tmpCaster = zone_list.GetClientByCharID(caster_char_id);
 				if(tmpCaster)
 				{
-					if((rule_manager.GetGlobalRule(R_Spells,EnableCrossZoneTargetBuffs)->GetInt8() || (!rule_manager.GetGlobalRule(R_Spells,EnableCrossZoneTargetBuffs)->GetInt8() && lua_spell->caster->GetZone() == player->GetZone())))
+					if(rule_manager.GetGlobalRule(R_Spells,EnableCrossZoneTargetBuffs)->GetInt8() || (!rule_manager.GetGlobalRule(R_Spells,EnableCrossZoneTargetBuffs)->GetInt8() && lua_spell->caster->GetZone() == player->GetZone()))
 					{
 						info->spell_effects[effect_slot].caster = tmpCaster->GetPlayer();
 						LogWrite(LUA__WARNING, 0, "LUA", "WorldDatabase::LoadCharacterSpellEffects: %s lua_spell caster %s (%u), caster char id: %u, found player %s.", lua_spell->spell->GetName(), lua_spell->caster ? lua_spell->caster->GetName() : "", lua_spell->caster ? lua_spell->caster->GetID() : 0, caster_char_id, tmpCaster->GetPlayer()->GetName());
@@ -9070,7 +9070,7 @@ bool WorldDatabase::RemoveBrokerItem(int32 cid, int64 uid, int32 quantity) {
 
 	// exactly one row updated ⇒ we had enough stock (and trigger will
 	// delete it if count hit zero)
-	return (q.GetAffectedRows() == 1);
+	return q.GetAffectedRows() == 1;
 }
 
 int32 WorldDatabase::LoadBrokerSellers(BrokerManager &broker) {
@@ -9164,5 +9164,5 @@ bool WorldDatabase::UpdateHouseSpawnScript(int32 dbid, std::string scriptName) {
 		return false;
 	}
 
-	return (q.GetAffectedRows() == 1);
+	return q.GetAffectedRows() == 1;
 }

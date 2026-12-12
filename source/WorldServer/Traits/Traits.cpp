@@ -84,15 +84,15 @@ bool MasterTraitList::GenerateTraitLists(Client* client, map <int8, map <int8, v
 			itr = sortedTraitList->lower_bound(TraitList[i]->group);
 			if (itr != sortedTraitList->end() && !(sortedTraitList->key_comp()(TraitList[i]->group, itr->first))) {
 
-				itr2 = (itr->second).lower_bound(TraitList[i]->level);
-				if (itr2 != (itr->second).end() && !((itr->second).key_comp()(TraitList[i]->level, itr2->first))) {
-					((itr->second)[itr2->first]).push_back(TraitList[i]);
+				itr2 = itr->second.lower_bound(TraitList[i]->level);
+				if (itr2 != itr->second.end() && !(itr->second.key_comp()(TraitList[i]->level, itr2->first))) {
+					(itr->second[itr2->first]).push_back(TraitList[i]);
 					LogWrite(SPELL__INFO, 0, "Traits", "Added Trait: %u Tier %i", TraitList[i]->spellID, TraitList[i]->tier);
 				}
 				else {
 					vector<TraitData*> tempVec;
 					tempVec.push_back(TraitList[i]);
-					(itr->second).insert(make_pair(TraitList[i]->level, tempVec));
+					itr->second.insert(make_pair(TraitList[i]->level, tempVec));
 					LogWrite(SPELL__INFO, 0, "Traits", "Added Trait: %u Tier %i", TraitList[i]->spellID, TraitList[i]->tier);
 				}
 			}
@@ -110,7 +110,7 @@ bool MasterTraitList::GenerateTraitLists(Client* client, map <int8, map <int8, v
 		if (TraitList[i]->classReq == client->GetPlayer()->GetAdventureClass() && TraitList[i]->isTraining) {
 			itr2 = classTraining->lower_bound(TraitList[i]->level);
 			if (itr2 != classTraining->end() && !(classTraining->key_comp()(TraitList[i]->level, itr2->first))) {
-				(itr2->second).push_back(TraitList[i]);
+				itr2->second.push_back(TraitList[i]);
 			}
 			else {
 				vector<TraitData*> tempVec;
@@ -123,7 +123,7 @@ bool MasterTraitList::GenerateTraitLists(Client* client, map <int8, map <int8, v
 		if (TraitList[i]->raceReq == client->GetPlayer()->GetRace() && !TraitList[i]->isInate && !TraitList[i]->isTraining) {
 			itr2 = raceTraits->lower_bound(TraitList[i]->group);
 			if (itr2 != raceTraits->end() && !(raceTraits->key_comp()(TraitList[i]->group, itr2->first))) {
-				(itr2->second).push_back(TraitList[i]);
+				itr2->second.push_back(TraitList[i]);
 			}
 			else {
 				vector<TraitData*> tempVec;
@@ -136,7 +136,7 @@ bool MasterTraitList::GenerateTraitLists(Client* client, map <int8, map <int8, v
 		if (TraitList[i]->raceReq == client->GetPlayer()->GetRace() && TraitList[i]->isInate) {
 			itr2 = innateRaceTraits->lower_bound(TraitList[i]->group);
 			if (itr2 != innateRaceTraits->end() && !(innateRaceTraits->key_comp()(TraitList[i]->group, itr2->first))) {
-				(itr2->second).push_back(TraitList[i]);
+				itr2->second.push_back(TraitList[i]);
 			}
 			else {
 				vector<TraitData*> tempVec;
@@ -151,7 +151,7 @@ bool MasterTraitList::GenerateTraitLists(Client* client, map <int8, map <int8, v
 			itr2 = focusEffects->lower_bound(TraitList[i]->group);
 			if (itr2 != focusEffects->end() && !(focusEffects->key_comp()(TraitList[i]->group, itr2->first))) {
 				
-				(itr2->second).push_back(TraitList[i]);
+				itr2->second.push_back(TraitList[i]);
 				//LogWrite(SPELL__INFO, 0, "Traits", "Added Focus Effect: %u Tier: %i", TraitList[i]->spellID, TraitList[i]->tier);
 				j++;
 			}
@@ -220,8 +220,8 @@ bool MasterTraitList::IdentifyNextTrait(Client* client, map <int8, vector<TraitD
 						previousMatchedSpells->insert(std::make_pair((*itr3)->spellID,(*itr3)->group));
 					}
 					else {
-						tieredTraits->push_back((*itr3));
-						collectTraits->push_back((*itr3));
+						tieredTraits->push_back(*itr3);
+						collectTraits->push_back(*itr3);
 					}
 				}
 				
@@ -578,7 +578,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 
 	// Jabantiz: Get the value for num_traits in the struct (num_traits refers to the number of rows not the total number of traits)
 	for (itr = SortedTraitList->begin(); itr != SortedTraitList->end(); itr++) {
-		num_traits += (itr->second).size();
+		num_traits += itr->second.size();
 	}
 
 	PacketStruct* packet = configReader.getStruct("WS_TraitsList", version);
@@ -592,7 +592,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	for (itr = SortedTraitList->begin(); itr != SortedTraitList->end(); itr++) {
 
 		for (itr2 = itr->second.begin(); itr2 != itr->second.end(); itr2++, index++) {
-			traits_size += (itr2->second).size();
+			traits_size += itr2->second.size();
 			count = 0;
 			Spell* tmp_spell = nullptr;
 			packet->setArrayDataByName("trait_level", (*itr2).first, index);
@@ -788,7 +788,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 			break;
 		}
 		packet->setArrayDataByName("section_name", tempStr.c_str(), index);
-		packet->setSubArrayLengthByName("num_traditions", (itr2->second).size(), index);
+		packet->setSubArrayLengthByName("num_traditions", itr2->second.size(), index);
 
 		for (itr3 = itr2->second.begin(); itr3 != itr2->second.end(); itr3++, count++) {
 			if (client->GetPlayer()->HasSpell((*itr3)->spellID, (*itr3)->tier))	{
@@ -822,7 +822,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 	// total number of Innate traits
 	num_traits = 0;
 	for (itr2 = InnateRaceTraits->begin(); itr2 != InnateRaceTraits->end(); itr2++) {
-		num_traits += (itr2->second).size();
+		num_traits += itr2->second.size();
 	}
 	packet->setArrayLengthByName("num_abilities", num_traits);
 	for (itr2 = InnateRaceTraits->begin(); itr2 != InnateRaceTraits->end(); itr2++) {
@@ -845,7 +845,7 @@ EQ2Packet* MasterTraitList::GetTraitListPacket (Client* client)
 		num_focuseffects = 0;
 		index = 0;
 		for (itr2 = FocusEffects->begin(); itr2 != FocusEffects->end(); itr2++) {
-			num_focuseffects += (itr2->second).size();
+			num_focuseffects += itr2->second.size();
 		}
 		packet->setArrayLengthByName("num_focuseffects", num_focuseffects);
 		for (itr2 = FocusEffects->begin(); itr2 != FocusEffects->end(); itr2++) {
@@ -897,7 +897,7 @@ TraitData* MasterTraitList::GetTrait(int32 spellID) {
 	MMasterTraitList.readlock(__FUNCTION__, __LINE__);
 	for (itr = TraitList.begin(); itr != TraitList.end(); itr++) {
 		if ((*itr)->spellID == spellID) {
-			data = (*itr);
+			data = *itr;
 			break;
 		}
 	}
@@ -913,7 +913,7 @@ TraitData* MasterTraitList::GetTraitByItemID(int32 itemID) {
 	MMasterTraitList.readlock(__FUNCTION__, __LINE__);
 	for (itr = TraitList.begin(); itr != TraitList.end(); itr++) {
 		if ((*itr)->item_id == itemID) {
-			data = (*itr);
+			data = *itr;
 			break;
 		}
 	}
