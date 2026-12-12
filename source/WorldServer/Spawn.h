@@ -1051,6 +1051,7 @@ public:
 		if(lockloot)
 			UnlockLoot();
 	}
+	void AddMobLootCoins(int32 rolled);
 	void AddLootCoins(int32 coins) {
 		LockLoot();
 		loot_coins += coins;

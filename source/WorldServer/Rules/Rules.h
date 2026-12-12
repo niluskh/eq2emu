@@ -267,7 +267,8 @@ enum RuleType {
 	DiscordListenChan,
 	ItemDropChanceMultiplier,
 	LegendaryWeightMultiplier,
-	FabledWeightMultiplier
+	FabledWeightMultiplier,
+	MobCoinAmountMultiplier
 };
 
 class Rule {
