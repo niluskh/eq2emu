@@ -2,6 +2,10 @@
 
 This documentation provides a structured overview of the EQ2Emu server code base, separated by major modules.
 
+## Research
+
+- [Server lifecycle and a spell kill](ServerLifecycle.md)
+
 ## Modules
 
 - [LoginServer](LoginServer_Index.md)
