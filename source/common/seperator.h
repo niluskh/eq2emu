@@ -43,7 +43,7 @@ public:
 			memset(arg[i], 0, arglen+1);
 		}
 
-		int len = strlen(message);
+		const int len = strlen(message);
 		int s = 0, l = 0;
 		bool inarg = (!iSkipEmpty || !(message[0] == div || message[0] == div2 || message[0] == div3));
 		bool inquote = (iObeyQuotes && (message[0] == '\"' || message[0] == '\''));
@@ -124,7 +124,7 @@ public:
 	}
 	static bool IsNumber(const char* check) {
 		bool SeenDec = false;
-		int len = strlen(check);
+		const int len = strlen(check);
 		if (len == 0) {
 			return false;
 		}
@@ -145,7 +145,7 @@ public:
 		return true;
 	}
 	static bool IsHexNumber(char* check) {
-		int len = strlen(check);
+		const int len = strlen(check);
 		if (len < 3)
 			return false;
 		if (check[0] != '0' || (check[1] != 'x' && check[1] != 'X'))

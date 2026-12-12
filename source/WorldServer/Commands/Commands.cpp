@@ -1554,7 +1554,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			}
 			case SPAWN_SET_ATTACK_TYPE:{
 				if(target->IsEntity()){
-					int8 new_value = atoul(value);
+					const int8 new_value = atoul(value);
 					static_cast<Entity*>(target)->GetInfoStruct()->set_attack_type(new_value);
 					if(target->IsNPC()) {
 						if(target->GetDatabaseID()) {
@@ -1573,7 +1573,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 					if (tmpsep->IsNumber(0))
 					{
 						Query typequery;
-						int16 race_type = atoul(value);
+						const int16 race_type = atoul(value);
 						const char* category = tmpsep->IsSet(1) ? tmpsep->arg[1] : "NULL";
 						const char* subcategory = tmpsep->IsSet(2) ? tmpsep->arg[2] : "NULL";
 						const char* model_name = tmpsep->IsSet(3) ? tmpsep->arg[3] : "NULL";
@@ -2091,7 +2091,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					client->SimpleMessage(CHANNEL_COLOR_RED, "You cannot do that right now.");
 				}
 				else {
-					int32 spell_id = atoul(sep->arg[0]);
+					const int32 spell_id = atoul(sep->arg[0]);
 					int8 spell_tier = 0;
 					if (sep->arg[1][0] && sep->IsNumber(1))
 						spell_tier = atoi(sep->arg[1]);
@@ -2171,7 +2171,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info inventory: Unknown Index: %u", item_index);
 				}
 				else if(strcmp(sep->arg[0], "equipment") == 0){
-					int32 item_index = client->GetPlayer()->ConvertSlotFromClient(atol(sep->arg[1]), client->GetVersion());
+					const int32 item_index = client->GetPlayer()->ConvertSlotFromClient(atol(sep->arg[1]), client->GetVersion());
 					Item* item = client->GetPlayer()->GetEquipmentList()->GetItem(item_index);
 					if(item){
 						EQ2Packet* app = item->serialize(client->GetVersion(), true, client->GetPlayer());
@@ -2183,7 +2183,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info equipment: Unknown Index: %u", item_index);
 				}
 				else if(strcmp(sep->arg[0], "appearance") == 0){
-					int32 item_index = client->GetPlayer()->ConvertSlotFromClient(atol(sep->arg[1]), client->GetVersion());
+					const int32 item_index = client->GetPlayer()->ConvertSlotFromClient(atol(sep->arg[1]), client->GetVersion());
 					Item* item = client->GetPlayer()->GetAppearanceEquipmentList()->GetItem(item_index);
 					if(item){
 						EQ2Packet* app = item->serialize(client->GetVersion(), true, client->GetPlayer());
@@ -2195,7 +2195,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info appearance: Unknown Index: %u", item_index);
 				}
 				else if(strcmp(sep->arg[0], "item") == 0 || strcmp(sep->arg[0], "merchant") == 0 || strcmp(sep->arg[0], "store") == 0 || strcmp(sep->arg[0], "buyback") == 0 || strcmp(sep->arg[0], "consignment") == 0){
-					int64 item_id = strtoull(sep->arg[1], nullptr, 0);
+					const int64 item_id = strtoull(sep->arg[1], nullptr, 0);
 					Item* item = nullptr;
 					
 					if (strcmp(sep->arg[0], "store") == 0)
@@ -2226,8 +2226,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info item|merchant|store|buyback|consignment: Unknown Item ID: %u (full arguments %s)", item_id, sep->argplus[0]);
 				}
 				else if (strcmp(sep->arg[0], "spell") == 0) {
-					sint32 spell_id = atol(sep->arg[1]);
-					int8 tier = atoi(sep->arg[3]);
+					const sint32 spell_id = atol(sep->arg[1]);
+					const int8 tier = atoi(sep->arg[3]);
 					EQ2Packet* outapp = master_spell_list.GetSpellPacket(spell_id, tier, client, true, 0x2A);
 					if (outapp)
 						client->QueuePacket(outapp);
@@ -2235,9 +2235,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info spell: Unknown Spell ID and/or Tier, ID: %u, Tier: %i", spell_id, tier);
 				}
 				else if (strcmp(sep->arg[0], "achievement") == 0) {
-					sint32 spell_id = atol(sep->arg[2]);
+					const sint32 spell_id = atol(sep->arg[2]);
 					
-					int8 group = atoi(sep->arg[1]);
+					const int8 group = atoi(sep->arg[1]);
 					AltAdvanceData* data = nullptr;
 					SpellBookEntry* spellentry = nullptr;
 					int8 tier = client->GetPlayer()->GetSpellTier(spell_id);
@@ -2250,7 +2250,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info achievement: Unknown Spell ID and/or Tier, ID: %u, Tier: %i", spell_id, group);
 				}
 				else if (strcmp(sep->arg[0], "spellbook") == 0) {
-					sint32 spell_id = atol(sep->arg[1]);
+					const sint32 spell_id = atol(sep->arg[1]);
 					int32 tier = atoi(sep->arg[2]);
 					if (tier > 255) {
 						SpellBookEntry* ent = client->GetPlayer()->GetSpellBookSpell(spell_id);
@@ -2264,7 +2264,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info spellbook: Unknown Spell ID and/or Tier, ID: %u, Tier: %i", spell_id, tier);
 				}
 				else if (strcmp(sep->arg[0], "recipe") == 0) {
-					sint32 recipe_id = atol(sep->arg[1]);
+					const sint32 recipe_id = atol(sep->arg[1]);
 					EQ2Packet* outapp = master_recipe_list.GetRecipePacket(recipe_id, client, true, 0x2C);
 					if(outapp)
 						client->QueuePacket(outapp);
@@ -2272,7 +2272,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info recipe: Unknown Recipe ID: %u", recipe_id);
 				}
 				else if (strcmp(sep->arg[0], "recipe_product") == 0) {
-					sint32 recipe_id = atol(sep->arg[1]);
+					const sint32 recipe_id = atol(sep->arg[1]);
 									
 					PlayerRecipeList* prl = client->GetPlayer()->GetRecipeList();
 					Recipe* recipe = nullptr;
@@ -2296,8 +2296,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					}
 				}
 				else if (strcmp(sep->arg[0], "maintained") ==0) {
-					int32 slot = atol(sep->arg[1]);
-					int32 spell_id = atol(sep->arg[2]);
+					const int32 slot = atol(sep->arg[1]);
+					const int32 spell_id = atol(sep->arg[2]);
 					LogWrite(COMMAND__DEBUG, 5, "Command", "/info maintained: Spell ID - Slot: %u unknown: %u", slot, spell_id);
 					//int8 tier = client->GetPlayer()->GetSpellTier(spell_id);
 					MaintainedEffects* info = client->GetPlayer()->GetMaintainedSpellBySlot(slot);
@@ -2308,7 +2308,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info maintained: Unknown Spell ID: %u", spell_id);
 				}
 				else if (strcmp(sep->arg[0], "effect") == 0) {
-					int32 spell_id = atol(sep->arg[1]);
+					const int32 spell_id = atol(sep->arg[1]);
 					LogWrite(COMMAND__DEBUG, 5, "Command", "/info effect: Spell ID: %u", spell_id);
 					int8 tier = client->GetPlayer()->GetSpellTier(spell_id);
 					int8 type = 0;
@@ -2453,7 +2453,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		}
 		case COMMAND_SUMMONITEM: {
 			if (sep && sep->IsNumber(0)) {
-				int32 item_id = atol(sep->arg[0]);
+				const int32 item_id = atol(sep->arg[0]);
 				int32 quantity = 1;
 				
 				if (sep->arg[1] && sep->IsNumber(1))
@@ -2789,7 +2789,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				Item* item = client->GetPlayer()->item_list.GetItemFromIndex(atoul(sep->arg[0]));
 				if(item)
 				{
-					int16 quantity = atoul(sep->arg[1]);
+					const int16 quantity = atoul(sep->arg[1]);
 					if(item->CheckFlag(NO_TRADE) || item->CheckFlag(ATTUNED) || item->CheckFlag(ARTIFACT) || item->CheckFlag2(HEIRLOOM))
 					{
 						return;
@@ -2962,7 +2962,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					bool reloadLoot = false;
 					if (!stricmp(sep->arg[0], "remove") && sep->arg[1] && sep->IsNumber(1))
 					{
-						int32 loottable_id = atoul(sep->arg[1]);
+						const int32 loottable_id = atoul(sep->arg[1]);
 						if (loottable_id > 0 && database.RemoveSpawnLootTable(spawn, loottable_id))
 						{
 							client->Message(CHANNEL_COLOR_YELLOW, "Spawn %u loot table %u removed.", spawn->GetDatabaseID(), loottable_id);
@@ -2974,7 +2974,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					else if (!stricmp(sep->arg[0], "add") && sep->arg[1] && sep->IsNumber(1))
 					{
 
-						int32 loottable_id = atoul(sep->arg[1]);
+						const int32 loottable_id = atoul(sep->arg[1]);
 						if (loottable_id > 0)
 						{
 							database.AddLootTableToSpawn(spawn, loottable_id);
@@ -3278,7 +3278,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				}
 			}
 
-			int8 result = world.GetGroupManager()->Invite(client->GetPlayer(), target);
+			const int8 result = world.GetGroupManager()->Invite(client->GetPlayer(), target);
 			
 			if (target && result == 0) {
 				client->Message(CHANNEL_COMMANDS, "You invite %s to group with you.", target->GetName());
@@ -3318,7 +3318,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			GroupMemberInfo* gmi = client->GetPlayer()->GetGroupMemberInfo();
 
 			if (gmi) {
-				int32 group_id = gmi->group_id;
+				const int32 group_id = gmi->group_id;
 				world.GetGroupManager()->RemoveGroupMember(group_id, client->GetPlayer());
 				if (!world.GetGroupManager()->IsGroupIDValid(group_id)) {
 					// leader->Message(CHANNEL_COLOR_GROUP, "%s has left the group.", client->GetPlayer()->GetName());
@@ -3827,7 +3827,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					}
 				}
 
-				int32 spellid = atoul(sep->arg[0]);
+				const int32 spellid = atoul(sep->arg[0]);
 				Spell* spell = master_spell_list.GetSpell(spellid, tier);
 
 				if (spell)
@@ -3859,7 +3859,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 			if (sep && (client->GetVersion() <= 561 && sep->GetArgNumber() == 3) || sep->GetArgNumber() == 4)
 			{
-				int32 book = atoul(sep->arg[0]); // 0 - spells, 1 - combat, 2 - abilities, 3 - tradeskill
+				const int32 book = atoul(sep->arg[0]); // 0 - spells, 1 - combat, 2 - abilities, 3 - tradeskill
 				
 				// cannot sort the ability book in this client it is greyed out
 				if (client->GetVersion() <= 561 && book == SPELL_BOOK_TYPE_ABILITY)
@@ -3959,7 +3959,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}
 			if (ph && sep && sep->IsNumber(1))
 			{
-				int64 outValCoin = strtoull(sep->arg[1], nullptr, 0);
+				const int64 outValCoin = strtoull(sep->arg[1], nullptr, 0);
 				int32 outValStatus = 0;
 				
 				if(sep->IsNumber(2))
@@ -4057,7 +4057,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_PLACE_HOUSE_ITEM: {
 			if (sep && sep->IsNumber(0))
 			{
-				int64 uniqueid = strtoull(sep->arg[0], nullptr, 0);
+				const int64 uniqueid = strtoull(sep->arg[0], nullptr, 0);
 
 				Item* item = client->GetPlayer()->item_list.GetVaultItemFromUniqueID(uniqueid);
 	
@@ -4319,13 +4319,13 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_MERCHANT_SELL:{
 			if(sep && sep->arg[1][0] && sep->IsNumber(0) && sep->IsNumber(1)){
 				// Item ID and Unique ID get combined in this command so we need to get the number as an int64 and break it into 2 int32's
-				int64 id = atoi64(sep->arg[0]);
+				const int64 id = atoi64(sep->arg[0]);
 				// get the first int32, the item id
-				int32 item_id = static_cast<int32>(id);
+				const int32 item_id = static_cast<int32>(id);
 				// get the second int32, the unique id
-				int32 unique_id = static_cast<int32>(id>>32);
+				const int32 unique_id = static_cast<int32>(id>>32);
 
-				int8 quantity = atoi(sep->arg[1]);
+				const int8 quantity = atoi(sep->arg[1]);
 				LogWrite(MERCHANT__DEBUG, 0, "Merchant", "Selling Item: Item Id = %ul, unique id = %ul, Quantity = %i", item_id, unique_id, quantity);
 				client->SellItem(item_id, quantity, unique_id);
 			}
@@ -4416,7 +4416,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		}
 		case COMMAND_BUY_FROM_BROKER:{
 			if(sep && sep->arg[1][0] && sep->IsNumber(0) && sep->IsNumber(1)){
-				int64 item_id = strtoull(sep->arg[0], nullptr, 0);
+				const int64 item_id = strtoull(sep->arg[0], nullptr, 0);
 				int16 quantity = atoul(sep->arg[1]);
 				if(client->IsGMStoreSearch()) {
 					Item* item = master_item_list.GetItem(item_id);
@@ -4509,7 +4509,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					{
 						if(sep->arg[1] && !sep->IsNumber(1) && strlen(sep->arg[1]) > 0)
 						{
-							int32 id = database.CreateSpawnGroup(target, sep->arg[1]);
+							const int32 id = database.CreateSpawnGroup(target, sep->arg[1]);
 
 							if(id > 0)
 								client->Message(CHANNEL_COLOR_YELLOW, "Successfully created new spawn group with id: %u", id);
@@ -4529,7 +4529,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				{
 					if(sep->arg[1] && sep->IsNumber(1))
 					{
-						int32 group_id = atoul(sep->arg[1]);
+						const int32 group_id = atoul(sep->arg[1]);
 						Spawn* leader = client->GetCurrentZone()->GetSpawnGroup(group_id);
 
 						if(leader)
@@ -4554,7 +4554,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				}
 				else if(sep && sep->arg[0][0] && strcmp(sep->arg[0], "remove") == 0)
 				{
-					int32 group_id = target->GetSpawnGroupID();
+					const int32 group_id = target->GetSpawnGroupID();
 					target->RemoveSpawnFromGroup();
 
 					if(database.SpawnGroupRemoveSpawn(target, group_id))
@@ -4564,7 +4564,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				}
 				else if(sep && sep->arg[0][0] && strcmp(sep->arg[0], "associate") == 0)
 				{
-					int32 group_id = target->GetSpawnGroupID();
+					const int32 group_id = target->GetSpawnGroupID();
 
 					if(sep->arg[1] && sep->IsNumber(1))
 					{
@@ -4578,7 +4578,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				}
 				else if(sep && sep->arg[0][0] && strcmp(sep->arg[0], "deassociate") == 0)
 				{
-					int32 group_id = target->GetSpawnGroupID();
+					const int32 group_id = target->GetSpawnGroupID();
 
 					if(sep->arg[1] && sep->IsNumber(1))
 					{
@@ -4744,8 +4744,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_SPAWN_EQUIPMENT:{
 			Spawn* spawn = cmdTarget;
 			if(spawn && sep && sep->arg[1][0] && sep->IsNumber(0) && sep->IsNumber(1) && spawn->IsEntity()){
-				int8 slot = atoi(sep->arg[0]);
-				int16 type = atoi(sep->arg[1]);
+				const int8 slot = atoi(sep->arg[0]);
+				const int16 type = atoi(sep->arg[1]);
 				int8 red = 0;
 				int8 green = 0;
 				int8 blue = 0;
@@ -4898,8 +4898,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				else if (spawn->IsGroundSpawn())
 					type = "GroundSpawn";
 				
-				int16 race_type = race_types_list.GetRaceType(spawn->GetModelType());
-				int16 race_base_type = race_types_list.GetRaceBaseType(spawn->GetModelType());
+				const int16 race_type = race_types_list.GetRaceType(spawn->GetModelType());
+				const int16 race_base_type = race_types_list.GetRaceBaseType(spawn->GetModelType());
 				const char* category = race_types_list.GetRaceTypeCategory(spawn->GetModelType());
 				const char* subcategory = race_types_list.GetRaceTypeSubCategory(spawn->GetModelType());
 				const char* modelname = race_types_list.GetRaceTypeModelName(spawn->GetModelType());
@@ -5387,8 +5387,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_ADMINFLAG:
 			{
 				if(sep && sep->arg[0]){
-					sint16 tmp_status = database.GetCharacterAdminStatus(sep->arg[0]);
-					sint16 new_status = atoi(sep->arg[1]);
+					const sint16 tmp_status = database.GetCharacterAdminStatus(sep->arg[0]);
+					const sint16 new_status = atoi(sep->arg[1]);
 					if(tmp_status == -10)
 						client->SimpleMessage(CHANNEL_ERROR,"Unable to flag character.  Reason: Character does not exist.");
 					else if(tmp_status >= client->GetAdminStatus())
@@ -5411,7 +5411,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 							client->SimpleMessage(CHANNEL_ERROR,"Unable to flag character.  Unknown reason.");
 					}
 				}else{
-					sint16 status = database.GetCharacterAdminStatus(client->GetPlayer()->GetName());
+					const sint16 status = database.GetCharacterAdminStatus(client->GetPlayer()->GetName());
 					if(status != client->GetAdminStatus())
 					{
 						client->Message(CHANNEL_COLOR_YELLOW,"Flag status was changed from %i to %i.",status,client->GetAdminStatus());
@@ -5447,7 +5447,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_RELOAD_ITEMS:{
 			LogWrite(COMMAND__INFO, 0, "Command", "Reloading items..");
 			
-			int32 item_id = (sep && sep->arg[0]) ? atoul(sep->arg[0]) : 0;
+			const int32 item_id = (sep && sep->arg[0]) ? atoul(sep->arg[0]) : 0;
 			if(item_id > 0) {
 				client->Message(CHANNEL_COLOR_YELLOW, "Reloading item %u based on /reload items [item_id].", item_id);
 			}
@@ -5583,7 +5583,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_LOCK:
 			{
 				if( sep != nullptr && sep->arg[0] != nullptr && sep->IsNumber(0)){
-					int worldLocked = atoi(sep->arg[0]);
+					const int worldLocked = atoi(sep->arg[0]);
 					net.world_locked = worldLocked;
 					if ( worldLocked )
 						client->Message(CHANNEL_COLOR_YELLOW,"World server has been locked.");
@@ -5659,7 +5659,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					client->Message(CHANNEL_COLOR_YELLOW,"Could not find %s.",sep->arg[0]);
 				else
 				{
-					int32 item_id = atol(sep->arg[1]);
+					const int32 item_id = atol(sep->arg[1]);
 					client->Message(CHANNEL_COLOR_YELLOW,"Gave %s item id %i.",sep->arg[0],item_id);
 					itemToClient->AddItem(item_id);
 				}
@@ -5846,7 +5846,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_CRAFTITEM: {
 					Item* item = nullptr;
 					if (sep && sep->IsNumber(0)) {
-						int32 item_id = atol(sep->arg[0]);
+						const int32 item_id = atol(sep->arg[0]);
 						int32 quantity = 1;
 
 						if (sep->arg[1] && sep->IsNumber(1))
@@ -5952,7 +5952,7 @@ void Commands::Command_AcceptAdvancement(Client* client, Seperator* sep)
 {
 	 Player *player = client->GetPlayer();
 	 if (sep && sep->IsSet(0)) {
-		 int32 trait_id = atoul(sep->arg[0]);
+		 const int32 trait_id = atoul(sep->arg[0]);
 		 TraitData* trait = nullptr;
 		 if(client->GetVersion() <= 561) {
 			 trait = master_trait_list.GetTraitByItemID(trait_id);
@@ -6075,7 +6075,7 @@ void Commands::Command_Appearance(Client* client, Seperator* sep, int handler)
 				vector<int16>::iterator itr;
 				for (itr = appearances->begin(); itr != appearances->end(); itr++) 
 				{
-					int16 id = *itr;
+					const int16 id = *itr;
 					string name = database.GetAppearanceName(id);
 
 					if (ToLower(name).find(ToLower(string(appearance_name))) < 0xFFFFFFFF)
@@ -6102,8 +6102,8 @@ void Commands::Command_Claim(Client* client, Seperator* sep)
 	//if we were passed a claim id
 	if (sep && sep->argplus[0] && sep->IsNumber(0)) 
 	{
-		int32 char_id = client->GetCharacterID();
-		int8 my_claim_id = atoi(sep->argplus[0]);
+		const int32 char_id = client->GetCharacterID();
+		const int8 my_claim_id = atoi(sep->argplus[0]);
 		vector<ClaimItems> claim = database.LoadCharacterClaimItems(char_id);
 		if(my_claim_id < claim.size()) {
 			Item* item = master_item_list.GetItem(claim[my_claim_id].item_id);
@@ -6146,7 +6146,7 @@ void Commands::Command_CancelMaintained(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->IsNumber(0)) 
 	{
-		int32 spell_index = atoul(sep->arg[0]);
+		const int32 spell_index = atoul(sep->arg[0]);
 		if(spell_index > 29)
 			return;
 		
@@ -6457,7 +6457,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 	if (sep && sep->GetMaxArgNum() > 0 && sep->arg[0])
 	{
 		const char* command = sep->arg[0];
-		int32 length = strlen(command);
+		const int32 length = strlen(command);
 
 		LogWrite(COMMAND__DEBUG, 0, "Command", "Guild Command: %s", command);
 
@@ -6472,7 +6472,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 			peer_manager.sendPeersGuildEventFilter(guild->GetID(), atoul(sep->arg[1]), atoul(sep->arg[2]), strncmp(sep->arg[3], "true", 4) == 0 ? 1 : 0);
 		}
 		else if (strncmp(command, "kick", length) == 0 && sep->arg[1] && guild) {
-			int32 character_id = guild->KickGuildMember(client, sep->arg[1]);
+			const int32 character_id = guild->KickGuildMember(client, sep->arg[1]);
 			if(character_id > 0) {
 				peer_manager.sendPeersRemoveGuildMember(character_id, guild->GetID(), std::string(client->GetPlayer()->GetName()));
 			}
@@ -6487,7 +6487,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 			{
 				if (sep->arg[2] && sep->IsNumber(2) && sep->arg[3])
 				{
-					float points = atof(sep->arg[2]);
+					const float points = atof(sep->arg[2]);
 					const char* option = sep->arg[3];
 					const char* comment = sep->argplus[4];
 
@@ -6594,7 +6594,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 			}
 			else if (!guild_list.GetGuild(guild_name)) {
 				if(net.is_primary) {
-					int32 guildID = world.CreateGuild(guild_name, client, client->GetPlayer()->GetGroupMemberInfo() ? client->GetPlayer()->GetGroupMemberInfo()->group_id : 0);
+					const int32 guildID = world.CreateGuild(guild_name, client, client->GetPlayer()->GetGroupMemberInfo() ? client->GetPlayer()->GetGroupMemberInfo()->group_id : 0);
 					if(guildID > 0)
 						peer_manager.sendPeersCreateGuild(guildID);
 				}
@@ -6827,7 +6827,7 @@ void Commands::Command_GuildsCreate(Client* client, Seperator* sep, bool prompte
 		if(prompted_dialog)
 			guild_name = sep->argplus[0];
 		
-		int8 resp = database.CheckNameFilter(guild_name, 4, 41);
+		const int8 resp = database.CheckNameFilter(guild_name, 4, 41);
 		if(!guild_name || resp == BADNAMELENGTH_REPLY) {
 			client->Message(CHANNEL_COLOR_YELLOW, "Guild name is too short.");
 		}
@@ -6845,7 +6845,7 @@ void Commands::Command_GuildsCreate(Client* client, Seperator* sep, bool prompte
 				if (to_client && !to_client->GetPlayer()->GetGuild()) 
 				{
 					if(net.is_primary) {
-						int32 guildID = world.CreateGuild(guild_name, to_client, to_client->GetPlayer()->GetGroupMemberInfo() ? to_client->GetPlayer()->GetGroupMemberInfo()->group_id : 0);
+						const int32 guildID = world.CreateGuild(guild_name, to_client, to_client->GetPlayer()->GetGroupMemberInfo() ? to_client->GetPlayer()->GetGroupMemberInfo()->group_id : 0);
 						if(guildID > 0)
 							peer_manager.sendPeersCreateGuild(guildID);
 					}
@@ -6865,7 +6865,7 @@ void Commands::Command_GuildsCreate(Client* client, Seperator* sep, bool prompte
 				if (to_client && !to_client->GetPlayer()->GetGuild()) 
 				{
 					if(net.is_primary) {
-						int32 guildID = world.CreateGuild(guild_name, to_client, to_client->GetPlayer()->GetGroupMemberInfo() ? to_client->GetPlayer()->GetGroupMemberInfo()->group_id : 0);
+						const int32 guildID = world.CreateGuild(guild_name, to_client, to_client->GetPlayer()->GetGroupMemberInfo() ? to_client->GetPlayer()->GetGroupMemberInfo()->group_id : 0);
 						if(guildID > 0)
 							peer_manager.sendPeersCreateGuild(guildID);
 					}
@@ -6889,7 +6889,7 @@ void Commands::Command_GuildsCreate(Client* client, Seperator* sep, bool prompte
 					Client* leader = nullptr;
 					if(prompted_dialog || client->GetAdminStatus() < 1)
 						leader = client;
-					int32 guildID = world.CreateGuild(guild_name, leader);
+					const int32 guildID = world.CreateGuild(guild_name, leader);
 					if(guildID > 0) {
 						peer_manager.sendPeersCreateGuild(guildID);
 						ret = true;
@@ -7035,7 +7035,7 @@ void Commands::Command_GuildsRemove(Client* client, Seperator* sep)
 				client->Message(CHANNEL_COLOR_YELLOW, "Missing player name or not a valid target to remove from the guild.");
 				return;
 			}
-			int32 character_id = guild->KickGuildMember(client, charName);
+			const int32 character_id = guild->KickGuildMember(client, charName);
 			if(character_id > 0)
 				peer_manager.sendPeersRemoveGuildMember(character_id, guild->GetID(), std::string(client->GetPlayer()->GetName()));
 			else
@@ -7092,7 +7092,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 			client->SimpleMessage(CHANNEL_COLOR_RED,"You cannot do that right now.");
 		else if(sep->arg[1][0] && strncasecmp("destroy", sep->arg[0], 6) == 0 && sep->IsNumber(1))
 		{
-			int16 index = atoi(sep->arg[1]);
+			const int16 index = atoi(sep->arg[1]);
 			Item* item = client->GetPlayer()->item_list.GetItemFromIndex(index);
 
 			if(item)
@@ -7132,10 +7132,10 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 		}
 		else if(sep->arg[4][0] && strncasecmp("move", sep->arg[0], 4) == 0 && sep->IsNumber(1) && sep->IsNumber(2) && sep->IsNumber(3) && sep->IsNumber(4))
 		{
-			int16 from_index = atoi(sep->arg[1]);
+			const int16 from_index = atoi(sep->arg[1]);
 			sint16 to_slot = atoi(sep->arg[2]); // don't convert slot since this is inventory not equipment
 			sint32 bag_id = atol(sep->arg[3]);
-			int8 charges = atoi(sep->arg[4]);
+			const int8 charges = atoi(sep->arg[4]);
 			Item* item = client->GetPlayer()->item_list.GetItemFromIndex(from_index);
 			int64 unique_id = 0;
 			int16 count = 0;
@@ -7283,7 +7283,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 		}
 		else if(sep->arg[1][0] && strncasecmp("unequip", sep->arg[0], 7) == 0 && sep->IsNumber(1))
 		{
-			int16 index = player->ConvertSlotFromClient(atoi(sep->arg[1]), client->GetVersion());
+			const int16 index = player->ConvertSlotFromClient(atoi(sep->arg[1]), client->GetVersion());
 			sint32 bag_id = -999;
 			int8 to_slot = 255;
 
@@ -7434,7 +7434,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 		}
 		else if(sep->arg[2][0] && strncasecmp("nosale", sep->arg[0], 6) == 0 && sep->IsNumber(1) && sep->IsNumber(2))
 		{
-			sint64 data = strtoull(sep->arg[1], nullptr, 0);
+			const sint64 data = strtoull(sep->arg[1], nullptr, 0);
 			
 			int32 character_item_id = static_cast<int32>(data >> 32);
 			int32 item_id = static_cast<int32>(data & 0xffffffffL);
@@ -7515,7 +7515,7 @@ void Commands::Command_SetLanguage(Client* client, Seperator* sep)
 		else
 		{
 			//Number passed in
-			int32 id = atoul(sep->arg[0]);
+			const int32 id = atoul(sep->arg[0]);
 
 			if(player->HasLanguage(id))
 			{
@@ -7535,7 +7535,7 @@ void Commands::Command_SetLanguage(Client* client, Seperator* sep)
 	else
 	{
 		//No value was passed in
-		int32 id = database.GetCharacterCurrentLang(client->GetCharacterID(), player);
+		const int32 id = database.GetCharacterCurrentLang(client->GetCharacterID(), player);
 
 		if(id > 0)
 		{
@@ -7582,8 +7582,8 @@ void Commands::Command_LastName(Client* client, Seperator* sep)
 		}
 
 		string last_name = std::string(sep->arg[0]);
-		int8 max_length = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxLastNameLength)->GetInt8();
-		int8 min_length = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MinLastNameLength)->GetInt8();
+		const int8 max_length = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MaxLastNameLength)->GetInt8();
+		const int8 min_length = rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Player, MinLastNameLength)->GetInt8();
 		if (last_name.length() <= max_length && last_name.length() >= min_length){
 			client->SetPendingLastName(last_name);
 			client->SendLastNameConfirmation();
@@ -7643,10 +7643,10 @@ void Commands::Command_LocationAdd(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->IsNumber(0)) 
 	{
-		int32 location_id = atoul(sep->arg[0]);
-		float x = client->GetPlayer()->GetX();
-		float y = client->GetPlayer()->GetY();
-		float z = client->GetPlayer()->GetZ();
+		const int32 location_id = atoul(sep->arg[0]);
+		const float x = client->GetPlayer()->GetX();
+		const float y = client->GetPlayer()->GetY();
+		const float z = client->GetPlayer()->GetZ();
 
 		if (database.AddLocationPoint(location_id, x, y, z))
 			client->Message(CHANNEL_COLOR_YELLOW, "Point (%f, %f, %f) was successfully added to location %u", x, y, z, location_id);
@@ -7674,7 +7674,7 @@ void Commands::Command_LocationCreate(Client* client, Seperator* sep)
 		if (sep->arg[1] && sep->IsNumber(1) && atoi(sep->arg[1]) > 0)
 			include_y = true;
 
-		int32 location_id = database.CreateLocation(client->GetPlayer()->GetZone()->GetZoneID(), client->GetPlayer()->GetLocation(), name, include_y);
+		const int32 location_id = database.CreateLocation(client->GetPlayer()->GetZone()->GetZoneID(), client->GetPlayer()->GetLocation(), name, include_y);
 
 		if (location_id > 0)
 			client->Message(CHANNEL_COLOR_YELLOW, "Location '%s' was successfully created with location id %u", name, location_id);
@@ -7696,7 +7696,7 @@ void Commands::Command_LocationDelete(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->IsNumber(0))
 	{
-		int32 location_id = atoul(sep->arg[0]);
+		const int32 location_id = atoul(sep->arg[0]);
 
 		if (database.DeleteLocation(location_id))
 			client->Message(CHANNEL_COLOR_YELLOW, "Location id %u and all its points were successfully deleted", location_id);
@@ -7747,7 +7747,7 @@ void Commands::Command_LocationRemove(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->IsNumber(0)) 
 	{
-		int32 location_point_id = atoul(sep->arg[0]);
+		const int32 location_point_id = atoul(sep->arg[0]);
 
 		if (database.DeleteLocationPoint(location_point_id))
 			client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Location point was successfully deleted");
@@ -8035,7 +8035,7 @@ void Commands::Command_ModifyCharacter(Client* client, Seperator* sep)
 		else if (strcmp(sep->arg[0], "set") == 0) {
 
 			if (strcmp(sep->arg[1], "tslevel") == 0) {
-				int8 level = atoi(sep->arg[2]);
+				const int8 level = atoi(sep->arg[2]);
 
 				if (level > 0 && level < 256) {
 					if (player) {
@@ -8377,7 +8377,7 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 			const char* skill_name = sep->arg[1];
 			Skill* skill = master_skill_list.GetSkillByName(skill_name);
 			if (skill) {
-				int16 val = atoi(sep->arg[2]);
+				const int16 val = atoi(sep->arg[2]);
 				Player* player = nullptr;
 				Client* to_client = nullptr;
 
@@ -8723,7 +8723,7 @@ void Commands::Command_Randomize(Client* client, Seperator* sep)
 				{
 					if (sep->arg[1] && sep->IsNumber(1)) 
 					{
-						int8 option = atoi(sep->arg[1]);
+						const int8 option = atoi(sep->arg[1]);
 						if (option == 0 || option == 1) 
 						{
 							int32 feature = 0;
@@ -9249,7 +9249,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 				map<int32, string>* template_names = database.GetSpawnTemplateListByName(name);
 				if(!template_names)
 				{
-					int32 new_template_id = database.SaveSpawnTemplate(target->GetSpawnLocationID(), name);
+					const int32 new_template_id = database.SaveSpawnTemplate(target->GetSpawnLocationID(), name);
 					if( new_template_id > 0 )
 						client->Message(CHANNEL_COLOR_YELLOW, "Spawn template '%s' added for spawn '%s' (%u) as TemplateID: %u", name, target->GetName(), target->GetSpawnLocationID(), new_template_id);
 					else
@@ -9320,7 +9320,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 
 void Commands::Command_Speed(Client* client, Seperator* sep) {
 	if(sep && sep->arg[0][0] && sep->IsNumber(0)){
-		float new_speed = atof(sep->arg[0]);
+		const float new_speed = atof(sep->arg[0]);
 		if (new_speed > 0.0f)
 		{
 			client->GetPlayer()->SetSpeed(new_speed, true);
@@ -9550,7 +9550,7 @@ void Commands::Command_Toggle_AutoConsume(Client* client, Seperator* sep)
 	if (sep && sep->arg[0] && sep->IsNumber(0))
 	{
 		int8 slot = atoi(sep->arg[0]);
-		int8 flag = atoi(sep->arg[1]);
+		const int8 flag = atoi(sep->arg[1]);
 		if (client->GetVersion() <= 373) {
 			slot += 4;
 		}
@@ -9943,7 +9943,7 @@ void Commands::Command_TradeAddCoin(Client* client, Seperator* sep, int handler)
 	Trade* trade = client->GetPlayer()->trade;
 	if (trade) {
 		if (sep && sep->IsSet(0) && sep->IsNumber(0)) {
-			int32 amount = atoi(sep->arg[0]);
+			const int32 amount = atoi(sep->arg[0]);
 			int64 val = 0;
 			switch (handler) {
 			case COMMAND_ADD_TRADE_COPPER:
@@ -10002,7 +10002,7 @@ void Commands::Command_TradeRemoveCoin(Client* client, Seperator* sep, int handl
 	Trade* trade = client->GetPlayer()->trade;
 	if (trade) {
 		if (sep && sep->IsSet(0) && sep->IsNumber(0)) {
-			int32 amount = atoi(sep->arg[0]);
+			const int32 amount = atoi(sep->arg[0]);
 			int64 val = 0;
 			switch (handler) {
 			case COMMAND_REMOVE_TRADE_COPPER:
@@ -10070,7 +10070,7 @@ void Commands::Command_TradeAddItem(Client* client, Seperator* sep)
 
 	if (sep && sep->IsSet(0) && sep->IsNumber(0) && sep->IsSet(1) && sep->IsNumber(1) && sep->IsSet(2) && sep->IsNumber(2)) {
 		Item* item = nullptr;
-		int32 index = atoi(sep->arg[0]);
+		const int32 index = atoi(sep->arg[0]);
 		item = client->GetPlayer()->GetPlayerItemList()->GetItemFromIndex(index);
 		if (item) {
 			if(item->IsItemLocked() || item->details.equip_slot_id) {
@@ -10086,7 +10086,7 @@ void Commands::Command_TradeAddItem(Client* client, Seperator* sep)
 				return;
 			}
 			
-			int8 result = client->GetPlayer()->trade->AddItemToTrade(client->GetPlayer(), item, atoi(sep->arg[2]), atoi(sep->arg[1]));
+			const int8 result = client->GetPlayer()->trade->AddItemToTrade(client->GetPlayer(), item, atoi(sep->arg[2]), atoi(sep->arg[1]));
 			if (result == 1)
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Item is already being traded.");
 			else if (result == 2)
@@ -10329,7 +10329,7 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 					spawn->SetTotalPower(spawn->GetLevel() * 15);
 					spawn->SetPower(spawn->GetTotalPower());
 				}
-				int16 offset = atoi(sep->arg[1]);
+				const int16 offset = atoi(sep->arg[1]);
 				int32 value1 = atol(sep->arg[2]);
 				sprintf(spawn->appearance.name, "Offset %i", offset);
 				EQ2Packet* ret = spawn->spawn_serialize(client->GetPlayer(), client->GetVersion(), offset, value1);
@@ -10364,8 +10364,8 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 					spawn->SetTotalPower(spawn->GetLevel() * 15);
 					spawn->SetPower(spawn->GetTotalPower());
 				}
-				int16 offset = atoi(sep->arg[2]);
-				int16 offset2 = atoi(sep->arg[3]);
+				const int16 offset = atoi(sep->arg[2]);
+				const int16 offset2 = atoi(sep->arg[3]);
 				int32 value1 = atol(sep->arg[4]);
 				int16 offset3 = 0;
 				int16 offset4 = 0;
@@ -11033,9 +11033,9 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 				Widget* new_spawn = new Widget();
 				int32 id = atoul(sep->arg[1]);
 				new_spawn->SetWidgetID(id);
-				float x = atof(sep->arg[2]);
-				float y = atof(sep->arg[3]);
-				float z = atof(sep->arg[4]);
+				const float x = atof(sep->arg[2]);
+				const float y = atof(sep->arg[3]);
+				const float z = atof(sep->arg[4]);
 				new_spawn->SetLocation(client->GetPlayer()->GetLocation());
 				new_spawn->SetWidgetX(x);
 				new_spawn->SetWidgetY(y);
@@ -11076,15 +11076,15 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 		}
 		else if (atoi(sep->arg[0]) == 32 && sep->IsNumber(1) && sep->IsNumber(2)) {
 			if(client->GetVersion() <= 561) {
-				int32 param = atoul(sep->arg[1]);
-				int32 paramvalue = atoul(sep->arg[2]);
+				const int32 param = atoul(sep->arg[1]);
+				const int32 paramvalue = atoul(sep->arg[2]);
 				client->Message(CHANNEL_COLOR_YELLOW, "Send control flag param %u param value %u", param, paramvalue);
 				ClientPacketFunctions::SendServerControlFlagsClassic(client, param, paramvalue);
 			}
 			else if(sep->IsNumber(3)) {
-				int8 param1 = atoul(sep->arg[1]);
-				int8 param2 = atoul(sep->arg[2]);
-				int8 paramval = atoul(sep->arg[3]);
+				const int8 param1 = atoul(sep->arg[1]);
+				const int8 param2 = atoul(sep->arg[2]);
+				const int8 paramval = atoul(sep->arg[3]);
 				client->Message(CHANNEL_COLOR_YELLOW, "Send control flag param1 %u param2 %u param value %u", param1, param2, paramval);
 				ClientPacketFunctions::SendServerControlFlags(client, param1, param2, paramval);
 			}
@@ -11482,7 +11482,7 @@ void Commands::Command_WhoChannel(Client *client, Seperator *sep) {
 void Commands::Command_ZoneSafeCoords(Client *client, Seperator *sep) 
 {
 	ZoneServer* zone = nullptr;
-	int32 zone_id = client->GetPlayer()->GetZone()->GetZoneID();
+	const int32 zone_id = client->GetPlayer()->GetZone()->GetZoneID();
 
 	if (zone_id > 0)
 	{
@@ -11956,7 +11956,7 @@ void Commands::Command_Player_Coins(Client* client, Seperator* sep) {
 void Commands::Command_AchievementAdd(Client* client, Seperator* sep) {
 	PrintSep(sep, "ACHIEVEMENT_ADD");
 	if (sep && sep->IsSet(0)) {
-		int32 spell_id = atoul(sep->arg[1]);
+		const int32 spell_id = atoul(sep->arg[1]);
 		int8 spell_tier = 0;
 		spell_tier = client->GetPlayer()->GetSpellTier(spell_id);
 		AltAdvanceData* data = master_aa_list.GetAltAdvancement(spell_id);
@@ -12102,7 +12102,7 @@ void Commands::Get_AA_Xml(Client* client, Seperator* sep) {
 void Commands::Add_AA(Client* client, Seperator* sep) {
 	PrintSep(sep, "Add_AA");
 	if (sep && sep->IsSet(0)) {
-		int32 spell_id = atoul(sep->arg[1]);
+		const int32 spell_id = atoul(sep->arg[1]);
 		int8 spell_tier = 0;
 		spell_tier = client->GetPlayer()->GetSpellTier(spell_id);
 		AltAdvanceData* data = master_aa_list.GetAltAdvancement(spell_id);
@@ -12202,7 +12202,7 @@ void Commands::Command_TargetItem(Client* client, Seperator* sep) {
 
 	if (!sep->IsNumber(0)) return;
 
-	int32 request_id = atoul(sep->arg[0]);
+	const int32 request_id = atoul(sep->arg[0]);
 
 	if (!sep->IsNumber(1)) return;
 
@@ -12228,8 +12228,8 @@ void Commands::Command_FindSpawn(Client* client, Seperator* sep) {
 void Commands::Command_MoveCharacter(Client* client, Seperator* sep) {
 	if(sep && sep->arg[0][0] && sep->arg[1][0])
 	{
-		char* name = sep->arg[0];
-		char* zoneName = sep->arg[1];
+		const char* name = sep->arg[0];
+		const char* zoneName = sep->arg[1];
 		int32 zone_duplicating_id = 0;
 		if(sep->arg[2][0])
 			zone_duplicating_id = atoul(sep->arg[2]);
@@ -12344,7 +12344,7 @@ void Commands::Command_CancelEffect(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->IsNumber(0)) 
 	{
-		int32 spell_id = atoul(sep->arg[0]);
+		const int32 spell_id = atoul(sep->arg[0]);
 		
 		SpellEffects* effect = client->GetPlayer()->GetSpellEffect(spell_id);
 		if(!effect || effect->spell->spell->GetSpellData()->det_type) {
@@ -12388,7 +12388,7 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 		}
 		
 		if(strlen(sep->arg[0]) > 1 && isdigit(sep->arg[0][1])) {
-			int32 mapped_position = static_cast<int32>(sep->arg[0][1]) - 48;
+			const int32 mapped_position = static_cast<int32>(sep->arg[0][1]) - 48;
 			
 			// TODO: RAID Support ('r' argument)
 			if(sep->arg[0][0] == 'g' && !mapped_position) {
@@ -12404,7 +12404,7 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 						raidGroups.push_back(gmi->group_id);
 					}
 				}
-				int8 group_idx = mapped_position / 6;
+				const int8 group_idx = mapped_position / 6;
 				if(group_idx < raidGroups.size()) {
 					PlayerGroup* group = world.GetGroupManager()->GetGroup(raidGroups.at(group_idx));
 					if(group) {
@@ -12511,7 +12511,7 @@ void Commands::Command_CurePlayer(Client* client, Seperator* sep)
 void Commands::Command_ShareQuest(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->IsNumber(0)) {
-		int32 quest_id = atoul(sep->arg[0]);
+		const int32 quest_id = atoul(sep->arg[0]);
 		
 		bool hasQuest = client->GetPlayer()->HasAnyQuest(quest_id);
 		if(hasQuest) {
@@ -12655,7 +12655,7 @@ void Commands::Command_AutoAttack(Client* client, Seperator* sep) {
 	Player* player = client->GetPlayer();
 	if(!player)
 		return;
-	bool incombat = player->EngagedInCombat();
+	const bool incombat = player->EngagedInCombat();
 	if(sep && sep->arg[0] && sep->IsNumber(0))
 		type = atoi(sep->arg[0]);
 	if(!client->GetPlayer()->Alive()){
@@ -12885,7 +12885,7 @@ void Commands::Command_KickFromGroup(Client* client, Seperator* sep) {
 	GroupMemberInfo* gmi = client->GetPlayer()->GetGroupMemberInfo();
 
 	if (gmi && gmi->leader && target && target->GetGroupMemberInfo() && gmi->group_id == target->GetGroupMemberInfo()->group_id) {
-		int32 group_id = gmi->group_id;
+		const int32 group_id = gmi->group_id;
 		world.GetGroupManager()->RemoveGroupMember(group_id, target);
 		if (!world.GetGroupManager()->IsGroupIDValid(group_id)) {
 			// leader->Message(CHANNEL_COLOR_GROUP, "%s has left the group.", client->GetPlayer()->GetName());
@@ -13049,10 +13049,10 @@ void Commands::Command_SetLocationEntry(Client* client, Seperator* sep) {
 	}
 
 	// GetSpawnEntryID for spawn_location_entry to set the spawnpercentage
-	int32 spawnEntryID = target->GetSpawnEntryID();
-	int32 spawnPlacementID = target->GetSpawnLocationPlacementID();
-	int32 spawnLocationID = target->GetSpawnLocationID();
-	int32 dbID = target->GetDatabaseID();
+	const int32 spawnEntryID = target->GetSpawnEntryID();
+	const int32 spawnPlacementID = target->GetSpawnLocationPlacementID();
+	const int32 spawnLocationID = target->GetSpawnLocationID();
+	const int32 dbID = target->GetDatabaseID();
 	if (spawnPlacementID == 0 || spawnLocationID == 0 || spawnEntryID == 0 || dbID == 0) {
 		client->Message(CHANNEL_COLOR_RED, "Error: no valid spawn entry selected.");
 		return;
@@ -13156,7 +13156,7 @@ void Commands::Command_StoreListItem(Client* client, Seperator* sep) {
 			client->Message(CHANNEL_COLOR_RED, "Player %u is not in the broker database.", client->GetPlayer()->GetCharacterID());
 		}
 		else if(sep->IsNumber(0)) {
-			int64 unique_id = atoll(sep->arg[0]);
+			const int64 unique_id = atoll(sep->arg[0]);
 			if(client->GetPlayer()->item_list.CanStoreSellItem(unique_id, true)) {
 				Item* item = client->GetPlayer()->item_list.GetVaultItemFromUniqueID(unique_id, true);
 				if(item) {
@@ -13186,7 +13186,7 @@ void Commands::Command_StoreSetPrice(Client* client, Seperator* sep) {
 	
 	if(sep && sep->arg[0]) {
 		auto info = broker.GetSellerInfo(client->GetPlayer()->GetCharacterID());
-		int64 unique_id = atoll(sep->arg[0]);
+		const int64 unique_id = atoll(sep->arg[0]);
 		if(!info) {
 			client->Message(CHANNEL_COLOR_RED, "Player %u is not in the broker database.", client->GetPlayer()->GetCharacterID());
 		}
@@ -13197,10 +13197,10 @@ void Commands::Command_StoreSetPrice(Client* client, Seperator* sep) {
 			client->Message(CHANNEL_COLOR_RED, "You cannot change the price while selling.");
 		}
 		else if(sep->IsNumber(1) && sep->IsNumber(2) && sep->IsNumber(3) && sep->IsNumber(4)) {
-			int32 plat = atoul(sep->arg[1]);
-			int32 gold = atoul(sep->arg[2]);
-			int32 silver = atoul(sep->arg[3]);
-			int32 copper = atoul(sep->arg[4]);
+			const int32 plat = atoul(sep->arg[1]);
+			const int32 gold = atoul(sep->arg[2]);
+			const int32 silver = atoul(sep->arg[3]);
+			const int32 copper = atoul(sep->arg[4]);
 			int64 price = plat * 1000000 + gold * 10000 + silver * 100 + copper;
 			
 			LogWrite(PLAYER__INFO, 5, "Broker",
@@ -13229,11 +13229,11 @@ void Commands::Command_StoreSetPriceLocal(Client* client, Seperator* sep) {
 			client->Message(CHANNEL_COLOR_RED, "You cannot change the price while selling.");
 		}
 		else if(sep->IsNumber(0) && sep->IsNumber(1) && sep->IsNumber(2) && sep->IsNumber(3) && sep->IsNumber(4)) {
-			int64 unique_id = atoll(sep->arg[0]);
-			int32 plat = atoul(sep->arg[1]);
-			int32 gold = atoul(sep->arg[2]);
-			int32 silver = atoul(sep->arg[3]);
-			int32 copper = atoul(sep->arg[4]);
+			const int64 unique_id = atoll(sep->arg[0]);
+			const int32 plat = atoul(sep->arg[1]);
+			const int32 gold = atoul(sep->arg[2]);
+			const int32 silver = atoul(sep->arg[3]);
+			const int32 copper = atoul(sep->arg[4]);
 			int64 price = plat * 1000000 + gold * 10000 + silver * 100 + copper;
 			LogWrite(PLAYER__INFO, 5, "Broker",
 			  "--StoreSetLocalPrice: %u (%u), cost=%u",
@@ -13280,7 +13280,7 @@ void Commands::Command_StoreUnlistItem(Client* client, Seperator* sep) {
 			client->Message(CHANNEL_COLOR_RED, "Player %u is not in the broker database.", client->GetPlayer()->GetCharacterID());
 		}
 		else if(sep->IsNumber(0)) {
-			int64 unique_id = atoll(sep->arg[0]);
+			const int64 unique_id = atoll(sep->arg[0]);
 			client->SetItemSaleStatus(unique_id, false);
 			client->SetSellerStatus();
 			client->GetPlayer()->item_list.SetVaultItemLockUniqueID(client, unique_id, false, false);

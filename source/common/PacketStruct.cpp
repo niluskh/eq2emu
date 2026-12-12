@@ -1370,7 +1370,7 @@ bool PacketStruct::StructLoadData(DataStruct* data_struct, void* data, int32 len
 	case DATA_STRUCT_SINT16:
 		if (data_struct->GetOversized() > 0) {
 			LoadData(static_cast<sint8*>(data), len);
-			sint8 val = static_cast<sint8>(getType_sint16(data_struct));
+			const sint8 val = static_cast<sint8>(getType_sint16(data_struct));
 			if (val < 0) //necessary because when using memcpy from a smaller data type to a larger one, the sign is lost
 				setData(data_struct, val, 0);
 			if (getType_sint16(data_struct) == data_struct->GetOversizedByte())
@@ -1790,10 +1790,10 @@ void PacketStruct::serializePacket(bool clear) {
 	}
 #ifndef LOGIN
 	if (client_cmd) {
-		int16 opcode_val = GetOpcodeValue(client_version);
+		const int16 opcode_val = GetOpcodeValue(client_version);
 		Clear();
 		int32 size = client_data.length() + 3; //gotta add the opcode and oversized
-		int8 oversized = 0xFF;
+		const int8 oversized = 0xFF;
 		int16 OpcodeVersion = GetOpcodeVersion(client_version);
 		if (opcode_val == EQOpcodeManager[OpcodeVersion]->EmuToEQ(OP_EqExamineInfoCmd) && client_version > 561)
 			size += (size - 9);
@@ -1873,7 +1873,7 @@ int32 PacketStruct::GetTotalPacketSize() {
 			break;
 		}
 		case DATA_STRUCT_ARRAY: {
-			int32 size = GetArraySize(data, 0);
+			const int32 size = GetArraySize(data, 0);
 			PacketStruct* ps = GetPacketStructByName(data->GetName());
 			if (ps && ps->GetSubPacketSize() != size) {
 				ps->reAddAll(size);
@@ -1986,7 +1986,7 @@ void PacketStruct::AddSerializedData(DataStruct* data, int32 index, string* data
 		break;
 	}
 	case DATA_STRUCT_ARRAY: {
-		int32 size = GetArraySize(data, 0);
+		const int32 size = GetArraySize(data, 0);
 		PacketStruct* ps = GetPacketStructByName(data->GetName());
 		if (ps && ps->GetSubPacketSize() != size) {
 			ps->reAddAll(size);
@@ -2326,7 +2326,7 @@ vector<DataStruct*> PacketStruct::GetDataStructs() {
 	for (itr = structs.begin(); itr != structs.end(); itr++) {
 		ds = *itr;
 		if (ds->GetType() == DATA_STRUCT_ARRAY) {
-			int32 size = GetArraySize(ds, 0);
+			const int32 size = GetArraySize(ds, 0);
 			PacketStruct* ps = GetPacketStructByName(ds->GetName());
 			if (ps && ps->GetSubPacketSize() != size) {
 				ps->reAddAll(size);
@@ -2340,7 +2340,7 @@ vector<DataStruct*> PacketStruct::GetDataStructs() {
 			}
 		}
 		else if (ds->GetLength() == 0 && ds->GetType() == DATA_STRUCT_ARRAY) {
-			int32 size = GetArraySize(ds, 0);
+			const int32 size = GetArraySize(ds, 0);
 			PacketStruct* ps = GetPacketStructByName(ds->GetName());
 			if (ps && ps->GetSubPacketSize() != size) {
 				ps->reAddAll(size);
@@ -2419,7 +2419,7 @@ void PacketStruct::PrintPacket() {
 				break;
 			}
 			case DATA_STRUCT_ARRAY: {
-				int32 size = GetArraySize(ds, 0);
+				const int32 size = GetArraySize(ds, 0);
 				PacketStruct* ps = GetPacketStructByName(ds->GetName());
 				if (ps && ps->GetSubPacketSize() != size) {
 					ps->reAddAll(size);
@@ -2458,7 +2458,7 @@ void PacketStruct::PrintPacket() {
 			cout << endl;
 		}
 		if (ds->GetLength() == 0 && ds->GetType() == DATA_STRUCT_ARRAY) {
-			int32 size = GetArraySize(ds, 0);
+			const int32 size = GetArraySize(ds, 0);
 			PacketStruct* ps = GetPacketStructByName(ds->GetName());
 			if (ps && ps->GetSubPacketSize() != size) {
 				ps->reAddAll(size);
@@ -2571,21 +2571,21 @@ void PacketStruct::setItem(DataStruct* ds, Item* item, Player* player, int32 ind
 			if(client_version <= 373) {
 				// for player inspection this will offset the parts of the packet that have no items
 				uchar bogusItemBuffer[] = {0x00,0x00,0x00,0x00,0x00,0xFF,0xFF,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x64,0x3C,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
-				int sizeOfArray = sizeof(bogusItemBuffer) / sizeof(bogusItemBuffer[0]);
+				const int sizeOfArray = sizeof(bogusItemBuffer) / sizeof(bogusItemBuffer[0]);
 				ds->SetItemSize(sizeOfArray);
 				memcpy(ptr, bogusItemBuffer, sizeOfArray);	
 			}
 			else if(client_version <= 561) {
 				// for player inspection this will offset the parts of the packet that have no items
 				uchar bogusItemBuffer[] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xFF,0xFF,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xFF,0x00,0x8C,0x5A,0xF1,0xD2,0x8C,0x5A,0xF1,0xD2,0x01,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00};
-				int sizeOfArray = sizeof(bogusItemBuffer) / sizeof(bogusItemBuffer[0]);
+				const int sizeOfArray = sizeof(bogusItemBuffer) / sizeof(bogusItemBuffer[0]);
 				ds->SetItemSize(sizeOfArray);
 				memcpy(ptr, bogusItemBuffer, sizeOfArray);	
 			}
 			else {
 				// for player inspection this will offset the parts of the packet that have no items
 				uchar bogusItemBuffer[] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xFF,0xFF,0x00,0x00 /*0x68 was item flags*/,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x64,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
-				int sizeOfArray = sizeof(bogusItemBuffer) / sizeof(bogusItemBuffer[0]);
+				const int sizeOfArray = sizeof(bogusItemBuffer) / sizeof(bogusItemBuffer[0]);
 				ds->SetItemSize(sizeOfArray);
 				memcpy(ptr, bogusItemBuffer, sizeOfArray);
 			}

@@ -696,7 +696,7 @@ int16 Entity::GetAgi(){
 }
 
 int16 Entity::GetPrimaryStat(){
-	int8 base_class = classes.GetBaseClass(GetAdventureClass());
+	const int8 base_class = classes.GetBaseClass(GetAdventureClass());
 	if (base_class == FIGHTER) 
 		return GetInfoStruct()->get_str();	
 	else if (base_class == PRIEST) 
@@ -864,7 +864,7 @@ void Entity::GetWeaponDamage(Item* item, int32* low_damage, int32* high_damage) 
 		if(skillMultiplier <= 0.0f) {
 			skillMultiplier = 1.0f;
 		}
-		int32 min_level_skill = static_cast<int32>(static_cast<float>(item->generic_info.adventure_default_level)*skillMultiplier);
+		const int32 min_level_skill = static_cast<int32>(static_cast<float>(item->generic_info.adventure_default_level)*skillMultiplier);
 		int32 rec_level_skill = static_cast<int32>(static_cast<float>(item->details.recommended_level)*skillMultiplier);
 		if(min_level_skill > rec_level_skill) {
 			rec_level_skill = rec_level_skill;
@@ -874,7 +874,7 @@ void Entity::GetWeaponDamage(Item* item, int32* low_damage, int32* high_damage) 
 		if(masterySkill) {
 		LogWrite(PLAYER__DEBUG, 0, "Player", "Item %s has skill %s %u requirement", item->name.c_str(), masterySkill->name.data.c_str(), item->generic_info.skill_req2);
 			int16 skillID = master_item_list.GetItemStatIDByName(masterySkill->name.data);
-			int32 skill_chance = static_cast<int32>(CalculateSkillWithBonus(masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false));
+			const int32 skill_chance = static_cast<int32>(CalculateSkillWithBonus(masterySkill->name.data.c_str(), master_item_list.GetItemStatIDByName(masterySkill->name.data), false));
 			if(skill_chance >= min_level_skill && skill_chance < rec_level_skill) {
 				int32 diff_skill = rec_level_skill - skill_chance;
 				if(diff_skill < 1) {
@@ -914,7 +914,7 @@ void Entity::ChangePrimaryWeapon(){
 		return;
 	}
 	
-	int32 str_offset_dmg = GetStrengthDamage();
+	const int32 str_offset_dmg = GetStrengthDamage();
 	Item* item = equipment_list.GetItem(EQ2_PRIMARY_SLOT);
 	if(item && item->details.item_id > 0 && item->IsWeapon()){
 		int32 selected_low_dmg = item->weapon_info->damage_low3;
@@ -949,7 +949,7 @@ void Entity::ChangeSecondaryWeapon(){
 		return;
 	}
 	
-	int32 str_offset_dmg = GetStrengthDamage();
+	const int32 str_offset_dmg = GetStrengthDamage();
 	
 	Item* item = equipment_list.GetItem(EQ2_SECONDARY_SLOT);
 	if(item && item->details.item_id > 0 && item->IsWeapon()){
@@ -978,7 +978,7 @@ void Entity::ChangeRangedWeapon(){
 		return;
 	}
 	
-	int32 str_offset_dmg = GetStrengthDamage();
+	const int32 str_offset_dmg = GetStrengthDamage();
 	
 	Item* item = equipment_list.GetItem(EQ2_RANGE_SLOT);
 	if(item && item->details.item_id > 0 && item->IsRanged()){
@@ -1126,11 +1126,11 @@ void Entity::RefreshRegen(bool override_) {
 void Entity::DoRegenUpdate(){
 	if(!Alive() || GetHP() == 0)//dead
 		return;
-	sint32 hp = GetHP();
-	sint32 power = GetPower();
+	const sint32 hp = GetHP();
+	const sint32 power = GetPower();
 
 	if(hp < GetTotalHP()){
-		sint16 temp = GetInfoStruct()->get_hp_regen();
+		const sint16 temp = GetInfoStruct()->get_hp_regen();
 
 		if((hp + temp) > GetTotalHP())
 			SetHP(GetTotalHP());
@@ -1138,7 +1138,7 @@ void Entity::DoRegenUpdate(){
 			SetHP(hp + temp);
 	}
 	if(GetPower() < GetTotalPower()){
-		sint16 temp = GetInfoStruct()->get_power_regen();
+		const sint16 temp = GetInfoStruct()->get_power_regen();
 		
 		if((power + temp) > GetTotalPower())
 			SetPower(GetTotalPower());
@@ -1451,7 +1451,7 @@ void Entity::SetMaxSpeed(float val){
 float Entity::CalculateSkillStatChance(const char* skillName, int16 item_stat, float max_cap, float modifier, bool add_to_skill)
 {
 	float skillAndItemsChance = 0.0f;
-	float maxBonusCap = static_cast<float>(GetLevel())*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
+	const float maxBonusCap = static_cast<float>(GetLevel())*rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxSkillBonusByLevel)->GetFloat();
 	Skill* skill = GetSkillByName(skillName, false);
 	if(skill){
 		MStats.lock();
@@ -1486,7 +1486,7 @@ float Entity::CalculateSkillStatChance(const char* skillName, int16 item_stat, f
 float Entity::CalculateSkillWithBonus(const char* skillName, int16 item_stat, bool chance_skill_increase)
 {
 	float skillAndItemsChance = 0.0f;
-	float maxBonusCap = GetRuleSkillMaxBonus();
+	const float maxBonusCap = GetRuleSkillMaxBonus();
 	
 	Skill* skill = GetSkillByName(skillName, chance_skill_increase);
 	if(skill){
@@ -1515,7 +1515,7 @@ void Entity::CalculateBonuses(){
 
 	InfoStruct* info = &info_struct;
 
-	int16 effective_level = info->get_effective_level() != 0 ? info->get_effective_level() : GetLevel();
+	const int16 effective_level = info->get_effective_level() != 0 ? info->get_effective_level() : GetLevel();
 
 	CalculateMaxReduction();
 	
@@ -1682,7 +1682,7 @@ void Entity::CalculateBonuses(){
 		Item* item = equipment_list.GetItem(EQ2_SECONDARY_SLOT);
 		if(item && item->details.item_id > 0 && item->IsShield()){
 			// if high is set and greater than low use high, otherwise use low
-			int16 mitigation = item->armor_info->mitigation_high > item->armor_info->mitigation_low ? item->armor_info->mitigation_high : item->armor_info->mitigation_low;
+			const int16 mitigation = item->armor_info->mitigation_high > item->armor_info->mitigation_low ? item->armor_info->mitigation_high : item->armor_info->mitigation_low;
 			// we frankly don't know the formula for Block, only that it uses the 'Protection' of the shield, which is the mitigation_low/mitigation_high in the armor_info
 			if(mitigation)
 			{
@@ -1742,7 +1742,7 @@ void Entity::CalculateBonuses(){
 	float dodge_pct = (baseAvoidanceStat/100.0f) + CalculateSkillStatChance("Defense", ITEM_STAT_DODGECHANCE, 100.0f, defenseStat);
 	dodge_pct += dodge_pct * (info->get_cur_avoidance()/100.0f);
 
-	float dodge_actual = dodge_pct * (full_pct_hit / 100.0f) + CalculateLevelStatBonus(GetAgi());
+	const float dodge_actual = dodge_pct * (full_pct_hit / 100.0f) + CalculateLevelStatBonus(GetAgi());
 
 	info->set_avoidance_base(dodge_actual);
 
@@ -1786,10 +1786,10 @@ void Entity::CalculateApplyWeight() {
 			weight_per_stone = 0.0f;
 		}
 		
-		double weight_copper = (static_cast<double>(coin_copper) / weight_per_stone);
-		double weight_silver = (static_cast<double>(coin_silver) / weight_per_stone);
-		double weight_gold = (static_cast<double>(coin_gold) / weight_per_stone);
-		double weight_platinum = (static_cast<double>(coin_plat) / weight_per_stone);
+		const double weight_copper = (static_cast<double>(coin_copper) / weight_per_stone);
+		const double weight_silver = (static_cast<double>(coin_silver) / weight_per_stone);
+		const double weight_gold = (static_cast<double>(coin_gold) / weight_per_stone);
+		const double weight_platinum = (static_cast<double>(coin_plat) / weight_per_stone);
 		int32 total_weight = static_cast<int32>(weight_copper + weight_silver + weight_gold + weight_platinum);
 		LogWrite(PLAYER__DEBUG, 0, "Debug", "Coin Weight Calculated to: %u.  Weight_Copper: %f, Weight_Silver: %f, Weight_Gold: %f, Weight_Platinum: %f", total_weight, weight_copper, weight_silver, weight_gold, weight_platinum);
 		
@@ -1809,7 +1809,7 @@ void Entity::CalculateApplyWeight() {
 	}
 	int32 max_weight = 0;
 	float weight_str_multiplier = rule_manager.GetZoneRule(GetZoneID(), R_Player, MaxWeightStrengthMultiplier)->GetFloat();
-	int32 base_weight = rule_manager.GetZoneRule(GetZoneID(), R_Player, BaseWeight)->GetInt32();
+	const int32 base_weight = rule_manager.GetZoneRule(GetZoneID(), R_Player, BaseWeight)->GetInt32();
 	if(weight_str_multiplier < 0.0f) {
 		weight_str_multiplier = 0.0f;
 	}
@@ -1826,8 +1826,8 @@ void Entity::CalculateApplyWeight() {
 
 void Entity::SetRegenValues(int16 effective_level)
 {
-	bool classicRegen = rule_manager.GetZoneRule(GetZoneID(), R_Spawn, ClassicRegen)->GetBool();
-	bool override_ = (IsPlayer() && !GetInfoStruct()->get_engaged_encounter());
+	const bool classicRegen = rule_manager.GetZoneRule(GetZoneID(), R_Spawn, ClassicRegen)->GetBool();
+	const bool override_ = (IsPlayer() && !GetInfoStruct()->get_engaged_encounter());
 	
 	if(!GetInfoStruct()->get_hp_regen_override())
 	{
@@ -2254,7 +2254,7 @@ void Entity::DismissPet(Entity* pet, bool from_death, bool spawnListLocked) {
 }
 
 float Entity::CalculateBonusMod() {
-	int8 level = GetLevel();
+	const int8 level = GetLevel();
 	if (level <= 20)
 		return 3.0;
 	else if (level >= 90)
@@ -2264,7 +2264,7 @@ float Entity::CalculateBonusMod() {
 }
 
 float Entity::CalculateDPSMultiplier(){
-	float dps = GetInfoStruct()->get_dps();
+	const float dps = GetInfoStruct()->get_dps();
 
 	if (dps > 0){
 		if (dps <= 100)
@@ -2511,7 +2511,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 }
 
 float Entity::CalculateCastingSpeedMod() {
-	float cast_speed = info_struct.get_casting_speed();
+	const float cast_speed = info_struct.get_casting_speed();
 	
 	if(cast_speed > 0)
 		return 100 * max(static_cast<float>(0.5), static_cast<float>(1 + (1 - (1 / (1 + (cast_speed * .01))))));
@@ -2553,7 +2553,7 @@ float Entity::GetSpeed() {
 	}
 	
 	if (stats.count(ITEM_STAT_SLOW)) {
-		float slowPct = stats[ITEM_STAT_SLOW];
+		const float slowPct = stats[ITEM_STAT_SLOW];
 		if(slowPct > 99.9f) {
 			ret = 0.0f;
 		}
@@ -3063,15 +3063,15 @@ float Entity::GetHighestSnare() {
 	float weight_diff = 0.0f;
 	if (IsPlayer() && rule_manager.GetZoneRule(GetZoneID(), R_Player, WeightInflictsSpeed)->GetBool()) {
 		float weight_pct_impact = rule_manager.GetZoneRule(GetZoneID(), R_Player, WeightPercentImpact)->GetFloat();
-		float weight_pct_cap = rule_manager.GetZoneRule(GetZoneID(), R_Player, WeightPercentCap)->GetFloat();
+		const float weight_pct_cap = rule_manager.GetZoneRule(GetZoneID(), R_Player, WeightPercentCap)->GetFloat();
 		if(weight_pct_impact > 1.0f) {
 			weight_pct_impact = 1.0f;
 		}
 		if(weight_pct_cap < weight_pct_impact) {
 			weight_pct_impact = weight_pct_cap;
 		}
-		int32 weight = GetInfoStruct()->get_weight();
-		int32 max_weight = GetInfoStruct()->get_max_weight();
+		const int32 weight = GetInfoStruct()->get_weight();
+		const int32 max_weight = GetInfoStruct()->get_max_weight();
 		if(weight > max_weight) {
 			int32 diff = weight - max_weight;
 			weight_diff = static_cast<float>(diff) * weight_pct_impact; // percentage impact rule on weight "per stone", default 1%
@@ -3464,26 +3464,26 @@ void Entity::UpdateGroupMemberInfo(bool inGroupMgrLock, bool groupMembersLocked)
 void Entity::CustomizeAppearance(PacketStruct* packet) {
 
 	bool		is_soga						= packet->getType_int8_ByName("is_soga") == 1 ? true : false;
-	int16		model_id					= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("race_file").data);
+	const int16		model_id					= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("race_file").data);
 	EQ2_Color	skin_color					= packet->getType_EQ2_Color_ByName("skin_color");
 	EQ2_Color	skin_color2					= packet->getType_EQ2_Color_ByName("skin_color2");
 	EQ2_Color	eye_color					= packet->getType_EQ2_Color_ByName("eye_color");
 	EQ2_Color	hair_color1					= packet->getType_EQ2_Color_ByName("hair_color1");
 	EQ2_Color	hair_color2					= packet->getType_EQ2_Color_ByName("hair_color2");
 	EQ2_Color	hair_highlight				= packet->getType_EQ2_Color_ByName("hair_highlight");
-	int16		hair_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("hair_file").data);
+	const int16		hair_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("hair_file").data);
 	EQ2_Color	hair_type_color				= packet->getType_EQ2_Color_ByName("hair_type_color");
 	EQ2_Color	hair_type_highlight_color	= packet->getType_EQ2_Color_ByName("hair_type_highlight_color");
-	int16		face_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("face_file").data);
+	const int16		face_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("face_file").data);
 	EQ2_Color	hair_face_color				= packet->getType_EQ2_Color_ByName("hair_face_color");
 	EQ2_Color	hair_face_highlight_color	= packet->getType_EQ2_Color_ByName("hair_face_highlight_color");
-	int16		wing_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("wing_file").data);
+	const int16		wing_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("wing_file").data);
 	EQ2_Color	wing_color1					= packet->getType_EQ2_Color_ByName("wing_color1");
 	EQ2_Color	wing_color2					= packet->getType_EQ2_Color_ByName("wing_color2");
-	int16		chest_id					= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("chest_file").data);
+	const int16		chest_id					= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("chest_file").data);
 	EQ2_Color	shirt_color					= packet->getType_EQ2_Color_ByName("shirt_color");
 	EQ2_Color	unknown_chest_color			= packet->getType_EQ2_Color_ByName("unknown_chest_color");
-	int16		legs_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("legs_file").data);
+	const int16		legs_id						= database.GetAppearanceID(packet->getType_EQ2_16BitString_ByName("legs_file").data);
 	EQ2_Color	pants_color					= packet->getType_EQ2_Color_ByName("pants_color");
 	EQ2_Color	unknown_legs_color			= packet->getType_EQ2_Color_ByName("unknown_legs_color");
 	EQ2_Color	unknown2					= packet->getType_EQ2_Color_ByName("unknown2");
@@ -3523,8 +3523,8 @@ void Entity::CustomizeAppearance(PacketStruct* packet) {
 	nose[1] = packet->getType_float_ByName("nose", 1) * 100;
 	nose[2] = packet->getType_float_ByName("nose", 2) * 100;
 
-	sint8 body_size = static_cast<sint8>(packet->getType_float_ByName("body_size") * 100);
-	sint8 body_age = static_cast<sint8>(packet->getType_float_ByName("body_age") * 100);
+	const sint8 body_size = static_cast<sint8>(packet->getType_float_ByName("body_size") * 100);
+	const sint8 body_age = static_cast<sint8>(packet->getType_float_ByName("body_age") * 100);
 
 	if (is_soga) {
 		appearance.soga_model_type = model_id;

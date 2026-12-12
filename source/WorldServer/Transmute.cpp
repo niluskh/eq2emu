@@ -93,8 +93,8 @@ void Transmute::HandleItemResponse(Client* client, Player* player, int32 req_id,
 	int32 item_level = item->generic_info.adventure_default_level;
 	Skill* skill = player->GetSkillByName("Transmuting");
 
-	int32 required_skill = (std::max<int32>(item_level, 5) - 5) * 5;
-	sint32 item_stat_bonus = player->GetStat(ITEM_STAT_TRANSMUTING);
+	const int32 required_skill = (std::max<int32>(item_level, 5) - 5) * 5;
+	const sint32 item_stat_bonus = player->GetStat(ITEM_STAT_TRANSMUTING);
 	if (!skill || (skill->current_val+item_stat_bonus) < required_skill) {
 		client->Message(CHANNEL_COLOR_RED, "You need at least %u Transmuting skill to transmute the %s."
 			" You have %u Transmuting skill.", required_skill, item->name.c_str(), skill ? (skill->current_val+item_stat_bonus) : 0);
@@ -167,12 +167,12 @@ void Transmute::CompleteTransmutation(Client* client, Player* player) {
 	int32 rare_mat_id = 0;
 	
 	//Figure out the transmutation tier for our loot roll
-	int32 item_level = item->generic_info.adventure_default_level;
+	const int32 item_level = item->generic_info.adventure_default_level;
 	vector<TransmutingTier>& tiers = GetTransmutingTiers();
 	for (auto& itr : tiers) {
 		if (itr.min_level <= item_level && itr.max_level >= item_level) {
 			//This is the correct tier
-			int32 tier = item->details.tier;
+			const int32 tier = item->details.tier;
 
 			if (tier >= ITEM_TAG_FABLED) {
 				common_mat_id = itr.infusion_id;
@@ -285,7 +285,7 @@ void Transmute::CompleteTransmutation(Client* client, Player* player) {
 
 	//Skill up roll
 	int32 max_trans_level = skill->current_val / 5 + 5;
-	sint32 level_dif = static_cast<sint32>(max_trans_level) - static_cast<sint32>(item_level);
+	const sint32 level_dif = static_cast<sint32>(max_trans_level) - static_cast<sint32>(item_level);
 	if (level_dif > 10 || skill->current_val >= skill->max_val) {
 		//No skill up possible
 		LogWrite(SKILL__DEBUG, 7, "Skill", "Transmuting skill up not possible.  level_dif = %u, skill val = %u, skill max val = %u", level_dif, skill->current_val, skill->max_val);

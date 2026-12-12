@@ -175,7 +175,7 @@ public:
 		if ((!this->pBuffer) || (!this->size))
 			return false;
 		uchar* tmp = new uchar[this->size + 128];
-		int32 tmpsize = DeflatePacket(this->pBuffer, this->size, tmp, this->size + 128);
+		const int32 tmpsize = DeflatePacket(this->pBuffer, this->size, tmp, this->size + 128);
 		if (!tmpsize) {
 			safe_delete_array(tmp);
 			return false;
@@ -197,7 +197,7 @@ public:
 		if ((!this->pBuffer) || (!this->size))
 			return false;
 		uchar* tmp = new uchar[InflatedSize];
-		int32 tmpsize = InflatePacket(this->pBuffer, this->size, tmp, InflatedSize);
+		const int32 tmpsize = InflatePacket(this->pBuffer, this->size, tmp, InflatedSize);
 		if (!tmpsize) {
 			safe_delete_array(tmp);
 			return false;
@@ -368,7 +368,7 @@ public:
 		return buffer;
 	}
 	void DeSerialize(uchar* data){
-		uchar* ptr = data;
+		const uchar* ptr = data;
 		memcpy(&total_tables, ptr, sizeof(total_tables));
 		ptr+= sizeof(total_tables);
 		tables = new TableVersion[total_tables];
@@ -531,7 +531,7 @@ public:
 		return &buffer;
 	}
 	void DeSerialize(uchar* data){
-		uchar* ptr = data;
+		const uchar* ptr = data;
 
 		memcpy(&table_size, ptr, sizeof(table_size));
 		ptr+= sizeof(table_size);

@@ -427,7 +427,7 @@ void NPC::Randomize(NPC* npc, int32 flags)
 	if ((flags & RANDOMIZE_RACE) || (flags & RANDOMIZE_GENDER && old_gender != npc->GetGender()) || (flags & RANDOMIZE_MODEL_TYPE)) 
 	{
 		string race_string;
-		int8 gender = npc->GetGender();
+		const int8 gender = npc->GetGender();
 
 		if (gender == 1 || gender == 2) 
 		{
@@ -524,7 +524,7 @@ void NPC::Randomize(NPC* npc, int32 flags)
 
 				if (id_list) 
 				{
-					int32 index = MakeRandomInt(0, id_list->size() - 1);
+					const int32 index = MakeRandomInt(0, id_list->size() - 1);
 					npc->SetModelType(id_list->at(index));
 					npc->SetSogaModelType(id_list->at(index));
 					LogWrite(NPC__DEBUG, 5, "NPCs", "Randomizing Model Type: %i", npc->GetModelType());
@@ -577,7 +577,7 @@ void NPC::Randomize(NPC* npc, int32 flags)
 	if (flags & RANDOMIZE_FACIAL_HAIR_TYPE) {
 		vector<int16>* id_list = database.GetAppearanceIDsLikeName("accessories/hair/face");
 		if (id_list) {
-			int32 index = MakeRandomInt(0, id_list->size() - 1);
+			const int32 index = MakeRandomInt(0, id_list->size() - 1);
 			npc->SetFacialHairType(id_list->at(index));
 			npc->SetSogaFacialHairType(id_list->at(index));
 			LogWrite(NPC__DEBUG, 5, "NPCs", "Randomizing Facial Hair: %i", npc->GetFacialHairType());
@@ -587,7 +587,7 @@ void NPC::Randomize(NPC* npc, int32 flags)
 	if (flags & RANDOMIZE_HAIR_TYPE) {
 		vector<int16>* id_list = database.GetAppearanceIDsLikeName("accessories/hair/hair");
 		if (id_list) {
-			int32 index = MakeRandomInt(0, id_list->size() - 1);
+			const int32 index = MakeRandomInt(0, id_list->size() - 1);
 			npc->SetHairType(id_list->at(index));
 			npc->SetSogaHairType(id_list->at(index));
 			LogWrite(NPC__DEBUG, 5, "NPCs", "Randomizing Hair: %i", npc->GetHairType());
@@ -878,7 +878,7 @@ Spell* NPC::GetNextSpell(Spawn* target, float distance){
 		}
 	}
 	
-	int8 val = rand()%100;
+	const int8 val = rand()%100;
 	if(ai_strategy == AI_STRATEGY_OFFENSIVE){
 		if(val >= 20)//80% chance to cast offensive spell if Offensive AI
 			return GetNextSpell(distance, AI_STRATEGY_OFFENSIVE);

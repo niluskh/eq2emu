@@ -1120,14 +1120,14 @@ void PeerManager::sendZonePlayerList(std::vector<string>* queries, std::vector<W
 				std::string char_name = player.second.get<std::string>("character_name");
 				std::string subtitle = player.second.get<std::string>("subtitle");
 				std::string zone_name = player.second.get<std::string>("zonedescription");
-				int8 adventure_class = player.second.get<int8>("adventure_class");
+				const int8 adventure_class = player.second.get<int8>("adventure_class");
 				int8 tradeskill_class = player.second.get<int8>("tradeskill_class");
-				int8 deity = player.second.get<int8>("deity");
-				int8 race = player.second.get<int8>("race");
-				sint16 status = player.second.get<sint16>("status");
-				int flags = player.second.get<int>("flags");
-				int flags2 = player.second.get<int>("flags2");
-				int16 level = player.second.get<int16>("level");
+				const int8 deity = player.second.get<int8>("deity");
+				const int8 race = player.second.get<int8>("race");
+				const sint16 status = player.second.get<sint16>("status");
+				const int flags = player.second.get<int>("flags");
+				const int flags2 = player.second.get<int>("flags2");
+				const int16 level = player.second.get<int16>("level");
 					found_match = false;
 					add_player = true;
 					
@@ -1225,7 +1225,7 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 				int flags2 = player.second.get<int>("flags2");
 				int16 level = player.second.get<int16>("level");
 				int16 tradeskill_level = player.second.get<int16>("tradeskill_level");
-				int32 character_id = player.second.get<int32>("character_id");
+				const int32 character_id = player.second.get<int32>("character_id");
 				int32 account_id = player.second.get<int32>("account_id");
 				
 				if(character_id == matchCharID) {
@@ -1397,7 +1397,7 @@ void ZoneList::ProcessWhoQuery(vector<string>* queries, ZoneServer* zone, vector
 			add_player = true;
 			Client* find_client = zone_list.GetClientByCharName(player->GetName());
 			if (find_client == nullptr) continue;
-			int flags = find_client->GetPlayer()->GetInfoStruct()->get_flags();
+			const int flags = find_client->GetPlayer()->GetInfoStruct()->get_flags();
 			int flags2 = find_client->GetPlayer()->GetInfoStruct()->get_flags2();
 			for(int32 i=0;add_player && queries && i<queries->size();i++){
 				found_match = false;
@@ -1478,7 +1478,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 	//for now display all clients
 	bool all = false;
 	vector<string>* queries = nullptr;
-	bool isGM = ((client->GetAdminStatus() >> 4) > 4);
+	const bool isGM = ((client->GetAdminStatus() >> 4) > 4);
 	if(query){
 		string query_string = string(query);
 		query_string = ToUpper(query_string);
@@ -1531,7 +1531,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 			if(num_characters > total_results)
 				num_characters = total_results;
 			if((num_characters+num_players_peers) > max_who_results) {
-				int16 max_num_players_peers = max_who_results - num_characters;
+				const int16 max_num_players_peers = max_who_results - num_characters;
 				if(num_players_peers > max_num_players_peers)
 					num_players_peers = max_num_players_peers;
 			}
@@ -1547,7 +1547,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 				break;
 			player = *spawn_iter;
 			Client* find_client = zone_list.GetClientByCharName(player->GetName());
-			int flags = find_client->GetPlayer()->GetInfoStruct()->get_flags();
+			const int flags = find_client->GetPlayer()->GetInfoStruct()->get_flags();
 			int flags2 = find_client->GetPlayer()->GetInfoStruct()->get_flags2();
 			packet->setArrayDataByName("char_name", player->GetName(), i);
 			packet->setArrayDataByName("level", player->GetLevel(), i);
@@ -1586,7 +1586,7 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 		for(peer_iter = peer_players.begin(); peer_iter!=peer_players.end(); peer_iter++, i++, count++){
 			if(count == num_players_peers)
 				break;
-			int flags = (*peer_iter).flags;
+			const int flags = (*peer_iter).flags;
 			int flags2 = (*peer_iter).flags2;
 			sint16 status = (*peer_iter).status;
 			packet->setArrayDataByName("char_name", (*peer_iter).name.c_str(), i);
@@ -1605,8 +1605,8 @@ void ZoneList::ProcessWhoQuery(const char* query, Client* client){
 			packet->setArrayDataByName("race", (*peer_iter).race, i);
 			packet->setArrayDataByName("zone", (*peer_iter).zoneName.c_str(), i);
 			if((*peer_iter).subtitle.size() > 0) {
-				size_t start = (*peer_iter).subtitle.find('<');
-				size_t end = (*peer_iter).subtitle.find('>');
+				const size_t start = (*peer_iter).subtitle.find('<');
+				const size_t end = (*peer_iter).subtitle.find('>');
 				std::string result = (*peer_iter).subtitle;
 				// Check if both '<' and '>' are found and in the correct order
 				if (start != std::string::npos && end != std::string::npos && start < end) {
@@ -1863,7 +1863,7 @@ void World::LoadPlayerScripts() {
 		if (entry.is_regular_file() && entry.path().extension() == ".lua") {
 			std::string baseName = entry.path().stem().string();  // Strips extension
 			const std::string filename = entry.path().string();
-			int32 zoneID = database.GetZoneID(baseName.c_str());
+			const int32 zoneID = database.GetZoneID(baseName.c_str());
 			if(zoneID) {
 				AddPlayerScript(zoneID, filename.c_str());
 			}
@@ -2076,7 +2076,7 @@ int32 World::GetInventoryID(int32 merchant_id, int32 item_id){
 }
 
 void World::DecreaseMerchantQuantity(int32 merchant_id, int32 item_id, int16 amount){
-	int16 total_left = GetMerchantItemQuantity(merchant_id, item_id);
+	const int16 total_left = GetMerchantItemQuantity(merchant_id, item_id);
 	if(total_left > 0 && total_left < 0xFF){
 		int32 inventory_id = GetInventoryID(merchant_id, item_id);
 		if(inventory_id > 0){
@@ -2270,7 +2270,7 @@ void World::AddBonuses(Item* item, ItemStatsValues* values, int16 type, float va
 				case ITEM_STAT_CONCENTRATION:
 					break;
 				default: {
-						int32 effective_level = entity->GetInfoStructUInt("effective_level");
+						const int32 effective_level = entity->GetInfoStructUInt("effective_level");
 						if(effective_level && effective_level < entity->GetLevel() && item->details.recommended_level > effective_level)
 						{
 							int32 diff = item->details.recommended_level - effective_level;
@@ -2564,7 +2564,7 @@ void World::CheckLottoPlayers() {
 	while (itr.Next()) {
 		LottoPlayer* lp = itr->second;
 		if (Timer::GetCurrentTime2() >= lp->end_time && lp->set) {
-			int8 num_matches = lp->num_matches;
+			const int8 num_matches = lp->num_matches;
 			LogWrite(PLAYER__DEBUG, 0, "Player", "Num matches: %u", lp->num_matches);
 			Client* client = zone_list.GetClientByCharID(itr->first);
 			if (client && num_matches >= 2) {
@@ -3091,10 +3091,10 @@ void World::SyncCharacterAbilities(Client* client)
 {
 	MStartingLists.readlock();
 
-	int8 baseClass = classes.GetBaseClass(client->GetPlayer()->GetAdventureClass());
-	int8 secondaryClass = classes.GetSecondaryBaseClass(client->GetPlayer()->GetAdventureClass());
-	int8 actualClass = client->GetPlayer()->GetAdventureClass();
-	int8 baseRace = client->GetPlayer()->GetRace();
+	const int8 baseClass = classes.GetBaseClass(client->GetPlayer()->GetAdventureClass());
+	const int8 secondaryClass = classes.GetSecondaryBaseClass(client->GetPlayer()->GetAdventureClass());
+	const int8 actualClass = client->GetPlayer()->GetAdventureClass();
+	const int8 baseRace = client->GetPlayer()->GetRace();
 	
 	multimap<int8, multimap<int8, StartingSkill>*>::iterator skill_itr = starting_skills.begin();
 	multimap<int8, multimap<int8, StartingSpell>*>::iterator spell_itr = starting_spells.begin();
@@ -3243,7 +3243,7 @@ map<string, int32> World::GetOldestReloadingSubsystem() {
 	MReloadingSubsystems.lock();
 	int32 current_time = Timer::GetCurrentTime2();
 	map<string, int32>::iterator itr;
-	int32 oldest = current_time;
+	const int32 oldest = current_time;
 	string oldestname;
 	for (itr = reloading_subsystems.begin(); itr != reloading_subsystems.end(); itr++) {
 		if (itr->second < oldest) {
@@ -3269,7 +3269,7 @@ void ZoneList::WatchdogHeartbeat()
 		if (tmp)
 		{
 			int32 curTime = Timer::GetCurrentTime2();
-			sint64 diff = static_cast<sint64>(curTime) - static_cast<sint64>(tmp->GetWatchdogTime());
+			const sint64 diff = static_cast<sint64>(curTime) - static_cast<sint64>(tmp->GetWatchdogTime());
 			if (diff > 120000)
 			{				
 				LogWrite(WORLD__ERROR, 1, "World", "Zone %s is hung for %i milliseconds.. attempting to cancel threads...", tmp->GetZoneName(), diff);
@@ -3472,7 +3472,7 @@ bool World::FindVoiceOver(int8 type, int32 id, int16 index, VoiceOverStruct* str
 	multimap<int32, multimap<int16, VoiceOverStruct>*>::iterator itr = voiceover_map[type].find(id);
 	if(itr != voiceover_map[type].end()) {
 			std::pair<VOMapIterator, VOMapIterator> result = itr->second->equal_range(index);
-			int count = std::distance(result.first, result.second);
+			const int count = std::distance(result.first, result.second);
 			bool tries_attempt = true; // abort out the while loop
 			bool non_garble_found = false;
 			int rand = 0; // use to randomize the voiceover selection
@@ -3669,7 +3669,7 @@ void World::ClientAuthApproval(int32 success, std::string charName, int32 accoun
 			}
 			if(zone_success) {
 				LogWrite(CCLIENT__DEBUG, 0, "Client", "%s: Sending to zone_auth.AddAuth...", __FUNCTION__);
-				int32 key = static_cast<unsigned int>(MakeRandomFloat(0.01,1.0) * UINT32_MAX);
+				const int32 key = static_cast<unsigned int>(MakeRandomFloat(0.01,1.0) * UINT32_MAX);
 				
 				details.zoneKey = key;
 				details.authDispatchedTime = key;

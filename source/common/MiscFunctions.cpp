@@ -87,7 +87,7 @@ void CoutTimestamp(bool ms) {
 }
 
 template<typename Length, typename EQString>
-static string loadSizedString(uchar* buffer, int16 buffer_size, int16* pos, EQString* eq_string) {
+static string loadSizedString(uchar* buffer, const int16 buffer_size, int16* pos, EQString* eq_string) {
 	if (!buffer || !pos || *pos > buffer_size || buffer_size - *pos < static_cast<int>(sizeof(Length)))
 		return {};
 
@@ -119,7 +119,7 @@ string loadInt8String(uchar* buffer, int16 buffer_size, int16* pos, EQ2_8BitStri
 }
 
 template<typename Length>
-static sint16 storeSizedString(uchar* buffer, int16 buffer_size, const string& text) {
+static sint16 storeSizedString(uchar* buffer, const int16 buffer_size, const string& text) {
 	if (!buffer || buffer_size < sizeof(Length) || text.size() > buffer_size - sizeof(Length)
 		|| text.size() > (std::numeric_limits<Length>::max)())
 		return -1;
@@ -254,7 +254,7 @@ int MakeRandomInt(int low, int high)
 	return static_cast<int>(MakeRandomFloat(static_cast<double>(low), static_cast<double>(high) + 0.999));
 }
 int32 hextoi(char* num) {
-	int len = strlen(num);
+	const int len = strlen(num);
 	if (len < 3)
 		return 0;
 
@@ -278,7 +278,7 @@ int32 hextoi(char* num) {
 }
 
 int64 hextoi64(char* num) {
-	int len = strlen(num);
+	const int len = strlen(num);
 	if (len < 3)
 		return 0;
 
@@ -629,7 +629,7 @@ int32 CountWordsInString(const char* text) {
 	if (text) {
 		bool on_word = false;
 		while (*text) {
-			char letter = *text++;
+			const char letter = *text++;
 			if (on_word && !((letter >= 48 && letter <= 57) || (letter >= 65 && letter <= 90) || (letter >= 97 && letter <= 122)))
 				on_word = false;
 			else if (!on_word && ((letter >= 48 && letter <= 57) || (letter >= 65 && letter <= 90) || (letter >= 97 && letter <= 122))){
@@ -676,7 +676,7 @@ void PrintSep(Seperator *sep, const char *name) {
 #define INI_IGNORE(c) (c == '\n' || c == '\r' || c == '#')
 
 static bool INIGoToSection(FILE *f, const char *section) {
-	size_t size = strlen(section) + 3;
+	const size_t size = strlen(section) + 3;
 	char line[256], *buf, *tmp;
 	bool found = false;
 

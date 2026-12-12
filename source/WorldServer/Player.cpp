@@ -284,10 +284,10 @@ PlayerInfo* Player::GetPlayerInfo(){
 }
 
 void PlayerInfo::CalculateXPPercentages(){
-	int32 xp_needed = info_struct->get_xp_needed();
+	const int32 xp_needed = info_struct->get_xp_needed();
 	if(xp_needed > 0){
-		double div_percent = (static_cast<double>(info_struct->get_xp()) / xp_needed) * 100.0;
-		int16 percentage = static_cast<int16>(div_percent) * 10;
+		const double div_percent = (static_cast<double>(info_struct->get_xp()) / xp_needed) * 100.0;
+		const int16 percentage = static_cast<int16>(div_percent) * 10;
 		double whole, fractional = 0.0;
 		fractional = std::modf(div_percent, &whole);
 		info_struct->set_xp_yellow(percentage);
@@ -309,9 +309,9 @@ void PlayerInfo::CalculateXPPercentages(){
 }
 
 void PlayerInfo::CalculateTSXPPercentages(){
-	int32 ts_xp_needed = info_struct->get_ts_xp_needed();
+	const int32 ts_xp_needed = info_struct->get_ts_xp_needed();
 	if(ts_xp_needed > 0){
-		float percentage = (static_cast<double>(info_struct->get_ts_xp()) / ts_xp_needed) * 1000;
+		const float percentage = (static_cast<double>(info_struct->get_ts_xp()) / ts_xp_needed) * 1000;
 		info_struct->set_tradeskill_exp_yellow(static_cast<int16>(percentage));
 		info_struct->set_tradeskill_exp_blue(static_cast<int16>((percentage - info_struct->get_tradeskill_exp_yellow()) * 1000));
 		/*info_struct->xp_blue_vitality_bar = 0;
@@ -562,8 +562,8 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 			if(skill->max_val > 0)
 				max_val = skill->max_val;
 			float diff = static_cast<float>(skill->current_val + player->GetStat(ITEM_STAT_SWIMMING)) / static_cast<float>(max_val);
-			float max_breath_mod = rule_manager.GetZoneRule(player->GetZoneID(), R_Player, SwimmingSkillMaxBreathLength)->GetFloat();
-			float diff_mod = max_breath_mod * diff;
+			const float max_breath_mod = rule_manager.GetZoneRule(player->GetZoneID(), R_Player, SwimmingSkillMaxBreathLength)->GetFloat();
+			const float diff_mod = max_breath_mod * diff;
 			if(diff_mod > max_breath_mod)
 				breath_modifier = max_breath_mod;
 			else if(diff_mod > breath_modifier)
@@ -937,9 +937,9 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 		//printf("CharSheet size: %u for version %u\n", size, version);
 		//DumpPacket((uchar*)data->c_str(), data->size());
 		//packet->PrintPacket();
-		int16 maxSize = size + 1000;
+		const int16 maxSize = size + 1000;
 		uchar* tmp = new uchar[maxSize];
-		bool reverse = version > 373;
+		const bool reverse = version > 373;
 		if(!char_changes){
 			if(!char_orig_packet) {
 				char_orig_packet = new uchar[size];
@@ -1053,7 +1053,7 @@ EQ2Packet* PlayerInfo::serializePet(int16 version) {
 
 		string* data = packet->serializeString();
 		int32 size = data->length();
-		int16 maxSize = size + 1000;
+		const int16 maxSize = size + 1000;
 		uchar* tmp = new uchar[maxSize];
 		// if this is the first time sending this packet create the buffers
 		if(!pet_changes){
@@ -1213,7 +1213,7 @@ vector<EQ2Packet*>	Player::UnequipItem(int16 index, sint32 bag_id, int8 slot, in
 	equipList->MEquipmentItems.releasereadlock(__FUNCTION__, __LINE__);
 
 	if (item && bag_id == -999) {
-		int8 old_slot = item->details.slot_id;
+		const int8 old_slot = item->details.slot_id;
 		if(item->details.equip_slot_id) {
 			if (item->GetItemScript() && lua_interface)
 				lua_interface->RunItemScript(item->GetItemScript(), "unequipped", item, this);
@@ -1645,7 +1645,7 @@ vector<EQ2Packet*> Player::EquipItem(int16 index, int16 version, int8 appearance
 		}
 		slot = equipList->GetFreeSlot(item, slot_id, version);
 		
-		bool canEquip = CanEquipItem(item,slot);
+		const bool canEquip = CanEquipItem(item,slot);
 		int32 conflictSlot = 0;
 		
 		if(canEquip && !appearance_type && item->CheckFlag2(APPEARANCE_ONLY))
@@ -2638,7 +2638,7 @@ void Player::SetSpellEntryRecast(SpellBookEntry* spell, bool modify_recast, int1
 			if(recast > 0) {
 				override_recast = static_cast<float>(recast);
 			}
-			int32 recast_time = spell_->CalculateRecastTimer(this, override_recast);
+			const int32 recast_time = spell_->CalculateRecastTimer(this, override_recast);
 			
 			spell->recast = recast_time / 100;
 			spell->recast_available = Timer::GetCurrentTime2() + recast_time;
@@ -2749,7 +2749,7 @@ vector<int32> Player::GetSpellBookSpellIDBySkill(int32 skill_id) {
 EQ2Packet* Player::GetSpellSlotMappingPacket(int16 version){
 	PacketStruct* packet = configReader.getStruct("WS_SpellSlotMapping", version);
 	if(packet){
-		int16 count = GetSpellSlotMappingCount();
+		const int16 count = GetSpellSlotMappingCount();
 		int16 ptr = 0;
 		if(count > 0){
 			packet->setArrayLengthByName("spell_count", count);
@@ -2779,11 +2779,11 @@ EQ2Packet* Player::GetSpellBookUpdatePacket(int16 version) {
 	if (packet) {
 		Spell* spell = nullptr;
 		SpellBookEntry* spell_entry = nullptr;
-		int16 count = GetSpellPacketCount();
+		const int16 count = GetSpellPacketCount();
 		int16 ptr = 0;
 		// Get the packet size
 		PacketStruct* packet2 = configReader.getStruct("SubStruct_UpdateSpellBook", version);
-		int32 total_bytes = packet2->GetTotalPacketSize();
+		const int32 total_bytes = packet2->GetTotalPacketSize();
 		safe_delete(packet2);
 		packet->setArrayLengthByName("spell_count", count);
 		
@@ -2989,7 +2989,7 @@ EQ2Packet* Player::GetRaidUpdatePacket(int16 version) {
 		string* data = packet->serializeString();
 		int32 size = data->length();
 		
-		int16 maxSize = size + 1000;
+		const int16 maxSize = size + 1000;
 		uchar* tmp = new uchar[maxSize];
 		if(!raid_xor_packet){
 			if(!raid_orig_packet) {
@@ -3780,7 +3780,7 @@ bool Player::CheckPlayerInfo(){
 bool Player::SetSpawnSentState(Spawn* spawn, SpawnState state) {
 	bool val = true;
 	spawn_mutex.writelock(__FUNCTION__, __LINE__);
-	int16 index = GetIndexForSpawn(spawn);
+	const int16 index = GetIndexForSpawn(spawn);
 	if(index > 0 && (state == SpawnState::SPAWN_STATE_SENDING)) {
 		LogWrite(PLAYER__WARNING, 0, "Player", "Spawn ALREADY INDEXED for Player %s (%u).  Spawn %s (index %u) attempted to state %u.", 
 			GetName(), GetCharacterID(), spawn->GetName(), index, state);
@@ -4138,9 +4138,9 @@ float Player::CalculateXP(Spawn* victim){
 	if(DoubleXPEnabled()) {
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Calculating Double XP!");
 
-		float percent = ((static_cast<float>(total))/GetNeededXP()) *100;
+		const float percent = ((static_cast<float>(total))/GetNeededXP()) *100;
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Percent of total / XP Needed * 100, percent = %.2f", percent);
-		float xp_vitality = GetXPVitality();
+		const float xp_vitality = GetXPVitality();
 		if(xp_vitality >= percent) {
 			GetInfoStruct()->set_xp_vitality(xp_vitality - percent);
 			total *= 2;
@@ -4194,10 +4194,10 @@ float Player::CalculateTSXP(int8 level){
 	if(DoubleXPEnabled()) {
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Calculating Double XP!");
 
-		float percent = ((static_cast<float>(total))/GetNeededTSXP()) *100;
+		const float percent = ((static_cast<float>(total))/GetNeededTSXP()) *100;
 		LogWrite(PLAYER__DEBUG, 5, "XP", "Percent of total / XP Needed * 100, percent = %.2f", percent);
 
-		float ts_xp_vitality = GetTSXPVitality();
+		const float ts_xp_vitality = GetTSXPVitality();
 		if(ts_xp_vitality >= percent) {
 			GetInfoStruct()->set_tradeskill_xp_vitality(ts_xp_vitality - percent);
 			total *= 2;
@@ -4215,26 +4215,26 @@ float Player::CalculateTSXP(int8 level){
 
 void Player::CalculateOfflineDebtRecovery(int32 unix_timestamp)
 {
-	float xpDebt = GetXPDebt();
+	const float xpDebt = GetXPDebt();
 	// not a real timestamp to work with
 	if(unix_timestamp < 1 || xpDebt == 0.0f)
 		return;
 
 	uint32 diff = (Timer::GetUnixTimeStamp() - unix_timestamp)/1000;
 	
-	float recoveryDebtPercentage = rule_manager.GetGlobalRule(R_Combat, ExperienceDebtRecoveryPercent)->GetFloat()/100.0f;
-	int32 recoveryPeriodSeconds = rule_manager.GetGlobalRule(R_Combat, ExperienceDebtRecoveryPeriod)->GetInt32();
+	const float recoveryDebtPercentage = rule_manager.GetGlobalRule(R_Combat, ExperienceDebtRecoveryPercent)->GetFloat()/100.0f;
+	const int32 recoveryPeriodSeconds = rule_manager.GetGlobalRule(R_Combat, ExperienceDebtRecoveryPeriod)->GetInt32();
 	if(recoveryDebtPercentage == 0.0f || recoveryPeriodSeconds < 1)
 		return;
 
 
-	float periodsPassed = static_cast<float>(diff)/static_cast<float>(recoveryPeriodSeconds);
+	const float periodsPassed = static_cast<float>(diff)/static_cast<float>(recoveryPeriodSeconds);
 
 	// not enough time passed to calculate debt xp recovered
 	if(periodsPassed < 1.0f)
 		return;
 
-	float debtToSubtract = xpDebt * ((recoveryDebtPercentage*periodsPassed)/100.0f);
+	const float debtToSubtract = xpDebt * ((recoveryDebtPercentage*periodsPassed)/100.0f);
 
 	if(debtToSubtract >= xpDebt)
 		GetInfoStruct()->set_xp_debt(0.0f);
@@ -4313,8 +4313,8 @@ bool Player::AddXP(int32 xp_amount){
 	if(GetInfoStruct()->get_xp_debt())
 	{
 		float expRatioToDebt = rule_manager.GetGlobalRule(R_Combat, ExperienceToDebt)->GetFloat()/100.0f;
-		int32 amountToTakeFromDebt = static_cast<int32>(static_cast<float>(expRatioToDebt) * static_cast<float>(xp_amount));
-		int32 amountRequiredClearDebt = (GetInfoStruct()->get_xp_debt()/100.0f) * xp_amount;
+		const int32 amountToTakeFromDebt = static_cast<int32>(static_cast<float>(expRatioToDebt) * static_cast<float>(xp_amount));
+		const int32 amountRequiredClearDebt = (GetInfoStruct()->get_xp_debt()/100.0f) * xp_amount;
 
 		if(amountToTakeFromDebt > amountRequiredClearDebt)
 		{
@@ -4359,7 +4359,7 @@ bool Player::AddXP(int32 xp_amount){
 			SetCharSheetChanged(true);	
 			return false;
 		}
-		int32 prev_xp_amount = xp_amount;
+		const int32 prev_xp_amount = xp_amount;
 		xp_amount -= GetNeededXP() - GetXP();
 		if(GetClient()->ChangeLevel(GetLevel(), GetLevel()+1, prev_xp_amount))
 			SetLevel(GetLevel() + 1);
@@ -4414,7 +4414,7 @@ bool Player::AddTSXP(int32 xp_amount){
 			}
 			return false;
 		}
-		int32 prev_xp_amount = xp_amount;
+		const int32 prev_xp_amount = xp_amount;
 		xp_amount -= GetNeededTSXP() - GetTSXP();
 		if(GetClient()->ChangeTSLevel(GetLevel(), GetLevel()+1, prev_xp_amount)) {
 			SetTSLevel(GetTSLevel() + 1);
@@ -5188,7 +5188,7 @@ int8 Player::CheckQuestFlag(Spawn* spawn){
 				quest = master_quest_list.GetQuest(quests->at(i), false);
 				master_quest_list.UnlockQuests();
 				if(quest){
-					int8 color = quest->GetFeatherColor();
+					const int8 color = quest->GetFeatherColor();
 					// purple
 					if (color == 1)
 						ret = 16;
@@ -5595,19 +5595,19 @@ void Player::AddCoins(int64 val){
 		GetInfoStruct()->add_coin_silver(tmp);
 	}
 	GetInfoStruct()->add_coin_copper(val);
-	int32 new_copper_value = GetInfoStruct()->get_coin_copper();
+	const int32 new_copper_value = GetInfoStruct()->get_coin_copper();
 	if(new_copper_value >= 100){
 		tmp = new_copper_value/100;
 		GetInfoStruct()->set_coin_copper(new_copper_value - (100 * tmp));
 		GetInfoStruct()->add_coin_silver(tmp);
 	}
-	int32 new_silver_value = GetInfoStruct()->get_coin_silver();
+	const int32 new_silver_value = GetInfoStruct()->get_coin_silver();
 	if(new_silver_value >= 100){
 		tmp = new_silver_value/100;
 		GetInfoStruct()->set_coin_silver(new_silver_value - (100 * tmp));
 		GetInfoStruct()->add_coin_gold(tmp);
 	}
-	int32 new_gold_value = GetInfoStruct()->get_coin_gold();
+	const int32 new_gold_value = GetInfoStruct()->get_coin_gold();
 	if(new_gold_value >= 100){
 		tmp = new_gold_value/100;
 		GetInfoStruct()->set_coin_gold(new_gold_value - (100 * tmp));
@@ -6932,7 +6932,7 @@ bool Player::CanSeeInvis(Entity* target)
 	else if (target->IsInvis() && HasSeeInvisSpell())
 		return true;
 
-	sint32 radius = rule_manager.GetZoneRule(GetZoneID(), R_PVP, InvisPlayerDiscoveryRange)->GetSInt32();
+	const sint32 radius = rule_manager.GetZoneRule(GetZoneID(), R_PVP, InvisPlayerDiscoveryRange)->GetSInt32();
 
 	if (radius == 0) // radius of 0 is always seen
 		return true;
@@ -7294,7 +7294,7 @@ void Player::SaveSpellEffects()
 			if(info->spell_effects[i].spell->spell->GetSpellData() && !info->spell_effects[i].spell->spell->GetSpellData()->duration_until_cancel)
 				timestamp = info->spell_effects[i].expire_timestamp - Timer::GetCurrentTime2();
 			
-			int32 caster_char_id = info->spell_effects[i].spell->initial_caster_char_id;
+			const int32 caster_char_id = info->spell_effects[i].spell->initial_caster_char_id;
 
 			if(caster_char_id == 0)
 				continue;
@@ -7327,7 +7327,7 @@ void Player::SaveSpellEffects()
 			else if (spawn && spawn->IsPet() && static_cast<Entity*>(spawn)->GetOwner() == static_cast<Entity*>(this))
 				target_char_id = 0xFFFFFFFF;
 			
-			int32 caster_char_id = info->maintained_effects[i].spell->initial_caster_char_id;
+			const int32 caster_char_id = info->maintained_effects[i].spell->initial_caster_char_id;
 			
 			int32 timestamp = 0xFFFFFFFF;
 			if(info->maintained_effects[i].spell->spell->GetSpellData() && !info->maintained_effects[i].spell->spell->GetSpellData()->duration_until_cancel)
@@ -7545,7 +7545,7 @@ void Player::ClearGMVisualFilters() {
 }
 
 int Player::GetPVPAlignment(){
-	int bind_zone = GetPlayerInfo()->GetBindZoneID();
+	const int bind_zone = GetPlayerInfo()->GetBindZoneID();
 	int alignment = 0;
 
 	if(bind_zone && bind_zone != 0){
@@ -7692,11 +7692,11 @@ void Player::CalculatePlayerHPPower(int16 new_level) {
 			new_level = effective_level;
 		}
 		
-		float hp_rule_mod = rule_manager.GetGlobalRule(R_Player, StartHPLevelMod)->GetFloat();
-		float power_rule_mod = rule_manager.GetGlobalRule(R_Player, StartPowerLevelMod)->GetFloat();
+		const float hp_rule_mod = rule_manager.GetGlobalRule(R_Player, StartHPLevelMod)->GetFloat();
+		const float power_rule_mod = rule_manager.GetGlobalRule(R_Player, StartPowerLevelMod)->GetFloat();
 		
-		sint32 base_hp = rule_manager.GetGlobalRule(R_Player, StartHPBase)->GetFloat();
-		sint32 base_power = rule_manager.GetGlobalRule(R_Player, StartPowerBase)->GetSInt32();
+		const sint32 base_hp = rule_manager.GetGlobalRule(R_Player, StartHPBase)->GetFloat();
+		const sint32 base_power = rule_manager.GetGlobalRule(R_Player, StartPowerBase)->GetSInt32();
 		
 		sint32 new_hp = static_cast<sint32>(static_cast<float>(new_level) * static_cast<float>(new_level) * hp_rule_mod + base_hp);
 		sint32 new_power = static_cast<sint32>(static_cast<float>(new_level) * static_cast<float>(new_level) * power_rule_mod + base_power);

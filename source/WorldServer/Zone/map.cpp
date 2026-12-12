@@ -178,7 +178,7 @@ bool Map::LineIntersectsZoneNoZLeaps(glm::vec3 start, glm::vec3 end, float step_
 	step.x = end.x - start.x;
 	step.y = end.y - start.y;
 	step.z = end.z - start.z;
-	float factor = step_mag / sqrt(step.x*step.x + step.y*step.y + step.z*step.z);
+	const float factor = step_mag / sqrt(step.x*step.x + step.y*step.y + step.z*step.z);
 
 	step.x *= factor;
 	step.y *= factor;
@@ -210,7 +210,7 @@ bool Map::LineIntersectsZoneNoZLeaps(glm::vec3 start, glm::vec3 end, float step_
 		me.z = cur.z;
 		glm::vec3 hit;
 
-		float best_z = FindBestZ(me, &hit, ignored_widgets);
+		const float best_z = FindBestZ(me, &hit, ignored_widgets);
 		float diff = best_z - z;
 		diff = diff < 0 ? -diff : diff;
 
@@ -306,7 +306,7 @@ bool Map::Load(const std::string &filename)
 	FILE *map_file = fopen(filename.c_str(), "rb");
 	if (map_file) {
 		LogWrite(MAP__INFO, 7, "Map", "Loading Map File [{%s}]", filename.c_str());
-		bool loaded_map_file = LoadV2(map_file);
+		const bool loaded_map_file = LoadV2(map_file);
 		fclose(map_file);
 
 			if (loaded_map_file) {

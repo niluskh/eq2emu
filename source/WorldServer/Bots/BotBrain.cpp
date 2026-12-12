@@ -59,7 +59,7 @@ bool BotBrain::ProcessCombat() {
 	if (Body->GetTarget() && Body->EngagedInCombat()) {
 		if (Body->GetTarget() && Body->GetTarget()->IsEntity() && Body->AttackAllowed(static_cast<Entity*>(Body->GetTarget()))) {
 			Entity* target = static_cast<Entity*>(Body->GetTarget());
-			float distance = Body->GetDistance(target);
+			const float distance = Body->GetDistance(target);
 
 			if (!ProcessSpell(target, distance)) {
 				if (Body->ShouldMelee())

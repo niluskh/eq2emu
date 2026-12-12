@@ -1187,16 +1187,16 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		if (packet) {
 			if (packet->LoadPacketData(app->pBuffer, app->size)) {
 				packet->PrintPacket();
-				int8 loot_method = packet->getType_int8_ByName("loot_method");
+				const int8 loot_method = packet->getType_int8_ByName("loot_method");
 				int8 loot_items_rarity = packet->getType_int8_ByName("loot_items_rarity");
 				if (GetVersion() <= 561)
 					loot_items_rarity = 0;
 
-				int8 auto_split_coin = packet->getType_int8_ByName("auto_split_coin");
-				int8 default_yell_method = packet->getType_int8_ByName("default_yell_method");
-				int8 autolock = packet->getType_int8_ByName("group_autolock");
-				int8 group_lock_method = packet->getType_int8_ByName("default_group_lock_method");
-				int8 solo_autolock = packet->getType_int8_ByName("solo_autolock");
+				const int8 auto_split_coin = packet->getType_int8_ByName("auto_split_coin");
+				const int8 default_yell_method = packet->getType_int8_ByName("default_yell_method");
+				const int8 autolock = packet->getType_int8_ByName("group_autolock");
+				const int8 group_lock_method = packet->getType_int8_ByName("default_group_lock_method");
+				const int8 solo_autolock = packet->getType_int8_ByName("solo_autolock");
 				int8 auto_loot_method = 0;
 
 				if (GetVersion() > 561) {
@@ -1432,8 +1432,8 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		if (macro_update) {
 			if (macro_update->LoadPacketData(app->pBuffer, app->size)) {
 				vector<string>* update = new vector<string>;
-				int8 number = macro_update->getType_int8_ByName("number");
-				int16 icon = macro_update->getType_int16_ByName("icon");
+				const int8 number = macro_update->getType_int8_ByName("number");
+				const int16 icon = macro_update->getType_int16_ByName("icon");
 				string name = macro_update->getType_EQ2_8BitString_ByName("name").data;
 				int8 count = macro_update->getType_int8_ByName("macro_count");
 
@@ -1508,7 +1508,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			}
 
 
-			int32 uniqueID = spawn->GetPickupUniqueItemID();
+			const int32 uniqueID = spawn->GetPickupUniqueItemID();
 			if (uniqueID) {
 				Item* uniqueItem = GetPlayer()->item_list.GetItemFromUniqueID(uniqueID);
 				if (uniqueItem && uniqueItem->CheckFlag2(HOUSE_LORE) && GetCurrentZone()->HouseItemSpawnExists(uniqueItem->details.item_id)) {
@@ -1520,7 +1520,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 			// handles instantiation logic + adding to zone of a new house object
 			PopulateHouseSpawn(place_object);
 
-			float newHeading = place_object->getType_float_ByName("heading") + 180;
+			const float newHeading = place_object->getType_float_ByName("heading") + 180;
 
 			char query[256];
 
@@ -1670,7 +1670,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		PacketStruct* packet = configReader.getStruct("WS_WaypointSelect", GetVersion());
 		if (packet) {
 			if (packet->LoadPacketData(app->pBuffer, app->size)) {
-				int32 selection = packet->getType_int32_ByName("selection");
+				const int32 selection = packet->getType_int32_ByName("selection");
 				if (selection > 0) {
 					SelectWaypoint(selection);
 				}
@@ -1731,14 +1731,14 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode 0x%X (%i): OP_ClientFellMsg (ouch!)", opcode, opcode);
 		PacketStruct* request = configReader.getStruct("WS_ClientFell", GetVersion());
 		if (request && request->LoadPacketData(app->pBuffer, app->size)) {
-			float height = request->getType_float_ByName("height");
+			const float height = request->getType_float_ByName("height");
 			/*int32 spawn_id = request->getType_int32_ByName("spawn_id");
 			if(GetPlayer()->GetSpawnWithPlayerID(spawn_id) != GetPlayer()){
 			cout << "Error: " << GetPlayer()->GetName() << " called ClientFell with an invalid ID of: " << spawn_id << endl;
 			break;
 			}*/
 			float safe_height = 13.0f;
-			float safe_skill_with_bonus = GetPlayer()->CalculateSkillWithBonus("Safe Fall", ITEM_STAT_SAFE_FALL, true);
+			const float safe_skill_with_bonus = GetPlayer()->CalculateSkillWithBonus("Safe Fall", ITEM_STAT_SAFE_FALL, true);
 			if (safe_skill_with_bonus > 0.0f)
 				safe_height += (1 + safe_skill_with_bonus) / 5;
 
@@ -1870,7 +1870,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 						if (item > 0)
 							items.push_back(make_pair(item, qty));
 					}
-					int8 build_components = packet->getType_int8_ByName("num_build_components");
+					const int8 build_components = packet->getType_int8_ByName("num_build_components");
 
 					if (GetVersion() > 1193) {
 						for (int8 i = 0; i < build_components; i++) {
@@ -2032,7 +2032,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					break;
 				}
 			}
-			int32 spawn_id = packet->getType_int32_ByName("spawn_id");
+			const int32 spawn_id = packet->getType_int32_ByName("spawn_id");
 			Spawn* spawn = player->GetSpawnWithPlayerID(spawn_id); // fixed using GetTarget and the target was never set causing commands not to work
 			player->SetTarget(spawn);
 			if (spawn && !spawn->IsNPC() && !spawn->IsPlayer()) {
@@ -2067,7 +2067,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 						else
 							command_name = command_name.substr(0, command_name.find(" "));
 					}
-					int32 handler = commands.GetCommandHandler(command_name.c_str());
+					const int32 handler = commands.GetCommandHandler(command_name.c_str());
 					if (handler != 0xFFFFFFFF) {
 						if (command.data == command_name) {
 							command.data = "";
@@ -2238,7 +2238,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		PacketStruct* packet = configReader.getStruct("WS_BeginTracking", GetVersion());
 		if (packet) {
 			if (packet->LoadPacketData(app->pBuffer, app->size)) {
-				int32 spawn_id = packet->getType_int32_ByName("spawn_id");
+				const int32 spawn_id = packet->getType_int32_ByName("spawn_id");
 				Spawn* spawn = player->GetSpawnWithPlayerID(spawn_id);
 				if (spawn) {
 					AddWaypoint(spawn->GetName(), WAYPOINT_CATEGORY_TRACKING, spawn_id);
@@ -2329,7 +2329,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					change = true;
 				}
 
-				int8 pet_behavior = player->GetInfoStruct()->get_pet_behavior();
+				const int8 pet_behavior = player->GetInfoStruct()->get_pet_behavior();
 				// Check protect self setting and update if needed
 				if (packet->getType_int8_ByName("protect_self") == 1) {
 					if ((pet_behavior & 2) == 0) {
@@ -2358,7 +2358,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					}
 				}
 
-				int8 pet_movement = player->GetInfoStruct()->get_pet_movement();
+				const int8 pet_movement = player->GetInfoStruct()->get_pet_movement();
 				// Check stay/follow setting and update if needed
 				if (packet->getType_int8_ByName("stay_follow_toggle") == 1) {
 					if (pet_movement != 2) {
@@ -2426,16 +2426,16 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 						break;
 					}
 					ZoneChangeDetails zone_details;
-					int32 status_req = hz->cost_status;
-					int32 available_status = player->GetInfoStruct()->get_status_points();
+					const int32 status_req = hz->cost_status;
+					const int32 available_status = player->GetInfoStruct()->get_status_points();
 					if (status_req <= available_status && (!hz->cost_coin || (hz->cost_coin && player->RemoveCoins(hz->cost_coin))))
 
 					{
 						player->GetInfoStruct()->subtract_status_points(status_req);
 						if (zone_list.GetZoneByInstance(&zone_details, 0, hz->zone_id, true, true)) {
-							int32 upkeep_due = Timer::GetUnixTimeStamp() + 604800; // 604800 = 7 days
-							int64 unique_id = database.AddPlayerHouse(GetPlayer()->GetCharacterID(), hz->id, zone_details.instanceId, upkeep_due);
-							int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
+							const int32 upkeep_due = Timer::GetUnixTimeStamp() + 604800; // 604800 = 7 days
+							const int64 unique_id = database.AddPlayerHouse(GetPlayer()->GetCharacterID(), hz->id, zone_details.instanceId, upkeep_due);
+							const int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
 
 							if (db_id > 0)
 								GetPlayer()->GetCharacterInstances()->AddInstance(db_id, zone_details.instanceId, 0, 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime, zoneID, zone_details.instanceType, zone_details.zoneName);
@@ -2462,10 +2462,10 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 						}
 
 						if (zone_list.GetZoneByInstance(&zone_details, 0, hz->zone_id, true, true)) {
-							int32 upkeep_due = Timer::GetUnixTimeStamp() + 604800; // 604800 = 7 days
-							int64 unique_id = database.AddPlayerHouse(GetPlayer()->GetCharacterID(), hz->id, zone_details.instanceId, upkeep_due);
+							const int32 upkeep_due = Timer::GetUnixTimeStamp() + 604800; // 604800 = 7 days
+							const int64 unique_id = database.AddPlayerHouse(GetPlayer()->GetCharacterID(), hz->id, zone_details.instanceId, upkeep_due);
 
-							int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
+							const int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
 
 							if (db_id > 0)
 								GetPlayer()->GetCharacterInstances()->AddInstance(db_id, zone_details.instanceId, 0, 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime, zoneID, zone_details.instanceType, zone_details.zoneName);
@@ -2660,7 +2660,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 		LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode 0x%X (%i): OP_ExitHouseMsg", opcode, opcode);
 		if(!GetCurrentZone())
 			break;
-		int32 instance_id = GetCurrentZone()->GetInstanceID();
+		const int32 instance_id = GetCurrentZone()->GetInstanceID();
 		if (instance_id > 0) {
 			PlayerHouse* ph = world.GetPlayerHouseByInstanceID(instance_id);
 			if (ph) {
@@ -2713,7 +2713,7 @@ bool Client::HandlePacket(EQApplicationPacket* app) {
 					GetPlayer()->MPlayerQuests.releasewritelock(__FUNCTION__, __LINE__);
 				}
 				else {
-					int32 quests = packet->getType_int32_ByName("num_quests");
+					const int32 quests = packet->getType_int32_ByName("num_quests");
 
 					if (quests > 100) // just picking a number higher than max allowed
 					{
@@ -2992,7 +2992,7 @@ bool Client::HandleLootItem(Spawn* entity, Item* item, Spawn* target, bool overr
 				}
 			}
 
-			int8 type = CHANNEL_LOOT;
+			const int8 type = CHANNEL_LOOT;
 			if (entity) {
 				lootingClient->Message(type, "You loot %s from the corpse of %s", item->CreateItemLink(GetVersion()).c_str(), entity->GetName());
 				if(entity->GetLootGroupID()) {
@@ -3062,9 +3062,9 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 	PacketStruct* packet = configReader.getStruct("WS_LootItem", GetVersion());
 	if (packet) {
 		if (packet->LoadPacketData(app->pBuffer, app->size)) {
-			int32 loot_id = packet->getType_int32_ByName("loot_id");
+			const int32 loot_id = packet->getType_int32_ByName("loot_id");
 			bool loot_all = (packet->getType_int8_ByName("loot_all") == 1);
-			int32 target_id = packet->getType_int32_ByName("target_id");
+			const int32 target_id = packet->getType_int32_ByName("target_id");
 			int8 button_clicked = packet->getType_int8_ByName("button_clicked");
 			if(!GetCurrentZone())
 				return;
@@ -3078,7 +3078,7 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 			vector<Item*>* items = player->GetPendingLootItems(loot_id);
 			if (items) {
 				int32 items_looted = 0;
-				int32 item_id = packet->getType_int32_ByName("item_id_0");
+				const int32 item_id = packet->getType_int32_ByName("item_id_0");
 				for (int32 i = 0; i < items->size(); i++) {
 					Item* master_item = items->at(i);
 					if (master_item && (loot_all || master_item->details.item_id == item_id)) {
@@ -3146,7 +3146,7 @@ void Client::HandleLootItemRequestPacket(EQApplicationPacket* app) {
 					}
 				}
 				else {
-					int8 item_count = packet->getType_int8_ByName("item_count");
+					const int8 item_count = packet->getType_int8_ByName("item_count");
 					for (int8 cur = 0; cur < item_count; cur++) {
 						char item_field_name[64];
 						snprintf(item_field_name, 64, "item_id_%u", cur);
@@ -3277,7 +3277,7 @@ void Client::HandleSkillInfoRequest(EQApplicationPacket* app) {
 		request = configReader.getStruct("WS_SkillInfoSpellRequest", GetVersion());
 		if (request) {
 			if (request->LoadPacketData(app->pBuffer, app->size)) {
-				int32 id = request->getType_int32_ByName("id");
+				const int32 id = request->getType_int32_ByName("id");
 				int8 tier = request->getType_int32_ByName("unique_id"); //on live this is really unique_id, but I'm going to make it tier instead :)
 				
 				if(tier == 0) {
@@ -3347,7 +3347,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			return;
 		}
 
-		int32 id = request->getType_int32_ByName("id");
+		const int32 id = request->getType_int32_ByName("id");
 		int32 tier = request->getType_int32_ByName("tier");
 		int32 trait_tier = request->getType_int32_ByName("unknown_id");
 
@@ -3493,7 +3493,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			return;
 		}
 		int32 id = request->getType_int32_ByName("id");
-		int32 unique_id = request->getType_int32_ByName("unique_id");
+		const int32 unique_id = request->getType_int32_ByName("unique_id");
 
 		Item* item = GetPlayer()->item_list.GetItemFromUniqueID(unique_id, true);
 		if (!item)
@@ -3534,7 +3534,7 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			safe_delete(request);
 			return;
 		}
-		int32 id = request->getType_int32_ByName("item_id");
+		const int32 id = request->getType_int32_ByName("item_id");
 
 		LogWrite(CCLIENT__DEBUG, 5, "Client", "Client::HandleExamineInfoRequest from %s: Found Type: (%i) Item ID: (%u)", GetPlayer()->GetName(), type, id);
 		//int32 unknown_0 = request->getType_int32_ByName("unknown",0);
@@ -3574,13 +3574,13 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			safe_delete(request);
 			return;
 		}
-		int32 id = request->getType_int32_ByName("id");
+		const int32 id = request->getType_int32_ByName("id");
 		int16 display = request->getType_int8_ByName("partial_info");
 		SpellEffects* effect = player->GetSpellEffect(id);
 		//printf("Type: (%i) Unknown5: (%i) Item ID: (%u)\n",type,unknown5,id);
 		if (effect) {
 			LogWrite(CCLIENT__DEBUG, 5, "Client", "Client::HandleExamineInfoRequest from %s: Found Type: (%i) Item ID: (%u)", GetPlayer()->GetName(), type, id);
-			int8 tier = effect->tier;
+			const int8 tier = effect->tier;
 			Spell* spell = master_spell_list.GetSpell(id, tier);
 
 			// if we can't find it on the master spell list, see if it is a custom spell
@@ -3647,8 +3647,8 @@ void Client::HandleExamineInfoRequest(EQApplicationPacket* app) {
 			safe_delete(request);
 			return;
 		}
-		int32 id = request->getType_int32_ByName("id");
-		int32 tier = GetPlayer()->GetSpellTier(id);
+		const int32 id = request->getType_int32_ByName("id");
+		const int32 tier = GetPlayer()->GetSpellTier(id);
 		LogWrite(WORLD__INFO, 0, "World", "Examine Info Request->Unique ID: %u Tier: %u ", id, tier);
 		//data = master_aa_list.GetAltAdvancement(id);
 		//LogWrite(WORLD__INFO, 0, "World", "SOE Spell CRC: %u", data->spell_crc);
@@ -3698,11 +3698,11 @@ void Client::HandleQuickbarUpdateRequest(EQApplicationPacket* app) {
 	PacketStruct* request = configReader.getStruct("WS_QuickBarUpdateRequest", GetVersion());
 	if (request) {
 		if (request->LoadPacketData(app->pBuffer, app->size)) {
-			int32 id = request->getType_int32_ByName("id");
-			int32 bar = request->getType_int32_ByName("hotbar_number");
-			int32 slot = request->getType_int32_ByName("hotkey_slot");
-			int32 type = request->getType_int32_ByName("type");
-			int8 tier = request->getType_int32_ByName("unique_id");
+			const int32 id = request->getType_int32_ByName("id");
+			const int32 bar = request->getType_int32_ByName("hotbar_number");
+			const int32 slot = request->getType_int32_ByName("hotkey_slot");
+			const int32 type = request->getType_int32_ByName("type");
+			const int8 tier = request->getType_int32_ByName("unique_id");
 			EQ2_16BitString text = request->getType_EQ2_16BitString_ByName("text");
 			Spell* spell = nullptr;
 			if (type == 0xFFFFFFFF)
@@ -4711,7 +4711,7 @@ bool Client::Summon(const char* search_name) {
 }
 
 std::string Client::IdentifyInstanceLockout(int32 zoneID, bool displayClient) {
-	int8 instanceType = database.GetInstanceTypeByZoneID(zoneID);
+	const int8 instanceType = database.GetInstanceTypeByZoneID(zoneID);
 	if (instanceType < 1)
 		return std::string("");
 
@@ -4784,7 +4784,7 @@ std::string Client::IdentifyInstanceLockout(int32 zoneID, bool displayClient) {
 }
 
 bool Client::IdentifyInstance(ZoneChangeDetails* zone_details, int32 zoneID) {
-	int8 instanceType = database.GetInstanceTypeByZoneID(zoneID);
+	const int8 instanceType = database.GetInstanceTypeByZoneID(zoneID);
 	if (instanceType < 1)
 		return false;
 
@@ -4844,7 +4844,7 @@ bool Client::TryZoneInstance(int32 zoneID, bool zone_coords_valid) {
 		case RAID_PERSIST_INSTANCE:
 		{
 			if (!data && zone_details.instanceId) {
-				int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
+				const int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
 
 				if (db_id > 0)
 					GetPlayer()->GetCharacterInstances()->AddInstance(db_id, zone_details.instanceId, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime, zoneID, zone_details.instanceType, zone_details.zoneName);
@@ -4868,7 +4868,7 @@ bool Client::TryZoneInstance(int32 zoneID, bool zone_coords_valid) {
 				if ((foundZone = zone_list.GetZoneByInstance(&zone_details, 0, zoneID, true, false, true, true, minLevel, maxLevel, avgLevel, firstLevel))) {
 					// once lockout instance zone shuts down you can't renenter if you have a lockout or if you don't you get a new zone
 					// so delete `instances` entry for the zone when it shuts down.
-					int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, 0, 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
+					const int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, 0, 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
 
 					if (db_id > 0)
 						GetPlayer()->GetCharacterInstances()->AddInstance(db_id, zone_details.instanceId, 0, 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime, zoneID, zone_details.instanceType, zone_details.zoneName);
@@ -4880,7 +4880,7 @@ bool Client::TryZoneInstance(int32 zoneID, bool zone_coords_valid) {
 			case RAID_PERSIST_INSTANCE:
 			{
 				if ((foundZone = zone_list.GetZoneByInstance(&zone_details, 0, zoneID, true, false, true, true, minLevel, maxLevel, avgLevel, firstLevel))) {
-					int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
+					const int32 db_id = database.AddCharacterInstance(GetPlayer()->GetCharacterID(), zone_details.instanceId, zone_details.zoneName, zone_details.instanceType, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime);
 
 					if (db_id > 0)
 						GetPlayer()->GetCharacterInstances()->AddInstance(db_id, zone_details.instanceId, Timer::GetUnixTimeStamp(), 0, zone_details.defaultLockoutTime, zone_details.defaultReenterTime, zoneID, zone_details.instanceType, zone_details.zoneName);
@@ -5035,7 +5035,7 @@ bool Client::CheckZoneAccess(const char* zoneName) {
 	LogWrite(CCLIENT__DEBUG, 0, "Client", "Access Requirements: status %i, level %i - %i, req >= %i version", zoneMinStatus, zoneMinLevel, zoneMaxLevel, zoneMinVersion);
 
 	// use ZoneLevelOverrideStatus in both min_level and max_level checks
-	sint16 ZoneLevelOverrideStatus = rule_manager.GetZoneRule(GetCurrentZoneID(), R_Zone, MinZoneLevelOverrideStatus)->GetSInt16();
+	const sint16 ZoneLevelOverrideStatus = rule_manager.GetZoneRule(GetCurrentZoneID(), R_Zone, MinZoneLevelOverrideStatus)->GetSInt16();
 
 	if ((zoneMinVersion > 0) && (GetVersion() < zoneMinVersion))
 	{
@@ -5172,7 +5172,7 @@ void Client::Zone(ZoneChangeDetails* new_zone, ZoneServer* opt_zone, bool set_co
 		new_zone_ip = new_zone->peerWorldAddress.c_str();
 	LogWrite(CCLIENT__DEBUG, 0, "Client", "%s: New Zone IP '%s'...", __FUNCTION__, new_zone_ip);
 
-	int32 key = static_cast<unsigned int>(MakeRandomFloat(0.01, 1.0) * UINT32_MAX);
+	const int32 key = static_cast<unsigned int>(MakeRandomFloat(0.01, 1.0) * UINT32_MAX);
 
 	new_zone->zoneKey = key;
 	new_zone->authDispatchedTime = Timer::GetUnixTimeStamp();
@@ -5243,7 +5243,7 @@ void Client::Zone(const char* new_zone, bool set_coords, bool is_spell)
 	LogWrite(CCLIENT__DEBUG, 0, "Client", "Zone Request to '%s'", new_zone);
 	ZoneChangeDetails zone_details;
 
-	int32 zone_id = database.GetZoneID(new_zone);
+	const int32 zone_id = database.GetZoneID(new_zone);
 	std::string camelCaseName = database.GetZoneName(zone_id);
 
 	InstanceData* data = GetPlayer()->GetCharacterInstances()->FindInstanceByZoneID(zone_id);
@@ -5272,7 +5272,7 @@ void Client::DetermineCharacterUpdates() {
 	cdu->account_id = GetAccountID();
 	cdu->char_id = GetCharacterID();
 	int32 timestamp = Timer::GetUnixTimeStamp();
-	int8 flag = GetTimeStampFlag();
+	const int8 flag = GetTimeStampFlag();
 	if (flag & LEVEL_UPDATE_FLAG)
 	{
 		cdu->update_field = LEVEL_UPDATE_FLAG;
@@ -5329,8 +5329,8 @@ void Client::DetermineCharacterUpdates() {
 		LogWrite(MISC__TODO, 1, "TODO", "Armor update req in func: %s, line: %i", __FUNCTION__, __LINE__);
 	}
 	if (flag & NAME_UPDATE_FLAG) {
-		int8 name_length = strnlen(GetPlayer()->GetInfoStruct()->get_name().c_str(), 64); // max of 64 to LS the DB limit
-		int32 packet_length = sizeof(CharNameUpdate_Struct) + name_length;
+		const int8 name_length = strnlen(GetPlayer()->GetInfoStruct()->get_name().c_str(), 64); // max of 64 to LS the DB limit
+		const int32 packet_length = sizeof(CharNameUpdate_Struct) + name_length;
 		ServerPacket* outpack = new ServerPacket(ServerOP_NameCharUpdate, packet_length);
 		memset(outpack->pBuffer, 0, packet_length);
 		CharNameUpdate_Struct* cnu = (CharNameUpdate_Struct*)outpack->pBuffer;
@@ -5398,7 +5398,7 @@ void Client::HandleVerbRequest(EQApplicationPacket* app) {
 	PacketStruct* packet = configReader.getStruct("WS_EntityVerbsRequest", GetVersion());
 	if (packet) {
 		if (packet->LoadPacketData(app->pBuffer, app->size)) {
-			int32 spawn_id = packet->getType_int32_ByName("spawn_id");
+			const int32 spawn_id = packet->getType_int32_ByName("spawn_id");
 			PacketStruct* out = configReader.getStruct("WS_EntityVerbsResponse", GetVersion());
 			Spawn* spawn = GetPlayer()->GetSpawnWithPlayerID(spawn_id);
 			vector<EntityCommand*> commands;
@@ -5443,10 +5443,10 @@ void Client::HandleVerbRequest(EQApplicationPacket* app) {
 						}
 
 						world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
-						int32 spawn_group_id = static_cast<Player*>(spawn)->GetGroupMemberInfo()->group_id;
+						const int32 spawn_group_id = static_cast<Player*>(spawn)->GetGroupMemberInfo()->group_id;
 						PlayerGroup* spawn_group = world.GetGroupManager()->GetGroup(spawn_group_id);
 
-						int32 player_group_id = player->GetGroupMemberInfo() ? player->GetGroupMemberInfo()->group_id : 0;
+						const int32 player_group_id = player->GetGroupMemberInfo() ? player->GetGroupMemberInfo()->group_id : 0;
 						PlayerGroup* player_group = nullptr;
 						if (player_group_id)
 							player_group = world.GetGroupManager()->GetGroup(player_group_id);
@@ -5647,7 +5647,7 @@ bool Client::ChangeLevel(int16 old_level, int16 new_level, int32 xp_earned) {
 
 	Message(CHANNEL_REWARD, "You are now level %i!", new_level);
 	LogWrite(WORLD__DEBUG, 0, "World", "Player: %s leveled from %u to %u", GetPlayer()->GetName(), old_level, new_level);
-	int16 new_skill_cap = 5 * new_level;
+	const int16 new_skill_cap = 5 * new_level;
 	PlayerSkillList* player_skills = player->GetSkills();
 
 	player_skills->SetSkillCapsByType(SKILL_TYPE_ARMOR, new_skill_cap);
@@ -5844,10 +5844,10 @@ bool Client::ChangeTSLevel(int16 old_level, int16 new_level, int32 xp_earned) {
 
 	PlayerSkillList* player_skills = player->GetSkills();
 	int16 specialize_skill_cap = new_level * 5;
-	int16 artisan_skill_cap = std::max<int16>(specialize_skill_cap, 49);
-	int16 specialize_10_skill_cap = std::max<int16>(specialize_skill_cap, 99);
+	const int16 artisan_skill_cap = std::max<int16>(specialize_skill_cap, 49);
+	const int16 specialize_10_skill_cap = std::max<int16>(specialize_skill_cap, 99);
 
-	int8 ts_class = player->GetTradeskillClass();
+	const int8 ts_class = player->GetTradeskillClass();
 	int8 base_ts_class = classes.GetSecondaryTSBaseClass(ts_class);
 	int32 skill_id_1, skill_id_2, skill_id_3;
 
@@ -6232,10 +6232,10 @@ bool Client::LootSpawnByMethod(Spawn* entity) {
 		PlayerGroup* group = world.GetGroupManager()->GetGroup(gmi->group_id);
 		if (group)
 		{
-			int8 auto_split_coin = group->GetGroupOptions()->auto_split;
+			const int8 auto_split_coin = group->GetGroupOptions()->auto_split;
 
 			bool isLeadGroup = group->IsInRaidGroup(group->GetID(), true);
-			bool isInRaid = group->IsInRaidGroup(group->GetID());
+			const bool isInRaid = group->IsInRaidGroup(group->GetID());
 			std::vector<int32> raidGroups;
 			group->GetRaidGroups(&raidGroups);
 
@@ -6634,7 +6634,7 @@ bool Client::BankWithdrawalNoBanker(int64 amount) {
 		int32 tmp = 0;
 		if (amount >= 1000000) {
 			tmp = amount / 1000000;
-			int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
+			const int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
 			if (tmp > bank_coins_plat)
 				cheater = true;
 			else {
@@ -6667,7 +6667,7 @@ bool Client::BankWithdrawalNoBanker(int64 amount) {
 		}
 		if (!cheater && amount >= 100) {
 			tmp = amount / 100;
-			int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
+			const int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
 			if (tmp > bank_coins_silver)
 				cheater = true;
 			else {
@@ -6723,7 +6723,7 @@ void Client::BankWithdrawal(int64 amount) {
 		int32 tmp = 0;
 		if (amount >= 1000000) {
 			tmp = amount / 1000000;
-			int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
+			const int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
 			if (tmp > bank_coins_plat)
 				cheater = true;
 			else {
@@ -6756,7 +6756,7 @@ void Client::BankWithdrawal(int64 amount) {
 		}
 		if (!cheater && amount >= 100) {
 			tmp = amount / 100;
-			int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
+			const int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
 			if (tmp > bank_coins_silver)
 				cheater = true;
 			else {
@@ -7010,7 +7010,7 @@ void Client::ProcessQuestUpdates() {
 
 		bool delete_first = false;
 		for (itr = tmp_quest_rewards.begin(); itr != tmp_quest_rewards.end();) {
-			int32 questID = (*itr)->quest_id;
+			const int32 questID = (*itr)->quest_id;
 			if ((*itr)->is_collection && GetPlayer()->GetPendingCollectionReward()) {
 				DisplayCollectionComplete(GetPlayer()->GetPendingCollectionReward());
 				GetPlayer()->SetActiveReward(true);
@@ -7357,7 +7357,7 @@ void Client::RemovePlayerQuest(int32 id, bool send_update, bool delete_quest) {
 			player->player_quests[id]->SetDeleted(true);
 			database.DeleteCharacterQuest(id, GetCharacterID(), player->GetCompletedPlayerQuests()->count(id) > 0);
 		}
-		int32 quest_giver = player->player_quests[id]->GetQuestGiver();
+		const int32 quest_giver = player->player_quests[id]->GetQuestGiver();
 		GetPlayer()->MPlayerQuests.releasewritelock(__FUNCTION__, __LINE__);
 
 		LogWrite(CCLIENT__DEBUG, 0, "Client", "Client::RemovePlayerQuest %s remove quest id %u...", GetPlayer()->GetName(), id);
@@ -7576,8 +7576,8 @@ void Client::AcceptQuestReward(Quest* quest, int32 item_id) {
 		map<int32, sint32>* reward_factions = quest->GetRewardFactions();
 		map<int32, sint32>::iterator itr;
 		for (itr = reward_factions->begin(); itr != reward_factions->end(); itr++) {
-			int32 faction_id = itr->first;
-			sint32 amount = itr->second;
+			const int32 faction_id = itr->first;
+			const sint32 amount = itr->second;
 			if (amount > 0)
 				player->GetFactions()->IncreaseFaction(faction_id, amount);
 			else
@@ -7586,7 +7586,7 @@ void Client::AcceptQuestReward(Quest* quest, int32 item_id) {
 
 		if (quest->GetQuestTemporaryState())
 		{
-			int64 total_coins = quest->GetCoinTmpReward();
+			const int64 total_coins = quest->GetCoinTmpReward();
 			if (total_coins > 0)
 				AwardCoins(total_coins, std::string("for completing ").append(quest->GetName()));
 
@@ -7712,7 +7712,7 @@ void Client::DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* reward
 			int8 i = 0;
 			for (faction_itr = factions_map.begin(); faction_itr != factions_map.end(); faction_itr++) {
 				packet2->setArrayDataByName("faction_name", faction_itr->first->name.c_str(), i);
-				sint32 amount = faction_itr->second;
+				const sint32 amount = faction_itr->second;
 				packet2->setArrayDataByName("amount", amount, i);
 				if (!quest) { //this entire function is for quest rewards in middle of quest, so quest should be 0, otherwise quest will handle the rewards
 					if (amount > 0)
@@ -7947,8 +7947,8 @@ void Client::GiveQuestReward(Quest* quest, bool has_displayed) {
 			player->AddXP(xp);
 		}
 		if (quest->GetTSExpReward() > 0) {
-			int8 ts_level = player->GetTSLevel();
-			int32 xp = quest->GetTSExpReward();
+			const int8 ts_level = player->GetTSLevel();
+			const int32 xp = quest->GetTSExpReward();
 			if (player->AddTSXP(xp)) {
 				Message(CHANNEL_REWARD, "You gain %u tradeskill experience!", static_cast<int32>(xp));
 				if (player->GetTSLevel() != ts_level)
@@ -7956,7 +7956,7 @@ void Client::GiveQuestReward(Quest* quest, bool has_displayed) {
 				player->SetCharSheetChanged(true);
 			}
 		}
-		int64 total_coins = quest->GetGeneratedCoin();
+		const int64 total_coins = quest->GetGeneratedCoin();
 		if (total_coins > 0)
 			AwardCoins(total_coins, std::string("for completing ").append(quest->GetName()));
 
@@ -8156,7 +8156,7 @@ void Client::SaveCombineSpawns(const char* name) {
 	if (!spawns) {
 		return;
 	}
-	int32 count = spawns->size();
+	const int32 count = spawns->size();
 	int32 spawnLocationID = 0;
 
 	if (count == 1)
@@ -8429,7 +8429,7 @@ void Client::SellItem(int32 item_id, int16 quantity, int32 unique_id) {
 		
 		int32 total_sell_price = 0;
 		int32 total_status_sell_price = 0; //for status
-		float multiplier = CalculateBuyMultiplier(spawn->GetMerchantID());
+		const float multiplier = CalculateBuyMultiplier(spawn->GetMerchantID());
 		int32 sell_price = 0;
 		int32 status_sell_price = 0; //for status
 		Item* master_item = master_item_list.GetItem(item_id);
@@ -8834,7 +8834,7 @@ void Client::RepairItem(int32 item_id) {
 				PlaySound("buy_failed");
 			}
 			else {
-				int32 repair_cost = item->CalculateRepairCost();
+				const int32 repair_cost = item->CalculateRepairCost();
 				if (player->RemoveCoins(static_cast<int32>(repair_cost))) {
 					item->generic_info.condition = 100;
 					item->save_needed = true;
@@ -9449,7 +9449,7 @@ void Client::ShowLottoWindow() {
 	Spawn* spawn = GetCurrentZone()->GetSpawnByID(GetMerchantTransactionID());
 	if (spawn) {
 
-		int32 item_id = rule_manager.GetZoneRule(GetCurrentZoneID(), R_World, GamblingTokenItemID)->GetInt32();
+		const int32 item_id = rule_manager.GetZoneRule(GetCurrentZoneID(), R_World, GamblingTokenItemID)->GetInt32();
 		if (!item_id)
 		{
 			LogWrite(WORLD__ERROR, 0, "World", "No GamblingTokenItemID rule set!");
@@ -9703,7 +9703,7 @@ vector<Item*>* Client::GetItemsByEffectType(ItemEffectType type, ItemEffectType 
 }
 
 void Client::SendMailList() {
-	int32 kiosk_id = player->GetIDWithPlayerSpawn(GetMailTransaction());
+	const int32 kiosk_id = player->GetIDWithPlayerSpawn(GetMailTransaction());
 	if (kiosk_id > 0) {
 		PacketStruct* p = configReader.getStruct("WS_GetMailHeader", GetVersion());
 		if (p) {
@@ -9787,7 +9787,7 @@ void Client::SendMailList() {
 void Client::DisplayMailMessage(int32 mail_id) {
 	Mail* mail = player->GetMail(mail_id);
 	if (mail) {
-		int32 kiosk_id = player->GetIDWithPlayerSpawn(GetMailTransaction());
+		const int32 kiosk_id = player->GetIDWithPlayerSpawn(GetMailTransaction());
 		if (kiosk_id > 0) {
 			PacketStruct* update = configReader.getStruct("WS_UpdatePlayerMail", GetVersion());
 			if (update) {
@@ -9900,7 +9900,7 @@ void Client::HandleSentMail(EQApplicationPacket* app) {
 					}
 					if (ids) {
 						for (int32 i = 0; i < ids->size(); i++) {
-							int32 player_to_id = ids->at(i);
+							const int32 player_to_id = ids->at(i);
 							if (player_to_id > 0) {
 								reply_type = MAIL_SEND_RESULT_SUCCESS;
 								Mail* mail = new Mail;
@@ -10405,9 +10405,9 @@ void Client::ProcessTeleport(Spawn* spawn, vector<TransportDestination*>* destin
 					packet->setArrayDataByName("map_y", destination->map_y, i+offset);
 				}
 				
-				int32 additional_zones = zone_list.GetHighestDuplicateID("", destination->destination_zone_id, false);
+				const int32 additional_zones = zone_list.GetHighestDuplicateID("", destination->destination_zone_id, false);
 				for (int32 a = 0; a < additional_zones; a++) {
-					int32 field_pos = a+1;
+					const int32 field_pos = a+1;
 					packet->setArrayDataByName("unique_id", unique_ids++, i+offset+field_pos);
 					std::string name = destination->display_name + " " + std::to_string(field_pos);
 					packet->setArrayDataByName("display_name", name.c_str(), i+offset+field_pos);
@@ -10444,12 +10444,12 @@ void Client::ProcessTeleportLocation(EQApplicationPacket* app) {
 			Spawn* spawn = GetPlayer()->GetSpawnWithPlayerID(packet->getType_int32_ByName("spawn_id"));
 			int32 unique_id = packet->getType_int32_ByName("unique_id");
 			string zone_name = packet->getType_EQ2_16BitString_ByName("zone_name").data;
-			int32 cost = packet->getType_int32_ByName("cost");
+			const int32 cost = packet->getType_int32_ByName("cost");
 			vector<TransportDestination*> destinations;
 			TransportDestination* destination = nullptr;
 			duplicateId = extractZoneNumericalSuffix(zone_name);
 			if(duplicateId > 0) {
-				size_t lastSpacePos = zone_name.find_last_of(' ');
+				const size_t lastSpacePos = zone_name.find_last_of(' ');
 				if (lastSpacePos != std::string::npos) {
 					zone_name = zone_name.substr(0, lastSpacePos);
 				}
@@ -10899,7 +10899,7 @@ bool Client::ShowPathToTarget(float x, float y, float z, float y_offset) {
 			if (z < GetPlayer()->GetMap()->GetMinZ() || z > GetPlayer()->GetMap()->GetMaxZ())
 				return false;
 			auto loc = glm::vec3(x, z, y);
-			float new_z = GetPlayer()->FindBestZ(loc, nullptr);
+			const float new_z = GetPlayer()->FindBestZ(loc, nullptr);
 			if (new_z != BEST_Z_INVALID) //this is actually y
 				y = new_z;
 		}
@@ -11098,7 +11098,7 @@ void Client::ShowClaimWindow() {
 	PacketStruct* packet = configReader.getStruct("WS_PromoFlagsDetails", GetVersion());
 	if (packet) {
 
-		int16 loaded = database.CountCharClaimItems(GetCharacterID());
+		const int16 loaded = database.CountCharClaimItems(GetCharacterID());
 		vector<ClaimItems> claim = database.LoadCharacterClaimItems(GetCharacterID());
 		int32 account_age = database.GetAccountAge(GetAccountID());
 
@@ -11697,7 +11697,7 @@ void Client::SendRecipeList() {
 	else if (!(packet = configReader.getStruct("WS_RecipeList", version))) {
 		return;
 	}
-	int8 level = player->GetTSLevel();
+	const int8 level = player->GetTSLevel();
 	int index = 0;
 	for (itr = recipes->begin(); itr != recipes->end(); itr++) {
 		recipe = itr->second;
@@ -11715,10 +11715,10 @@ void Client::SendRecipeList() {
 	for (itr = recipes->begin(); itr != recipes->end(); itr++) {
 		recipe = itr->second;
 		int32 myid = recipe->GetID();
-		int8 rlevel = recipe->GetLevel();
-		int8 even = level - level * .05 + .5;
-		int8 easymin = level - level * .25 + .5;
-		int8 veasymin = level - level * .35 + .5;
+		const int8 rlevel = recipe->GetLevel();
+		const int8 even = level - level * .05 + .5;
+		const int8 easymin = level - level * .25 + .5;
+		const int8 veasymin = level - level * .35 + .5;
 		if (rlevel > level)
 			packet->setArrayDataByName("tier", 4, i);
 		else if ((rlevel <= level) & (rlevel >= even))
@@ -11799,8 +11799,8 @@ void Client::SendTitleUpdate() {
 	vector<Title*>::iterator itr;
 	Title* title;
 	sint32 i = 0;
-	sint32 prefix_index = database.GetCharPrefixIndex(GetCharacterID(), player);
-	sint32 suffix_index = database.GetCharSuffixIndex(GetCharacterID(), player);
+	const sint32 prefix_index = database.GetCharPrefixIndex(GetCharacterID(), player);
+	const sint32 suffix_index = database.GetCharSuffixIndex(GetCharacterID(), player);
 	PacketStruct* packet = configReader.getStruct("WS_TitleUpdate", GetVersion());
 	if (packet) {
 		packet->setArrayLengthByName("num_titles", titles->size());
@@ -12050,7 +12050,7 @@ void Client::SavePlayerImages() {
 
 		// Send the head shot to the login server
 		if (rule_manager.GetZoneRule(GetCurrentZoneID(), R_World, SendPaperdollImagesToLogin)->GetBool()) {
-			int32 size = incoming_paperdoll.current_size_bytes + CHARPICSTRUCT_MINSIZE;
+			const int32 size = incoming_paperdoll.current_size_bytes + CHARPICSTRUCT_MINSIZE;
 			ServerPacket* packet = new ServerPacket(ServerOP_CharacterPicture, size);
 			memset(packet->pBuffer, 0, size);
 
@@ -12069,7 +12069,7 @@ void Client::SavePlayerImages() {
 }
 
 void Client::AttemptStartAutoMount() {
-	int32 index = GetCurrentZone()->GetFlightPathIndex(GetPendingFlightPath());
+	const int32 index = GetCurrentZone()->GetFlightPathIndex(GetPendingFlightPath());
 	if (GetPendingFlightPath() > 0) {
 		if (index != -1) {
 			PacketStruct* packet = configReader.getStruct("WS_ClearForTakeOff", GetVersion());
@@ -12666,7 +12666,7 @@ void Client::OpenShopWindow(Spawn* interaction, bool sendAlways, int8 saleLogOnl
 	}
 	
 	if(!wasOpen && info) {
-		int64 coin_session = database.GetSellerSession(GetPlayer()->GetCharacterID());
+		const int64 coin_session = database.GetSellerSession(GetPlayer()->GetCharacterID());
 		if(coin_session) {
 			broker.ResetSellerSessionCoins(GetPlayer()->GetCharacterID());
 			std::string msg = FormatCoinReceiveMessage(coin_session, "consigned sales");
@@ -12709,7 +12709,7 @@ bool Client::HandleHouseEntityCommands(Spawn* spawn, int32 spawnid, string comma
 
 	if (command == "house_spawn_examine")
 	{
-		uint32 itemID = spawn->GetPickupItemID();
+		const uint32 itemID = spawn->GetPickupItemID();
 		if (itemID)
 		{
 
@@ -12773,7 +12773,7 @@ bool Client::PopulateHouseSpawnFinalize()
 		GetCurrentZone()->AddSpawn(tmp);
 		GetCurrentZone()->SendSpawnChanges(tmp, this);
 		SetTempPlacementSpawn(nullptr);
-		int64 uniqueID = GetPlacementUniqueItemID();
+		const int64 uniqueID = GetPlacementUniqueItemID();
 		Item* uniqueItem = GetPlayer()->item_list.GetVaultItemFromUniqueID(uniqueID);
 		if(!uniqueItem) {
 			Message(CHANNEL_COLOR_RED, "Missing unique item!");
@@ -13322,7 +13322,7 @@ void Client::SetPlayer(Player* new_player) {
 
 bool Client::UseItem(Item* item, Spawn* target, bool equippedItem, int16 equipSlot) {
 	if (item && item->GetItemScript()) {
-		int16 item_index = item->details.index;
+		const int16 item_index = item->details.index;
 		if (!item->CheckFlag2(INDESTRUCTABLE) && item->generic_info.condition == 0) {
 			SimpleMessage(CHANNEL_COLOR_RED, "This item is broken and must be repaired at a mender before it can be used");
 		}
@@ -13339,7 +13339,7 @@ bool Client::UseItem(Item* item, Spawn* target, bool equippedItem, int16 equipSl
 		else {
 			if (item->details.count > 0) {
 				std::string itemName = string(item->name);
-				int32 item_id = item->details.item_id;
+				const int32 item_id = item->details.item_id;
 				sint64 flags = 0;
 				if (lua_interface->RunItemScript(item->GetItemScript(), "used", item, player, target, &flags) && flags >= 0)
 				{
@@ -13431,7 +13431,7 @@ void Client::SaveQuestRewardData(bool force_refresh) {
 	MQuestPendingUpdates.writelock(__FUNCTION__, __LINE__);
 	int index = 0;
 	for (itr = quest_pending_reward.begin(); itr != quest_pending_reward.end(); itr++) {
-		int32 questID = (*itr)->quest_id;
+		const int32 questID = (*itr)->quest_id;
 		if (!(*itr)->db_saved || force_refresh) {
 			query.AddQueryAsync(GetCharacterID(), &database, Q_REPLACE, "replace into character_quest_rewards (char_id, indexed, quest_id, is_temporary, is_collection, has_displayed, tmp_coin, tmp_status, description) values(%u, %u, %u, %u, %u, %u, %llu, %u, '%s')",
 				GetCharacterID(), index, questID, (*itr)->is_temporary, (*itr)->is_collection, (*itr)->has_displayed, (*itr)->tmp_coin, (*itr)->tmp_status, database.getSafeEscapeString((*itr)->description.c_str()).c_str());
@@ -13541,7 +13541,7 @@ void Client::HandleDialogSelectMsg(int32 conversation_id, int32 response_index) 
 		conv_established = true;
 	}
 
-	int32 spawn_id = conversation_spawns[conversation_id];
+	const int32 spawn_id = conversation_spawns[conversation_id];
 
 	Item* item = conversation_items[conversation_id];
 	MConversation.unlock_shared();
@@ -13573,7 +13573,7 @@ void Client::HandleDialogSelectMsg(int32 conversation_id, int32 response_index) 
 
 
 bool Client::SetPetName(const char* petName) {
-	int8 result = database.CheckNameFilter(petName, 4, 31);
+	const int8 result = database.CheckNameFilter(petName, 4, 31);
 	if (result == BADNAMELENGTH_REPLY) {
 		SimpleMessage(CHANNEL_COLOR_YELLOW, "Name length is invalid, must be greater then 3 characters and less then 31.");
 		return false;
@@ -13661,7 +13661,7 @@ bool Client::CheckConsumptionAllowed(int16 slot, bool send_message) {
 
 void Client::StartLinkdeadTimer() {
 	if (!linkdead_timer) {
-		int32 LD_Timer = rule_manager.GetZoneRule(GetCurrentZoneID(), R_World, LinkDeadTimer)->GetInt32();
+		const int32 LD_Timer = rule_manager.GetZoneRule(GetCurrentZoneID(), R_World, LinkDeadTimer)->GetInt32();
 		LogWrite(CCLIENT__DEBUG, 0, "Client", "Starting linkdead timer for %s (timer %u seconds)", GetPlayer()->GetName(), (LD_Timer / 1000));
 		linkdead_timer = new Timer(LD_Timer);
 		linkdead_timer->Enable();
@@ -13683,8 +13683,8 @@ bool Client::IsLinkdeadTimerEnabled() {
 
 void Client::SendNewAdventureSpells() {
 	SendNewSpells(player->GetAdventureClass());
-	int8 base_class = classes.GetBaseClass(player->GetAdventureClass());
-	int secondary_class = classes.GetSecondaryBaseClass(player->GetAdventureClass());
+	const int8 base_class = classes.GetBaseClass(player->GetAdventureClass());
+	const int secondary_class = classes.GetSecondaryBaseClass(player->GetAdventureClass());
 	if (base_class != player->GetAdventureClass()) {
 		SendNewSpells(base_class);
 	}
@@ -13695,7 +13695,7 @@ void Client::SendNewAdventureSpells() {
 
 void Client::SendNewTradeskillSpells() {
 	SendNewTSSpells(player->GetTradeskillClass());
-	int8 secondary_class = classes.GetSecondaryTSBaseClass(player->GetTradeskillClass());
+	const int8 secondary_class = classes.GetSecondaryTSBaseClass(player->GetTradeskillClass());
 	if (secondary_class != player->GetTradeskillClass()) {
 		SendNewTSSpells(secondary_class);
 	}
@@ -13801,15 +13801,15 @@ bool Client::RemoveRecipeFromPlayer(int32 recipe_id) {
 
 	PacketStruct* packet = configReader.getStruct("WS_RecipeList", version);
 	Recipe* recipe = prl->GetRecipe(recipe_id);
-	int8 level = player->GetTSLevel();
+	const int8 level = player->GetTSLevel();
 	if (packet && recipe) {
 		packet->setDataByName("command_type", 1);
 		packet->setArrayLengthByName("num_recipes", 1);
 		int32 myid = recipe->GetID();
-		int8 rlevel = recipe->GetLevel();
-		int8 even = level - level * .05 + .5;
-		int8 easymin = level - level * .25 + .5;
-		int8 veasymin = level - level * .35 + .5;
+		const int8 rlevel = recipe->GetLevel();
+		const int8 even = level - level * .05 + .5;
+		const int8 easymin = level - level * .25 + .5;
+		const int8 veasymin = level - level * .35 + .5;
 		if (rlevel > level)
 			packet->setArrayDataByName("tier", 4, 0);
 		else if ((rlevel <= level) & (rlevel >= even))
@@ -13845,7 +13845,7 @@ bool Client::RemoveRecipeFromPlayer(int32 recipe_id) {
 	}
 	safe_delete(packet);
 
-	bool res = prl->RemoveRecipe(recipe_id);
+	const bool res = prl->RemoveRecipe(recipe_id);
 	if (res) {
 		Query query;
 		query.AddQueryAsync(GetCharacterID(), &database, Q_DELETE, "DELETE FROM character_recipes where char_id=%u and recipe_id=%u", GetCharacterID(), recipe_id);
@@ -13893,12 +13893,12 @@ void Client::PopulateRecipeData(Recipe* recipe, PacketStruct* packet, int i) {
 	if (!recipe || !packet)
 		return;
 
-	int8 level = player->GetTSLevel();
+	const int8 level = player->GetTSLevel();
 	int32 myid = recipe->GetID();
-	int8 rlevel = recipe->GetLevel();
-	int8 even = level - level * .05 + .5;
-	int8 easymin = level - level * .25 + .5;
-	int8 veasymin = level - level * .35 + .5;
+	const int8 rlevel = recipe->GetLevel();
+	const int8 even = level - level * .05 + .5;
+	const int8 easymin = level - level * .25 + .5;
+	const int8 veasymin = level - level * .35 + .5;
 	if (rlevel > level)
 		packet->setArrayDataByName("tier", 4, i);
 	else if ((rlevel <= level) & (rlevel >= even))
@@ -13938,7 +13938,7 @@ int32 Client::GetRecipeCRC(Recipe* recipe) {
 	PopulateRecipeData(recipe, packet);
 
 	string* generic_string_data = packet->serializeString();
-	int32 size = generic_string_data->length();
+	const int32 size = generic_string_data->length();
 
 	if (size < 5)
 		return 0;

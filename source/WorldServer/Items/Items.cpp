@@ -703,7 +703,7 @@ vector<Item*>* MasterItemList::GetItems(string name, int64 itype, int64 ltype, i
 			}
 			
 			if(itemclass > 0){
-				int64 tmpVal = (static_cast<int64>(2)) << (itemclass-1);
+				const int64 tmpVal = (static_cast<int64>(2)) << (itemclass-1);
 				should_add = (item->generic_info.adventure_classes & tmpVal);			
 				if(!should_add && !(item->generic_info.tradeskill_classes & tmpVal))
 					continue;
@@ -861,7 +861,7 @@ ItemStatsValues* MasterItemList::CalculateItemBonuses(Item* item, Entity* entity
 					id = stat->stat_type*multiplier + stat->stat_subtype;
 			else
 			{
-				int32 tmp_id = master_item_list.GetItemStatIDByName(::ToLower(stat->stat_name));
+				const int32 tmp_id = master_item_list.GetItemStatIDByName(::ToLower(stat->stat_name));
 				if(tmp_id != 0xFFFFFFFF)
 				{
 					id = tmp_id;
@@ -872,7 +872,7 @@ ItemStatsValues* MasterItemList::CalculateItemBonuses(Item* item, Entity* entity
 			}
 
 			if(entity->IsPlayer()) {
-				int32 effective_level = entity->GetInfoStructUInt("effective_level");
+				const int32 effective_level = entity->GetInfoStructUInt("effective_level");
 				if(effective_level && effective_level < entity->GetLevel() && item->details.recommended_level > effective_level)
 				{
 					int32 diff = item->details.recommended_level - effective_level;
@@ -1368,7 +1368,7 @@ bool Item::IsDualWieldAble(Client* client, Item* item, int8 slot) {
 	}
 
 	Player* player = client->GetPlayer();
-	int8 base_class = classes.GetBaseClass(player->GetAdventureClass());
+	const int8 base_class = classes.GetBaseClass(player->GetAdventureClass());
 
 	//map out classes that can dw vs those that cant (did it this way so its easier to expand should we need to add classes later
 	int8 can_dw;
@@ -1967,12 +1967,12 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 		for (int32 i = 0; i < item_stats.size(); i++) {
 			ItemStat* stat = item_stats[i];
 			tmp_subtype = world.TranslateSlotSubTypeToClient(client, stat->stat_type, stat->stat_subtype);
-			int16 stat_type = stat->stat_type;
+			const int16 stat_type = stat->stat_type;
 			
 			float statValue = stat->value;
 			if(player)
 			{
-				int32 effective_level = player->GetInfoStructUInt("effective_level");
+				const int32 effective_level = player->GetInfoStructUInt("effective_level");
 				if(effective_level && effective_level < player->GetLevel() && details.recommended_level > effective_level)
 				{
 					int32 diff = details.recommended_level - effective_level;
@@ -2399,7 +2399,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 			case ITEM_TYPE_BAG:{
 				if(bag_info){
 					
-					int8 max_slots = player->GetMaxBagSlots(client->GetVersion());
+					const int8 max_slots = player->GetMaxBagSlots(client->GetVersion());
 					if (bag_info->num_slots > max_slots)
 						bag_info->num_slots = max_slots;
 				
@@ -2589,7 +2589,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 					packet->setDataByName("fence_commission", housecontainer_info->fence_commission);
 				}
 				if(bag_info){
-					int8 max_slots = player->GetMaxBagSlots(client->GetVersion());
+					const int8 max_slots = player->GetMaxBagSlots(client->GetVersion());
 					if (bag_info->num_slots > max_slots)
 						bag_info->num_slots = max_slots;
 				
@@ -3638,7 +3638,7 @@ bool PlayerItemList::MoveItem(sint32 to_bag_id, int16 from_index, sint8 to, int8
 						item_to->save_needed = true;
 					}
 					else{
-						int8 diff = item_to->stack_count - item_to->details.count;
+						const int8 diff = item_to->stack_count - item_to->details.count;
 						total_tmp_price = (item_to->GetMaxSellValue()*item_to->details.count) + (item_from->GetMaxSellValue()*diff);
 						item_to->details.count = item_to->stack_count;
 						item_from->details.count -= diff;
@@ -3846,7 +3846,7 @@ void PlayerItemList::AddItemToPacket(PacketStruct* packet, Player* player, Item*
 		menu_data -= ITEM_MENU_TYPE_GENERIC;
 
 	if (item->details.num_slots > 0) {
-		int8 max_slots = player->GetMaxBagSlots(client->GetVersion());
+		const int8 max_slots = player->GetMaxBagSlots(client->GetVersion());
 		if (item->details.num_slots > max_slots)
 			item->details.num_slots = max_slots;
 		
@@ -4492,7 +4492,7 @@ int8 PlayerItemList::FindFreeBankSlot() {
 }
 
 void PlayerItemList::PopulateHouseStoragePacket(Client* client, PacketStruct* packet, Item* item, int16 itemIdx, int8 storage_flags) {
-	int64 cost = broker.GetSalePrice(client->GetPlayer()->GetCharacterID(), item->details.unique_id);
+	const int64 cost = broker.GetSalePrice(client->GetPlayer()->GetCharacterID(), item->details.unique_id);
 	bool sale = broker.IsItemForSale(client->GetPlayer()->GetCharacterID(), item->details.unique_id);
 	bool isInv = !IsItemInSlotType(item, InventorySlotType::HOUSE_VAULT, false);
 	client->AddItemSale(item->details.unique_id, item->details.item_id, cost, item->details.inv_slot_id, item->details.slot_id, item->details.count, isInv, sale, item->creator);
@@ -4864,7 +4864,7 @@ EQ2Packet* EquipmentItemList::serialize(int16 version, Player* player){
 		PacketStruct* packet2 = configReader.getStruct("Substruct_Item", version);
 		packet_size = packet2->GetTotalPacketSize();
 		safe_delete(packet2);
-		int8 num_slots = player->GetNumSlotsEquip(version);
+		const int8 num_slots = player->GetNumSlotsEquip(version);
 		packet->setArrayLengthByName("item_count", num_slots);
 		if(!orig_packet){
 			xor_packet = new uchar[packet_size* num_slots];
@@ -4873,7 +4873,7 @@ EQ2Packet* EquipmentItemList::serialize(int16 version, Player* player){
 			memset(orig_packet, 0, packet_size* num_slots);
 		}
 		int32 menu_data = 3;
-		int32 effective_level = player->GetInfoStructUInt("effective_level");
+		const int32 effective_level = player->GetInfoStructUInt("effective_level");
 
 		int32 levelsLowered = (effective_level > 0 && effective_level < player->GetLevel()) ? player->GetLevel() - effective_level : 0;
 
@@ -4887,7 +4887,7 @@ EQ2Packet* EquipmentItemList::serialize(int16 version, Player* player){
 				if(item->slot_data.size() > 0)
 					menu_data -= ITEM_MENU_TYPE_GENERIC;
 				if (item->details.num_slots > 0) {
-					int8 max_slots = player->GetMaxBagSlots(version);
+					const int8 max_slots = player->GetMaxBagSlots(version);
 					if (item->details.num_slots > max_slots)
 						item->details.num_slots = max_slots;
 					

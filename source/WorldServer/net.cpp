@@ -244,7 +244,7 @@ int main(int argc, char** argv) {
 
 	world.init(net.GetWebWorldAddress(), net.GetWebWorldPort(), net.GetWebCertFile(), net.GetWebKeyFile(), net.GetWebKeyPassword(), net.GetWebHardcodeUser(), net.GetWebHardcodePassword());
 
-	bool threadedLoad = rule_manager.GetGlobalRule(R_World, ThreadedLoad)->GetBool();
+	const bool threadedLoad = rule_manager.GetGlobalRule(R_World, ThreadedLoad)->GetBool();
 
 	LogWrite(WORLD__DEBUG, 1, "World", "-Loading EQ2 time of day...");
 	loginserver.InitLoginServerVariables();
@@ -875,7 +875,7 @@ char* NetConnection::GetLoginInfo(int16* oPort) {
 			tmp[count++] = i;
 	}
 
-	int x = rand() % count;
+	const int x = rand() % count;
 
 	*oPort = loginport[tmp[x]];
 	return loginaddress[tmp[x]];

@@ -43,7 +43,7 @@ void Bot::GiveItem(int32 item_id) {
 	if (master_item)
 		item = new Item(master_item);
 	if (item) {
-		int8 slot = GetEquipmentList()->GetFreeSlot(item);
+		const int8 slot = GetEquipmentList()->GetFreeSlot(item);
 		if (slot != 255) {
 			GetEquipmentList()->AddItem(slot, item);
 			SetEquipment(item, slot);
@@ -61,7 +61,7 @@ void Bot::GiveItem(int32 item_id) {
 
 void Bot::GiveItem(Item* item) {
 	if (item) {
-		int8 slot = GetEquipmentList()->GetFreeSlot(item);
+		const int8 slot = GetEquipmentList()->GetFreeSlot(item);
 		if (slot != 255) {
 			GetEquipmentList()->AddItem(slot, item);
 			SetEquipment(item, slot);
@@ -78,7 +78,7 @@ void Bot::GiveItem(Item* item) {
 }
 
 void Bot::RemoveItem(Item* item) {
-	int8 slot = GetEquipmentList()->GetSlotByItem(item);
+	const int8 slot = GetEquipmentList()->GetSlotByItem(item);
 	if (slot != 255) {
 		GetEquipmentList()->RemoveItem(slot, true);
 		SetEquipment(nullptr, slot);
@@ -736,7 +736,7 @@ void Bot::ChangeLevel(int16 old_level, int16 new_level) {
 void Bot::Begin_Camp() {
 	GroupMemberInfo* gmi = GetGroupMemberInfo();
 	if (gmi) {
-		int32 group_id = gmi->group_id;
+		const int32 group_id = gmi->group_id;
 		world.GetGroupManager()->RemoveGroupMember(group_id, this);
 		if (!world.GetGroupManager()->IsGroupIDValid(group_id)) {
 			// leader->Message(CHANNEL_COLOR_GROUP, "%s has left the group.", client->GetPlayer()->GetName());

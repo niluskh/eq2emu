@@ -152,7 +152,7 @@ bool QuestStep::CheckStepKillRaceReqUpdate(Spawn* spawn){
 	if(ids){
 		std::map<int32, bool>::iterator itr;
 		for(itr = ids->begin();itr != ids->end();itr++){
-			int32 curid = itr->first;
+			const int32 curid = itr->first;
 			if(curid == spawn->GetRace() ||
 			curid == race_types_list.GetRaceType(spawn->GetModelType()) ||
 			curid == race_types_list.GetRaceBaseType(spawn->GetModelType())){

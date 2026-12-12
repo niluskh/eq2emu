@@ -285,7 +285,7 @@ bool BrokerManager::BuyItem(Client* buyer, int32 seller_cid, int64 uid, int32 qu
 			buyer->Message(CHANNEL_COLOR_RED, "Quantity not provided (%u), sale is not enabled (sale enabled? %u) or item is not for sale (itemforsale? %u).", quantity, IsSaleEnabled(seller_cid), IsItemForSale(seller_cid, uid));
 		return false;
 	}
-	int64 price = GetSalePrice(seller_cid, uid) * quantity;
+	const int64 price = GetSalePrice(seller_cid, uid) * quantity;
 	
 	if(!buyer || !buyer->GetPlayer() || !buyer->GetPlayer()->RemoveCoins(price)) {
 		if(buyer)
@@ -512,7 +512,7 @@ vector<Item*>* BrokerManager::GetItems(
 		auto pit_player = players_.find(cid);
 		if (pit_player == players_.end())
 			continue;
-		bool allowInv = pit_player->second.sell_from_inventory;
+		const bool allowInv = pit_player->second.sell_from_inventory;
 		for (auto const& kv : char_pair.second) {
 			auto const& itm = kv.second;
 			
@@ -565,7 +565,7 @@ vector<Item*>* BrokerManager::GetItems(
 					continue;
 			}
 			if (itemclass>0) {
-				int64 bit = (static_cast<int64>(2) << (itemclass-1));
+				const int64 bit = (static_cast<int64>(2) << (itemclass-1));
 				if (!(def->generic_info.adventure_classes & bit) &&
 					!(def->generic_info.tradeskill_classes & bit))
 					continue;
@@ -759,7 +759,7 @@ bool BrokerManager::IsItemFromInventory(int32 cid, int64 uid) const {
 
 
 void BrokerManager::LockActiveItemsForClient(Client* client) const {
-	int32 cid = client->GetCharacterID();
+	const int32 cid = client->GetCharacterID();
 
 	auto infoOpt = GetSellerInfo(cid);
 	if (!infoOpt) 

@@ -248,7 +248,7 @@ IPathfinder::IPath PathfinderNavmesh::FindPath(const glm::vec3 &start, const glm
 	
 						while (total < dist) {
 							glm::vec3 current_pt;
-							float dist_to_move = opts.step_size;
+							const float dist_to_move = opts.step_size;
 							float ff = opts.step_size / 2.0f;
 	
 							if (total + dist_to_move + ff >= dist) {

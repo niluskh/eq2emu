@@ -80,7 +80,7 @@ void LoginDatabase::SetZoneInformation(int32 server_id, int32 zone_id, int32 ver
 				{
 					if (row2[0])
 					{
-						int len = strlen(row2[0]);
+						const int len = strlen(row2[0]);
 						char* zoneName = new char[len + 2];
 						strncpy(zoneName, row2[0], len);
 						zoneName[len] = 0x2E;
@@ -431,11 +431,11 @@ int32 LoginDatabase::SaveCharacter(PacketStruct* create, LoginAccount* acct, int
 		return 0;
 	}
 
-	int32 last_insert_id = query.GetLastInsertedID();
+	const int32 last_insert_id = query.GetLastInsertedID();
 
 	//mark any remaining characters with same id as deleted (creates problems if world deleted their db and started assigning new char ids)
 	DeactivateCharID(create->getType_int32_ByName("server_id"), world_charid, last_insert_id);
-	int32 char_id = last_insert_id;
+	const int32 char_id = last_insert_id;
 	if (client_version <= 561) {
 		float classic_multiplier = 250.0f;
 		SaveCharacterFloats(char_id, "skin_color", create->getType_float_ByName("skin_color", 0), create->getType_float_ByName("skin_color", 1), create->getType_float_ByName("skin_color", 2), classic_multiplier);

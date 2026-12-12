@@ -410,7 +410,7 @@ void WorldDatabase::LoadBotEquipment(Bot* bot) {
 	Item* item = nullptr;
 
 	while (result.Next()) {
-		int8 slot = result.GetInt8(0);
+		const int8 slot = result.GetInt8(0);
 		int32 item_id = result.GetInt32(1);
 
 		master_item = master_item_list.GetItem(item_id);

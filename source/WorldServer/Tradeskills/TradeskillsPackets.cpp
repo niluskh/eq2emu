@@ -79,7 +79,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	Item* item = nullptr;
 	Item* item_player = nullptr;
 	Spawn* target = client->GetPlayer()->GetTarget();
-	int32 device_id = GetDeviceID(std::string(recipe->GetDevice()));
+	const int32 device_id = GetDeviceID(std::string(recipe->GetDevice()));
 	if (!target || !target->IsObject() || device_id == 0 || (device_id != 0xFFFFFFFF && static_cast<Object*>(target)->GetDeviceID() != device_id)) {
 		client->GetPlayer()->SetCurrentRecipe(0);
 		client->Message(CHANNEL_COLOR_YELLOW, "You must be at a %s in order to craft this recipe", recipe->GetDevice());
@@ -149,7 +149,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
 			if (itemss.size() > 0) {
 				
-				int16 needed_qty = recipe->GetPrimaryComponentQuantity();
+				const int16 needed_qty = recipe->GetPrimaryComponentQuantity();
 				if (firstID == 0)
 					firstID = *itr;
 				for (int8 i = 0; i < itemss.size(); i++, k++) {
@@ -361,7 +361,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			packet->setArrayLengthByName("num_fuel_choices", itemss.size());
 			if (itemss.size() > 0) {
 				
-				int16 needed_qty = recipe->GetFuelComponentQuantity();
+				const int16 needed_qty = recipe->GetFuelComponentQuantity();
 				int16 have_qty = 0;
 				if (firstID == 0)
 					firstID = *itr;
@@ -438,7 +438,7 @@ void ClientPacketFunctions::SendItemCreationUI(Client* client, Recipe* recipe) {
 		return;
 	}
 
-	int16 item_version = GetItemPacketType(packet->GetVersion());
+	const int16 item_version = GetItemPacketType(packet->GetVersion());
 
 	Item* item = nullptr;
 	RecipeProducts* rp = nullptr;

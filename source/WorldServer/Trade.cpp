@@ -58,7 +58,7 @@ int8 Trade::AddItemToTrade(Entity* character, Item* item, int8 quantity, int8 sl
 	}
 
 	Entity* other = GetTradee(character);
-	int8 result = CheckItem(character, item, other);
+	const int8 result = CheckItem(character, item, other);
 
 	if (result == 0) {
 		if (character == trader1) {

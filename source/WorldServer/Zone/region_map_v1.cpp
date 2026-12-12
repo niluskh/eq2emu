@@ -60,7 +60,7 @@ bool RegionMapV1::InZoneLine(const glm::vec3& location) const {
 std::string RegionMapV1::TestFile(std::string testFile)
 {
 	std::string tmpStr(testFile);
-	std::size_t pos = tmpStr.find("."); 
+	const std::size_t pos = tmpStr.find(".");
 	if ( pos != testFile.npos )
 		tmpStr = testFile.substr (0, pos);
 			
@@ -228,7 +228,7 @@ void RegionMapV1::IdentifyRegionsInGrid(Client *client, const glm::vec3 &locatio
 			float x1 = node->x - location.x;
 			float y1 = node->y - location.y;
 			float z1 = node->z - location.z;
-			float dist = sqrt(x1 *x1 + y1 *y1 + z1 *z1);
+			const float dist = sqrt(x1 *x1 + y1 *y1 + z1 *z1);
 			glm::vec3 testLoc(location.x, location.y, location.z);
 			if(!BSP_Root) {
 				if(client)
@@ -300,7 +300,7 @@ void RegionMapV1::MapRegionsNearSpawn(Spawn *spawn, Client *client) const
 		float x1 = node->x - testLoc.x;
 		float y1 = node->y - testLoc.y;
 		float z1 = node->z - testLoc.z;
-		float dist = sqrt(x1 *x1 + y1 *y1 + z1 *z1);
+		const float dist = sqrt(x1 *x1 + y1 *y1 + z1 *z1);
 		if (dist <= node->dist)
 		{
 			WaterRegionType regionType = RegionTypeUntagged;
@@ -378,7 +378,7 @@ void RegionMapV1::UpdateRegionsNearSpawn(Spawn *spawn, Client *client) const
 		float x1 = node->x - testLoc.x;
 		float y1 = node->y - testLoc.y;
 		float z1 = node->z - testLoc.z;
-		float dist = sqrt(x1 *x1 + y1 *y1 + z1 *z1);
+		const float dist = sqrt(x1 *x1 + y1 *y1 + z1 *z1);
 		if (dist <= node->dist)
 		{
 			WaterRegionType regionType = RegionTypeUntagged;
@@ -467,7 +467,7 @@ void RegionMapV1::TicRegionsNearSpawn(Spawn *spawn, Client *client) const
 		
 		if(!BSP_Root) {
 			bool passDistCheck = false;
-			int32 currentGridID = spawn->GetLocation();
+			const int32 currentGridID = spawn->GetLocation();
 			if(testitr->second.timerTic && currentGridID == node->grid_id && (node->trigger_widget_id == spawn->trigger_widget_id || (node->dist > 0.0f && spawn->GetDistance(node->x, node->y, node->z) <= node->dist && (passDistCheck = true)))
 				&& Timer::GetCurrentTime2() >= (testitr->second.lastTimerTic + testitr->second.timerTic)) {
 					testitr->second.lastTimerTic = Timer::GetCurrentTime2();
@@ -550,7 +550,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionType(int32 node_number, const glm::v
 		float x1 = node->x - location.x;
 		float y1 = node->y - location.y;
 		float z1 = node->z - location.z;
-		float dist = sqrt(x1 * x1 + y1 * y1 + z1 * z1);
+		const float dist = sqrt(x1 * x1 + y1 * y1 + z1 * z1);
 
 #ifdef REGIONDEBUG
 		printf("Region %i (%i) dist %f / node dist %f.  NodeXYZ: %f %f %f, XYZ: %f %f %f.\n", region_num, node->region_type, dist, node->dist, node->x, node->y, node->z, location.x, location.y, location.z);
@@ -768,7 +768,7 @@ WaterRegionType RegionMapV1::BSPReturnRegionWaterRegion(const Region_Node* regio
 }
 
 WaterRegionType RegionMapV1::EstablishDistanceAtAngle(const Region_Node* region_node, const ZBSP_Node* current_node, float distance, float absDistance, float absSplitDist, bool checkEdgedAngle) const {
-	float fraction = abs(current_node->normal[0] * current_node->normal[2]);
+	const float fraction = abs(current_node->normal[0] * current_node->normal[2]);
 #ifdef REGIONDEBUG
 	printf("Distcheck: %f < %f\n", absDistance, absSplitDist);
 #endif

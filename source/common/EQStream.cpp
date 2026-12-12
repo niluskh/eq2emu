@@ -293,7 +293,7 @@ bool EQStream::HandleEmbeddedPacket(EQProtocolPacket *p, int16 offset, int16 len
 		}
 		else if(p->pBuffer[offset] != 0xff && p->pBuffer[offset+1] == 0xff && p->size >= offset + 3) {
 			// Read the first byte into a wider type to avoid underflow.
-			uint16 total_length = p->pBuffer[offset]; // promote to uint16
+			const uint16 total_length = p->pBuffer[offset]; // promote to uint16
 			// Check that there is enough data: we expect offset+2+total_length == p->size.
 			if(total_length + offset + 2 == p->size && total_length >= 2) {
 				uint32 data_length = total_length - 2;
@@ -447,7 +447,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 				}
 
 				uint16 seq=ntohs(*(uint16 *)(p->pBuffer));
-				sint8 check=CompareSequence(NextInSeq,seq);
+				const sint8 check=CompareSequence(NextInSeq,seq);
 				if (check == SeqFuture) {
 #ifdef EQN_DEBUG
 					LogWrite(PACKET__DEBUG, 1, "Packet", "*** Future packet: Expecting Seq=%i, but got Seq=%i", NextInSeq, seq);
@@ -512,7 +512,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 				}
 
 				uint16 seq=ntohs(*(uint16 *)(p->pBuffer));
-				sint8 check=CompareSequence(NextInSeq,seq);
+				const sint8 check=CompareSequence(NextInSeq,seq);
 				if (check == SeqFuture) {
 #ifdef EQN_DEBUG
 					LogWrite(PACKET__DEBUG, 1, "Packet", "*** Future packet2: Expecting Seq=%i, but got Seq=%i", NextInSeq, seq);
@@ -679,7 +679,7 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 					LogWrite(PACKET__DEBUG, 9, "Packet",  "Received OP_OutOfOrderAck that was of malformed size");
 					break;
 				}
-				uint16 seq = ntohs(*(uint16*)(p->pBuffer));
+				const uint16 seq = ntohs(*(uint16*)(p->pBuffer));
 				MOutboundQueue.lock();
 
 				if (uint16(SequencedBase + SequencedQueue.size()) != NextOutSeq) {
@@ -688,8 +688,8 @@ void EQStream::ProcessPacket(EQProtocolPacket *p, EQProtocolPacket* lastp)
 
 				//if the packet they got out of order is between our last acked packet and the last sent packet, then its valid.
 				if (CompareSequence(SequencedBase, seq) != SeqPast && CompareSequence(NextOutSeq, seq) == SeqPast) {
-					uint16 sqsize = SequencedQueue.size();
-					uint16 index = seq - SequencedBase;
+					const uint16 sqsize = SequencedQueue.size();
+					const uint16 index = seq - SequencedBase;
 					LogWrite(PACKET__DEBUG, 9, "Packet",  "OP_OutOfOrderAck marking packet acked in queue (queue index = %u, queue size = %u)", index, sqsize);
 					if (index < sqsize) {
 						SequencedQueue[index]->acked = true;
@@ -825,7 +825,7 @@ int8 EQStream::EQ2_Compress(EQ2Packet* app, int8 offset){
 
 
 	uchar* pDataPtr = app->pBuffer + offset;
-	int xpandSize = app->size * 2;
+	const int xpandSize = app->size * 2;
 	uchar* deflate_buff = new uchar[xpandSize];
 	MCompressData.lock();
 	stream.next_in = pDataPtr;
@@ -833,7 +833,7 @@ int8 EQStream::EQ2_Compress(EQ2Packet* app, int8 offset){
 	stream.next_out = deflate_buff;
 	stream.avail_out = xpandSize;
 
-	int ret = deflate(&stream, Z_SYNC_FLUSH);
+	const int ret = deflate(&stream, Z_SYNC_FLUSH);
 
 	if (ret != Z_OK)
 	{
@@ -843,7 +843,7 @@ int8 EQStream::EQ2_Compress(EQ2Packet* app, int8 offset){
 		return 0;
 	}
 
-	int32 newsize = xpandSize - stream.avail_out;
+	const int32 newsize = xpandSize - stream.avail_out;
 	safe_delete_array(app->pBuffer);
 	app->size = newsize + offset;
 	app->pBuffer = new uchar[app->size];
@@ -883,7 +883,7 @@ int16 EQStream::processRSAKey(EQProtocolPacket *p, uint16 subpacket_length){
 
 void EQStream::SendKeyRequest(){
 	int32 crypto_key_size = 60;
-	int16 size = sizeof(KeyGen_Struct) + sizeof(KeyGen_End_Struct) + crypto_key_size;
+	const int16 size = sizeof(KeyGen_Struct) + sizeof(KeyGen_End_Struct) + crypto_key_size;
 	EQ2Packet *outapp=new EQ2Packet(OP_WSLoginRequestMsg,nullptr,size);
 	memcpy(&outapp->pBuffer[0], &crypto_key_size, sizeof(int32));
 	memset(&outapp->pBuffer[4], 0xFF, crypto_key_size);
@@ -1316,7 +1316,7 @@ void EQStream::Write(int eq_fd)
 
 	// Check our rate to make sure we can send more
 	MRate.lock();
-	sint32 threshold=RateThreshold;
+	const sint32 threshold=RateThreshold;
 	MRate.unlock();
 	if (BytesWritten > threshold) {
 		//cout << "Over threshold: " << BytesWritten << " > " << threshold << endl;
@@ -1401,7 +1401,7 @@ void EQStream::Write(int eq_fd)
 		}
 
 		if (sitr != SequencedQueue.end()) {
-			uint16 seq_send = SequencedBase + count;	//just for logging...
+			const uint16 seq_send = SequencedBase + count;	//just for logging...
 
 			if (SequencedQueue.empty()) {
 				LogWrite(PACKET__DEBUG, 9, "Packet", "Tried to write a packet with an empty queue (%u is past next out %u)", seq_send, NextOutSeq);
@@ -1520,7 +1520,7 @@ sockaddr_in address;
 	if (p->opcode!=OP_SessionRequest && p->opcode!=OP_SessionResponse) {
 		if (compressed) {
 			BytesWritten -= p->size;
-			uint32 newlen=EQProtocolPacket::Compress(buffer,length,write_buffer,2048);
+			const uint32 newlen=EQProtocolPacket::Compress(buffer,length,write_buffer,2048);
 			memcpy(buffer,write_buffer,newlen);
 			length=newlen;
 			BytesWritten += newlen;
@@ -1714,7 +1714,7 @@ DumpPacket(buffer, length);
 		printf("ResultProcessBuffer:\n");
 		DumpPacket(buffer, newlength);
 #endif
-		uint16 opcode=ntohs(*(const uint16 *)newbuffer);
+		const uint16 opcode=ntohs(*(const uint16 *)newbuffer);
 		//printf("Read packet: opcode %i newlength %u, newbuffer2len: %u, newbuffer3len: %u\n",opcode, newlength, newbuffer[2], newbuffer[3]);
 		if(opcode > 0 && opcode <= OP_OutOfSession)
 		{

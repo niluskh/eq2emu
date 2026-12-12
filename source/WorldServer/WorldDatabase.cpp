@@ -205,7 +205,7 @@ int32 WorldDatabase::LoadCharacterSpells(int32 char_id, Player* player)
 
 			LogWrite(SPELL__DEBUG, 5, "Spells", "\tLoading SpellID: %u, tier: %i, slot: %i, type: %u linked_timer_id: %u", new_spell_id, atoi(row[1]), atoi(row[2]), atoul(row[3]), atoul(row[4]));
 
-			int8 tier = atoi(row[1]);
+			const int8 tier = atoi(row[1]);
 
 			if (player->HasSpell(new_spell_id, tier, true))
 				continue;
@@ -513,7 +513,7 @@ void WorldDatabase::LoadCommandList()
 
 	while(result && (row = mysql_fetch_row(result)))
 	{
-		int32 handler = strtoul(row[1], nullptr, 0);
+		const int32 handler = strtoul(row[1], nullptr, 0);
 		while(handler>index && handler != 999)
 		{
 			LogWrite(COMMAND__DEBUG, 5, "Command", "---Loading Remote Commands: handler %u, index %u", handler, index);
@@ -1872,12 +1872,12 @@ bool WorldDatabase::loadCharacter(const char* ch_name, int32 account_id, Client*
 		client->SetNameCRC(atoul(row[23]));
 		client->GetPlayer()->features.hair_face_type = atoi(row[24]);
 		client->GetPlayer()->features.soga_hair_face_type = atoi(row[25]);
-		int32 instanceid = atoi(row[26]);
+		const int32 instanceid = atoi(row[26]);
 
 		int32 groupid = atoi(row[27]);
 		client->SetRejoinGroupID(groupid);
 
-		int32 zoneid = atoul(row[1]);
+		const int32 zoneid = atoul(row[1]);
 /*
 JA Notes on SOGA: I think there are many more settings to add than were commented out here,
 because I can load a SOGA model player, but some features are missing (Barbarian WOAD, Skin tons, etc)
@@ -1949,8 +1949,8 @@ std::string WorldDatabase::loadCharacterFromLogin(ZoneChangeDetails* details, in
 	if (mysql_num_rows(result) == 1){
 		row = mysql_fetch_row(result);
 
-		int32 current_zone_id = atoul(row[1]);
-		int32 instance_id = atoul(row[2]);
+		const int32 current_zone_id = atoul(row[1]);
+		const int32 instance_id = atoul(row[2]);
 		LogWrite(PLAYER__DEBUG, 0, "Player", "Loading character from login for '%s' (char_id: %u)", row[0], char_id);
 		
 		int32 success = 0;
@@ -1985,11 +1985,11 @@ void WorldDatabase::LoadCharacterQuestRewards(Client* client) {
 		while(result && (row = mysql_fetch_row(result)))
 		{
 			int32 index = atoul(row[0]);
-			int32 quest_id = atoul(row[1]);
+			const int32 quest_id = atoul(row[1]);
 
-			bool is_temporary = atoul(row[2]);
+			const bool is_temporary = atoul(row[2]);
 
-			bool is_collection = atoul(row[3]);
+			const bool is_collection = atoul(row[3]);
 
 			bool has_displayed = atoul(row[4]);
 
@@ -2174,8 +2174,8 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 	}
 
 	while (result && (row = mysql_fetch_row(result))) {
-		char* prop_name  = row[0];
-		char* prop_value = row[1];
+		const char* prop_name  = row[0];
+		const char* prop_value = row[1];
 
 		if (!prop_name || !prop_value)
 			continue;
@@ -2193,7 +2193,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_FLYMODE)) {
 			matched = true;
 			if (!preload) {
-				int8 flymode = static_cast<int8>(atoul(prop_value));
+				const int8 flymode = static_cast<int8>(atoul(prop_value));
 				if (flymode) // avoid fly mode notification unless enabled
 					ClientPacketFunctions::SendFlyMode(client, flymode, false);
 			}
@@ -2210,7 +2210,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_GMVISION)) {
 			matched = true;
 			if (!preload) {
-				int8 val = static_cast<int8>(atoul(prop_value));
+				const int8 val = static_cast<int8>(atoul(prop_value));
 				client->GetPlayer()->SetGMVision(val == 1);
 				client->GetCurrentZone()->SendAllSpawnsForVisChange(client, false);
 				if (val)
@@ -2220,7 +2220,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 		else if (!stricmp(prop_name, CHAR_PROPERTY_REGIONDEBUG)) {
 			matched = true;
 			if (!preload) {
-				int8 val = static_cast<int8>(atoul(prop_value));
+				const int8 val = static_cast<int8>(atoul(prop_value));
 				client->SetRegionDebug(val == 1);
 				if (val)
 					client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Region Debug Enabled!");
@@ -2565,14 +2565,14 @@ void WorldDatabase::UpdateRandomize(int32 spawn_id, sint32 value) {
 
 int32 WorldDatabase::SaveCharacter(PacketStruct* create, int32 loginID){
 	Query query;
-	int8 race_id = create->getType_int8_ByName("race");
+	const int8 race_id = create->getType_int8_ByName("race");
 	int8 orig_class_id = create->getType_int8_ByName("class");//Normal server
 	int8 class_id = orig_class_id;
 	if ( create->GetVersion() <= 546 ) {
 		class_id = 0; //Classic Server Only
 	}
 	
-	int8 gender_id = create->getType_int8_ByName("gender");
+	const int8 gender_id = create->getType_int8_ByName("gender");
 	sint16 auto_admin_status = 0;
 
 	// fetch rules related to setting auto-admin status for server
@@ -2640,7 +2640,7 @@ int32 WorldDatabase::SaveCharacter(PacketStruct* create, int32 loginID){
 	}
 
 	int32 last_insert_id = query.GetLastInsertedID();
-	int32 char_id = last_insert_id;
+	const int32 char_id = last_insert_id;
 	UpdateStartingFactions(char_id, create->getType_int8_ByName("starting_zone"));
 	UpdateStartingZone(char_id, class_id, race_id, create);
 	UpdateStartingItems(char_id, class_id, race_id);
@@ -3234,7 +3234,7 @@ bool WorldDatabase::GetZoneRequirements(const char* zoneName, sint16* minStatus,
 		sint16 status = static_cast<sint16>(atoi(row[0]));
 		int16 levelMin = static_cast<int16>(atoi(row[1]));
 		int16 levelMax = static_cast<int16>(atoi(row[2]));
-		int8 expansion_id = static_cast<int8>(atoi(row[3]));
+		const int8 expansion_id = static_cast<int8>(atoi(row[3]));
 
 		*minStatus = status;
 		*minLevel = levelMin;
@@ -3661,7 +3661,7 @@ void WorldDatabase::LoadSpawns(ZoneServer* zone)
 
 	LogWrite(SPAWN__TRACE, 0, "Spawn", "Enter LoadSpawns");
 
-	int8 isInstanceType = (zone->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
+	const int8 isInstanceType = (zone->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
 	
 	if(zone->GetInstanceID() == 0) {
 		npcs = ProcessSpawnLocations(zone, "SELECT sln.id, sle.id, slp.x, slp.y, slp.z, slp.x_offset, slp.y_offset, slp.z_offset, slp.heading, sle.spawn_id, sle.spawnpercentage, slp.respawn, slp.respawn_offset_low, slp.respawn_offset_high, slp.duplicated_spawn, slp.grid_id, slp.id, slp.expire_timer, slp.expire_offset, slp.pitch, slp.roll, sle.condition, slp.lvl_override, slp.hp_override, slp.mp_override, slp.str_override, slp.sta_override, slp.wis_override, slp.int_override, slp.agi_override, slp.heat_override, slp.cold_override, slp.magic_override, slp.mental_override, slp.divine_override, slp.disease_override, slp.poison_override, difficulty_override FROM spawn_location_placement slp, spawn_location_name sln, spawn_location_entry sle, spawn_npcs sn where sn.spawn_id = sle.spawn_id and sln.id = sle.spawn_location_id and sln.id = slp.spawn_location_id and slp.zone_id=%u and slp.instance_id=%u ORDER BY sln.id, sle.id", SPAWN_ENTRY_TYPE_NPC);
@@ -3823,14 +3823,14 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 	string prefix = getSafeEscapeString(spawn->GetPrefixTitle());
 	string last_name = getSafeEscapeString(spawn->GetLastName());
 	
-	int8 isInstanceType = (spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
+	const int8 isInstanceType = (spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
 	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
 	}
 	if(spawn->GetDatabaseID() == 0){
 	
-		int32 new_spawn_id = GetNextSpawnIDInZone(spawn->GetZone()->GetZoneID(), isInstanceType);
+		const int32 new_spawn_id = GetNextSpawnIDInZone(spawn->GetZone()->GetZoneID(), isInstanceType);
 
 		query.RunQuery2(Q_INSERT, "insert into spawn%s (id, name, race, model_type, size, targetable, show_name, command_primary, command_secondary, visual_state, attackable, show_level, show_command_icon, display_hand_icon, faction_id, collision_radius, hp, power, prefix, suffix, last_name, is_instanced_spawn, merchant_min_level, merchant_max_level) values(%u, '%s', %i, %i, %i, %i, %i, %u, %u, %i, %i, %i, %i, %i, %u, %i, %u, %u, '%s', '%s', '%s', %u, %u, %u)",
 			houseTable.c_str(), new_spawn_id, name.c_str(), spawn->GetRace(), spawn->GetModelType(), spawn->GetSize(), spawn->appearance.targetable, spawn->appearance.display_name, spawn->GetPrimaryCommandListID(), spawn->GetSecondaryCommandListID(), spawn->GetVisualState(), spawn->appearance.attackable, spawn->appearance.show_level, spawn->appearance.show_command_icon, spawn->appearance.display_hand_icon, 0, spawn->appearance.pos.collision_radius, spawn->GetTotalHP(), spawn->GetTotalPower(), prefix.c_str(), suffix.c_str(), last_name.c_str(), isInstanceType, spawn->GetMerchantMinLevel(), spawn->GetMerchantMaxLevel());
@@ -3924,7 +3924,7 @@ int32 WorldDatabase::SaveCombinedSpawnLocation(ZoneServer* zone, Spawn* in_spawn
 		float x_offset = GetSpawnLocationPlacementOffsetX(in_spawn->GetSpawnLocationID());
 		float y_offset = GetSpawnLocationPlacementOffsetY(in_spawn->GetSpawnLocationID());
 		float z_offset = GetSpawnLocationPlacementOffsetZ(in_spawn->GetSpawnLocationID());
-		int32 spawn_location_id = GetNextSpawnLocation();
+		const int32 spawn_location_id = GetNextSpawnLocation();
 		spawnLocationID = spawn_location_id;
 		if(!name)
 			name = "Combine SpawnGroup Generated";
@@ -3976,7 +3976,7 @@ bool WorldDatabase::SaveSpawnEntry(Spawn* spawn, const char* spawn_location_name
 	Query query2;
 	int32 count = 0;
 	
-	int8 isInstanceType = (spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
+	const int8 isInstanceType = (spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
 	std::string houseTable;
 	if(isInstanceType) {
 		houseTable.append("_houses");
@@ -4161,11 +4161,11 @@ void WorldDatabase::UpdateStartingZone(int32 char_id, int8 class_id, int8 race_i
 {
 	Query query,query2;
 
-	int32 packetVersion = create->GetVersion();
+	const int32 packetVersion = create->GetVersion();
 	int8 choice = create->getType_int8_ByName("starting_zone"); // 0 = far journey, 1 = isle of refuge
-	int8 deity = create->getType_int8_ByName("deity"); // aka 'alignment' for early DOF, 0 = evil, 1 = good
-	int32 startingZoneRuleFlag = rule_manager.GetGlobalRule(R_World, StartingZoneRuleFlag)->GetInt32();
-	bool enforceRacialAlignment = rule_manager.GetGlobalRule(R_World, EnforceRacialAlignment)->GetBool();
+	const int8 deity = create->getType_int8_ByName("deity"); // aka 'alignment' for early DOF, 0 = evil, 1 = good
+	const int32 startingZoneRuleFlag = rule_manager.GetGlobalRule(R_World, StartingZoneRuleFlag)->GetInt32();
+	const bool enforceRacialAlignment = rule_manager.GetGlobalRule(R_World, EnforceRacialAlignment)->GetBool();
 	
 	if((startingZoneRuleFlag == 1 || startingZoneRuleFlag == 2) && packetVersion > 561)
 	{
@@ -4315,7 +4315,7 @@ void WorldDatabase::UpdateStartingZone(int32 char_id, int8 class_id, int8 race_i
 
 	// if we are here, it's a bad thing. zone tables have no start_city values to match client 'choice', so throw the player into zone according to R_World::DefaultStartingZoneID rule.
 	// shout a few warnings so the admin fixes this asap!
-	int16 default_zone_id = rule_manager.GetGlobalRule(R_World, DefaultStartingZoneID)->GetInt16();
+	const int16 default_zone_id = rule_manager.GetGlobalRule(R_World, DefaultStartingZoneID)->GetInt16();
 
 	LogWrite(WORLD__WARNING, 0, "World", "No Starting City defined for player choice: %i! BAD! BAD! BAD! Defaulting player to zone %i.", choice, default_zone_id);
 
@@ -4770,7 +4770,7 @@ void WorldDatabase::LoadZoneScriptData() {
 		MYSQL_ROW row;
 		while(result && (row = mysql_fetch_row(result))) {
 			if (row[1]) {
-				int32 zone_id = atoul(row[0]);
+				const int32 zone_id = atoul(row[0]);
 				string zone_script = string(row[1]);
 				if (zone_id > 0 && zone_script.length() > 0) {
 
@@ -4918,7 +4918,7 @@ void WorldDatabase::LoadPlayerMail(Client* client, bool new_only) {
 			bool hasMail = false;
 			while (result && (row = mysql_fetch_row(result))) {
 
-				int32 time_sent = atoul(row[15]);
+				const int32 time_sent = atoul(row[15]);
 				if ( time_sent > Timer::GetUnixTimeStamp() )
 					continue; // should have not been received yet
 
@@ -5102,7 +5102,7 @@ void WorldDatabase::LoadSpells()
 		while( result.Next() )
 		{
 			data = new SpellData;
-			int32 spell_id		= result.GetInt32Str("id");
+			const int32 spell_id		= result.GetInt32Str("id");
 			string spell_name	= result.GetStringStr("name");
 
 			/* General Spell info */
@@ -5906,8 +5906,8 @@ void WorldDatabase::LoadServerStatistics()
 	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT stat_id, stat_value, stat_date FROM statistics WHERE char_id=0 AND guild_id=0");
 	while (result && (row = mysql_fetch_row(result))) {
-		int32 stat_id = atoi(row[0]);
-		sint32 stat_value = atoi(row[1]);
+		const int32 stat_id = atoi(row[0]);
+		const sint32 stat_value = atoi(row[1]);
 		int32 stat_date = atoi(row[2]);
 		world.AddServerStatistic(stat_id, stat_value, stat_date);
 		LogWrite(INIT__DEBUG, 5, "Stats", "Loading Stat ID %i, value: %i", stat_id, stat_value);
@@ -6265,7 +6265,7 @@ bool WorldDatabase::LoadCharacterInstances(Client* client)
 		while( result.Next() )
 		{
 			int32 zone_id = 0;
-			int32 instance_id = result.GetInt32Str("instance_id");
+			const int32 instance_id = result.GetInt32Str("instance_id");
 			// If `instance_id` is greater then 0 then get the zone id with it, else get the zone id from the zone name
 			if (instance_id != 0) {
 				if (database_new.Select(&result2, "SELECT `zone_id` FROM `instances` WHERE `id` = %u", instance_id)) {
@@ -6659,7 +6659,7 @@ sint32 WorldDatabase::AddMasterTitle(const char* titleName, int8 isPrefix)
 		return false;
 	}
 
-	int32 last_insert_id = query.GetLastInsertedID();
+	const int32 last_insert_id = query.GetLastInsertedID();
 	if(last_insert_id > 0)
 	{
 		title = new Title;
@@ -6682,7 +6682,7 @@ void WorldDatabase::LoadTitles(){
 	if(result && mysql_num_rows(result) > 0){
 		Title* title = nullptr;
 		while(result && (row = mysql_fetch_row(result))){
-			sint32 idx = atoi(row[0]);
+			const sint32 idx = atoi(row[0]);
 			LogWrite(WORLD__DEBUG, 5, "World", "\tLoading Title '%s' (%u), Prefix: %i, Index: %u", row[1], idx, atoi(row[2]), count);
 			title = new Title;
 			title->SetID(idx);
@@ -7896,7 +7896,7 @@ bool WorldDatabase::CheckExpansionFlags(ZoneServer* zone, int32 spawnXpackFlag)
 		return true;
 
 	int32 globalXpackFlag = rule_manager.GetGlobalRule(R_Expansion, GlobalExpansionFlag)->GetInt32();
-	int32 zoneXpackFlag = zone->GetExpansionFlag();
+	const int32 zoneXpackFlag = zone->GetExpansionFlag();
 	// zone expansion flag takes priority
 	if (zoneXpackFlag > 0 && (spawnXpackFlag & zoneXpackFlag) == 0)
 		return false;
@@ -7913,7 +7913,7 @@ bool WorldDatabase::CheckHolidayFlags(ZoneServer* zone, int32 spawnHolidayFlag)
 		return true;
 
 	int32 globalHolidayFlag = rule_manager.GetGlobalRule(R_Expansion, GlobalHolidayFlag)->GetInt32();
-	int32 zoneHolidayFlag = zone->GetHolidayFlag();
+	const int32 zoneHolidayFlag = zone->GetHolidayFlag();
 	// zone holiday flag takes priority
 	if (zoneHolidayFlag > 0 && (spawnHolidayFlag & zoneHolidayFlag) == 0)
 		return false;
@@ -8177,7 +8177,7 @@ void WorldDatabase::LoadCustomSpellDataIndex(Client* client, LuaSpell* luaspell)
 		return;
 
 	while (result.Next()) {
-		int idx = result.GetInt32Str("idx");
+		const int idx = result.GetInt32Str("idx");
 		std::string type = result.GetStringStr("type");
 		std::string v1 = result.GetStringStr("value1");
 		std::string v2 = result.GetStringStr("value2");
@@ -8247,33 +8247,33 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 		char spell_name[60];
 		strncpy(spell_name, result.GetStringStr("name"), 60);
 
-		int32 caster_char_id = result.GetInt32Str("caster_char_id");
-		int32 target_char_id = result.GetInt32Str("target_char_id");
+		const int32 caster_char_id = result.GetInt32Str("caster_char_id");
+		const int32 target_char_id = result.GetInt32Str("target_char_id");
 		int8 target_type = result.GetInt8Str("target_type");
-		int32 spell_id = result.GetInt32Str("spell_id");
-		int32 effect_slot = result.GetInt32Str("effect_slot");
-		int32 slot_pos = result.GetInt32Str("slot_pos");
-		int16 icon = result.GetInt32Str("icon");
-		int16 icon_backdrop = result.GetInt32Str("icon_backdrop");
+		const int32 spell_id = result.GetInt32Str("spell_id");
+		const int32 effect_slot = result.GetInt32Str("effect_slot");
+		const int32 slot_pos = result.GetInt32Str("slot_pos");
+		const int16 icon = result.GetInt32Str("icon");
+		const int16 icon_backdrop = result.GetInt32Str("icon_backdrop");
 		int8 conc_used = result.GetInt32Str("conc_used");
-		int8 tier = result.GetInt32Str("tier");
-		float total_time = result.GetFloatStr("total_time");
-		int32 expire_timestamp = result.GetInt32Str("expire_timestamp");
+		const int8 tier = result.GetInt32Str("tier");
+		const float total_time = result.GetFloatStr("total_time");
+		const int32 expire_timestamp = result.GetInt32Str("expire_timestamp");
 
 		string lua_file (result.GetStringStr("lua_file"));
 
-		int8 custom_spell = result.GetInt32Str("custom_spell");
+		const int8 custom_spell = result.GetInt32Str("custom_spell");
 
-		int32 damage_remaining = result.GetInt32Str("damage_remaining");
+		const int32 damage_remaining = result.GetInt32Str("damage_remaining");
 		int64 effect_bitmask = result.GetInt64Str("effect_bitmask");
-		int16 num_triggers = result.GetInt32Str("num_triggers");
+		const int16 num_triggers = result.GetInt32Str("num_triggers");
 		int8 had_triggers = result.GetInt32Str("had_triggers");
 		int8 cancel_after_triggers = result.GetInt32Str("cancel_after_triggers");
 		int8 crit = result.GetInt32Str("crit");
 		int8 last_spellattack_hit = result.GetInt32Str("last_spellattack_hit");
 		int8 interrupted = result.GetInt32Str("interrupted");
 		int8 resisted = result.GetInt32Str("resisted");
-		int8 has_damaged = result.GetInt32Str("has_damaged");
+		const int8 has_damaged = result.GetInt32Str("has_damaged");
 		std::string custom_function = std::string(result.GetStringStr("custom_function"));
 		int16 caster_level = result.GetInt16Str("caster_level");
 		LuaSpell* lua_spell = nullptr;
@@ -8505,8 +8505,8 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 			// Use -1 on type and subtype to turn the enum into an int and make it a 0 index
 			if (database_new.Select(&targets, "SELECT target_char_id, target_type, db_effect_type, spell_id from character_spell_effect_targets where caster_char_id = %u and effect_slot = %u and slot_pos = %u", char_id, effect_slot, slot_pos)) {
 				while (targets.Next()) {
-					int32 target_char = targets.GetInt32Str("target_char_id");
-					int8 maintained_target_type = targets.GetInt32Str("target_type");
+					const int32 target_char = targets.GetInt32Str("target_char_id");
+					const int8 maintained_target_type = targets.GetInt32Str("target_type");
 					int32 in_spell_id = targets.GetInt32Str("spell_id");
 					if(spell_id != in_spell_id)
 						continue;
@@ -8637,7 +8637,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 	{
 		// if the cross_zone_target_buff option is disabled then we check for all possible targets within the current zone
 		// if cross_zone_target_buff is enabled, we only check to restore pets, the players get restored by their own spell effects (we don't directly track the pets, indirectly we do through the player casting and their targets)
-		int8 cross_zone_target_buff = rule_manager.GetGlobalRule(R_Spells,EnableCrossZoneTargetBuffs)->GetInt8();
+		const int8 cross_zone_target_buff = rule_manager.GetGlobalRule(R_Spells,EnableCrossZoneTargetBuffs)->GetInt8();
 
 		DatabaseResult targets;
 		if (
@@ -8646,7 +8646,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 		 {
 			while (targets.Next()) {
 				int32 caster_char_id = targets.GetInt32Str("caster_char_id");
-				int8 prev_target_type = targets.GetInt32Str("target_type");
+				const int8 prev_target_type = targets.GetInt32Str("target_type");
 				int32 in_spell_id = targets.GetInt32Str("spell_id");
 					Client* tmpCaster = nullptr;
 					MaintainedEffects* effect = nullptr;
@@ -8743,7 +8743,7 @@ bool WorldDatabase::VerifyFactionID(int32 char_id, int32 faction_id) {
 //using int/32 for starting city, should be large enough to support future zones (LOL). TODO: Will probably need more support bolted on, to support PVP and such.
 void WorldDatabase::UpdateStartingLanguage(int32 char_id, uint8 race_id, int32 starting_city)
 {
-	int8 rule = rule_manager.GetGlobalRule(R_World, StartingZoneLanguages)->GetInt8();
+	const int8 rule = rule_manager.GetGlobalRule(R_World, StartingZoneLanguages)->GetInt8();
 	//this should never need to be done but lets make sure we got all the stuff we need. char_id at min since used for both.
 	if(!char_id || (rule == 0 && !race_id) || (rule == 1 && !starting_city))
 		return;
@@ -8796,7 +8796,7 @@ void WorldDatabase::LoadClaimItems(int32 char_id)
 				int32 item_id			= atoul(row[1]);
 				int16 max_claim			= atoul(row[2]);
 				int16 curr_claim		= max_claim;
-				int8  one_per_char		= atoul(row[3]);
+				const int8  one_per_char		= atoul(row[3]);
 				int64 vet_reward_time	= atoi64(row[4]);
 				int32 acct_id = GetCharacterAccountID(char_id);
 
@@ -8904,7 +8904,7 @@ void WorldDatabase::ClaimItem(int32 char_id, int32 item_id, Client* client) {
 				Player* player = client->GetPlayer();
 				InfoStruct* info = player->GetInfoStruct();
 
-				int32 item_id = atoi(row[0]);
+				const int32 item_id = atoi(row[0]);
 				int8 max_claim = atoi(row[1]);
 				int8 min_claim = 0;
 				int8 curr_claim = atoi(row[2]);
@@ -8922,8 +8922,8 @@ void WorldDatabase::ClaimItem(int32 char_id, int32 item_id, Client* client) {
 				//On live, characters must wait 6 seconds between claims. So..Lots of stuff here.
 				uint32 last_claim = info->get_last_claim_time(); //load our last claim
 				time_t now = time(nullptr); //get the current epoc time
-				uint32 curr_time = now; // current time.
-				uint32 total_time = curr_time - last_claim; //Time since last claim (Current time - last claim)
+				const uint32 curr_time = now; // current time.
+				const uint32 total_time = curr_time - last_claim; //Time since last claim (Current time - last claim)
 
 				if (total_time < 6) {
 					uint32 ttw = 6 - total_time;
@@ -8994,7 +8994,7 @@ int32	WorldDatabase::GetAccountAge(int32 account_id) {
 	int32 acct_age = 0;
 	int32 acct_created = 0;
 	time_t now = time(nullptr); //get the current epoc time
-	uint32 curr_time = now; // current time.
+	const uint32 curr_time = now; // current time.
 
 	Query query;
 	//order by created date and grab the oldest one.
@@ -9084,11 +9084,11 @@ int32 WorldDatabase::LoadBrokerSellers(BrokerManager &broker) {
   );
 
   while (result && (row = mysql_fetch_row(result))) {
-	int32   cid     = atoul(row[0]);
+	const int32   cid     = atoul(row[0]);
 	std::string name = row[1] ? row[1] : "";
-	int32   hid     = strtoull(row[2], nullptr, 0);
+	const int32   hid     = strtoull(row[2], nullptr, 0);
 	bool    en      = atoi(row[3]) != 0;
-	bool    inv     = atoi(row[4]) != 0;
+	const bool    inv     = atoi(row[4]) != 0;
 	int64 coin_session = strtoull(row[5], nullptr, 0);
 	int64 coin_total = strtoull(row[6], nullptr, 0);
 

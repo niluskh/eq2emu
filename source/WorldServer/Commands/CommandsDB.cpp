@@ -90,7 +90,7 @@ int32 WorldDatabase::SaveSpawnTemplate(int32 placement_id, const char* template_
 		LogWrite(COMMAND__ERROR, 0, "Command", "Error in SaveSpawnTemplate query '%s': %s", query.GetQuery(), query.GetError());
 		return 0;
 	}
-	int32 ret = query.GetLastInsertedID();
+	const int32 ret = query.GetLastInsertedID();
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Success! Returning TemplateID: %u...", ret);
 	return ret;
 }
@@ -125,9 +125,9 @@ int32 WorldDatabase::CreateSpawnFromTemplateByID(Client* client, int32 template_
 	Query query, query2, query3, query4, query5, query6;
 	MYSQL_ROW row;
 	int32 spawn_location_id = 0;
-	float new_x = client->GetPlayer()->GetX();
-	float new_y = client->GetPlayer()->GetY();
-	float new_z = client->GetPlayer()->GetZ();
+	const float new_x = client->GetPlayer()->GetX();
+	const float new_y = client->GetPlayer()->GetY();
+	const float new_z = client->GetPlayer()->GetZ();
 	float new_heading = client->GetPlayer()->GetHeading();
 
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Creating spawn point from templateID %u...", template_id);
@@ -151,7 +151,7 @@ int32 WorldDatabase::CreateSpawnFromTemplateByID(Client* client, int32 template_
 			LogWrite(COMMAND__ERROR, 0, "Command", "Error in CreateSpawnFromTemplateByID query '%s': %s", query2.GetQuery(), query2.GetError());
 			return 0;
 		}
-		int32 new_location_id = query2.GetLastInsertedID();
+		const int32 new_location_id = query2.GetLastInsertedID();
 		LogWrite(COMMAND__DEBUG, 5, "Command", "Created new Spawn Location: '%s' (%u)", name.c_str(), new_location_id);
 
 		// get all spawn_location_entries that match the templates spawn_location_id value and insert as new
@@ -202,9 +202,9 @@ int32 WorldDatabase::CreateSpawnFromTemplateByName(Client* client, const char* t
 	MYSQL_ROW row;
 	int32 template_id = 0;
 	int32 spawn_location_id = 0;
-	float new_x = client->GetPlayer()->GetX();
-	float new_y = client->GetPlayer()->GetY();
-	float new_z = client->GetPlayer()->GetZ();
+	const float new_x = client->GetPlayer()->GetX();
+	const float new_y = client->GetPlayer()->GetY();
+	const float new_z = client->GetPlayer()->GetZ();
 	float new_heading = client->GetPlayer()->GetHeading();
 
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Creating spawn point from template '%s'...", template_name);
@@ -231,7 +231,7 @@ int32 WorldDatabase::CreateSpawnFromTemplateByName(Client* client, const char* t
 			LogWrite(COMMAND__ERROR, 0, "Command", "Error in CreateSpawnFromTemplateByID query '%s': %s", query2.GetQuery(), query2.GetError());
 			return 0;
 		}
-		int32 new_location_id = query2.GetLastInsertedID();
+		const int32 new_location_id = query2.GetLastInsertedID();
 		LogWrite(COMMAND__DEBUG, 5, "Command", "Created new Spawn Location: '%s' (%u)", name.c_str(), new_location_id);
 
 		// get all spawn_location_entries that match the templates spawn_location_id value and insert as new

@@ -181,24 +181,24 @@ std::string PeerManager::getZonePeerId(const std::string& inc_zone_name, int32 i
 				// Access each field within the current zone
 				std::string zone_name = zone.second.get<std::string>("zone_name");
 				std::string zone_file_name = zone.second.get<std::string>("zone_file_name");
-				int32 zone_id = zone.second.get<int32>("zone_id");
-				int32 instance_id = zone.second.get<int32>("instance_id");
+				const int32 zone_id = zone.second.get<int32>("zone_id");
+				const int32 instance_id = zone.second.get<int32>("instance_id");
 				bool shutting_down = zone.second.get<std::string>("shutting_down") == "true";
-				bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
-				int32 num_players = zone.second.get<int32>("num_players");
-				bool city_zone = zone.second.get<std::string>("city_zone") == "true";
-				float safe_x = zone.second.get<float>("safe_x");
-				float safe_y = zone.second.get<float>("safe_y");
-				float safe_z = zone.second.get<float>("safe_z");
-				float safe_heading = zone.second.get<float>("safe_heading");
-				bool lock_state = zone.second.get<bool>("lock_state");
-				sint16 min_status = zone.second.get<sint16>("min_status");
-				int16 min_level = zone.second.get<int16>("min_level");
-				int16 max_level = zone.second.get<int16>("max_level");
-				int16 min_version = zone.second.get<int16>("min_version");
-				int32 default_lockout_time = zone.second.get<int32>("default_lockout_time");
-				int32 default_reenter_time = zone.second.get<int32>("default_reenter_time");
-				int8 instance_type = zone.second.get<int8>("instance_type");
+				const bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
+				const int32 num_players = zone.second.get<int32>("num_players");
+				const bool city_zone = zone.second.get<std::string>("city_zone") == "true";
+				const float safe_x = zone.second.get<float>("safe_x");
+				const float safe_y = zone.second.get<float>("safe_y");
+				const float safe_z = zone.second.get<float>("safe_z");
+				const float safe_heading = zone.second.get<float>("safe_heading");
+				const bool lock_state = zone.second.get<bool>("lock_state");
+				const sint16 min_status = zone.second.get<sint16>("min_status");
+				const int16 min_level = zone.second.get<int16>("min_level");
+				const int16 max_level = zone.second.get<int16>("max_level");
+				const int16 min_version = zone.second.get<int16>("min_version");
+				const int32 default_lockout_time = zone.second.get<int32>("default_lockout_time");
+				const int32 default_reenter_time = zone.second.get<int32>("default_reenter_time");
+				const int8 instance_type = zone.second.get<int8>("instance_type");
 				bool always_loaded = zone.second.get<bool>("always_loaded");
 				int32 duplicate_id = zone.second.get<int32>("duplicated_id");
 				
@@ -265,11 +265,11 @@ int32 PeerManager::getZoneHighestDuplicateId(const std::string& inc_zone_name, i
 				// Access each field within the current zone
 				std::string zone_name = zone.second.get<std::string>("zone_name");
 				bool shutting_down = zone.second.get<std::string>("shutting_down") == "true";
-				bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
+				const bool instance_zone = zone.second.get<std::string>("instance_zone") == "true";
 				std::string zone_file_name = zone.second.get<std::string>("zone_file_name");
 				int32 zone_id = zone.second.get<int32>("zone_id");
 				int32 instance_id = zone.second.get<int32>("instance_id");
-				int32 duplicate_id = zone.second.get<int32>("duplicated_id");
+				const int32 duplicate_id = zone.second.get<int32>("duplicated_id");
 
 				bool shutdown_timer_enabled = zone.second.get<std::string>("shutdown_timer_enabled") == "true";
 				int32 shutdown_time_remaining = zone.second.get<int32>("shutdown_time_remaining");
@@ -478,7 +478,7 @@ std::shared_ptr<Peer> PeerManager::getHealthyPeerWithLeastClients() const {
 		std::lock_guard<std::mutex> lock(peer->dataMutex);  // Lock for thread-safe access
 		std::shared_ptr<boost::property_tree::ptree> tree = peer->zone_tree;
 		if (auto clientOpt = tree->get_child_optional(treeList.c_str())) {
-			size_t clientCount = clientOpt.get().size();
+			const size_t clientCount = clientOpt.get().size();
 			if (clientCount < minClientCount) {
 				minClientCount = clientCount;
 			}

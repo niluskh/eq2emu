@@ -309,7 +309,7 @@ void Commands::Command_Bot_Create(Client* client, Seperator* sep) {
 		return;
 	}
 
-	int8 result = database.CheckNameFilter(name.c_str());
+	const int8 result = database.CheckNameFilter(name.c_str());
 	if (result == BADNAMELENGTH_REPLY) {
 		client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Name length is invalid, must be greater then 3 characters and less then 16.");
 		return;
@@ -451,7 +451,7 @@ void Commands::Command_Bot_Create(Client* client, Seperator* sep) {
 			client->GetCurrentZone()->AddSpawn(bot);
 
 			int32 index;
-			int32 bot_id = database.CreateNewBot(client->GetCharacterID(), name, race, advClass, gender, id_list->at(0), index);
+			const int32 bot_id = database.CreateNewBot(client->GetCharacterID(), name, race, advClass, gender, id_list->at(0), index);
 			if (bot_id == 0) {
 				LogWrite(PLAYER__ERROR, 0, "Player", "Error saving bot to DB.  Bot was not saved!");
 				client->SimpleMessage(CHANNEL_ERROR, "Error saving bot to DB.  Bot was not saved!");
@@ -562,7 +562,7 @@ void Commands::Command_Bot_Spawn(Client* client, Seperator* sep) {
 			if (sep->IsSet(1) && sep->IsNumber(1) && atoi(sep->arg[1]) == 1) {
 				client->GetCurrentZone()->SendSpawn(bot, client);
 				
-				int8 result = world.GetGroupManager()->Invite(client->GetPlayer(), bot);
+				const int8 result = world.GetGroupManager()->Invite(client->GetPlayer(), bot);
 
 				if (result == 0)
 					client->Message(CHANNEL_COMMANDS, "You invite %s to group with you.", bot->GetName());
@@ -657,7 +657,7 @@ void Commands::Command_Bot_Inv(Client* client, Seperator* sep) {
 		}
 		else if (strncasecmp("remove", sep->arg[0], 6) == 0) {
 			if (sep->IsSet(1) && sep->IsNumber(1)) {
-				int8 slot = atoi(sep->arg[1]);
+				const int8 slot = atoi(sep->arg[1]);
 				if (slot >= NUM_SLOTS) {
 					client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Invalid slot");
 					return;

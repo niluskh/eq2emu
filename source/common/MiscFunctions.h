@@ -129,12 +129,12 @@ static bool IsPrivateAddress(uint32_t ip)
 
 static std::string FormatCoinReceiveMessage(int64 total_copper, const std::string& reason) {
 	// breakdown into denominations
-	int64 platinum = total_copper / 1'000'000;
+	const int64 platinum = total_copper / 1'000'000;
 	int64 rem = total_copper % 1'000'000;
-	int64 gold = rem / 10'000;
+	const int64 gold = rem / 10'000;
 	rem %= 10'000;
-	int64 silver = rem / 100;
-	int64 copper = rem % 100;
+	const int64 silver = rem / 100;
+	const int64 copper = rem % 100;
 
 	std::ostringstream oss;
 	oss << "You received ";

@@ -126,7 +126,7 @@ public:
 	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		//Send a movement packet when you start moving		
-		double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
+		const double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
 		int    current_speed = 0;
 
 		if (m_move_to_mode == MovementRunning) {
@@ -186,7 +186,7 @@ public:
 
 		glm::vec2 dir = tar - pos;
 		glm::vec2 ndir = glm::normalize(dir);
-		double    distance_moved = frame_time * current_speed * 0.4f * 1.45f;
+		const double    distance_moved = frame_time * current_speed * 0.4f * 1.45f;
 
 			//mob->SetX(m_move_to_x);
 			//mob->SetY(m_move_to_z);
@@ -258,7 +258,7 @@ public:
 	bool Process(MobMovementManager* mob_movement_manager, Entity* mob) override
 	{
 		//Send a movement packet when you start moving
-		double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
+		const double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
 		int    current_speed = 0;
 
 		if (m_move_to_mode == MovementRunning) {
@@ -316,7 +316,7 @@ public:
 
 		glm::vec2 dir = tar - pos;
 		glm::vec2 ndir = glm::normalize(dir);
-		double    distance_moved = frame_time * current_speed * 0.4f * 1.45f;
+		const double    distance_moved = frame_time * current_speed * 0.4f * 1.45f;
 
 		mob->SetX(m_move_to_x, false);
 		mob->SetZ(m_move_to_z, false);
@@ -639,7 +639,7 @@ void MobMovementManager::NavigateTo(Entity *who, float x, float y, float z, MobM
 	auto &ent = (*iter);
 	auto &nav = ent.second.NavTo;
 
-	double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
+	const double current_time = static_cast<double>(Timer::GetCurrentTime2()) / 1000.0;
 	if ((current_time - nav.last_set_time) > 0.5) {
 		//Can potentially recalc
 

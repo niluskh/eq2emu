@@ -102,13 +102,13 @@ void TradeskillMgr::Process() {
 			-10 Durability / +50 Progress (Standard tick) 
 			+10 Durability / + 100 Progress (Critical Success) 
 			*/
-			float roll = MakeRandomFloat(0, 100);
+			const float roll = MakeRandomFloat(0, 100);
 			int8 effect = 0; //1 is critical success, 2 is success, 3 is failure, and 4 is critical failure.
 
 			float success = m_success;
 			float crit_success = m_critSuccess;
 			float fail = m_fail;
-			float crit_fail = m_critFail;
+			const float crit_fail = m_critFail;
 
 			// Modify the % chance for success based off of stats
 			client->GetPlayer()->MStats.lock();
@@ -342,8 +342,8 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 	//TODO: unlock inventory slots, give the product to the player, give tradeskill xp
 	ClientPacketFunctions::StopCrafting(client);
 
-	int32 dur = tradeskill->currentDurability;
-	int32 progress = tradeskill->currentProgress;
+	const int32 dur = tradeskill->currentDurability;
+	const int32 progress = tradeskill->currentProgress;
 	Recipe* recipe = tradeskill->recipe;
 	vector<pair<int32, int16>>::iterator itr;
 	Item* item = nullptr;
@@ -365,7 +365,7 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 	// cycle through the list of used items and remove them
 	for (itr = tradeskill->usedComponents.begin(); itr != tradeskill->usedComponents.end(); itr++, i++) {
 		// Get the item in the players inventory and remove or reduce the quantity
-		int32 itmid = itr->first;
+		const int32 itmid = itr->first;
 		qty = itr->second > 0 ? itr->second : 1;
 		item = client->GetPlayer()->item_list.GetItemFromUniqueID(itmid);
 		if (item && item->details.count <= qty)
@@ -401,7 +401,7 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 	int16 byproduct_qty = 0;
 	float tsx = 0;
 	bool success = false;
-	int8 HS = playerRecipe->GetHighestStage();
+	const int8 HS = playerRecipe->GetHighestStage();
 	if (progress < 400) { //stage 0
 		if (recipe->products.count(0) > 0) {
 			item_id = recipe->products[0]->product_id;
@@ -528,7 +528,7 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 	float xp = client->GetPlayer()->CalculateTSXP(recipe->GetLevel());
 	xp = xp - (xp * tsx);
 	if (xp > 0) {
-		int16 level = client->GetPlayer()->GetTSLevel();
+		const int16 level = client->GetPlayer()->GetTSLevel();
 		if (client->GetPlayer()->AddTSXP(static_cast<int32>(xp))) {
 			client->Message(CHANNEL_REWARD, "You gain %u Tradeskill XP!", static_cast<int32>(xp));
 			LogWrite(PLAYER__DEBUG, 0, "Player", "Player: %s earned %u tradeskill experience.", client->GetPlayer()->GetName(), static_cast<int32>(xp));
@@ -585,7 +585,7 @@ void TradeskillMgr::CheckTradeskillEvent(Client* client, int16 icon) {
 	// set the eventChecked flag so we don't try to counter it again
 	tradeskillList[client]->eventChecked = true;
 	// compare the event icon with the given spell icon to see if we countered it and store the result for the update
-	bool countered = (icon == tradeskillList[client]->CurrentEvent->Icon);
+	const bool countered = (icon == tradeskillList[client]->CurrentEvent->Icon);
 	tradeskillList[client]->eventCountered = countered;
 
 	// send the success or fail message to the client

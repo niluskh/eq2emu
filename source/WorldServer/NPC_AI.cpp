@@ -67,7 +67,7 @@ void Brain::Think() {
 		// Not mezzed or stunned
 
 		// Get the distance to the runback location
-		float run_back_distance = m_body->GetRunbackDistance();
+		const float run_back_distance = m_body->GetRunbackDistance();
 
 		if (target) {
 			LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "%s has %s targeted.", m_body->GetName(), target->GetName());
@@ -119,7 +119,7 @@ void Brain::Think() {
 			else {
 				// Still within max chase distance lets to the combat stuff now
 
-				float distance = m_body->GetDistance(target);
+				const float distance = m_body->GetDistance(target);
 
 				if(!m_body->IsCasting() && (!HasRecovered() || !ProcessSpell(target, distance))) {
 					LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "%s is attempting melee on %s.", m_body->GetName(), target->GetName());
@@ -294,7 +294,7 @@ bool Brain::AdjustHatePosition(int32 id, bool increase) {
 	// Locate our position
 	auto posIt = std::find_if(sorted.begin(), sorted.end(),
 							  [&](auto &p){ return p.first == id; });
-	size_t idx = std::distance(sorted.begin(), posIt);
+	const size_t idx = std::distance(sorted.begin(), posIt);
 
 	if (increase) {
 		if (idx == 0) {
@@ -931,7 +931,7 @@ void DumbFirePetBrain::Think() {
 				GetBody()->InCombat(true);
 			}
 
-			float distance = GetBody()->GetDistance(target);
+			const float distance = GetBody()->GetDistance(target);
 
 			if(GetBody()->CheckLoS(target) && !GetBody()->IsCasting() && (!HasRecovered() || !ProcessSpell(target, distance))) {
 				LogWrite(NPC_AI__DEBUG, 7, "NPC_AI", "%s is attempting melee on %s.", GetBody()->GetName(), target->GetName());

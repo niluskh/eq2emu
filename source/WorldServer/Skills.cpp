@@ -406,7 +406,7 @@ EQ2Packet* PlayerSkillList::GetSkillPacket(int16 version){
 					packet->setArrayDataByName("type", skill->skill_type, i);
 				}
 				
-				int16 current_val = skill->current_val;
+				const int16 current_val = skill->current_val;
 				
 				if(skill->skill_type == SKILL_TYPE_LANGUAGE) { // 13 is language in the DB?? 14 is the skill type though
 					packet->setArrayDataByName("language_unknown", skill->skill_id, i);
@@ -577,7 +577,7 @@ int Skill::CheckDisarmSkill(int16 targetLevel, int8 chest_difficulty)
 		chance = 100.0f - base_difficulty;
 	}
 
-	float d100 = static_cast<float>(MakeRandomFloat(0, 100));
+	const float d100 = static_cast<float>(MakeRandomFloat(0, 100));
 
 	if (d100 <= chance)
 		return 1;

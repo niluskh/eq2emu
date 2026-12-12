@@ -143,7 +143,7 @@ void WebServer::run() {
 
 
 void WebServer::register_route(const std::string& uri, std::function<void(const http::request<http::string_body>&, http::response<http::string_body>&)> handler, bool auth_req) {
-	int32 status = database.NoAuthRoute((char*)uri.c_str()); // overrides the default hardcode settings via DB
+	const int32 status = database.NoAuthRoute((char*)uri.c_str()); // overrides the default hardcode settings via DB
 	if(status == 0) {
 			auth_req = false;
 	}

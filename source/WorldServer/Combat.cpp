@@ -153,9 +153,9 @@ bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 		}
 		else
 		{
-			sint32 pvpLevelRange = rule_manager.GetZoneRule(GetZoneID(), R_PVP, LevelRange)->GetSInt32();
-			int32 attackerLevel = attacker->GetLevel();
-			int32 defenderLevel = target->GetLevel();
+			const sint32 pvpLevelRange = rule_manager.GetZoneRule(GetZoneID(), R_PVP, LevelRange)->GetSInt32();
+			const int32 attackerLevel = attacker->GetLevel();
+			const int32 defenderLevel = target->GetLevel();
 			if (static_cast<sint32>(abs(static_cast<sint32>(attackerLevel) - static_cast<sint32>(defenderLevel))) > pvpLevelRange)
 			{
 				LogWrite(COMBAT__DEBUG, 3, "AttackAllowed", "Failed to attack: pvp range of %i exceeded abs(%i-%i).", pvpLevelRange, attackerLevel, defenderLevel);
@@ -271,7 +271,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 	if (IsStealthed() || IsInvis())
 		CancelAllStealth();
 	
-	int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, 0, false);
+	const int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, 0, false);
 	
 	if(victim->IsEntity()) {
 		CheckEncounterState(static_cast<Entity*>(victim));
@@ -309,7 +309,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 
 	//Multi Attack roll
 	if(!multi_attack){
-		float multi_attack = info_struct.get_multi_attack();
+		const float multi_attack = info_struct.get_multi_attack();
 		if(multi_attack > 0){
 			float chance = multi_attack;
 			if (multi_attack > 100){
@@ -364,7 +364,7 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 	bool item_deleted = false;
 	if(weapon && weapon->IsRanged() && ammo && ammo->IsAmmo() && ammo->IsThrown()) {
 		if(weapon->ranged_info->range_low <= distance && (weapon->ranged_info->range_high + ammo->thrown_info->range) >= distance) {
-			int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, ammo->thrown_info->hit_bonus, false);
+			const int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, ammo->thrown_info->hit_bonus, false);
 			if(hit_result == DAMAGE_PACKET_RESULT_SUCCESSFUL) {
 				DamageSpawn(static_cast<Entity*>(victim), DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, weapon->ranged_info->weapon_info.damage_low3, weapon->ranged_info->weapon_info.damage_high3+ammo->thrown_info->damage_modifier, nullptr);
 				if (!multi_attack) {
@@ -448,7 +448,7 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 	}
 	//Multi Attack roll
 	if(!multi_attack && !item_deleted){
-		float multi_attack = info_struct.get_multi_attack();
+		const float multi_attack = info_struct.get_multi_attack();
 		if(multi_attack > 0){
 			float chance = multi_attack;
 			if (multi_attack > 100){
@@ -527,7 +527,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 	if(EngagedInCombat() == false)
 	{
 		LogWrite(MISC__TODO, 1, "TODO", "//It would probably be better to add a column to the spells table for 'starts autoattack'\nfile: %s, func: %s, Line: %i", __FILE__, __FUNCTION__, __LINE__);
-		int8 class1_ = GetInfoStruct()->get_class1();
+		const int8 class1_ = GetInfoStruct()->get_class1();
 		if(class1_ == COMMONER ||
 			class1_ == FIGHTER ||
 			class1_ == WARRIOR ||
@@ -592,7 +592,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 }
 
 bool Entity::ProcAttack(Spawn* victim, int8 damage_type, int32 low_damage, int32 high_damage, string name, string success_msg, string effect_msg) {
-	int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, 0, true);
+	const int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, 0, true);
 
 	if (hit_result == DAMAGE_PACKET_RESULT_SUCCESSFUL) {
 		DamageSpawn(static_cast<Entity*>(victim), DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, low_damage, high_damage, name.c_str());
@@ -811,7 +811,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 			}
 			MStats.unlock();
 			
-			float max_bonus_skill = GetRuleSkillMaxBonus();
+			const float max_bonus_skill = GetRuleSkillMaxBonus();
 			if(skillAddedByWeapon > max_bonus_skill) {
 				skillAddedByWeapon = max_bonus_skill;
 			}
@@ -850,7 +850,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 			if(master_skill && (lua_spell->spell->GetSpellData()->spell_book_type == SPELL_BOOK_TYPE_TRADESKILL || 
 			  ((master_skill->name.data == "Subjugation" || master_skill->name.data == "Disruption" || master_skill->name.data == "Ordination" || master_skill->name.data == "Aggression")))) {
 				float item_stat_bonus = 0.0f;
-				int32 item_stat = master_item_list.GetItemStatIDByName(::ToLower(master_skill->name.data));
+				const int32 item_stat = master_item_list.GetItemStatIDByName(::ToLower(master_skill->name.data));
 				if(item_stat != 0xFFFFFFFF) {
 					item_stat_bonus = GetStat(item_stat);
 				}
@@ -896,7 +896,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 
 		skill = entity_victim->GetSkillByName("Parry", true);
 		if(skill){
-			float parryChance = entity_victim->GetInfoStruct()->get_parry();
+			const float parryChance = entity_victim->GetInfoStruct()->get_parry();
 			float chanceValue = (100.0f - parryChance);
 
 			if(chanceValue < 10.0f) { // min default per https://eq2.fandom.com/wiki/Update:29
@@ -951,7 +951,7 @@ int8 Entity::DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHi
 		skill = entity_victim->GetSkillByName("Defense", true);
 
 		// calculated in Entity::CalculateBonuses
-		float dodgeChance = entity_victim->GetInfoStruct()->get_avoidance_base();
+		const float dodgeChance = entity_victim->GetInfoStruct()->get_avoidance_base();
 		if(dodgeChance > 0.0f)
 		{
 			float chanceValue = (100.0f - dodgeChance);
@@ -1133,7 +1133,7 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 		if(type == DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE || type == DAMAGE_PACKET_TYPE_SIMPLE_CRIT_DMG || type == DAMAGE_PACKET_TYPE_RANGE_DAMAGE) {			
 			int16 effective_level_attacker = GetInfoStruct()->get_effective_level() != 0 ? GetInfoStruct()->get_effective_level() : GetLevel();
 			float mit_percentage = CalculateMitigation(type, damage_type, effective_level_attacker, (IsPlayer() && victim->IsPlayer()));
-			sint32 damage_to_reduce = (damage * mit_percentage);
+			const sint32 damage_to_reduce = (damage * mit_percentage);
 			if(damage_to_reduce > damage)
 				damage = 0;
 			else
@@ -1255,13 +1255,13 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 }
 
 float Entity::CalculateMitigation(int8 type, int8 damage_type, int16 effective_level_attacker, bool for_pvp) {
-	int16 effective_level_victim = GetInfoStruct()->get_effective_level() != 0 ? GetInfoStruct()->get_effective_level() : GetLevel();
+	const int16 effective_level_victim = GetInfoStruct()->get_effective_level() != 0 ? GetInfoStruct()->get_effective_level() : GetLevel();
 	if(effective_level_attacker < 1 && effective_level_victim)
 		effective_level_attacker = effective_level_victim;
 	else
 		effective_level_attacker = 1;
 
-	int32 effective_mit_cap = effective_level_victim * rule_manager.GetZoneRule(GetZoneID(), R_Combat, EffectiveMitigationCapLevel)->GetInt32();
+	const int32 effective_mit_cap = effective_level_victim * rule_manager.GetZoneRule(GetZoneID(), R_Combat, EffectiveMitigationCapLevel)->GetInt32();
 	float max_mit = static_cast<float>(GetInfoStruct()->get_max_mitigation());
 	if(max_mit == 0.0f)
 		max_mit = effective_level_victim * 100.0f;
@@ -1351,7 +1351,7 @@ void Entity::AddHate(Entity* attacker, sint32 hate, bool ignore_pet_behavior) {
 	if (attacker->GetThreatTransfer() && hate > 0) {
 		Spawn* transfer_target = static_cast<Entity*>(GetZone()->GetSpawnByID(attacker->GetThreatTransfer()->Target));
 		if (transfer_target && transfer_target->IsEntity()) {
-			sint32 transfered_hate = hate * (attacker->GetThreatTransfer()->Amount / 100);
+			const sint32 transfered_hate = hate * (attacker->GetThreatTransfer()->Amount / 100);
 			hate -= transfered_hate;
 			this->AddHate(static_cast<Entity*>(transfer_target), transfered_hate);
 		}
@@ -1391,7 +1391,7 @@ bool Entity::CheckFizzleSpell(LuaSpell* spell) {
 	|| spell->spell->GetSpellData()->can_fizzle == false)
 		return false;
 
-	float fizzleMaxSkill = rule_manager.GetZoneRule(GetZoneID(), R_Spells, FizzleMaxSkill)->GetFloat();
+	const float fizzleMaxSkill = rule_manager.GetZoneRule(GetZoneID(), R_Spells, FizzleMaxSkill)->GetFloat();
 	float baseFizzle = rule_manager.GetZoneRule(GetZoneID(), R_Spells, DefaultFizzleChance)->GetFloat()/100.0f; // 10%
 	float skillObtained = rule_manager.GetZoneRule(GetZoneID(), R_Spells, FizzleDefaultSkill)->GetFloat(); // default of .2f so we don't go over the threshold if no skill
 	Skill* skill = GetSkillByID(spell->spell->GetSpellData()->mastery_skill, false);
@@ -1650,7 +1650,7 @@ void Player::ProcessCombat() {
 }
 
 void Entity::SetAttackDelay(bool primary, bool ranged) {
-	float mod = CalculateAttackSpeedMod();
+	const float mod = CalculateAttackSpeedMod();
 	bool dual_wield = IsDualWield();
 
 	//Note: Capping all attack speed increases at 125% normal speed (from function CalculateAttackSpeedMod())
@@ -1672,7 +1672,7 @@ void Entity::SetAttackDelay(bool primary, bool ranged) {
 }
 
 float Entity::CalculateAttackSpeedMod(){
-	float aspeed = info_struct.get_attackspeed();
+	const float aspeed = info_struct.get_attackspeed();
 	
 	if(aspeed > 0) {
 		if (aspeed <= 100)
@@ -2005,7 +2005,7 @@ sint32 Entity::CalculateDamageAmount(Spawn* target, sint32 damage, int8 base_typ
 		
 		if(target && target->IsEntity() && damage > 0) {
 			int16 effective_level_attacker = GetInfoStruct()->get_effective_level() != 0 ? GetInfoStruct()->get_effective_level() : GetLevel();
-			float resistBase = static_cast<Entity*>(target)->GetDamageTypeResistPercentage(damage_type);
+			const float resistBase = static_cast<Entity*>(target)->GetDamageTypeResistPercentage(damage_type);
 			if(resistBase > 1.0f) {
 				float dmgReduction = static_cast<Entity*>(target)->CalculateSpellDamageReduction(static_cast<float>(damage), resistBase - 1.0f, effective_level_attacker);
 				float newDamage = static_cast<float>(damage) - dmgReduction;

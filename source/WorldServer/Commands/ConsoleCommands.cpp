@@ -482,7 +482,7 @@ bool ConsoleReloadCommand(Seperator *sep)
 bool ConsoleShutdownCommand(Seperator *sep) 
 {
 	if ( IsNumber(sep->arg[1]) ) {
-		int8 shutdown_delay = atoi(sep->arg[1]);
+		const int8 shutdown_delay = atoi(sep->arg[1]);
 		printf("Shutdown World in %i second(s)...\n", shutdown_delay);
 		// shutting down gracefully, warn players.
 		char message[4096]; 
