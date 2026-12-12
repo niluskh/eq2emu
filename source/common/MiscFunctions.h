@@ -104,7 +104,7 @@ uchar* ResizePacketWithPadding(uchar* orig_packet, int32 orig_size, int32 new_si
 bool INIReadBool(FILE *f, const char *section, const char *property, bool *out);
 bool INIReadInt(FILE *f, const char *section, const char *property, int *out);
 
-static bool IsPrivateAddress(uint32_t ip)
+static inline bool IsPrivateAddress(uint32_t ip)
 {
     uint8_t b1, b2;//, b3, b4;
     b1 = static_cast<uint8_t>(ip >> 24);
@@ -127,7 +127,7 @@ static bool IsPrivateAddress(uint32_t ip)
     return false;
 }
 
-static std::string FormatCoinReceiveMessage(int64 total_copper, const std::string& reason) {
+static inline std::string FormatCoinReceiveMessage(int64 total_copper, const std::string& reason) {
 	// breakdown into denominations
 	const int64 platinum = total_copper / 1'000'000;
 	int64 rem = total_copper % 1'000'000;
