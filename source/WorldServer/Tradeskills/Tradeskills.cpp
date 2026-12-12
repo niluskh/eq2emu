@@ -79,7 +79,7 @@ void TradeskillMgr::Process() {
 	m_tradeskills.writelock(__FUNCTION__, __LINE__);
 	map<Client*, Tradeskill*>::iterator itr = tradeskillList.begin();
 	while (itr != tradeskillList.end()) {
-		Tradeskill* tradeskill = 0;
+		Tradeskill* tradeskill = nullptr;
 		tradeskill = itr->second;
 		if (!tradeskill)
 			continue;
@@ -197,7 +197,7 @@ void TradeskillMgr::Process() {
 					packet->setDataByName("progress_level", 0);
 
 				// Reset the tradeskill event
-				tradeskill->CurrentEvent = 0;
+				tradeskill->CurrentEvent = nullptr;
 				tradeskill->eventChecked = false;
 				tradeskill->eventCountered = false;
 
@@ -307,7 +307,7 @@ void TradeskillMgr::BeginCrafting(Client* client, vector<pair<int32,int16>> comp
 	tradeskill->currentProgress = 0;
 	tradeskill->nextUpdateTime = Timer::GetCurrentTime2() + 500;
 	tradeskill->usedComponents = components;
-	tradeskill->CurrentEvent = 0;
+	tradeskill->CurrentEvent = nullptr;
 	tradeskill->eventChecked = false;
 	tradeskill->eventCountered = false;
 	m_tradeskills.writelock(__FUNCTION__, __LINE__);
@@ -336,7 +336,7 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 		return;
 	}
 
-	Tradeskill* tradeskill = 0;
+	Tradeskill* tradeskill = nullptr;
 	tradeskill = tradeskillList[client];
 
 	//TODO: unlock inventory slots, give the product to the player, give tradeskill xp
@@ -346,7 +346,7 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 	int32 progress = tradeskill->currentProgress;
 	Recipe* recipe = tradeskill->recipe;
 	vector<pair<int32, int16>>::iterator itr;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 item_id = 0;
 	int8 i = 0;
 	int8 qty = 0;
@@ -394,7 +394,7 @@ void TradeskillMgr::StopCrafting(Client* client, bool lock) {
 			client->QueuePacket(outapp);
 	}
 
-	item = 0;
+	item = nullptr;
 	qty = recipe->GetFuelComponentQuantity();	
 	item_id = recipe->components[5][0];
 	int32 byproduct_itemid = 0;
@@ -576,7 +576,7 @@ void TradeskillMgr::CheckTradeskillEvent(Client* client, int16 icon) {
 
 	m_tradeskills.writelock(__FUNCTION__, __LINE__);
 	// check to see if the client currently has an event and if it does if we had already tried to counter it this round
-	if (tradeskillList[client]->CurrentEvent == 0 || tradeskillList[client]->eventChecked) {
+	if (tradeskillList[client]->CurrentEvent == nullptr || tradeskillList[client]->eventChecked) {
 		// No current event, or we already tried to counter it, return out
 		m_tradeskills.releasewritelock(__FUNCTION__, __LINE__);
 		return;
@@ -598,7 +598,7 @@ void TradeskillMgr::CheckTradeskillEvent(Client* client, int16 icon) {
 
 Tradeskill* TradeskillMgr::GetTradeskill(Client* client) {
 	if (tradeskillList.count(client) == 0)
-		return 0;
+		return nullptr;
 
 	return tradeskillList[client];
 }
@@ -871,7 +871,7 @@ void MasterTradeskillEventsList::AddEvent(TradeskillEvent* tradeskillEvent) {
 
 vector<TradeskillEvent*>* MasterTradeskillEventsList::GetEventByTechnique(int32 technique) {
 	if (eventList.count(technique) == 0)
-		return 0;
+		return nullptr;
 
 	return &eventList[technique];
 }

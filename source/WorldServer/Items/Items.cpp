@@ -669,8 +669,8 @@ bool MasterItemList::ShouldAddItemBrokerStat(Item* item, int64 btype) {
 vector<Item*>* MasterItemList::GetItems(string name, int64 itype, int64 ltype, int64 btype, int64 minprice, int64 maxprice, int8 minskill, int8 maxskill, string seller, string adornment, int8 mintier, int8 maxtier, int16 minlevel, int16 maxlevel, sint8 itemclass){
 	vector<Item*>* ret = new vector<Item*>;
 	map<int32,Item*>::iterator iter;
-	Item* item = 0;
-	const char* chkname = 0;
+	Item* item = nullptr;
+	const char* chkname = nullptr;
 	//const char* chkseller = 0;
 	//const char* chkadornment = 0;
 	if(name.length() > 0)
@@ -820,14 +820,14 @@ bool MasterItemList::IsBag(int32 item_id){
 
 
 Item* MasterItemList::GetItem(int32 id){
-	Item* item = 0;
+	Item* item = nullptr;
 	if(items.count(id) > 0)
 		item = items[id];
 	return item;
 }
 
 Item* MasterItemList::GetItemByName(const char* name) {
-	Item* item = 0;
+	Item* item = nullptr;
 	map<int32, Item*>::iterator itr;
 	for (itr = items.begin(); itr != items.end(); itr++) {
 		Item* current_item = itr->second;
@@ -885,7 +885,7 @@ ItemStatsValues* MasterItemList::CalculateItemBonuses(Item* item, Entity* entity
 		}
 		return values;
 	}
-	return 0;
+	return nullptr;
 }
 
 void MasterItemList::RemoveAll(){
@@ -920,21 +920,21 @@ Item::Item(){
 	max_sell_value = 0;
 	save_needed = true;
 	needs_deletion = false;
-	weapon_info = 0;
-	ranged_info = 0;
-	adornment_info = 0;
-	bag_info = 0;
-	food_info = 0;
-	bauble_info = 0;
-	thrown_info = 0;
-	skill_info = 0;
-	recipebook_info = 0;
-	itemset_info = 0;
-	armor_info = 0;
-	book_info = 0;
-	book_info_pages = 0;
-	houseitem_info = 0;
-	housecontainer_info = 0;
+	weapon_info = nullptr;
+	ranged_info = nullptr;
+	adornment_info = nullptr;
+	bag_info = nullptr;
+	food_info = nullptr;
+	bauble_info = nullptr;
+	thrown_info = nullptr;
+	skill_info = nullptr;
+	recipebook_info = nullptr;
+	itemset_info = nullptr;
+	armor_info = nullptr;
+	book_info = nullptr;
+	book_info_pages = nullptr;
+	houseitem_info = nullptr;
+	housecontainer_info = nullptr;
 	memset(&details, 0, sizeof(ItemCore));
 	memset(&generic_info, 0, sizeof(Generic_Info));
 	generic_info.condition = 100;
@@ -1038,24 +1038,24 @@ void Item::SetItem(Item* old_item){
 	lowername = old_item->lowername;
 	description = old_item->description;
 	memcpy(&generic_info, &old_item->generic_info, sizeof(Generic_Info));
-	weapon_info = 0;
-	ranged_info = 0;
-	adornment_info = 0;
+	weapon_info = nullptr;
+	ranged_info = nullptr;
+	adornment_info = nullptr;
 	adorn0 = 0;
 	adorn1 = 0;
 	adorn2 = 0;
-	bag_info = 0;
-	food_info = 0;
-	bauble_info = 0;
-	thrown_info = 0;
-	skill_info = 0;
-	recipebook_info = 0;
-	itemset_info = 0;
-	armor_info = 0;
-	book_info = 0;
-	book_info_pages = 0;
-	houseitem_info = 0;
-	housecontainer_info = 0;
+	bag_info = nullptr;
+	food_info = nullptr;
+	bauble_info = nullptr;
+	thrown_info = nullptr;
+	skill_info = nullptr;
+	recipebook_info = nullptr;
+	itemset_info = nullptr;
+	armor_info = nullptr;
+	book_info = nullptr;
+	book_info_pages = nullptr;
+	houseitem_info = nullptr;
+	housecontainer_info = nullptr;
 	stack_count = old_item->stack_count;
 	generic_info.skill_req1 = old_item->generic_info.skill_req1;
 	generic_info.skill_req2 = old_item->generic_info.skill_req2;
@@ -2418,7 +2418,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 							}
 							vector<Item*>::iterator itr;
 							int16 i = 0;
-							Item* tmp_bag_item = 0;
+							Item* tmp_bag_item = nullptr;
 							for (itr = bag_items->begin(); itr != bag_items->end(); itr++) {
 								tmp_bag_item = *itr;
 								if (tmp_bag_item && tmp_bag_item->details.slot_id < bag->bag_info->num_slots) {
@@ -2608,7 +2608,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 							}
 							vector<Item*>::iterator itr;
 							int16 i = 0;
-							Item* tmp_bag_item = 0;
+							Item* tmp_bag_item = nullptr;
 							for (itr = bag_items->begin(); itr != bag_items->end(); itr++) {
 								tmp_bag_item = *itr;
 								if (tmp_bag_item && tmp_bag_item->details.slot_id < bag->bag_info->num_slots) {
@@ -2734,7 +2734,7 @@ void Item::serialize(PacketStruct* packet, bool show_name, Player* player, int16
 }
 
 PacketStruct* Item::PrepareItem(int16 version, bool merchant_item, bool loot_item, bool inspection){
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 
 	if(loot_item && version > 561)
 		packet = configReader.getStruct("WS_LootItemGeneric", version);
@@ -2873,7 +2873,7 @@ PacketStruct* Item::PrepareItem(int16 version, bool merchant_item, bool loot_ite
 	}
 	if(!packet){
 		LogWrite(ITEM__ERROR, 0, "Item", "Unhandled Item type: %i", (int)generic_info.item_type);
-		return 0;
+		return nullptr;
 	}
 	return packet;
 }
@@ -2881,7 +2881,7 @@ PacketStruct* Item::PrepareItem(int16 version, bool merchant_item, bool loot_ite
 EQ2Packet* Item::serialize(int16 version, bool show_name, Player* player, bool include_twice, int16 packet_type, int8 subtype, bool merchant_item, bool loot_item, bool inspect){
 	PacketStruct* packet = PrepareItem(version, merchant_item, loot_item, inspect);
 	if(!packet)
-		return 0;
+		return nullptr;
 	if (version <= 561) {
 		include_twice = false;
 		packet_type = 0;
@@ -3003,7 +3003,7 @@ void Item::SetItemScript(string name){
 const char* Item::GetItemScript(){
 	if(item_script.length() > 0)
 		return item_script.c_str();
-	return 0;
+	return nullptr;
 }
 
 int32 Item::CalculateRepairCost() {
@@ -3021,8 +3021,8 @@ int32 Item::CalculateRepairCost() {
 
 PlayerItemList::PlayerItemList(){
 	packet_count = 0;
-	xor_packet = 0;
-	orig_packet = 0;
+	xor_packet = nullptr;
+	orig_packet = nullptr;
 	max_saved_index = 0;
 	MPlayerItems.SetName("PlayerItemList::MPlayerItems");
 }
@@ -3057,7 +3057,7 @@ map<int32, Item*>* PlayerItemList::GetAllItems(){
 }
 
 Item* PlayerItemList::GetItemFromIndex(int32 index){
-	Item* ret = 0;
+	Item* ret = nullptr;
 	MPlayerItems.readlock(__FUNCTION__, __LINE__);
 	if(indexed_items.count(index) > 0)
 		ret = indexed_items[index];
@@ -3066,7 +3066,7 @@ Item* PlayerItemList::GetItemFromIndex(int32 index){
 }
 
 Item* PlayerItemList::GetItem(sint32 bag_slot, int16 slot, int8 appearance_type){
-	Item* ret = 0;
+	Item* ret = nullptr;
 	MPlayerItems.readlock(__FUNCTION__, __LINE__);
 	if(items.count(bag_slot) > 0 && items[bag_slot][appearance_type].count(slot) > 0)
 		ret = items[bag_slot][appearance_type][slot];
@@ -3150,7 +3150,7 @@ bool PlayerItemList::AddItem(Item* item){ //is called with a slot already set
 }
 
 Item* PlayerItemList::GetBag(int8 inventory_slot, bool lock){
-	Item* bag = 0;
+	Item* bag = nullptr;
 	if(lock)
 		MPlayerItems.readlock(__FUNCTION__, __LINE__);
 	if(items.count(0) > 0 && items[0][BASE_EQUIPMENT].count(inventory_slot) > 0 && items[0][BASE_EQUIPMENT][inventory_slot]->IsBag())
@@ -3161,7 +3161,7 @@ Item* PlayerItemList::GetBag(int8 inventory_slot, bool lock){
 }
 
 Item* PlayerItemList::GetBankBag(int8 inventory_slot, bool lock){
-	Item* bag = 0;
+	Item* bag = nullptr;
 	if(lock)
 		MPlayerItems.readlock(__FUNCTION__, __LINE__);
 	if(items.count(InventorySlotType::BANK) > 0 && items[InventorySlotType::BANK][BASE_EQUIPMENT].count(inventory_slot) > 0 && items[InventorySlotType::BANK][BASE_EQUIPMENT][inventory_slot]->IsBag())
@@ -3178,7 +3178,7 @@ int16 PlayerItemList::GetNumberOfFreeSlots(){
 		if(items.count(i) == 0)
 			count++;
 	}
-	Item* bag = 0;
+	Item* bag = nullptr;
 	for(int8 i=0;i<NUM_INV_SLOTS;i++){
 		bag = GetBag(i, false);
 		if(bag && bag->details.num_slots > 0){
@@ -3227,7 +3227,7 @@ bool PlayerItemList::HasFreeSlot(){
 	else
 		ret = true;
 	if(!ret){ //inventory slots full, check bags
-		Item* bag = 0;
+		Item* bag = nullptr;
 		for(int8 i=0;!ret && i<NUM_INV_SLOTS;i++){
 			bag = GetBag(i, false);
 			if(bag && bag->details.num_slots > 0){
@@ -3271,7 +3271,7 @@ bool PlayerItemList::GetFirstFreeBankSlot(sint32* bag_id, sint16* slot) {
 
 	if(!ret) {
 		// Inventory slots were full so check bags
-		Item* bag = 0;
+		Item* bag = nullptr;
 		for(int8 i = 0; !ret && i < NUM_BANK_SLOTS; i++) {
 			// Check to see if the item in the inventory slot is a bag and it has slots
 			bag = GetBankBag(i, false);
@@ -3329,7 +3329,7 @@ bool PlayerItemList::GetFirstFreeSlot(sint32* bag_id, sint16* slot) {
 
 	if(!ret) {
 		// Inventory slots were full so check bags
-		Item* bag = 0;
+		Item* bag = nullptr;
 		for(int8 i = 0; !ret && i < NUM_INV_SLOTS; i++) {
 			// Check to see if the item in the inventory slot is a bag and it has slots
 			bag = GetBag(i, false);
@@ -3388,9 +3388,9 @@ vector<Item*> PlayerItemList::GetAllItemsFromID(int32 id, bool include_bank, boo
 }
 Item* PlayerItemList::CanStack(Item* item, bool include_bank){
 	if(!item || item->stack_count < 2)
-		return 0;
+		return nullptr;
 	
-	Item* ret = 0;
+	Item* ret = nullptr;
 	map<sint32, map<int8, map<int16, Item*>> >::iterator itr;
 	map<int16, Item*>::iterator slot_itr;
 	MPlayerItems.readlock(__FUNCTION__, __LINE__);
@@ -3439,7 +3439,7 @@ bool PlayerItemList::AssignItemToFreeSlot(Item* item, bool inventory_only){
 			use_bag_freeslot = HasFreeBagSlot();
 		MPlayerItems.writelock(__FUNCTION__, __LINE__);
 		if(!use_bag_freeslot){
-			Item* bag = 0;
+			Item* bag = nullptr;
 			for(int8 i=0;i<NUM_INV_SLOTS;i++){
 				bag = GetBag(i, false);
 				if(bag && !item->IsBag() && bag->details.num_slots > 0){
@@ -3480,12 +3480,12 @@ void PlayerItemList::RemoveItem(Item* item, bool delete_item, bool lock){
 		MPlayerItems.writelock(__FUNCTION__, __LINE__);
 	if(items.count(item->details.inv_slot_id) > 0 && items[item->details.inv_slot_id][item->details.appearance_type].count(item->details.slot_id) > 0){
 		items[item->details.inv_slot_id][item->details.appearance_type].erase(item->details.slot_id);
-		indexed_items[item->details.index] = 0;
+		indexed_items[item->details.index] = nullptr;
 	}
 	if(item->IsBag() && item->details.inv_slot_id == 0 && item->details.slot_id < NUM_INV_SLOTS && items.count(item->details.bag_id) > 0){
 		map<int16, Item*>::iterator itr;
 		for(itr = items[item->details.bag_id][item->details.appearance_type].begin(); itr != items[item->details.bag_id][item->details.appearance_type].end(); itr++){
-			indexed_items[itr->second->details.index] = 0;
+			indexed_items[itr->second->details.index] = nullptr;
 			if(delete_item){
 				if(itr->second == item) {
 					item = nullptr;
@@ -3499,7 +3499,7 @@ void PlayerItemList::RemoveItem(Item* item, bool delete_item, bool lock){
 	if(item && delete_item){
 		map<int32, Item*>::iterator itr = indexed_items.find(item->details.index);
 		if(itr != indexed_items.end() && item == indexed_items[item->details.index])
-			indexed_items[item->details.index] = 0;
+			indexed_items[item->details.index] = nullptr;
 		
 		lua_interface->SetLuaUserDataStale(item);
 		safe_delete(item);
@@ -3515,7 +3515,7 @@ void PlayerItemList::DestroyItem(int16 index){
 	if(item && item->IsBag() && item->details.inv_slot_id == 0 && item->details.slot_id < NUM_INV_SLOTS && items.count((sint32)item->details.bag_id) > 0){ //inventory
 		map<int16, Item*>* tmp_map = &(items[(sint32)item->details.bag_id][item->details.appearance_type]);
 		for(itr = tmp_map->begin(); itr != tmp_map->end(); itr++){
-			indexed_items[itr->second->details.index] = 0;
+			indexed_items[itr->second->details.index] = nullptr;
 			if(itr->second != item){
 				lua_interface->SetLuaUserDataStale(itr->second);
 				safe_delete(itr->second);
@@ -3526,7 +3526,7 @@ void PlayerItemList::DestroyItem(int16 index){
 	if(item) {
 		if(items.count(item->details.inv_slot_id) > 0 && items[item->details.inv_slot_id][item->details.appearance_type].count(item->details.slot_id) > 0)
 			items[item->details.inv_slot_id][item->details.appearance_type].erase(item->details.slot_id);
-		indexed_items[index] = 0;
+		indexed_items[index] = nullptr;
 
 		vector<Item*>::iterator itr = std::find(overflowItems.begin(), overflowItems.end(), item);
 		if(itr != overflowItems.end()) {
@@ -3602,7 +3602,7 @@ bool PlayerItemList::IsItemInSlotType(Item* item, InventorySlotType type, bool l
 bool PlayerItemList::MoveItem(sint32 to_bag_id, int16 from_index, sint8 to, int8 appearance_type, int8 charges){
 	MPlayerItems.writelock(__FUNCTION__, __LINE__);
 	Item* item_from = indexed_items[from_index];
-	Item* item_to = 0;
+	Item* item_to = nullptr;
 	if(item_from && !item_from->IsItemLocked()){
 		if(to_bag_id > 0){  //bag item
 			Item* bag = GetItemFromUniqueID(to_bag_id, true, false);
@@ -3632,7 +3632,7 @@ bool PlayerItemList::MoveItem(sint32 to_bag_id, int16 from_index, sint8 to, int8
 					if((item_to->details.count + item_from->details.count) <= item_to->stack_count){
 						total_tmp_price = (item_to->GetMaxSellValue()*item_to->details.count) + (item_from->GetMaxSellValue()*item_from->details.count);
 						item_to->details.count += item_from->details.count;
-						indexed_items[from_index] = 0;
+						indexed_items[from_index] = nullptr;
 						items[item_from->details.inv_slot_id][BASE_EQUIPMENT].erase(item_from->details.slot_id);
 						item_from->needs_deletion = true;
 						item_to->save_needed = true;
@@ -3727,9 +3727,9 @@ EQ2Packet* PlayerItemList::serialize(Player* player, int16 version){
 	if(version <= 561 && !packet_count) {
 		firstRun = true;
 	}
-	EQ2Packet* app = 0;
+	EQ2Packet* app = nullptr;
 	PacketStruct* packet = configReader.getStruct("WS_UpdateInventory",version);
-	Item* item = 0;
+	Item* item = nullptr;
 	MPlayerItems.readlock(__FUNCTION__, __LINE__);
  	if(packet && indexed_items.size() > 0){
 		int8 packet_size = 0;
@@ -4106,7 +4106,7 @@ vector<Item*>* PlayerItemList::GetItemsFromBagID(sint32 bag_id){
 		MPlayerItems.readlock(__FUNCTION__, __LINE__);
 		map<int16, Item*>::iterator itr;
 		map<int16, Item*>::iterator itr2;
-		Item* item = 0;
+		Item* item = nullptr;
 		for(itr = items[bag_id][BASE_EQUIPMENT].begin(); itr != items[bag_id][BASE_EQUIPMENT].end(); itr++){
 			item = itr->second;
 			if(item)
@@ -4161,13 +4161,13 @@ Item* PlayerItemList::GetItemFromID(int32 id, int8 count, bool include_bank, boo
 	}
 
 	//couldn't find an exact match, look for closest
-	Item* closest = 0;
+	Item* closest = nullptr;
 	for(itr = items.begin(); itr != items.end(); itr++){
 		if(include_bank || (!include_bank && itr->first >= 0)){
 			for(int8 i=0;i<MAX_EQUIPMENT;i++)
 			{
 				for(slot_itr=itr->second[i].begin();slot_itr!=itr->second[i].end(); slot_itr++){
-					if(slot_itr->second && slot_itr->second->details.item_id == id && slot_itr->second->details.count > count && (closest == 0 || slot_itr->second->details.count < closest->details.count))
+					if(slot_itr->second && slot_itr->second->details.item_id == id && slot_itr->second->details.count > count && (closest == nullptr || slot_itr->second->details.count < closest->details.count))
 						closest = slot_itr->second;
 				}
 			}
@@ -4199,13 +4199,13 @@ sint32 PlayerItemList::GetAllStackCountItemFromID(int32 id, int8 count, bool inc
 	}
 
 	//couldn't find an exact match, look for closest
-	Item* closest = 0;
+	Item* closest = nullptr;
 	for(itr = items.begin(); itr != items.end(); itr++){
 		if(include_bank || (!include_bank && itr->first >= 0)){
 			for(int8 i=0;i<MAX_EQUIPMENT;i++)
 			{
 				for(slot_itr=itr->second[i].begin();slot_itr!=itr->second[i].end(); slot_itr++){
-					if(slot_itr->second && slot_itr->second->details.item_id == id && slot_itr->second->details.count > count && (closest == 0 || slot_itr->second->details.count < closest->details.count))
+					if(slot_itr->second && slot_itr->second->details.item_id == id && slot_itr->second->details.count > count && (closest == nullptr || slot_itr->second->details.count < closest->details.count))
 						stack_count += slot_itr->second->details.count;
 				}
 			}
@@ -4241,7 +4241,7 @@ Item* PlayerItemList::GetItemFromUniqueID(int32 id, bool include_bank, bool lock
 	}
 	if(lock)
 		MPlayerItems.releasereadlock(__FUNCTION__, __LINE__);
-	return 0;
+	return nullptr;
 }
 
 void PlayerItemList::SetVaultItemLockUniqueID(Client* client, int64 id, bool state, bool lock) {
@@ -4643,8 +4643,8 @@ void PlayerItemList::ResetPackets() {
 	MPlayerItems.writelock(__FUNCTION__, __LINE__);
 	safe_delete_array(orig_packet);
 	safe_delete_array(xor_packet);
-	orig_packet = 0;
-	xor_packet = 0;
+	orig_packet = nullptr;
+	xor_packet = nullptr;
 	packet_count = 0;
 	MPlayerItems.releasewritelock(__FUNCTION__, __LINE__);
 }
@@ -4726,19 +4726,19 @@ int32 PlayerItemList::CheckSlotConflict(Item* item, bool check_lore_only, bool l
 
 
 EquipmentItemList::EquipmentItemList(){
-	orig_packet = 0;
-	xor_packet = 0;
+	orig_packet = nullptr;
+	xor_packet = nullptr;
 	for(int8 i=0;i<NUM_SLOTS;i++)
-		items[i] = 0;
+		items[i] = nullptr;
 	MEquipmentItems.SetName("EquipmentItemList::MEquipmentItems");
 	AppearanceType = 0;
 }
 
 EquipmentItemList::EquipmentItemList(const EquipmentItemList& list){
-	orig_packet = 0;
-	xor_packet = 0;
+	orig_packet = nullptr;
+	xor_packet = nullptr;
 	for(int8 i=0;i<NUM_SLOTS;i++)
-		items[i] = 0;
+		items[i] = nullptr;
 	MEquipmentItems.SetName("EquipmentItemList::MEquipmentItems");
 }
 
@@ -4753,8 +4753,8 @@ void EquipmentItemList::ResetPackets() {
 	MEquipmentItems.lock();
 	safe_delete_array(orig_packet);
 	safe_delete_array(xor_packet);
-	orig_packet = 0;
-	xor_packet = 0;
+	orig_packet = nullptr;
+	xor_packet = nullptr;
 	MEquipmentItems.unlock();
 }
 
@@ -4855,8 +4855,8 @@ void EquipmentItemList::SendEquippedItems(Player* player){
 }
 
 EQ2Packet* EquipmentItemList::serialize(int16 version, Player* player){
-	EQ2Packet* app = 0;
-	Item* item = 0;
+	EQ2Packet* app = nullptr;
+	Item* item = nullptr;
 	PacketStruct* packet = configReader.getStruct("WS_UpdateInventory", version);
 	MEquipmentItems.lock();
 	if(packet){
@@ -5009,7 +5009,7 @@ void EquipmentItemList::RemoveItem(int8 slot, bool delete_item){
 		if(delete_item){
 			safe_delete(items[slot]);
 		}
-		items[slot] = 0;
+		items[slot] = nullptr;
 		MEquipmentItems.unlock();
 	}
 }
@@ -5023,11 +5023,11 @@ Item* EquipmentItemList::GetItemFromUniqueID(int32 item_id){
 		}
 	}
 	MEquipmentItems.unlock();
-	return 0;
+	return nullptr;
 }
 
 Item* EquipmentItemList::GetItemFromItemID(int32 item_id) {
-	Item* item = 0;
+	Item* item = nullptr;
 	MEquipmentItems.lock();
 	for(int8 i = 0; i < NUM_SLOTS; i++) {
 		if(items[i] && items[i]->details.item_id == item_id) {

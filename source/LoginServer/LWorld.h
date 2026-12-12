@@ -80,7 +80,7 @@ public:
 		UpdateWorldList();
 		}
 	}
-	void	UpdateWorldList(LWorld* to = 0);
+	void	UpdateWorldList(LWorld* to = nullptr);
 	void	SetRemoteInfo(int32 in_ip, int32 in_accountid, char* in_account, char* in_name, char* in_address, int32 in_status, int32 in_adminid, sint32 in_players, sint32 in_zones);
 
 	inline bool	IsPlaceholder() const		{ return pPlaceholder; }
@@ -176,18 +176,18 @@ public:
 	void	AddInitiateWorld ( LWorld* world );
 	void	Process();
 	void	ReceiveData();
-	void	SendPacket(ServerPacket* pack, LWorld* butnotme = 0);
-	void	SendPacketLocal(ServerPacket* pack, LWorld* butnotme = 0);
-	void	SendPacketLogin(ServerPacket* pack, LWorld* butnotme = 0);
-	void	SendWorldChanged(int32 server_id, bool sendtoallclients=false, Client* sendto = 0);
+	void	SendPacket(ServerPacket* pack, LWorld* butnotme = nullptr);
+	void	SendPacketLocal(ServerPacket* pack, LWorld* butnotme = nullptr);
+	void	SendPacketLogin(ServerPacket* pack, LWorld* butnotme = nullptr);
+	void	SendWorldChanged(int32 server_id, bool sendtoallclients=false, Client* sendto = nullptr);
 	vector<PacketStruct*>* GetServerListUpdate(int16 version);
 	EQ2Packet*	MakeServerListPacket(int8 lsadmin, int16 version);
 
-	void	UpdateWorldList(LWorld* to = 0);
+	void	UpdateWorldList(LWorld* to = nullptr);
 	void	UpdateWorldStats();
-	void	KickGhost(ConType in_type, int32 in_accountid = 0, LWorld* ButNotMe = 0);
-	void	KickGhostIP(int32 ip, LWorld* NotMe = 0, int16 iClientPort = 0);
-	void	RemoveByLink(TCPConnection* in_link, int32 in_id = 0, LWorld* ButNotMe = 0);
+	void	KickGhost(ConType in_type, int32 in_accountid = 0, LWorld* ButNotMe = nullptr);
+	void	KickGhostIP(int32 ip, LWorld* NotMe = nullptr, int16 iClientPort = 0);
+	void	RemoveByLink(TCPConnection* in_link, int32 in_id = 0, LWorld* ButNotMe = nullptr);
 	void	RemoveByID(int32 in_id);
 
 	void	SendWorldStatus(LWorld* chat, char* adminname);

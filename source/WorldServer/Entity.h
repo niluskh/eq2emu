@@ -1502,9 +1502,9 @@ public:
 	void	DoRegenUpdate();
 	MaintainedEffects* GetFreeMaintainedSpellSlot();
 	SpellEffects* GetFreeSpellEffectSlot();
-	SpellEffects* GetSpellEffect(int32 id, Entity* caster = 0, bool on_char_load = false);
+	SpellEffects* GetSpellEffect(int32 id, Entity* caster = nullptr, bool on_char_load = false);
 	SpellEffects* GetSpellEffectBySpellType(int8 spell_type);
-	SpellEffects* GetSpellEffectWithLinkedTimer(int32 id, int32 linked_timer = 0, sint32 type_group_spell_id = 0, Entity* caster = 0, bool notCaster = false);
+	SpellEffects* GetSpellEffectWithLinkedTimer(int32 id, int32 linked_timer = 0, sint32 type_group_spell_id = 0, Entity* caster = nullptr, bool notCaster = false);
 	LuaSpell* HasLinkedTimerID(LuaSpell* spell, Spawn* target = nullptr,  bool stackWithOtherPlayers = true, bool checkNotCaster = false);
 
 	//flags
@@ -1571,7 +1571,7 @@ public:
 	int8			DetermineHit(Spawn* victim, int8 type, int8 damage_type, float ToHitBonus, bool is_caster_spell, LuaSpell* lua_spell = nullptr);
 	float			GetDamageTypeResistPercentage(int8 damage_type);
 	Skill*			GetSkillByWeaponType(int8 type, int8 damage_type, bool update);
-	bool			DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_damage, int32 high_damage, const char* spell_name, int8 crit_mod = 0, bool is_tick = false, bool no_damage_calcs = false, bool ignore_attacker = false, bool take_power = false, LuaSpell* spell = 0, bool skip_check_wards = false, bool is_melee_spawn = false);
+	bool			DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_damage, int32 high_damage, const char* spell_name, int8 crit_mod = 0, bool is_tick = false, bool no_damage_calcs = false, bool ignore_attacker = false, bool take_power = false, LuaSpell* spell = nullptr, bool skip_check_wards = false, bool is_melee_spawn = false);
 	float			CalculateMitigation(int8 type = DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, int8 damage_type = 0, int16 attacker_level = 0, bool for_pvp = false);
 	void			AddHate(Entity* attacker, sint32 hate, bool ignore_pet_behavior = false);
 	bool			CheckInterruptSpell(Entity* attacker);
@@ -1836,7 +1836,7 @@ public:
 	void DismissPet(Entity* pet, bool from_death = false, bool spawnListLocked = false);
 	void DismissAllPets(bool from_death = false, bool spawnListLocked = false);
 
-	void	SetOwner(Entity* owner) { if (owner) { this->owner = owner->GetID(); } else { owner = 0; } }
+	void	SetOwner(Entity* owner) { if (owner) { this->owner = owner->GetID(); } else { owner = nullptr; } }
 	Entity*	GetOwner();
 	int8	GetPetType() const { return m_petType; }
 	void	SetPetType(int8 val) { m_petType = val; }
@@ -1878,12 +1878,12 @@ public:
 	/// <param name='chance'>The percent chance the proc has to go off</param>
 	/// <param name='item'>The item the proc is coming from if any</param>
 	/// <param name='spell'>The spell the proc is coming from if any</param>
-	void AddProc(int8 type, float chance, Item* item = 0, LuaSpell* spell = 0, int8 damage_type = 0, int8 hp_ratio = 0, bool below_health = false, bool target_health = false, bool extended_version = false);
+	void AddProc(int8 type, float chance, Item* item = nullptr, LuaSpell* spell = nullptr, int8 damage_type = 0, int8 hp_ratio = 0, bool below_health = false, bool target_health = false, bool extended_version = false);
 
 	/// <summary>Removes a proc from the list of current procs</summary>
 	/// <param name='item'>Item the proc is from</param>
 	/// <param name='spell'>Spell the proc is from</param>
-	void RemoveProc(Item* item = 0, LuaSpell* spell = 0);
+	void RemoveProc(Item* item = nullptr, LuaSpell* spell = nullptr);
 
 	/// <summary>Cycles through the proc list and executes them if they can go off</summary>
 	/// <param name='type'>The proc type to check</param>

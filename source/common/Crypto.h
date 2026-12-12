@@ -28,7 +28,7 @@ using namespace std;
 class Crypto {
 public:
 	~Crypto(){ safe_delete(client); safe_delete(server); }
-	Crypto() { rc4_key = 0; encrypted = false; client = 0; server = 0; };
+	Crypto() { rc4_key = 0; encrypted = false; client = nullptr; server = nullptr; };
 
 	static int64 RSADecrypt(const uchar* text, int16 size);
 	void RC4Encrypt(uchar* text, int32 size);

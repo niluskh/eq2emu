@@ -485,7 +485,7 @@ class ZoneList {
 	void TransmitGlobalAnnouncement(const char* message);
 	
 	// these are handled internally by the transmit and peering
-	bool HandleGlobalChatMessage(Client* from, char* to, int16 channel, const char* message, const char* channel_name = 0, int32 current_language_id = 0);
+	bool HandleGlobalChatMessage(Client* from, char* to, int16 channel, const char* message, const char* channel_name = nullptr, int32 current_language_id = 0);
 	void HandleGlobalBroadcast(const char* message);
 	void HandleGlobalAnnouncement(const char* message);
 	//
@@ -493,7 +493,7 @@ class ZoneList {
 	int32 Count();
 	Client*	GetClientByCharName(string name){ 
 		name = ToLower(name);
-		Client* ret = 0;
+		Client* ret = nullptr;
 		MClientList.lock();
 		if(client_map.count(name) > 0)
 			ret = client_map[name]; 
@@ -501,7 +501,7 @@ class ZoneList {
 		return ret;
 	}
 	Client* GetClientByCharID(int32 id) {
-		Client* ret = 0;
+		Client* ret = nullptr;
 		MClientList.lock();
 		map<string, Client*>::iterator itr;
 		for (itr = client_map.begin(); itr != client_map.end(); itr++) {
@@ -514,7 +514,7 @@ class ZoneList {
 		return ret;
 	}
 	Client* GetClientByEQStream(EQStream* eqs) {
-		Client* ret = 0;
+		Client* ret = nullptr;
 		if (eqs) {
 			MClientList.lock();
 			map<string, Client*>::iterator itr;
@@ -635,7 +635,7 @@ public:
 	bool RejoinGroup(Client* client, int32 group_id);
 	
 	void AddBonuses(Item* item, ItemStatsValues* values, int16 type, float value, Entity* entity);
-	int32 CreateGuild(const char* guild_name, Client* leader = 0, int32 group_id = 0);
+	int32 CreateGuild(const char* guild_name, Client* leader = nullptr, int32 group_id = 0);
 	void SaveGuilds();
 	void PickRandomLottoDigits(int32* digits);
 	void AddLottoPlayer(int32 character_id, int32 end_time);

@@ -97,12 +97,12 @@ public:
 	/// <summary>Lock the tradeskill list for reading, should never need to write to the tradeskill list outside of the TradeskillMgr class</summary>
 	/// <param name='function'>Function name that called this lock</param>
 	/// <param name='line'>Line number this lock was called from</param>
-	void ReadLock(const char* function = (const char*)0, int32 line = 0) { m_tradeskills.readlock(function, line); }
+	void ReadLock(const char* function = (const char*)nullptr, int32 line = 0) { m_tradeskills.readlock(function, line); }
 
 	/// <summary>Releases the red lock on the tradeskill list</summary>
 	/// <param name='function'>Function name that is releasing the lock</param>
 	/// <param name='line'>Line number that is releasing the lock</param>
-	void ReleaseReadLock(const char* function = (const char*)0, int32 line = 0) { m_tradeskills.releasereadlock(function, line); }
+	void ReleaseReadLock(const char* function = (const char*)nullptr, int32 line = 0) { m_tradeskills.releasereadlock(function, line); }
 	
 	int32 GetTechniqueSuccessAnim(int16 version, int32 technique);
 	int32 GetTechniqueFailureAnim(int16 version, int32 technique);

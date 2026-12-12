@@ -1239,7 +1239,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 			    break;
 			}
 			case SPAWN_SET_VALUE_SPAWN_SCRIPT:{
-				if(lua_interface && lua_interface->GetSpawnScript(value) == 0){
+				if(lua_interface && lua_interface->GetSpawnScript(value) == nullptr){
 					if(client){
 						client->Message(CHANNEL_COLOR_RED, "Invalid Spawn Script file.  Be sure you give the absolute path.");
 						client->Message(CHANNEL_COLOR_RED, "Example: /spawn set spawn_script 'SpawnScripts/example.lua'");
@@ -1255,7 +1255,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				break;
 											  }
 			case SPAWN_SET_VALUE_SPAWNLOCATION_SCRIPT:{
-				if(lua_interface && lua_interface->GetSpawnScript(value) == 0){
+				if(lua_interface && lua_interface->GetSpawnScript(value) == nullptr){
 					if(client){
 						client->Message(CHANNEL_COLOR_RED, "Invalid Spawn Script file.  Be sure you give the absolute path.");
 						client->Message(CHANNEL_COLOR_RED, "Example: /spawn set spawnlocation_script 'SpawnScripts/example.lua'");
@@ -1271,7 +1271,7 @@ bool Commands::SetSpawnCommand(Client* client, Spawn* target, int8 type, const c
 				break;
 												   }
 			case SPAWN_SET_VALUE_SPAWNENTRY_SCRIPT:{
-				if(lua_interface && lua_interface->GetSpawnScript(value) == 0){
+				if(lua_interface && lua_interface->GetSpawnScript(value) == nullptr){
 					if(client){
 						client->Message(CHANNEL_COLOR_RED, "Invalid Spawn Script file.  Be sure you give the absolute path.");
 						client->Message(CHANNEL_COLOR_RED, "Example: /spawn set spawnentry_script 'SpawnScripts/example.lua'");
@@ -1823,7 +1823,7 @@ bool Commands::SetZoneCommand(Client* client, int32 zone_id, ZoneServer* zone, i
 				break;
 			}
 			case ZONE_SET_VALUE_LUA_SCRIPT: {
-				if (lua_interface && lua_interface->GetZoneScript(value) == 0) {
+				if (lua_interface && lua_interface->GetZoneScript(value) == nullptr) {
 					client->Message(CHANNEL_COLOR_RED, "Invalid Zone Script file.  Be sure you give the absolute path.");
 					client->Message(CHANNEL_COLOR_RED, "Example: /zone set lua_script 'ZoneScripts/QueensColony.lua'");
 					return false;
@@ -1869,9 +1869,9 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 	Spawn* cmdTarget = targetOverride ? targetOverride : client->GetPlayer()->GetTarget();
 
-	EQ2_RemoteCommandString* parent_command = 0;
+	EQ2_RemoteCommandString* parent_command = nullptr;
 	EQ2_RemoteCommandString* command = &remote_commands->commands[index];
-	Seperator* sep = 0;
+	Seperator* sep = nullptr;
 	if (command_parms->size > 0) {
 		sep = new Seperator(command_parms->data.c_str(), ' ', 10, 500, true);
 		if (sep && sep->arg[0] && remote_commands->validSubCommand(command->command.data, string(sep->arg[0]))) {
@@ -2150,7 +2150,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						if (item->IsCollectable() && client->SendCollectionsForItem(item))
 							break;
 						
-						EQ2Packet* app = 0;
+						EQ2Packet* app = nullptr;
 						if(client->GetVersion() <= 561) {
 							app = item->serialize(client->GetVersion(), true, client->GetPlayer());
 						}
@@ -2195,7 +2195,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						LogWrite(COMMAND__ERROR, 0, "Command", "/info appearance: Unknown Index: %u", item_index);
 				}
 				else if(strcmp(sep->arg[0], "item") == 0 || strcmp(sep->arg[0], "merchant") == 0 || strcmp(sep->arg[0], "store") == 0 || strcmp(sep->arg[0], "buyback") == 0 || strcmp(sep->arg[0], "consignment") == 0){
-					int64 item_id = strtoull(sep->arg[1], NULL, 0);
+					int64 item_id = strtoull(sep->arg[1], nullptr, 0);
 					Item* item = nullptr;
 					
 					if (strcmp(sep->arg[0], "store") == 0)
@@ -2238,8 +2238,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					sint32 spell_id = atol(sep->arg[2]);
 					
 					int8 group = atoi(sep->arg[1]);
-					AltAdvanceData* data = 0;
-					SpellBookEntry* spellentry = 0;
+					AltAdvanceData* data = nullptr;
+					SpellBookEntry* spellentry = nullptr;
 					int8 tier = client->GetPlayer()->GetSpellTier(spell_id);
 				
 					LogWrite(COMMAND__ERROR, 0, "Command", "/info achievement: AA Spell ID and/or Tier, ID: %u, Group: %i", spell_id, group);
@@ -2419,7 +2419,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 								player->AddSpellBookEntry(spell->GetSpellID(), spell->GetSpellTier(), old_slot, spell->GetSpellData()->spell_book_type, spell->GetSpellData()->linked_timer, true);
 								player->UnlockSpell(spell);
 								client->SendSpellUpdate(spell);
-								database.DeleteItem(client->GetCharacterID(), item, 0);
+								database.DeleteItem(client->GetCharacterID(), item, nullptr);
 								player->item_list.RemoveItem(item, true);
 								client->QueuePacket(player->GetSpellBookUpdatePacket(client->GetVersion()));
 								client->QueuePacket(player->SendInventoryUpdate(client->GetVersion()));
@@ -2527,7 +2527,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_WHO:{
-			const char* who = 0;
+			const char* who = nullptr;
 			if(sep && sep->arg[0]){
 				//cout << "Who query: \n";
 				who = sep->argplus[0];
@@ -2620,7 +2620,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 
 				if (spawn->IsNPC())
 					show_bubble = false;
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_SAY, greeting.c_str(), HEAR_SPAWN_DISTANCE, 0, show_bubble, client->GetPlayer()->GetCurrentLanguage());
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_SAY, greeting.c_str(), HEAR_SPAWN_DISTANCE, nullptr, show_bubble, client->GetPlayer()->GetCurrentLanguage());
 				if(spawn->IsPlayer() == false && spawn->Alive() && spawn->GetDistance(client->GetPlayer()) < rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Spawn, HailDistance)->GetInt32()){
 					if(spawn->IsNPC() && ((NPC*)spawn)->EngagedInCombat())
 						spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_HAILED_BUSY, client->GetPlayer());
@@ -2643,13 +2643,13 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}
 			else {
 				string tmp = "Hail";
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_SAY, tmp.c_str(), HEAR_SPAWN_DISTANCE, 0, true, client->GetPlayer()->GetCurrentLanguage());
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_SAY, tmp.c_str(), HEAR_SPAWN_DISTANCE, nullptr, true, client->GetPlayer()->GetCurrentLanguage());
 			}
 			break;
 						  }
 		case COMMAND_SAY:{
 			if (sep && sep->arg[0][0]) {
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_SAY, sep->argplus[0], HEAR_SPAWN_DISTANCE, 0, true, client->GetPlayer()->GetCurrentLanguage());
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_SAY, sep->argplus[0], HEAR_SPAWN_DISTANCE, nullptr, true, client->GetPlayer()->GetCurrentLanguage());
 				if (cmdTarget && !(cmdTarget->IsPlayer()))
 					client->GetCurrentZone()->CallSpawnScript(cmdTarget, SPAWN_SCRIPT_HEAR_SAY, client->GetPlayer(), sep->argplus[0]);
 			}
@@ -2659,7 +2659,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						 }
 		case COMMAND_TELL:{
 			if(sep && sep->arg[0] && sep->argplus[1]){
-				if(!zone_list.HandleGlobalChatMessage(client, sep->arg[0], CHANNEL_PRIVATE_TELL, sep->argplus[1], 0, client->GetPlayer()->GetCurrentLanguage()))
+				if(!zone_list.HandleGlobalChatMessage(client, sep->arg[0], CHANNEL_PRIVATE_TELL, sep->argplus[1], nullptr, client->GetPlayer()->GetCurrentLanguage()))
 					client->Message(CHANNEL_COLOR_RED,"Unable to find client %s",sep->arg[0]);
 			}else
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"Usage:  /tell {character_name} {message}");
@@ -2667,14 +2667,14 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						  }
 		case COMMAND_SHOUT:{
 			if(sep && sep->arg[0][0])
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_SHOUT, sep->argplus[0], 0, 0, true, client->GetPlayer()->GetCurrentLanguage());
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_SHOUT, sep->argplus[0], 0, nullptr, true, client->GetPlayer()->GetCurrentLanguage());
 			else
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"Usage:  /shout {message}");
 			break;
 						   }
 		case COMMAND_AUCTION:{
 			if(sep && sep->arg[0][0])
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_AUCTION, sep->argplus[0], 0, 0, true, client->GetPlayer()->GetCurrentLanguage());
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_AUCTION, sep->argplus[0], 0, nullptr, true, client->GetPlayer()->GetCurrentLanguage());
 			else
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"Usage:  /auction {message}");
 			break;
@@ -2682,14 +2682,14 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_OOC:{
 			//For now ooc will be the global chat channel, eventually when we create more channels we will create a global chat channel
 			if(sep && sep->arg[0][0])
-				zone_list.HandleGlobalChatMessage(client, 0, CHANNEL_OUT_OF_CHARACTER, sep->argplus[0], 0, client->GetPlayer()->GetCurrentLanguage());
+				zone_list.HandleGlobalChatMessage(client, nullptr, CHANNEL_OUT_OF_CHARACTER, sep->argplus[0], nullptr, client->GetPlayer()->GetCurrentLanguage());
 			else
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"Usage:  /ooc {message}");
 			break;
 						 }
 		case COMMAND_EMOTE:{
 			if(sep && sep->arg[0][0])
-				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), 0, CHANNEL_EMOTE, sep->argplus[0]);
+				client->GetCurrentZone()->HandleChatMessage(client->GetPlayer(), nullptr, CHANNEL_EMOTE, sep->argplus[0]);
 			else
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"Usage:  /emote {action}");
 			break;
@@ -2755,7 +2755,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 								}
 		case COMMAND_CANCEL_MAIL: {
-			client->SetMailTransaction(0);
+			client->SetMailTransaction(nullptr);
 			break;
 								  }
 		case COMMAND_GET_MAIL_MESSAGE: {
@@ -2864,7 +2864,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 								  }
 		case COMMAND_KILL:{
-			Spawn* dead = 0;
+			Spawn* dead = nullptr;
 			if (sep && sep->arg[0] && strncasecmp(sep->arg[0],"self",4)==0){
 				dead=client->GetPlayer();
 				client->GetPlayer()->SetHP(0);
@@ -2911,7 +2911,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						   }
 		case COMMAND_SIT: {
 			if(client->GetPlayer()->GetHP() > 0){
-				client->QueuePacket(new EQ2Packet(OP_SitMsg, 0, 0));
+				client->QueuePacket(new EQ2Packet(OP_SitMsg, nullptr, 0));
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"You sit down.");
 				client->GetPlayer()->set_character_flag(CF_IS_SITTING);
 			}
@@ -2919,7 +2919,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						  }
 		case COMMAND_STAND: {
 			if(client->GetPlayer()->GetHP() > 0){
-				client->QueuePacket(new EQ2Packet(OP_StandMsg, 0, 0));
+				client->QueuePacket(new EQ2Packet(OP_StandMsg, nullptr, 0));
 				client->SimpleMessage(CHANNEL_COLOR_YELLOW,"You stand up.");
 				client->GetPlayer()->reset_character_flag(CF_IS_SITTING);
 			}
@@ -3038,7 +3038,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					if (loot_list.size() > 0) {
 						client->Message(CHANNEL_COLOR_YELLOW, "%s belongs to the following loot lists: ", spawn->GetName());
 						vector<int32>::iterator list_itr;
-						LootTable* table = 0;
+						LootTable* table = nullptr;
 						for (list_itr = loot_list.begin(); list_itr != loot_list.end(); list_itr++) {
 							table = client->GetCurrentZone()->GetLootTable(*list_itr);
 							if (table)
@@ -3050,7 +3050,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					if (items) {
 						client->SimpleMessage(CHANNEL_COLOR_YELLOW, "Spawn is carrying the following items: ");
 						vector<Item*>::iterator itr;
-						Item* item = 0;
+						Item* item = nullptr;
 						for (itr = items->begin(); itr != items->end(); itr++) {
 							item = *itr;
 							client->Message(CHANNEL_COLOR_YELLOW, "%u - %s", item->details.item_id, item->name.c_str());
@@ -3251,8 +3251,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_GROUPINVITE: {
-			Entity* target = 0;
-			Client* target_client = 0;
+			Entity* target = nullptr;
+			Client* target_client = nullptr;
 
 			if (client->GetPlayer()->GetGroupMemberInfo() && !client->GetPlayer()->GetGroupMemberInfo()->leader) {
 				client->SimpleMessage(CHANNEL_COMMANDS, "You must be the group leader to invite.");
@@ -3264,7 +3264,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				target_client = zone_list.GetClientByCharName(sep->arg[0]);
 				if (target_client) {
 					if (!target_client->IsConnected() || !target_client->IsReadyForSpawns())
-						target = 0;
+						target = nullptr;
 					else
 						target = target_client->GetPlayer();
 				}
@@ -3419,8 +3419,8 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_GROUP_KICK:{
-			Entity* kicked = 0;
-			Client* kicked_client = 0;
+			Entity* kicked = nullptr;
+			Client* kicked_client = nullptr;
 			int32 group_id = 0;
 
 			if (!client->GetPlayer()->GetGroupMemberInfo() || !client->GetPlayer()->GetGroupMemberInfo()->leader)
@@ -3546,7 +3546,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 		}
 		case COMMAND_SUMMON:{
-			char* search_name = 0;
+			char* search_name = nullptr;
 			if(sep && sep->arg[0][0])
 				search_name = sep->arg[0];
 
@@ -3561,7 +3561,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 							}
 		case COMMAND_GOTO:{
-			const char* search_name = 0;
+			const char* search_name = nullptr;
 			if(sep && sep->arg[0][0])
 				search_name = sep->argplus[0];
 			if(!search_name && !cmdTarget){
@@ -3626,7 +3626,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			bool listSearch = false;
 			bool isInstance = false;
 			bool notZoningCommand = false;
-			ZoneServer* zsZone = 0;
+			ZoneServer* zsZone = nullptr;
 			ZoneChangeDetails zone_details;
 			if(sep && sep->arg[0][0])
 			{
@@ -3764,7 +3764,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}
 			else
 			{
-				const char* name = 0;
+				const char* name = nullptr;
 				if(sep && sep->arg[1][0])
 				{
 					map<int32, string>* zone_names;
@@ -3833,7 +3833,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				if (spell)
 				{
 					client->Message(CHANNEL_COLOR_RED, "Casting spell %u.", spellid);
-					SpellProcess* spellProcess = 0;
+					SpellProcess* spellProcess = nullptr;
 					// Get the current zones spell process
 					spellProcess = client->GetCurrentZone()->GetSpellProcess();
 
@@ -3889,7 +3889,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			if (sep && sep->IsNumber(0))
 				id = atoul(sep->arg[0]);
 
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			if (id == 0)
 			{
 				spawn = cmdTarget;
@@ -3911,7 +3911,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			if (sep && sep->IsNumber(0))
 				id = atoul(sep->arg[0]);
 
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			if (id == 0)
 			{
 				spawn = cmdTarget;
@@ -3959,12 +3959,12 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			}
 			if (ph && sep && sep->IsNumber(1))
 			{
-				int64 outValCoin = strtoull(sep->arg[1], NULL, 0);
+				int64 outValCoin = strtoull(sep->arg[1], nullptr, 0);
 				int32 outValStatus = 0;
 				
 				if(sep->IsNumber(2))
 				{
-					outValStatus = strtoull(sep->arg[2], NULL, 0);
+					outValStatus = strtoull(sep->arg[2], nullptr, 0);
 					if(outValStatus > client->GetPlayer()->GetInfoStruct()->get_status_points())
 						outValStatus = 0; // cheat check
 				}
@@ -4019,7 +4019,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 					ph = world.GetPlayerHouse(client, spawn_id, spawn_id, nullptr);
 				}
 				
-				HouseZone* hz = 0;
+				HouseZone* hz = nullptr;
 					
 				if (ph)
 					hz = world.GetHouseZone(ph->house_id);
@@ -4031,7 +4031,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				// inside a house or something? Send the access window
 				PlayerHouse* ph = world.GetPlayerHouseByInstanceID(client->GetCurrentZone()->GetInstanceID());
 
-				HouseZone* hz = 0;
+				HouseZone* hz = nullptr;
 				if ( ph )
 					hz = world.GetHouseZone(ph->house_id);
 
@@ -4046,7 +4046,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			{
 				int32 unique_id = atoi(sep->arg[0]);
 				PlayerHouse* ph = world.GetPlayerHouseByUniqueID(unique_id);
-				HouseZone* hz = 0;
+				HouseZone* hz = nullptr;
 				if ( ph )
 					hz = world.GetHouseZone(ph->house_id);
 				// there is a arg[1] that is true/false, but not sure what it is for investigate more later
@@ -4057,7 +4057,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_PLACE_HOUSE_ITEM: {
 			if (sep && sep->IsNumber(0))
 			{
-				int64 uniqueid = strtoull(sep->arg[0], NULL, 0);
+				int64 uniqueid = strtoull(sep->arg[0], nullptr, 0);
 
 				Item* item = client->GetPlayer()->item_list.GetVaultItemFromUniqueID(uniqueid);
 	
@@ -4341,7 +4341,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 										}
 		case COMMAND_CANCEL_MERCHANT:{
-			client->SetMerchantTransaction(0);
+			client->SetMerchantTransaction(nullptr);
 			break;
 									 }
 		case COMMAND_START_MERCHANT:{
@@ -4416,7 +4416,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		}
 		case COMMAND_BUY_FROM_BROKER:{
 			if(sep && sep->arg[1][0] && sep->IsNumber(0) && sep->IsNumber(1)){
-				int64 item_id = strtoull(sep->arg[0], NULL, 0);
+				int64 item_id = strtoull(sep->arg[0], nullptr, 0);
 				int16 quantity = atoul(sep->arg[1]);
 				if(client->IsGMStoreSearch()) {
 					Item* item = master_item_list.GetItem(item_id);
@@ -4633,7 +4633,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 						client->RemoveCombineSpawn(spawn);
 					}
 					else if(strncasecmp(sep->arg[0], "save", 4) == 0){
-						const char* name = 0;
+						const char* name = nullptr;
 						if(sep->arg[1] && sep->arg[1][0])
 							name = sep->argplus[1];
 						client->SaveCombineSpawns(name);
@@ -4650,7 +4650,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 			break;
 								   }
 		case COMMAND_SPAWN_CREATE:{
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			if(sep && sep->arg[4][0] && strncasecmp(sep->arg[0], "object", 6) == 0 && sep->IsNumber(1) && sep->IsNumber(2) && sep->IsNumber(3)){
 				spawn = new Object();
 				memset(&spawn->appearance, 0, sizeof(spawn->appearance));
@@ -5316,7 +5316,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 							   }
 		case COMMAND_SPAWN:{
 			int32 id = 0;
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			if(sep && sep->arg[0] && sep->IsNumber(0)){
 				id = atol(sep->arg[0]);
 				spawn = client->GetCurrentZone()->GetSpawn(id);
@@ -5372,7 +5372,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				spawn->SetPower(spawn->GetTotalPower());
 			}
 			const char* script = world.GetSpawnScript(id);
-			if(script && lua_interface && lua_interface->GetSpawnScript(script) != 0)
+			if(script && lua_interface && lua_interface->GetSpawnScript(script) != nullptr)
 				spawn->SetSpawnScript(string(script));
 
 			spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_PRESPAWN);
@@ -5545,7 +5545,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		}
 		case COMMAND_KICK:
 			{
-				if( sep == 0 || sep->arg[0] == 0)
+				if( sep == nullptr || sep->arg[0] == nullptr)
 				{
 					client->SimpleMessage(CHANNEL_COLOR_RED, "/kick [name]");
 				}
@@ -5596,7 +5596,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 				break;
 		}
 		case COMMAND_BAN:{
-				if( sep == 0 || sep->arg[0] == 0 || (sep->arg[1][0] != 0 && !sep->IsNumber(1) ) )
+				if( sep == nullptr || sep->arg[0] == nullptr || (sep->arg[1][0] != 0 && !sep->IsNumber(1) ) )
 				{
 					client->SimpleMessage(CHANNEL_COLOR_RED, "/ban [name] [permanent:0/1]");
 				}
@@ -5844,7 +5844,7 @@ void Commands::Process(int32 index, EQ2_16BitString* command_parms, Client* clie
 		case COMMAND_FINDSPAWN: { Command_FindSpawn(client, sep); break; }
 		case COMMAND_MOVECHARACTER: { Command_MoveCharacter(client, sep); break; }
 		case COMMAND_CRAFTITEM: {
-					Item* item = 0;
+					Item* item = nullptr;
 					if (sep && sep->IsNumber(0)) {
 						int32 item_id = atol(sep->arg[0]);
 						int32 quantity = 1;
@@ -6388,7 +6388,7 @@ void Commands::Command_StopFollow(Client* client, Seperator* sep)
 	if (client->GetPlayer()->GetFollowTarget()) {
 		// CHANNEL_COLOR_CHAT_RELATIONSHIP = 4, which matches the value in logs
 		client->Message(CHANNEL_COLOR_CHAT_RELATIONSHIP, "You are no longer following %s", client->GetPlayer()->GetFollowTarget()->GetName());
-		client->GetPlayer()->SetFollowTarget(0);
+		client->GetPlayer()->SetFollowTarget(nullptr);
 		client->GetPlayer()->info_changed = true;
 		client->GetPlayer()->changed = true;
 	}
@@ -6570,7 +6570,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 
 			if (pgi && pgi->guild && pgi->invited_by)
 				pgi->guild->AddNewGuildMember(client, pgi->invited_by->GetName());
-			client->SetPendingGuildInvite(0);
+			client->SetPendingGuildInvite(nullptr);
 		}
 		else if (strncmp(command, "decline", length) == 0) 
 		{
@@ -6584,7 +6584,7 @@ void Commands::Command_Guild(Client* client, Seperator* sep)
 					client_inviter->Message(CHANNEL_NARRATIVE, "%s has declined your invitation to join %s.", client->GetPlayer()->GetName(), pgi->guild->GetName());
 				}
 			}
-			client->SetPendingGuildInvite(0);
+			client->SetPendingGuildInvite(nullptr);
 		}
 		else if (strncmp(command, "create", length) == 0 && sep->arg[1]) 
 		{
@@ -6751,7 +6751,7 @@ void Commands::Command_GuildsAdd(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && strlen(sep->arg[0]) > 0) 
 	{
-		Guild* guild = 0;
+		Guild* guild = nullptr;
 		bool found = true;
 
 		if (sep->IsNumber(0)) 
@@ -6776,7 +6776,7 @@ void Commands::Command_GuildsAdd(Client* client, Seperator* sep)
 		}
 		if (found) 
 		{
-			Client* to_client = 0;
+			Client* to_client = nullptr;
 
 			if (sep->arg[1] && strlen(sep->arg[1]) > 0)
 				to_client = zone_list.GetClientByCharName(string(sep->arg[1]));
@@ -6928,7 +6928,7 @@ void Commands::Command_GuildsDelete(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0]) 
 	{
-		Guild* guild = 0;
+		Guild* guild = nullptr;
 		bool found = true;
 
 		if (sep->IsNumber(0)) 
@@ -6998,7 +6998,7 @@ void Commands::Command_GuildsRemove(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && strlen(sep->arg[0]) > 0) 
 	{
-		Guild* guild = 0;
+		Guild* guild = nullptr;
 		bool found = true;
 
 		if (sep->IsNumber(0)) 
@@ -7024,7 +7024,7 @@ void Commands::Command_GuildsRemove(Client* client, Seperator* sep)
 
 		if (found) 
 		{
-			Client* to_client = 0;
+			Client* to_client = nullptr;
 			char* charName = nullptr;
 			if(sep->arg[1][0])
 				charName = sep->arg[1];
@@ -7121,7 +7121,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 				int32 bag_id = 0;
 				if(item){
 					bag_id = item->details.inv_slot_id;
-					database.DeleteItem(client->GetCharacterID(), item, 0);
+					database.DeleteItem(client->GetCharacterID(), item, nullptr);
 				}
 				client->GetPlayer()->item_list.DestroyItem(index);
 				client->GetPlayer()->UpdateInventory(bag_id);
@@ -7235,7 +7235,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 					appearance_equip = atoul(sep->arg[4]);
 
 				vector<EQ2Packet*> packets = client->GetPlayer()->EquipItem(index, client->GetVersion(), appearance_equip, slot_id);
-				EQ2Packet* outapp = 0;
+				EQ2Packet* outapp = nullptr;
 
 				for(int32 i=0;i<packets.size();i++)
 				{
@@ -7304,7 +7304,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 				appearance_equip = atoul(sep->arg[5]);
 
 			vector<EQ2Packet*> packets = client->GetPlayer()->UnequipItem(index, bag_id, to_slot, client->GetVersion(), appearance_equip);
-			EQ2Packet* outapp = 0;
+			EQ2Packet* outapp = nullptr;
 
 			for(int32 i=0;i<packets.size();i++)
 			{
@@ -7434,7 +7434,7 @@ void Commands::Command_Inventory(Client* client, Seperator* sep, EQ2_RemoteComma
 		}
 		else if(sep->arg[2][0] && strncasecmp("nosale", sep->arg[0], 6) == 0 && sep->IsNumber(1) && sep->IsNumber(2))
 		{
-			sint64 data = strtoull(sep->arg[1], NULL, 0);
+			sint64 data = strtoull(sep->arg[1], nullptr, 0);
 			
 			int32 character_item_id = (int32) (data >> 32);
 			int32 item_id = (int32) (data & 0xffffffffL);
@@ -8293,8 +8293,8 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 			Skill* skill = master_skill_list.GetSkillByName(skill_name);
 
 			if (skill) {
-				Player* player = 0;
-				Client* to_client = 0;
+				Player* player = nullptr;
+				Client* to_client = nullptr;
 
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) {
 					player = (Player*)client->GetPlayer()->GetTarget();
@@ -8330,8 +8330,8 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 			Skill* skill = master_skill_list.GetSkillByName(skill_name);
 
 			if (skill) {
-				Player* player = 0;
-				Client* to_client = 0;
+				Player* player = nullptr;
+				Client* to_client = nullptr;
 
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) {
 					player = (Player*)client->GetPlayer()->GetTarget();
@@ -8378,8 +8378,8 @@ void Commands::Command_ModifySkill(Client* client, Seperator* sep)
 			Skill* skill = master_skill_list.GetSkillByName(skill_name);
 			if (skill) {
 				int16 val = atoi(sep->arg[2]);
-				Player* player = 0;
-				Client* to_client = 0;
+				Player* player = nullptr;
+				Client* to_client = nullptr;
 
 				if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer()) {
 					player = (Player*)client->GetPlayer()->GetTarget();
@@ -8695,7 +8695,7 @@ void Commands::Command_Random(Client* client, Seperator* sep)
 	else
 		sprintf(message, "Random: %s rolls from 1 to 100 on the magic dice...and scores a %i!", client->GetPlayer()->GetName(), MakeRandomInt(1, 100));
 			
-	client->GetPlayer()->GetZone()->HandleChatMessage(0, 0, CHANNEL_EMOTE, message);
+	client->GetPlayer()->GetZone()->HandleChatMessage(nullptr, nullptr, CHANNEL_EMOTE, message);
 }
 
 /* 
@@ -9045,8 +9045,8 @@ void Commands::Command_ShowRanged(Client* client, Seperator* sep)
 */ 
 void Commands::Command_Skills(Client* client, Seperator* sep, int handler)
 {
-	Player* player = 0;
-	Client* to_client = 0;
+	Player* player = nullptr;
+	Client* to_client = nullptr;
 
 	if(client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsPlayer())
 		to_client = ((Player*)client->GetPlayer()->GetTarget())->GetClient();
@@ -9210,7 +9210,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 			return;
 		}
 
-		map<int32, string>* template_names = 0;
+		map<int32, string>* template_names = nullptr;
 		if (sep->IsNumber(1))
 		{
 			int32 location_id = 0;
@@ -9219,7 +9219,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 		}
 		else
 		{
-			const char* name = 0;
+			const char* name = nullptr;
 			name = sep->argplus[1];
 			template_names = database.GetSpawnTemplateListByName(name);
 		}
@@ -9244,7 +9244,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 			if (sep && sep->arg[1][0] && !sep->IsNumber(1))
 			{
 				// first, lookup to see if template name already exists
-				const char* name = 0;
+				const char* name = nullptr;
 				name = sep->argplus[1];
 				map<int32, string>* template_names = database.GetSpawnTemplateListByName(name);
 				if(!template_names)
@@ -9300,7 +9300,7 @@ void Commands::Command_SpawnTemplate(Client* client, Seperator* sep)
 			}
 			else
 			{
-				const char* name = 0;
+				const char* name = nullptr;
 				name = sep->argplus[1];
 
 				new_location = database.CreateSpawnFromTemplateByName(client, name);
@@ -9811,7 +9811,7 @@ void Commands::Command_TradeStart(Client* client, Seperator* sep)
 	PrintSep(sep, "COMMAND_START_TRADE");
 
 	Entity* trader = client->GetPlayer();
-	Entity* trader2 = 0;
+	Entity* trader2 = nullptr;
 	if (sep && sep->IsSet(0) && sep->IsNumber(0)) {
 		Spawn* spawn = client->GetPlayer()->GetSpawnWithPlayerID(atoi(sep->arg[0]));
 		if (spawn) {
@@ -10069,7 +10069,7 @@ void Commands::Command_TradeAddItem(Client* client, Seperator* sep)
 	}
 
 	if (sep && sep->IsSet(0) && sep->IsNumber(0) && sep->IsSet(1) && sep->IsNumber(1) && sep->IsSet(2) && sep->IsNumber(2)) {
-		Item* item = 0;
+		Item* item = nullptr;
 		int32 index = atoi(sep->arg[0]);
 		item = client->GetPlayer()->GetPlayerItemList()->GetItemFromIndex(index);
 		if (item) {
@@ -10137,7 +10137,7 @@ void Commands::Command_TradeRemoveItem(Client* client, Seperator* sep)
 
 void Commands::Command_TryOn(Client* client, Seperator* sep)
 {
-	Item *item = 0;
+	Item *item = nullptr;
 	sint32 crc;
 
 	if (sep) {
@@ -11055,11 +11055,11 @@ void Commands::Command_Test(Client* client, EQ2_16BitString* command_parms) {
 			}
 		}
 		else if (atoi(sep->arg[0]) == 28 && sep->IsNumber(1)) {
-			World::newValue = strtoull(sep->arg[1], NULL, 0);
+			World::newValue = strtoull(sep->arg[1], nullptr, 0);
 		}
 		else if (atoi(sep->arg[0]) == 29 && sep->IsNumber(1)) {
 			client->SendHearCast(client->GetPlayer(), client->GetPlayer()->GetTarget() ? client->GetPlayer()->GetTarget() : client->GetPlayer(),
-								 strtoull(sep->arg[1], NULL, 0), atoul(sep->arg[2]));
+								 strtoull(sep->arg[1], nullptr, 0), atoul(sep->arg[2]));
 		}
 		else if (atoi(sep->arg[0]) == 30) {
 			PacketStruct* packet = configReader.getStruct("WS_UpdateSkillBook", client->GetVersion());
@@ -11481,7 +11481,7 @@ void Commands::Command_WhoChannel(Client *client, Seperator *sep) {
 
 void Commands::Command_ZoneSafeCoords(Client *client, Seperator *sep) 
 {
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 	int32 zone_id = client->GetPlayer()->GetZone()->GetZoneID();
 
 	if (zone_id > 0)
@@ -11556,7 +11556,7 @@ void Commands::Command_ZoneSet(Client* client, Seperator* sep)
 {
 	if (sep && sep->arg[0] && sep->arg[1] && sep->arg[2]) 
 	{
-		ZoneServer* zone = 0;
+		ZoneServer* zone = nullptr;
 		int32 zone_id = 0;
 		ZoneChangeDetails zone_details;
 		if (sep->IsNumber(0) && atoi(sep->arg[0]) > 0) 
@@ -11798,7 +11798,7 @@ void Commands::Command_ReportBug(Client* client, Seperator* sep)
         data.append(" ").append(std::to_string(client->GetVersion())).append("\a");
 		}
 	
-		const char* target_name = 0;
+		const char* target_name = nullptr;
 		int32 spawn_id = 0;
 
 		if(client->GetPlayer()->GetTarget())
@@ -11848,7 +11848,7 @@ void Commands::Command_Attune_Inv(Client* client, Seperator* sep) {
 			client->QueuePacket(item->serialize(client->GetVersion(), false, client->GetPlayer()));
 
 			vector<EQ2Packet*> packets = client->GetPlayer()->EquipItem(index, client->GetVersion(), 0, -1); // appearance type??
-			EQ2Packet* outapp = 0;
+			EQ2Packet* outapp = nullptr;
 
 			for (int32 i=0;i<packets.size();i++) {
 				outapp = packets[i];
@@ -12321,7 +12321,7 @@ Player* player = client->GetPlayer();
 			return;
 			}
 			
-		client->GetPlayer()->GetZone()->HandleChatMessage(0, 0, CHANNEL_EMOTE, tmp);
+		client->GetPlayer()->GetZone()->HandleChatMessage(nullptr, nullptr, CHANNEL_EMOTE, tmp);
 		return;
 	}
 	

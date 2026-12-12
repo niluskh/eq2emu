@@ -1050,8 +1050,8 @@ public:
 	void AddLevelOverride(ItemLevelOverride* class_);
 	bool CheckClassLevel(int8 adventure_class, int8 tradeskill_class, int16 level);
 	bool CheckClass(int8 adventure_class, int8 tradeskill_class);
-	bool CheckArchetypeAdvClass(int8 adventure_class, map<int8, int16>* adv_class_levels = 0);
-	bool CheckArchetypeAdvSubclass(int8 adventure_class, map<int8, int16>* adv_class_levels = 0);
+	bool CheckArchetypeAdvClass(int8 adventure_class, map<int8, int16>* adv_class_levels = nullptr);
+	bool CheckArchetypeAdvSubclass(int8 adventure_class, map<int8, int16>* adv_class_levels = nullptr);
 	bool CheckLevel(int8 adventure_class, int8 tradeskill_class, int16 level);
 	void SetAppearance(int16 type, int8 red, int8 green, int8 blue, int8 highlight_red, int8 highlight_green, int8 highlight_blue);
 	void SetAppearance(ItemAppearance* appearance);
@@ -1060,7 +1060,7 @@ public:
 	void DeleteItemSets();
 	void AddSet(ItemSet* in_set);
 	void AddStatString(ItemStatString* in_stat);
-	void AddStat(int8 type, int16 subtype, float value, int8 level, char* name = 0);
+	void AddStat(int8 type, int16 subtype, float value, int8 level, char* name = nullptr);
 	void AddSet(int32 item_id, int32 item_crc, int16 item_icon, int32 item_stack_size, int32 item_list_color, std::string name, int8 language);
 	void SetWeaponType(int8 type);
 	int8 GetWeaponType();
@@ -1112,8 +1112,8 @@ public:
 	string CreateItemLink(int16 client_Version, bool bUseUniqueID=false);
 
 	void SetItemType(int8 in_type);
-	void serialize(PacketStruct* packet, bool show_name = false, Player* player = 0, int16 packet_type = 0, int8 subtype = 0, bool loot_item = false, bool inspect = false);
-	EQ2Packet* serialize(int16 version, bool show_name = false, Player* player = 0, bool include_twice = true, int16 packet_type = 0, int8 subtype = 0, bool merchant_item = false, bool loot_item = false, bool inspect = false);
+	void serialize(PacketStruct* packet, bool show_name = false, Player* player = nullptr, int16 packet_type = 0, int8 subtype = 0, bool loot_item = false, bool inspect = false);
+	EQ2Packet* serialize(int16 version, bool show_name = false, Player* player = nullptr, bool include_twice = true, int16 packet_type = 0, int8 subtype = 0, bool merchant_item = false, bool loot_item = false, bool inspect = false);
 	PacketStruct* PrepareItem(int16 version, bool merchant_item = false, bool loot_item = false, bool inspection = false);
 	bool CheckFlag(int32 flag);
 	bool CheckFlag2(int32 flag);
@@ -1134,8 +1134,8 @@ public:
 	Item* GetItem(int32 id);
 	Item* GetItemByName(const char *name);
 	Item* GetAllItemsByClassification(const char* name);
-	ItemStatsValues* CalculateItemBonuses(int32 item_id, Entity* entity = 0);
-	ItemStatsValues* CalculateItemBonuses(Item* desc, Entity* entity = 0, ItemStatsValues* values = 0);
+	ItemStatsValues* CalculateItemBonuses(int32 item_id, Entity* entity = nullptr);
+	ItemStatsValues* CalculateItemBonuses(Item* desc, Entity* entity = nullptr, ItemStatsValues* values = nullptr);
 	
 	bool ShouldAddItemBrokerType(Item* item, int64 itype);
 	bool ShouldAddItemBrokerSlot(Item* item, int64 ltype);
@@ -1240,7 +1240,7 @@ public:
 	
 	void	ResetPackets();
 
-	int32	CheckSlotConflict(Item* tmp, bool check_lore_only = false, bool lock_mutex = true, int16* lore_stack_count = 0);
+	int32	CheckSlotConflict(Item* tmp, bool check_lore_only = false, bool lock_mutex = true, int16* lore_stack_count = nullptr);
 	
 	int32   GetItemCountInBag(Item* bag);
 
@@ -1279,10 +1279,10 @@ public:
 	bool	CheckEquipSlot(Item* tmp, int8 slot);
 	bool	CanItemBeEquippedInSlot(Item* tmp, int8 slot);
 	int8	GetFreeSlot(Item* tmp, int8 slot_id = 255, int16 version = 0);
-	int32	CheckSlotConflict(Item* tmp, bool check_lore_only = false, int16* lore_stack_count = 0);
+	int32	CheckSlotConflict(Item* tmp, bool check_lore_only = false, int16* lore_stack_count = nullptr);
 	
 	int8	GetSlotByItem(Item* item);
-	ItemStatsValues*	CalculateEquipmentBonuses(Entity* entity = 0);
+	ItemStatsValues*	CalculateEquipmentBonuses(Entity* entity = nullptr);
 	EQ2Packet* serialize(int16 version, Player* player);
 	void SendEquippedItems(Player* player);
 	uchar* xor_packet;

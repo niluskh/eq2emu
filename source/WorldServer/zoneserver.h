@@ -296,9 +296,9 @@ public:
 	void	AddClient(Client* client);
 	
 	void	SimpleMessage(int8 type, const char* message, Spawn* from, float distance, bool send_to_sender = true);
-	void	HandleChatMessage(Spawn* from, const char* to, int16 channel, const char* message, float distance = 0, const char* channel_name = 0, bool show_bubble = true, int32 language = 0);
-	void	HandleChatMessage(Client* client, Spawn* from, const char* to, int16 channel, const char* message, float distance = 0, const char* channel_name = 0, bool show_bubble = true, int32 language = 0);
-	void	HandleChatMessage(Client* client, std::string fromName, const char* to, int16 channel, const char* message, float distance = 0, const char* channel_name = 0, int32 language = 0);
+	void	HandleChatMessage(Spawn* from, const char* to, int16 channel, const char* message, float distance = 0, const char* channel_name = nullptr, bool show_bubble = true, int32 language = 0);
+	void	HandleChatMessage(Client* client, Spawn* from, const char* to, int16 channel, const char* message, float distance = 0, const char* channel_name = nullptr, bool show_bubble = true, int32 language = 0);
+	void	HandleChatMessage(Client* client, std::string fromName, const char* to, int16 channel, const char* message, float distance = 0, const char* channel_name = nullptr, int32 language = 0);
 	void	HandleChatMessage(std::string fromName, const char* to, int16 channel, const char* message, float distance, const char* channel_name, int32 language);
 	
 	void	HandleBroadcast(const char* message);
@@ -307,8 +307,8 @@ public:
 	int16	SetSpawnTargetable(Spawn* spawn, float distance);
 	int16	SetSpawnTargetable(int32 spawn_id);
 	void	ApplySetSpawnCommand(Client* client, Spawn* target, int8 type, const char* value);
-	void	SetSpawnCommand(Spawn* spawn, int8 type, char* value, Client* client = 0);
-	void	SetSpawnCommand(int32 spawn_id, int8 type, char* value, Client* client = 0);
+	void	SetSpawnCommand(Spawn* spawn, int8 type, char* value, Client* client = nullptr);
+	void	SetSpawnCommand(int32 spawn_id, int8 type, char* value, Client* client = nullptr);
 	void	AddLoot(NPC* npc, Spawn* killer = nullptr, GroupLootMethod loot_method = GroupLootMethod::METHOD_FFA, int8 item_rarity = 0, int32 group_id = 0);
 	
 	NPC*	AddNPCSpawn(SpawnLocation* spawnlocation, SpawnEntry* spawnentry);
@@ -327,11 +327,11 @@ public:
 	
 	void	RemoveSpawn(Spawn* spawn, bool delete_spawn = true, bool respawn = true, bool lock = true, bool erase_from_spawn_list = true, bool lock_spell_process = false);
 	void	ProcessSpawnLocations();
-	void	SendQuestUpdates(Client* client, Spawn* spawn = 0);
+	void	SendQuestUpdates(Client* client, Spawn* spawn = nullptr);
 	
 	EQ2Packet* GetZoneInfoPacket(Client* client);
 	Spawn*	FindSpawn(Player* searcher, const char* name);
-	bool	CallSpawnScript(Spawn* npc, int8 type, Spawn* spawn = 0, const char* message = 0, bool is_door_open = false, sint32 input_value = 0, sint32* return_value = 0);
+	bool	CallSpawnScript(Spawn* npc, int8 type, Spawn* spawn = nullptr, const char* message = nullptr, bool is_door_open = false, sint32 input_value = 0, sint32* return_value = nullptr);
 	void	SendSpawnVisualState(Spawn* spawn, int16 type);
 	void	SendSpellFailedPacket(Client* client, int16 error);
 	void	SendInterruptPacket(Spawn* interrupted, LuaSpell* spell, bool fizzle=false);
@@ -358,7 +358,7 @@ public:
 	void    SendHealPacket(Spawn* caster, Spawn* target, int16 type, int32 heal_amt, const char* spell_name);
 	
 	void	SendCastSpellPacket(LuaSpell* spell, Entity* caster, int32 spell_visual_override = 0, int16 casttime_override = 0xFFFF);
-	void	SendCastSpellPacket(int32 spell_visual, Spawn* target, Spawn* caster = 0);
+	void	SendCastSpellPacket(int32 spell_visual, Spawn* target, Spawn* caster = nullptr);
 	void	SendCastEntityCommandPacket(EntityCommand* entity_command, int32 spawn_id, int32 target_id);
 	void	TriggerCharSheetTimer();
 	
@@ -413,13 +413,13 @@ public:
 	void	RemoveSpellTimersFromSpawn(Spawn* spawn, bool remove_all, bool delete_recast = true, bool call_expire_function = true, bool lock_spell_process = false);
 	void	Interrupted(Entity* caster, Spawn* interruptor, int16 error_code, bool cancel = false, bool from_movement = false);
 	Spell*	GetSpell(Entity* caster);
-	void	ProcessSpell(Spell* spell, Entity* caster, Spawn* target = 0, bool lock = true, bool harvest_spell = false, LuaSpell* customSpell = 0, int16 custom_cast_time = 0, bool in_heroic_opp = false);
+	void	ProcessSpell(Spell* spell, Entity* caster, Spawn* target = nullptr, bool lock = true, bool harvest_spell = false, LuaSpell* customSpell = nullptr, int16 custom_cast_time = 0, bool in_heroic_opp = false);
 	void	ProcessEntityCommand(EntityCommand* entity_command, Entity* caster, Spawn* target, bool lock = true);
 	void	AddPlayerTracking(Player* player);
 	void	RemovePlayerTracking(Player* player, int8 mode);
 	
-	void	SendUpdateTitles(Client *client, Title *suffix = 0, Title *prefix = 0);
-	void	SendUpdateTitles(Spawn *spawn, Title *suffix = 0, Title *prefix = 0);
+	void	SendUpdateTitles(Client *client, Title *suffix = nullptr, Title *prefix = nullptr);
+	void	SendUpdateTitles(Spawn *spawn, Title *suffix = nullptr, Title *prefix = nullptr);
 	
 	void    RemoveTargetFromSpell(LuaSpell* spell, Spawn* target, bool remove_caster = false);
 
@@ -487,7 +487,7 @@ public:
 	void			AddMovementNPC(Spawn* spawn);
 	void			AddPlayerProximity(Spawn* spawn, float distance, string in_range_function, string leaving_range_function);
 	void			AddLocationProximity(float x, float y, float z, float max_variation, string in_range_function, string leaving_range_function);
-	void			PlayAnimation(Spawn* spawn, int32 visual_state, Spawn* spawn2 = 0, int8 type = 1);
+	void			PlayAnimation(Spawn* spawn, int32 visual_state, Spawn* spawn2 = nullptr, int8 type = 1);
 	void			AddTransportSpawn(Spawn* spawn);
 	vector<Spawn*>	GetSpawnsByID(int32 id);
 	vector<Spawn*>	GetSpawnsByRailID(sint64 rail_id);
@@ -708,7 +708,7 @@ public:
 	void SetWatchdogTime(int32 time) { watchdogTimestamp = time; }
 	void CancelThreads();
 
-	bool	SendRemoveSpawn(Client* client, Spawn* spawn, PacketStruct* packet = 0, bool delete_spawn = false);
+	bool	SendRemoveSpawn(Client* client, Spawn* spawn, PacketStruct* packet = nullptr, bool delete_spawn = false);
 
 	void	AddSpawnToGroup(Spawn* spawn, int32 group_id);
 
@@ -787,8 +787,8 @@ private:
 	void	CheckSpawnScriptTimers();																			// never used outside zone server
 	bool	PrepareSpawnID(Player* player, Spawn* spawn);														// never used outside zone server
 	void	RemoveMovementNPC(Spawn* spawn);																	// never used outside zone server
-	bool	CheckNPCAttacks(NPC* npc, Spawn* victim, Client* client = 0);										// never used outside zone server
-	bool	AggroVictim(NPC* npc, Spawn* victim, Client* client = 0);											// never used outside zone server
+	bool	CheckNPCAttacks(NPC* npc, Spawn* victim, Client* client = nullptr);										// never used outside zone server
+	bool	AggroVictim(NPC* npc, Spawn* victim, Client* client = nullptr);											// never used outside zone server
 	bool	CheckEnemyList(NPC* npc);																			// never used outside zone server
 	void	RemovePlayerProximity(Spawn* spawn, bool all = false);												// never used outside zone server
 	void	RemovePlayerProximity(Client* client);																// never used outside zone server
@@ -1057,13 +1057,13 @@ public:
 		if((!reloading || override_loading) && npc_list.count(id) > 0)
 			return npc_list[id]; 
 		else
-			return 0;
+			return nullptr;
 	}
 	NPC*				GetNewNPC(int32 id) { 
 		if(!reloading && npc_list.count(id) > 0)
 			return new NPC(npc_list[id]);
 		else
-			return 0;
+			return nullptr;
 	}
 
 	/* NPC Skills */
@@ -1080,13 +1080,13 @@ public:
 		if((!reloading || override_loading) && object_list.count(id) > 0)
 			return object_list[id]; 
 		else
-			return 0;
+			return nullptr;
 	}
 	Object*				GetNewObject(int32 id) {
 		if(!reloading && object_list.count(id) > 0)
 			return object_list[id]->Copy(); 
 		else
-			return 0;
+			return nullptr;
 	}
 
 	/* Signs */
@@ -1095,13 +1095,13 @@ public:
 		if((!reloading || override_loading) && sign_list.count(id) > 0)
 			return sign_list[id]; 
 		else
-			return 0;
+			return nullptr;
 	}
 	Sign*				GetNewSign(int32 id) {
 		if(!reloading && sign_list.count(id) > 0)
 			return sign_list[id]->Copy(); 
 		else
-			return 0;
+			return nullptr;
 	}
 
 	/* Widgets */
@@ -1136,7 +1136,7 @@ public:
 	void				AddRacialLootList(int16 racial_id, GlobalLoot* loot);
 	void				AddZoneLootList(int32 zone, GlobalLoot* loot);
 	void				ClearLootTables();
-	vector<int32>		GetSpawnLootList(int32 spawn_id, int32 zone_id, int8 spawn_level, int16 racial_id, Spawn* spawn = 0);
+	vector<int32>		GetSpawnLootList(int32 spawn_id, int32 zone_id, int8 spawn_level, int16 racial_id, Spawn* spawn = nullptr);
 	vector<LootDrop*>*	GetLootDrops(int32 table_id);
 	LootTable*			GetLootTable(int32 table_id);
 

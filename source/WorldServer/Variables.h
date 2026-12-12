@@ -72,7 +72,7 @@ public:
 	{
 		if(variables.count(name) > 0)
 			return variables[name];
-		return 0;
+		return nullptr;
 	}
 
 	vector<Variable*>* GetVariables(string partial_name){

@@ -75,9 +75,9 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	int32 firstID = 0;
 	int32 IDcount = 0;
 	int32 primary_comp_id = 0;
-	Item* first_item = 0;
-	Item* item = 0;
-	Item* item_player = 0;
+	Item* first_item = nullptr;
+	Item* item = nullptr;
+	Item* item_player = nullptr;
 	Spawn* target = client->GetPlayer()->GetTarget();
 	int32 device_id = GetDeviceID(std::string(recipe->GetDevice()));
 	if (!target || !target->IsObject() || device_id == 0 || (device_id != 0xFFFFFFFF && ((Object*)target)->GetDeviceID() != device_id)) {
@@ -113,7 +113,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 	packet->setDataByName("unknown6", 11);
 	packet->setDataByName("unknown3", 18);
 	// Reset item to 0
-	item, item_player = 0;
+	item, item_player = nullptr;
 	
 	// Check to see if we have a primary component (slot = 0)
 	if (recipe->components.count(0) > 0) {
@@ -143,7 +143,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				safe_delete(packet);
 				return;
 			}
-			item_player = 0;
+			item_player = nullptr;
 			item_player = client->GetPlayer()->item_list.GetItemFromID((*itr));
 
 			itemss = client->GetPlayer()->item_list.GetAllItemsFromID((*itr));
@@ -201,7 +201,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 		// Reset the variables we will reuse
 		i = 0;
 		firstID = 0;
-		item = 0;
+		item = nullptr;
 		k = 0;
 	}
 	else {
@@ -325,7 +325,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 			// Reset the variables we will reuse
 			i = 0;
 			firstID = 0;
-			item = 0;
+			item = nullptr;
 			k = 0;
 			}
 		
@@ -349,7 +349,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 				safe_delete(packet);
 				return;
 			}
-			item_player = 0;
+			item_player = nullptr;
 			item_player = client->GetPlayer()->item_list.GetItemFromID((*itr));
 
 			if(client->GetVersion() <= 561) {
@@ -408,7 +408,7 @@ void ClientPacketFunctions::SendCreateFromRecipe(Client* client, int32 recipeID)
 		// Reset the variables we will reuse
 		i = 0;
 		firstID = 0;
-		item = 0;
+		item = nullptr;
 	}
 	else {
 		LogWrite(TRADESKILL__ERROR, 0, "Recipes", "Recipe has no fuel component");
@@ -440,8 +440,8 @@ void ClientPacketFunctions::SendItemCreationUI(Client* client, Recipe* recipe) {
 
 	int16 item_version = GetItemPacketType(packet->GetVersion());
 
-	Item* item = 0;
-	RecipeProducts* rp = 0;
+	Item* item = nullptr;
+	RecipeProducts* rp = nullptr;
 
 	packet->setDataByName("max_possible_durability", 1000);
 	packet->setDataByName("max_possible_progress", 1000);
@@ -521,7 +521,7 @@ void ClientPacketFunctions::SendItemCreationUI(Client* client, Recipe* recipe) {
 			packet->setItemArrayDataByName("item", item, client->GetPlayer(), i, 0, 2);
 
 		if (rp->byproduct_id > 0) {
-			item = 0;
+			item = nullptr;
 			item = master_item_list.GetItem(rp->byproduct_id);
 			if (item) {
 				packet->setArrayDataByName("item_byproduct_name", item->name.c_str(), i);
@@ -532,8 +532,8 @@ void ClientPacketFunctions::SendItemCreationUI(Client* client, Recipe* recipe) {
 		packet->setArrayDataByName("packettype", item_version, i);
 		packet->setArrayDataByName("packetsubtype", 0xFF, i);
 
-		item = 0;
-		rp = 0;
+		item = nullptr;
+		rp = nullptr;
 	}
 	packet->setDataByName("product_progress_needed", 1000);
 
@@ -553,7 +553,7 @@ void ClientPacketFunctions::SendItemCreationUI(Client* client, Recipe* recipe) {
 	//packet->setItemByName("product_item", item, client->GetPlayer());
 
 	if (rp->byproduct_id > 0) {
-		item = 0;
+		item = nullptr;
 		item = master_item_list.GetItem(rp->byproduct_id);
 		if (item) {
 			packet->setDataByName("product_byproduct_name", item->name.c_str());
@@ -595,7 +595,7 @@ void ClientPacketFunctions::StopCrafting(Client* client) {
 	if(client->GetPlayer()) {
 		client->GetPlayer()->SetTempVisualState(-1);
 	}
-	client->QueuePacket(new EQ2Packet(OP_StopItemCreationMsg, 0, 0));
+	client->QueuePacket(new EQ2Packet(OP_StopItemCreationMsg, nullptr, 0));
 }
 
 void ClientPacketFunctions::CounterReaction(Client* client, bool countered) {

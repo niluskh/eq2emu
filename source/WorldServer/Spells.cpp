@@ -295,7 +295,7 @@ int16 Spell::GetLevelRequired(Player* player){
 	int16 ret = 0xFFFF;
 	if(!player)
 		return ret;
-	LevelArray* level = 0;
+	LevelArray* level = nullptr;
 	vector<LevelArray*>::iterator itr;
 	for(itr = levels.begin(); itr != levels.end(); itr++){
 		level = *itr;
@@ -996,7 +996,7 @@ EQ2Packet* Spell::SerializeSpecialSpell(Client* client, bool display, int8 packe
 
 EQ2Packet* Spell::SerializeAASpell(Client* client, int8 tier, AltAdvanceData* data, bool display, bool trait_display, int8 packet_type, int8 sub_packet_type, const char* struct_name) {
 	if (!client)
-		return 0;
+		return nullptr;
 	int16 version = 1;
 	if (client)
 		version = client->GetVersion();
@@ -1126,7 +1126,7 @@ EQ2Packet* Spell::SerializeSpell(Client* client, bool display, bool trait_displa
 	else {
 		offset = 14;
 	}
-	EQ2Packet* outapp = 0;
+	EQ2Packet* outapp = nullptr;
 	if (version > 561) {
 		string* data1 = packet->serializeString();
 		uchar* data2 = (uchar*)data1->c_str();
@@ -2229,7 +2229,7 @@ void MasterSpellList::AddSpell(int32 id, int8 tier, Spell* spell){
 	spell_list[id][tier] = spell;
 	
 	vector<LevelArray*>* levels = spell->GetSpellLevels();
-	LevelArray* level = 0;
+	LevelArray* level = nullptr;
 	vector<LevelArray*>::iterator level_itr;
 	for(level_itr = levels->begin(); level_itr != levels->end(); level_itr++){
 		level = *level_itr;
@@ -2255,19 +2255,19 @@ Spell* MasterSpellList::GetSpell(int32 id, int8 tier){
 		return spell_list[id][tier];
 	else if (spell_list.count(id) > 0 && tier == 0 && spell_list[id].count(1) > 0)
 		return spell_list[id][1];
-	return 0;
+	return nullptr;
 }
 
 Spell* MasterSpellList::GetSpellByName(const char* name){
 	if(spell_name_map.count(name) > 0)
 		return spell_name_map[name];
-	return 0;
+	return nullptr;
 }
 
 Spell* MasterSpellList::GetSpellByCRC(int32 spell_crc){
 	if(spell_soecrc_map.count(spell_crc) > 0)
 		return spell_soecrc_map[spell_crc];
-	return 0;
+	return nullptr;
 }
 
 EQ2Packet* MasterSpellList::GetSpellPacket(int32 id, int8 tier, Client* client, bool display, int8 packet_type){
@@ -2278,7 +2278,7 @@ EQ2Packet* MasterSpellList::GetSpellPacket(int32 id, int8 tier, Client* client, 
 	{
 		lua_interface->FindCustomSpellLock();
 		LuaSpell* tmpSpell = lua_interface->FindCustomSpell(id);
-		EQ2Packet* pack = 0;
+		EQ2Packet* pack = nullptr;
 		if (tmpSpell)
 		{
 			spell = tmpSpell->spell;
@@ -2291,7 +2291,7 @@ EQ2Packet* MasterSpellList::GetSpellPacket(int32 id, int8 tier, Client* client, 
 
 	if(spell)
 		return spell->SerializeSpell(client, display, packet_type);
-	return 0;
+	return nullptr;
 }
 EQ2Packet* MasterSpellList::GetAASpellPacket(int32 id, int8 tier, Client* client, bool display, int8 packet_type) {
 	Spell* spell = GetSpell(id, (tier == 0 ? 1 : tier));
@@ -2301,7 +2301,7 @@ EQ2Packet* MasterSpellList::GetAASpellPacket(int32 id, int8 tier, Client* client
 	{
 		lua_interface->FindCustomSpellLock();
 		LuaSpell* tmpSpell = lua_interface->FindCustomSpell(id);
-		EQ2Packet* pack = 0;
+		EQ2Packet* pack = nullptr;
 		if (tmpSpell)
 		{
 			spell = tmpSpell->spell;
@@ -2320,7 +2320,7 @@ EQ2Packet* MasterSpellList::GetAASpellPacket(int32 id, int8 tier, Client* client
 	AltAdvanceData* data = master_aa_list.GetAltAdvancement(id);
 	if (spell)
 		return spell->SerializeAASpell(client,tier, data, display,false, packet_type);
-	return 0;
+	return nullptr;
 }
 
 EQ2Packet* MasterSpellList::GetSpecialSpellPacket(int32 id, int8 tier, Client* client, bool display, int8 packet_type){
@@ -2331,7 +2331,7 @@ EQ2Packet* MasterSpellList::GetSpecialSpellPacket(int32 id, int8 tier, Client* c
 	{
 		lua_interface->FindCustomSpellLock();
 		LuaSpell* tmpSpell = lua_interface->FindCustomSpell(id);
-		EQ2Packet* pack = 0;
+		EQ2Packet* pack = nullptr;
 		if (tmpSpell)
 		{
 			spell = tmpSpell->spell;
@@ -2344,7 +2344,7 @@ EQ2Packet* MasterSpellList::GetSpecialSpellPacket(int32 id, int8 tier, Client* c
 
 	if(spell)
 		return spell->SerializeSpecialSpell(client, display, packet_type, 0x81);
-	return 0;
+	return nullptr;
 }
 
 vector<Spell*>* MasterSpellList::GetSpellListByAdventureClass(int8 class_id, double max_level_classic, int8 max_tier){
@@ -2354,9 +2354,9 @@ vector<Spell*>* MasterSpellList::GetSpellListByAdventureClass(int8 class_id, dou
 	}
 	
 	int8 use_classic_levels = rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8();
-	Spell* spell = 0;
-	vector<LevelArray*>* levels = 0;
-	LevelArray* level = 0;
+	Spell* spell = nullptr;
+	vector<LevelArray*>* levels = nullptr;
+	LevelArray* level = nullptr;
 	vector<LevelArray*>::iterator level_itr;
 	MMasterSpellList.lock();
 	map<int32, map<int32, Spell*> >::iterator iter;
@@ -2394,9 +2394,9 @@ vector<Spell*>* MasterSpellList::GetSpellListByTradeskillClass(int8 class_id, in
 		return ret;
 	}
 	
-	Spell* spell = 0;
-	vector<LevelArray*>* levels = 0;
-	LevelArray* level = 0;
+	Spell* spell = nullptr;
+	vector<LevelArray*>* levels = nullptr;
+	LevelArray* level = nullptr;
 	vector<LevelArray*>::iterator level_itr;
 	MMasterSpellList.lock();
 	map<int32, map<int32, Spell*> >::iterator iter;

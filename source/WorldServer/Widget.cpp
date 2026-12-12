@@ -39,9 +39,9 @@ Widget::Widget(){
 	widget_x = 0;
 	widget_y = 0;
 	widget_z = 0;
-	action_spawn = 0;
+	action_spawn = nullptr;
 	action_spawn_id = 0;
-	linked_spawn = 0;
+	linked_spawn = nullptr;
 	linked_spawn_id = 0;
 	appearance.pos.state = 1;
 	appearance.difficulty = 0;
@@ -233,7 +233,7 @@ const char* Widget::GetOpenSound(){
 	if(open_sound.length() > 0)
 		return open_sound.c_str();
 	else
-		return 0;
+		return nullptr;
 }
 void Widget::SetOpenSound(const char* name){
 	open_sound = string(name);
@@ -242,7 +242,7 @@ const char* Widget::GetCloseSound(){
 	if(close_sound.length() > 0)
 		return close_sound.c_str();
 	else
-		return 0;
+		return nullptr;
 }
 void Widget::SetCloseSound(const char* name){
 	close_sound = string(name);
@@ -343,11 +343,11 @@ void Widget::ProcessUse(Spawn* caller){
 		bool isOpen = IsOpen();
 		if(isOpen){
 			if(GetOpenSound())
-				GetZone()->PlaySoundFile(0, GetOpenSound(), widget_x, widget_y, widget_z);
+				GetZone()->PlaySoundFile(nullptr, GetOpenSound(), widget_x, widget_y, widget_z);
 		}
 		else	
 			if(GetCloseSound())
-				GetZone()->PlaySoundFile(0, GetCloseSound(), widget_x, widget_y, widget_z);
+				GetZone()->PlaySoundFile(nullptr, GetCloseSound(), widget_x, widget_y, widget_z);
 	}
 }
 

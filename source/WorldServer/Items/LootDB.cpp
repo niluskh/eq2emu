@@ -34,7 +34,7 @@ void WorldDatabase::LoadLoot(ZoneServer* zone)
 
 	if (database_new.Select(&result, "SELECT id, name, mincoin, maxcoin, maxlootitems, lootdrop_probability, coin_probability FROM loottable")) {
 		LogWrite(LOOT__DEBUG, 0, "Loot", "--Loading LootTables...");
-		LootTable* table = 0;
+		LootTable* table = nullptr;
 		// Load loottable from DB
 		while(result.Next()) {
 			int32 id = result.GetInt32Str("id");
@@ -59,7 +59,7 @@ void WorldDatabase::LoadLoot(ZoneServer* zone)
 	if (database_new.Select(&result, "SELECT loot_table_id, item_id, item_charges, equip_item, probability, no_drop_quest_completed FROM lootdrop")) {
 		count = 0;
 		LogWrite(LOOT__DEBUG, 0, "Loot", "--Loading LootDrops...");
-		LootDrop* drop = 0;
+		LootDrop* drop = nullptr;
 
 		while(result.Next()) {
 			int32 id = result.GetInt32Str("loot_table_id");

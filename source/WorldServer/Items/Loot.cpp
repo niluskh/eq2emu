@@ -40,13 +40,13 @@ extern RuleManager rule_manager;
 NPC* Entity::DropChest() {
 	// Check to see if treasure chests are disabled in the rules
 	if (rule_manager.GetZoneRule(GetZoneID(), R_World, TreasureChestDisabled)->GetBool())
-		return 0;
+		return nullptr;
 	
 	if(GetChestDropTime()) {
-		return 0; // this is a chest!  It doesn't drop itself!
+		return nullptr; // this is a chest!  It doesn't drop itself!
 	}
 
-	NPC* chest = 0;
+	NPC* chest = nullptr;
 
 	chest = new NPC();
 	chest->SetAttackable(0);

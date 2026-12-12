@@ -35,7 +35,7 @@ map<int32, string>* WorldDatabase::GetSpawnTemplateListByName(const char* name)
 {
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Player listing spawn templates by template name ('%s')...", name);
 
-	map<int32, string>* ret = 0;
+	map<int32, string>* ret = nullptr;
 	string template_name;
 
 	Query query;
@@ -58,7 +58,7 @@ map<int32, string>* WorldDatabase::GetSpawnTemplateListByID(int32 location_id)
 {
 	LogWrite(COMMAND__DEBUG, 0, "Command", "Player listing spawn templates by LocaionID: %u...", location_id);
 
-	map<int32, string>* ret = 0;
+	map<int32, string>* ret = nullptr;
 	string template_name;
 
 	Query query;

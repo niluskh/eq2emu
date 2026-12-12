@@ -75,7 +75,7 @@ int32 MasterTitlesList::Size(){
 }
 
 Title* MasterTitlesList::GetTitle(sint32 id){
-	Title* title = 0;
+	Title* title = nullptr;
 
 	MMasterTitleMutex.readlock();
 	if(titles_list.count(id) > 0)
@@ -86,7 +86,7 @@ Title* MasterTitlesList::GetTitle(sint32 id){
 }
 
 Title* MasterTitlesList::GetTitleByName(const char* title_name){
-	Title* title = 0;
+	Title* title = nullptr;
 	map<sint32, Title*>::iterator itr;
 	MMasterTitleMutex.readlock();
 	for(itr = titles_list.begin(); itr != titles_list.end(); itr++){
@@ -116,8 +116,8 @@ PlayerTitlesList::~PlayerTitlesList(){
 
 Title* PlayerTitlesList::GetTitle(sint32 index){
 	MPlayerTitleMutex.readlock();
-	Title* title = 0;
-	Title* ret = 0;
+	Title* title = nullptr;
+	Title* ret = nullptr;
 	if ( index < player_titles_list.size() )
 		ret = player_titles_list[index];
 	
@@ -126,7 +126,7 @@ Title* PlayerTitlesList::GetTitle(sint32 index){
 }
 
 Title* PlayerTitlesList::GetTitleByName(const char* title_name){
-	Title* resTitle = 0;
+	Title* resTitle = nullptr;
 	vector<Title*>::iterator itr;
 	MPlayerTitleMutex.readlock();
 	for(itr = player_titles_list.begin(); itr != player_titles_list.end(); itr++){

@@ -88,7 +88,7 @@ LWorld::LWorld(TCPConnection* in_con, bool in_OutgoingLoginUplink, int32 iIP, in
 	pPlaceholder = false;
 	pshowdown = false;
 	pConnected = in_con->Connected();
-	pReconnectTimer = 0;
+	pReconnectTimer = nullptr;
 	pStatsTimer = nullptr;
 	isAuthenticated = false;
 
@@ -116,7 +116,7 @@ LWorld::LWorld(TCPConnection* in_con, bool in_OutgoingLoginUplink, int32 iIP, in
 
 LWorld::LWorld(int32 in_accountid, char* in_accountname, char* in_worldname, int32 in_admin_id) {
 	pPlaceholder = true;
-	Link = 0;
+	Link = nullptr;
 	ip = 0;
 	port = 0;
 	ID = 0;
@@ -135,7 +135,7 @@ LWorld::LWorld(int32 in_accountid, char* in_accountname, char* in_worldname, int
 	RemoteID = 0;
 	LinkWorldID = 0;
 	OutgoingUplink = false;
-	pReconnectTimer = 0;
+	pReconnectTimer = nullptr;
 	pConnected = false;
 
 	pStatsTimer = nullptr;
@@ -182,7 +182,7 @@ LWorld::LWorld(TCPConnection* in_RemoteLink, int32 in_ip, int32 in_RemoteID, int
 	pPlaceholder = in_placeholder;
 	pshowdown = in_showdown;
 	OutgoingUplink = false;
-	pReconnectTimer = 0;
+	pReconnectTimer = nullptr;
 	pConnected = true;
 	pStatsTimer = nullptr;
 
@@ -214,14 +214,14 @@ LWorld::~LWorld() {
 		}
 	}
 
-	if (Link != 0 && RemoteID == 0) {
+	if (Link != nullptr && RemoteID == 0) {
 		world_list.RemoveByLink(Link, 0, this);
 		if (OutgoingUplink)
 			delete Link;
 		else
 			Link->Free();
 	}
-	Link = 0;
+	Link = nullptr;
 	safe_delete(pReconnectTimer);
 
 	world_list.RemoveByID ( this->GetID ( ) );
@@ -229,7 +229,7 @@ LWorld::~LWorld() {
 
 bool LWorld::Process() {
 	bool ret = true;
-	if (Link == 0)
+	if (Link == nullptr)
 		return true;
 	if (Link->Connected()) {
 		if (!pConnected) {
@@ -260,7 +260,7 @@ bool LWorld::Process() {
 		database.UpdateWorldServerStats(this, GetStatus());
 	}
 
-	ServerPacket* pack = 0;
+	ServerPacket* pack = nullptr;
 	while (ret && (pack = Link->PopPacket())) {
 
 		// this stops connections from sending invalid packets without first authenticating
@@ -336,9 +336,9 @@ bool LWorld::Process() {
 				}
 			}
 			else {
-				Client* client = 0;
+				Client* client = nullptr;
 				client = client_list.FindByLSID(seps->lsaccountid);
-				if(client == 0)
+				if(client == nullptr)
 					break;
 				if(this->GetID() != seps->worldid && this->GetType() != Login)
 					break;
@@ -530,10 +530,10 @@ bool LWorld::Process() {
 		}
 		case ServerOP_ZoneUpdates:{
 			pack->Inflate();
-			ZoneUpdateList_Struct* updates = 0;
+			ZoneUpdateList_Struct* updates = nullptr;
 			if(pack->size >= sizeof(ZoneUpdateList_Struct) && ((ZoneUpdateList_Struct*)pack->pBuffer)->total_updates <= MAX_UPDATE_COUNT){
 				updates = (ZoneUpdateList_Struct*)pack->pBuffer;
-				ZoneUpdate_Struct* zone = 0;
+				ZoneUpdate_Struct* zone = nullptr;
 				int32 pos = sizeof(ZoneUpdateList_Struct);
 				sint16 num_updates = 0;
 				map<int32, LoginZoneUpdate> zone_updates;
@@ -564,10 +564,10 @@ bool LWorld::Process() {
 			LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode %04X (%i): ServerOP_LoginEquipment", pack->opcode, pack->opcode);
 
 			pack->Inflate();
-			EquipmentUpdateList_Struct* updates = 0;
+			EquipmentUpdateList_Struct* updates = nullptr;
 			if(pack->size >= sizeof(EquipmentUpdateList_Struct) && ((EquipmentUpdateList_Struct*)pack->pBuffer)->total_updates <= MAX_LOGIN_APPEARANCE_COUNT){
 				updates = (EquipmentUpdateList_Struct*)pack->pBuffer;
-				EquipmentUpdate_Struct* equip = 0;
+				EquipmentUpdate_Struct* equip = nullptr;
 				int32 pos = sizeof(EquipmentUpdateList_Struct);
 				sint16 num_updates = 0;
 				map<int32, LoginEquipmentUpdate> equip_updates;
@@ -624,7 +624,7 @@ bool LWorld::Process() {
 				// Little trick here to save a memcpy, be careful if you change this any
 				inpack->pBuffer = seps->data;
 				world_list.SendPacketLocal(inpack, this);
-				inpack->pBuffer = 0;
+				inpack->pBuffer = nullptr;
 				delete inpack;
 			}
 			else {
@@ -635,7 +635,7 @@ bool LWorld::Process() {
 					// Little trick here to save a memcpy, be careful if you change this any
 					inpack->pBuffer = seps->data;
 					world->SendPacket(inpack);
-					inpack->pBuffer = 0;
+					inpack->pBuffer = nullptr;
 					delete inpack;
 				}
 			}
@@ -658,7 +658,7 @@ bool LWorld::Process() {
 }
 
 void LWorld::SendPacket(ServerPacket* pack) {
-	if (Link == 0)
+	if (Link == nullptr)
 		return;
 	if (RemoteID) {
 		ServerPacket* outpack = new ServerPacket(ServerOP_EncapPacket, sizeof(ServerEncapPacket_Struct) + pack->size);
@@ -764,7 +764,7 @@ bool LWorld::SetupWorld(char* in_worldname, char* in_worldaddress, char* in_acco
 	return true;
 }
 void LWorldList::SendWorldChanged(int32 server_id, bool sendtoallclients, Client* sendto){
-	EQ2Packet* outapp = new EQ2Packet(OP_WorldStatusChangeMsg, 0, sizeof(LS_WorldStatusChanged));
+	EQ2Packet* outapp = new EQ2Packet(OP_WorldStatusChangeMsg, nullptr, sizeof(LS_WorldStatusChanged));
 	LS_WorldStatusChanged* world_changed = (LS_WorldStatusChanged*)outapp->pBuffer;
 
 	world_changed->server_id = server_id;
@@ -773,7 +773,7 @@ void LWorldList::SendWorldChanged(int32 server_id, bool sendtoallclients, Client
 		world_changed->up = 0;
 	else
 		world_changed->up = 1;
-	if(sendtoallclients || sendto == 0)
+	if(sendtoallclients || sendto == nullptr)
 		client_list.SendPacketToAllClients(outapp);
 	else
 		sendto->QueuePacket(outapp);
@@ -787,7 +787,7 @@ void LWorld::ChangeToPlaceholder() {
 	ip = 0;
 	status = -1;
 	pPlaceholder = true;
-	if (Link != 0 && RemoteID == 0) {
+	if (Link != nullptr && RemoteID == 0) {
 		Link->Disconnect();
 	}
 	UpdateWorldList();
@@ -813,7 +813,7 @@ LWorldList::LWorldList() {
 	if (net.GetLoginMode() == Slave)
 		OutLink = new TCPConnection(true);
 	else
-		OutLink = 0;
+		OutLink = nullptr;
 
 	UpdateServerList = true;
 	#ifdef WIN32
@@ -930,8 +930,8 @@ void LWorldList::UpdateWorldStats(){
 }
 
 void LWorldList::Process() {
-	TCPConnection* newtcp = 0;
-	LWorld* newworld = 0;
+	TCPConnection* newtcp = nullptr;
+	LWorld* newworld = nullptr;
 
 	LinkedListIterator<LWorld*> iterator(list);
 
@@ -1065,8 +1065,8 @@ LWorld* LWorldList::FindByID(int32 LWorldID) {
 
 LWorld* LWorldList::FindByIP(int32 ip) {
 	map<int32,LWorld*>::iterator map_list;
-	LWorld* world = 0;
-	LWorld* ret = 0;
+	LWorld* world = nullptr;
+	LWorld* ret = nullptr;
 	MWorldMap.readlock();
 	for( map_list = worldmap.begin(); map_list != worldmap.end(); map_list++) {
 		world = map_list->second;
@@ -1081,8 +1081,8 @@ LWorld* LWorldList::FindByIP(int32 ip) {
 
 LWorld* LWorldList::FindByAddress(char* address) {
 	map<int32,LWorld*>::iterator map_list;
-	LWorld* world = 0;
-	LWorld* ret = 0;
+	LWorld* world = nullptr;
+	LWorld* ret = nullptr;
 	MWorldMap.readlock();
 	for( map_list = worldmap.begin(); map_list != worldmap.end(); map_list++) {
 		world = map_list->second;
@@ -1096,10 +1096,10 @@ LWorld* LWorldList::FindByAddress(char* address) {
 }
 
 LWorld* LWorldList::FindByLink(TCPConnection* in_link, int32 in_id) {
-	if (in_link == 0)
-		return 0;
-	LWorld* world = 0;
-	LWorld* ret = 0;
+	if (in_link == nullptr)
+		return nullptr;
+	LWorld* world = nullptr;
+	LWorld* ret = nullptr;
 	map<int32,LWorld*>::iterator map_list;
 	MWorldMap.readlock();
 	for( map_list = worldmap.begin(); map_list != worldmap.end(); map_list++) {
@@ -1115,9 +1115,9 @@ LWorld* LWorldList::FindByLink(TCPConnection* in_link, int32 in_id) {
 
 LWorld*	LWorldList::FindByAccount(int32 in_accountid, ConType in_type) {
 	if (in_accountid == 0)
-		return 0;
-	LWorld* world = 0;
-	LWorld* ret = 0;
+		return nullptr;
+	LWorld* world = nullptr;
+	LWorld* ret = nullptr;
 	map<int32,LWorld*>::iterator map_list;
 	MWorldMap.readlock();
 	for( map_list = worldmap.begin(); map_list != worldmap.end(); map_list++) {
@@ -1154,7 +1154,7 @@ void LWorld::SendDeleteCharacter ( int32 char_id , int32 account_id )
 vector<PacketStruct*>* LWorldList::GetServerListUpdate(int16 version){
 	vector<PacketStruct*>* ret = new vector<PacketStruct*>;
 	map<int32,LWorld*>::iterator map_list;
-	PacketStruct* packet = 0;
+	PacketStruct* packet = nullptr;
 	MWorldMap.readlock();
 	for( map_list = worldmap.begin(); map_list != worldmap.end(); map_list++) {
 		LWorld* world = map_list->second;
@@ -1303,7 +1303,7 @@ void LWorldList::SendWorldStatus(LWorld* chat, char* adminname) {
 }
 
 void LWorldList::RemoveByLink(TCPConnection* in_link, int32 in_id, LWorld* ButNotMe) {
-	if (in_link == 0)
+	if (in_link == nullptr)
 		return;
 	map<int32,LWorld*>::iterator map_list;
 	for( map_list = worldmap.begin(); map_list != worldmap.end(); map_list++) {
@@ -1462,7 +1462,7 @@ void LWorldList::ProcessServerUpdates(){
 			server_zone_updates.erase(itr->first);
 		}
 	}
-	LWorld* world = 0;
+	LWorld* world = nullptr;
 	MWorldMap.readlock();
 	map<int32, LWorld*>::iterator map_itr;
 	for(map_itr = worldmap.begin(); map_itr != worldmap.end(); map_itr++){
@@ -1518,7 +1518,7 @@ void LWorldList::ProcessLSEquipUpdates()
 			server_equip_updates.erase(itr_equip->first);
 		}
 	}
-	LWorld* world = 0;
+	LWorld* world = nullptr;
 	MWorldMap.readlock();
 	map<int32, LWorld*>::iterator map_itr;
 	for(map_itr = worldmap.begin(); map_itr != worldmap.end(); map_itr++)
@@ -1549,9 +1549,9 @@ ThreadReturnType ServerUpdateLoop(void* tmp) {
 #ifdef WIN32
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
 #endif
-	if (tmp == 0) {
+	if (tmp == nullptr) {
 		ThrowError("ServerUpdateLoop(): tmp = 0!");
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	LWorldList* worldList = (LWorldList*) tmp;
 	while (worldList->ContinueServerUpdates()) {
@@ -1559,5 +1559,5 @@ ThreadReturnType ServerUpdateLoop(void* tmp) {
 		worldList->ProcessServerUpdates();
 	}
 	worldList->ResetServerUpdates();
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }

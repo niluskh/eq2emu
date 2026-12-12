@@ -123,11 +123,11 @@ WebServer::~WebServer() {
 
 ThreadReturnType RunWebServer (void* tmp) {
 	if(tmp == nullptr) {
-		THREAD_RETURN(NULL);
+		THREAD_RETURN(nullptr);
 	}
 	WebServer* ws = (WebServer*)tmp;
     ws->start();
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 void WebServer::start() {

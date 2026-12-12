@@ -79,7 +79,7 @@ ThreadReturnType DBAsyncQueries(void* str)
 	DBStruct* data = (DBStruct*)str;
 	database.RunAsyncQueries(data->queryid);
 	delete data;
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 #endif
 
@@ -262,7 +262,7 @@ void Query::AddQueryAsync(int32 queryID, Database* db, QUERY_TYPE type, const ch
 	int buf_len;
 	va_list argcopy;
 	va_copy(argcopy, args);
-	buf_len = vsnprintf(NULL, 0, format, argcopy) + 1;
+	buf_len = vsnprintf(nullptr, 0, format, argcopy) + 1;
 	va_end(argcopy);
 
 	buffer = new char[buf_len];
@@ -296,7 +296,7 @@ MYSQL_RES* Query::RunQuery2(QUERY_TYPE type, const char* format, ...){
 		int buf_len; 
 		va_list argcopy;
 		va_copy(argcopy, args);
-		buf_len = vsnprintf(NULL, 0, format, argcopy) + 1;
+		buf_len = vsnprintf(nullptr, 0, format, argcopy) + 1;
 		va_end(argcopy);
 		
 		buffer = new char[buf_len];
@@ -463,7 +463,7 @@ void Database::AddAsyncQuery(Query* query)
 
 Database* Database::FindFreeInstance()
 {
-	Database* db_inst = 0;
+	Database* db_inst = nullptr;
 	map<Database*, bool>::iterator itr;
 	DBInstanceMutex.writelock(__FUNCTION__, __LINE__);
 	for (itr = dbInstances.begin(); itr != dbInstances.end(); itr++) {

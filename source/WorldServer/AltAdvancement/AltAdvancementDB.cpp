@@ -43,9 +43,9 @@ void WorldDatabase::LoadAltAdvancements()
 	while (result && (row = mysql_fetch_row(result))) {
 		data = new AltAdvanceData;
 		int8 i = 0;
-		data->spellID = strtoul(row[0], NULL, 0);
+		data->spellID = strtoul(row[0], nullptr, 0);
 		data->min_level = atoi(row[++i]);
-		data->spell_crc = strtoul(row[++i], NULL, 0);
+		data->spell_crc = strtoul(row[++i], nullptr, 0);
 		data->name = string(row[++i]);
 		data->description = string(row[++i]);
 		data->group = atoi(row[++i]);
@@ -55,7 +55,7 @@ void WorldDatabase::LoadAltAdvancements()
 		data->row = atoi(row[++i]);
 		data->rankCost = atoi(row[++i]);
 		data->maxRank = atoi(row[++i]);
-		data->rankPrereqID = strtoul(row[++i], NULL, 0);
+		data->rankPrereqID = strtoul(row[++i], nullptr, 0);
 		data->rankPrereq = atoi(row[++i]);
 		data->tier = 1;
 		data->class_name = string(row[++i]);
@@ -81,9 +81,9 @@ void WorldDatabase::LoadTreeNodes()
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT class_id, tree_node, aa_tree_id FROM spell_aa_class_list");
 	while (result && (row = mysql_fetch_row(result))) {
 		data = new TreeNodeData;
-		data->classID = strtoul(row[0], NULL, 0);
-		data->treeID = strtoul(row[1], NULL, 0);
-		data->AAtreeID = strtoul(row[2], NULL, 0);
+		data->classID = strtoul(row[0], nullptr, 0);
+		data->treeID = strtoul(row[1], nullptr, 0);
+		data->AAtreeID = strtoul(row[2], nullptr, 0);
 		master_tree_nodes.AddTreeNode(data);
 	}
 	LogWrite(SPELL__INFO, 0, "AA", "Loaded %u AA Tree Nodes", master_tree_nodes.Size());

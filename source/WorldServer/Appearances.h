@@ -77,7 +77,7 @@ public:
 	Appearance* FindAppearanceByID(int32 id){
 		if(appearanceMap.count(id) > 0)
 			return appearanceMap[id];
-		return 0;
+		return nullptr;
 	}
 
 private:

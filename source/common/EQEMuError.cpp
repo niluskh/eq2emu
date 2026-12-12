@@ -100,7 +100,7 @@ int32 CheckEQEMuError() {
 	if (!EQEMuErrorList)
 		return 0;
 	int32 ret = 0;
-	char* tmp = 0;
+	char* tmp = nullptr;
 	bool HeaderPrinted = false;
 	LockMutex lock(MEQEMuErrorList);
 

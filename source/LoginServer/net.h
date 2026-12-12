@@ -81,7 +81,7 @@ public:
 		safe_delete(login_webserver);
 	}
 	
-	void UpdateWindowTitle(char* iNewTitle = 0);
+	void UpdateWindowTitle(char* iNewTitle = nullptr);
 	bool Init();
 	void ListenNewClients();
 	void HitKey(int keyhit);

@@ -94,7 +94,7 @@ public:
 
 	/// <summary>Sends updates to all the clients in the group</summary>
 	/// <param name='exclude'>Client to exclude from the update</param>
-	void SendGroupUpdate(Client* exclude = 0, bool forceRaidUpdate = false);
+	void SendGroupUpdate(Client* exclude = nullptr, bool forceRaidUpdate = false);
 
 	/// <summary>Gets the total number of members in the group</summary>
 	/// <returns>int32, number of members in the group</returns>
@@ -195,7 +195,7 @@ public:
 	/// <summary>Send updates to all the clients in the group</summary>
 	/// <param name='group_id'>ID of the group to send updates to</param>
 	/// <param name='exclude'>Client* to exclude from the update, usually the one that triggers the update</param>
-	void SendGroupUpdate(int32 group_id, Client* exclude = 0, bool forceRaidUpdate = false);
+	void SendGroupUpdate(int32 group_id, Client* exclude = nullptr, bool forceRaidUpdate = false);
 
 
 	PlayerGroup* GetGroup(int32 group_id);
@@ -203,14 +203,14 @@ public:
 	/// <summary>Read locks the group list, no changes to the list should be made when using this</summary>
 	/// <param name='function'>Name of the function called from, used for better debugging in the event of a deadlock</param>
 	/// <param name='line'>Line number that this was called from, used for better debugging in the event of a deadlock</param>
-	void GroupHardLock(const char* function = 0, int32 line = 0U) { MGroups.lock(); }
-	void GroupLock(const char* function = 0, int32 line = 0U) { MGroups.lock_shared(); }
+	void GroupHardLock(const char* function = nullptr, int32 line = 0U) { MGroups.lock(); }
+	void GroupLock(const char* function = nullptr, int32 line = 0U) { MGroups.lock_shared(); }
 
 	/// <summary>Releases the readlock acquired from GroupLock()</summary>
 	/// <param name='function'>Name of the function called from, used for better debugging in the event of a deadlock</param>
 	/// <param name='line'>Line number that this was called from, used for better debugging in the event of a deadlock</param>
-	void ReleaseGroupHardLock(const char* function = 0, int32 line = 0U) { MGroups.unlock(); }
-	void ReleaseGroupLock(const char* function = 0, int32 line = 0U) { MGroups.unlock_shared(); }
+	void ReleaseGroupHardLock(const char* function = nullptr, int32 line = 0U) { MGroups.unlock(); }
+	void ReleaseGroupLock(const char* function = nullptr, int32 line = 0U) { MGroups.unlock_shared(); }
 
 	void ClearPendingInvite(Entity* member);
 

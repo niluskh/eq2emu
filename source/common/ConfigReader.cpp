@@ -26,8 +26,8 @@ ConfigReader::~ConfigReader(){
 	MStructs.unlock();
 }
 PacketStruct* ConfigReader::getStructByVersion(const char* name, int16 version){
-	PacketStruct* packet = 0;
-	PacketStruct* newpacket = 0;
+	PacketStruct* packet = nullptr;
+	PacketStruct* newpacket = nullptr;
 	MStructs.lock();
 	vector<PacketStruct*>* struct_versions = structs[string(name)];
     if(struct_versions){
@@ -67,8 +67,8 @@ void ConfigReader::DestroyStructs(){
 	structs.clear();
 }
 PacketStruct* ConfigReader::getStruct(const char* name, int16 version){
-	PacketStruct* latest_version = 0;
-	PacketStruct* new_latest_version = 0;
+	PacketStruct* latest_version = nullptr;
+	PacketStruct* new_latest_version = nullptr;
 	MStructs.lock();
 	vector<PacketStruct*>* struct_versions = structs[string(name)];
 	if(struct_versions){
@@ -99,7 +99,7 @@ int16 ConfigReader::GetStructVersion(const char* name, int16 version){
 	int16 ret = 0;
 	if(struct_versions){
 		vector<PacketStruct*>::iterator iter;
-		PacketStruct* latest_version = 0;
+		PacketStruct* latest_version = nullptr;
 		for(iter = struct_versions->begin(); iter != struct_versions->end(); iter++){
 			if(!latest_version || ( (*iter)->GetVersion() > latest_version->GetVersion() && (*iter)->GetVersion() <= version) )
 				latest_version = *iter;
@@ -212,7 +212,7 @@ void ConfigReader::loadDataStruct(PacketStruct* packet, XMLNode parentNode, bool
 				if(substruct_packet){
 					vector<DataStruct*>::iterator itr;
 					vector<DataStruct*>* structs = substruct_packet->getStructs();
-					DataStruct* ds = 0;
+					DataStruct* ds = nullptr;
 					int i = 0;
 					char tmp[12] = {0};
 					for(i=0;i<num_size;i++){

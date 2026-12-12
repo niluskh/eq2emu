@@ -189,7 +189,7 @@ public:
 	VisualState* FindVisualState(string var){
 		if(visualStateMap.count(var) > 0)
 			return visualStateMap[var];
-		return 0;
+		return nullptr;
 	}
 
 	void InsertEmoteRange(EmoteVersionRange* emote, int32 animation_id) {
@@ -202,7 +202,7 @@ public:
 		{
 			return emoteMap[var];
 		}
-		return 0;
+		return nullptr;
 	}
 
 	Emote* FindEmote(string var, int32 version){
@@ -216,7 +216,7 @@ public:
 				return emote;
 			}
 		}
-		return 0;
+		return nullptr;
 	}
 	
 	EmoteVersionRange* FindEmoteRangeByID(int32 id) {
@@ -224,7 +224,7 @@ public:
 		{
 			return emoteMapID[id];
 		}
-		return 0;
+		return nullptr;
 	}
 	
 	Emote* FindEmoteByID(int32 visual_id, int32 version){
@@ -238,7 +238,7 @@ public:
 				return emote;
 			}
 		}
-		return 0;
+		return nullptr;
 	}
 	
 	void InsertSpellVisualRange(EmoteVersionRange* emote, int32 spell_visual_id) {
@@ -251,7 +251,7 @@ public:
 		{
 			return spellMap[var];
 		}
-		return 0;
+		return nullptr;
 	}
 
 	EmoteVersionRange* FindSpellVisualRangeByID(int32 id) {
@@ -259,7 +259,7 @@ public:
 		{
 			return spellMapID[id];
 		}
-		return 0;
+		return nullptr;
 	}
 
 	Emote* FindSpellVisual(string var, int32 version){
@@ -273,7 +273,7 @@ public:
 				return emote;
 			}
 		}
-		return 0;
+		return nullptr;
 	}
 	
 	Emote* FindSpellVisualByID(int32 visual_id, int32 version){
@@ -287,7 +287,7 @@ public:
 				return emote;
 			}
 		}
-		return 0;
+		return nullptr;
 	}
 
 	void ClearSpellVisuals(){

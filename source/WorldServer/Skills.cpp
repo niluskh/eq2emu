@@ -72,11 +72,11 @@ Skill* MasterSkillList::GetSkill(int32 skill_id){
 	if(skills.count(skill_id) > 0)
 		return skills[skill_id];
 	else
-		return 0;
+		return nullptr;
 }
 
 Skill* MasterSkillList::GetSkillByName(const char* skill_name) {
-	Skill* skill = 0;
+	Skill* skill = nullptr;
 	map<int32, Skill*>::iterator itr;
 	for (itr = skills.begin(); itr != skills.end(); itr++) {
 		Skill* current_skill = itr->second;
@@ -98,14 +98,14 @@ void MasterSkillList::AddSkill(Skill* skill){
 }
 
 EQ2Packet* MasterSkillList::GetPopulateSkillsPacket(int16 version){
-	EQ2Packet* ret = 0;
+	EQ2Packet* ret = nullptr;
 	int16 packet_version = configReader.GetStructVersion("WS_SkillMap", version);
 	if(populate_packets.count(packet_version) > 0)
 		ret = populate_packets[packet_version];
 	else{
 		PacketStruct* packet = configReader.getStruct("WS_SkillMap", packet_version);
 		int32 count = skills.size();
-		Skill* skill = 0;
+		Skill* skill = nullptr;
 		int32 i = 0;
 		packet->setArrayLengthByName("skill_count", count);
 		map<int32, Skill*>::iterator itr;
@@ -127,8 +127,8 @@ EQ2Packet* MasterSkillList::GetPopulateSkillsPacket(int16 version){
 }
 
 PlayerSkillList::PlayerSkillList(){
-	xor_packet = 0;
-	orig_packet = 0;
+	xor_packet = nullptr;
+	orig_packet = nullptr;
 	packet_count = 0;
 	has_updates = false;
 	MSkillUpdates.SetName("PlayerSkillList::MSkillUpdates");
@@ -214,7 +214,7 @@ Skill* PlayerSkillList::GetSkill(int32 skill_id){
 	if(skills.count(skill_id) > 0 && skills[skill_id]->active_skill)
 		return skills[skill_id];
 	else
-		return 0;
+		return nullptr;
 }
 
 void PlayerSkillList::IncreaseSkill(Skill* skill, int16 amount){
@@ -369,7 +369,7 @@ EQ2Packet* PlayerSkillList::GetSkillPacket(int16 version){
 			}
 			
 			if (skill_count > packet_count) {
-			uchar* tmp = 0;
+			uchar* tmp = nullptr;
 			if (orig_packet) {
 				tmp = new uchar[size];
 				memset(tmp, 0, size);
@@ -388,7 +388,7 @@ EQ2Packet* PlayerSkillList::GetSkillPacket(int16 version){
 		packet_count = skill_count;
 		orig_packet_size = size;
 		packet->setArrayLengthByName("skill_count", skill_count);
-		Skill* skill = 0;
+		Skill* skill = nullptr;
 		int32 i=0;
 		for(itr = skills.begin(); itr != skills.end(); itr++){
 			skill = itr->second;
@@ -436,7 +436,7 @@ EQ2Packet* PlayerSkillList::GetSkillPacket(int16 version){
 		safe_delete(packet);
 		return ret;
 	}
-	return 0;
+	return nullptr;
 }
 
 bool PlayerSkillList::CheckSkillIncrease(Skill* skill){
@@ -457,7 +457,7 @@ Skill* PlayerSkillList::GetSkillByName(const char* name){
 	std::shared_lock lock(MPlayerSkills);
 	if(name_skill_map.size() == 0){
 		map<int32, Skill*>::iterator itr;
-		Skill* skill = 0;
+		Skill* skill = nullptr;
 		for(itr = skills.begin(); itr != skills.end(); itr++){
 			skill = itr->second;
 			name_skill_map[skill->name.data] = skill;
@@ -466,7 +466,7 @@ Skill* PlayerSkillList::GetSkillByName(const char* name){
 	if(name_skill_map.count(name) > 0)
 		return name_skill_map[name];
 	else
-		return 0;
+		return nullptr;
 }
 
 vector<Skill*>* PlayerSkillList::GetSaveNeededSkills(){
@@ -490,7 +490,7 @@ void PlayerSkillList::AddSkillUpdateNeeded(Skill* skill){
 }
 
 vector<Skill*>* PlayerSkillList::GetSkillUpdates(){
-	vector<Skill*>* ret = 0;
+	vector<Skill*>* ret = nullptr;
 	vector<Skill*>::iterator itr;
 	MSkillUpdates.writelock(__FUNCTION__, __LINE__);
 	if(skill_updates.size() > 0){
@@ -532,13 +532,13 @@ void PlayerSkillList::ResetPackets() {
 	safe_delete_array(orig_packet);
 	safe_delete_array(xor_packet);
 	orig_packet_size = 0;
-	orig_packet = 0;
-	xor_packet = 0;
+	orig_packet = nullptr;
+	xor_packet = nullptr;
 	packet_count = 0;
 }
 
 SkillBonus* PlayerSkillList::GetSkillBonus(int32 spell_id) {
-	SkillBonus *ret = 0;
+	SkillBonus *ret = nullptr;
 	
 	if (skill_bonus_list.count(spell_id) > 0)
 		ret = skill_bonus_list.Get(spell_id);

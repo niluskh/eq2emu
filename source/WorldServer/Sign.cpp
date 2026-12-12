@@ -168,7 +168,7 @@ const char* Sign::GetSignTitle(){
 	if(title.length() > 0)
 		return title.c_str();
 	else
-		return 0;
+		return nullptr;
 }
 
 void Sign::SetSignTitle(const char* val){
@@ -180,7 +180,7 @@ const char* Sign::GetSignDescription(){
 	if(description.length() > 0)
 		return description.c_str();
 	else
-		return 0;
+		return nullptr;
 }
 
 void Sign::SetSignDescription(const char* val){

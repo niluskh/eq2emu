@@ -283,7 +283,7 @@ int32 WorldDatabase::LoadShields(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -315,7 +315,7 @@ int32 WorldDatabase::LoadAdornments(int32 item_id)
 	{
 		while (result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if (item)
@@ -356,7 +356,7 @@ int32 WorldDatabase::LoadBaubles(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -468,7 +468,7 @@ int32 WorldDatabase::LoadHouseItem(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -506,9 +506,9 @@ int32 WorldDatabase::LoadRecipeBookItems(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
-			soe_id = strtoul(row[3], NULL, 0);
+			soe_id = strtoul(row[3], nullptr, 0);
 			if(item)
 			{
 				LogWrite(ITEM__DEBUG, 5, "Items", "\tRecipe Book for item_id %u", id);
@@ -579,7 +579,7 @@ int32 WorldDatabase::LoadArmor(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 			if(item)
 			{
@@ -610,7 +610,7 @@ int32 WorldDatabase::LoadBags(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -645,7 +645,7 @@ int32 WorldDatabase::LoadFoods(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -681,7 +681,7 @@ int32 WorldDatabase::LoadRangeWeapons(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -723,7 +723,7 @@ int32 WorldDatabase::LoadThrownWeapons(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -759,7 +759,7 @@ int32 WorldDatabase::LoadWeapons(int32 item_id)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			id = strtoul(row[0], NULL, 0);
+			id = strtoul(row[0], nullptr, 0);
 			Item* item = master_item_list.GetItem(id);
 
 			if(item)
@@ -794,16 +794,16 @@ int32 WorldDatabase::LoadItemAppearances(int32 item_id)
 	std::string select_query_addition = std::string("where item_id = ") + std::to_string(item_id) + " ";
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT item_id, equip_type, red, green, blue, highlight_red, highlight_green, highlight_blue FROM item_appearances %sORDER BY item_id asc", (item_id == 0) ? "" : select_query_addition.c_str());
 	int32 id = 0;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 total = 0;
 
 	if(result && mysql_num_rows(result) >0)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			if(id != strtoul(row[0], NULL, 0))
+			if(id != strtoul(row[0], nullptr, 0))
 			{
-				id = strtoul(row[0], NULL, 0);
+				id = strtoul(row[0], nullptr, 0);
 				item = master_item_list.GetItem(id);
 
 				if(item)
@@ -829,7 +829,7 @@ int32 WorldDatabase::LoadItemEffects(int32 item_id)
 	std::string select_query_addition = std::string("where item_id = ") + std::to_string(item_id) + " ";
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT item_id, effect, percentage, bullet FROM item_effects %sORDER BY item_id, id", (item_id == 0) ? "" : select_query_addition.c_str());
 	int32 id = 0;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 total = 0;
 
 	if(result && mysql_num_rows(result) >0)
@@ -863,7 +863,7 @@ int32 WorldDatabase::LoadBookPages(int32 item_id)
 	std::string select_query_addition = std::string("where item_id = ") + std::to_string(item_id) + " ";
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT item_id, page, page_text, page_text_valign, page_text_halign FROM item_details_book_pages %sORDER BY item_id, id", (item_id == 0) ? "" : select_query_addition.c_str());
 	int32 id = 0;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 total = 0;
 
 	if (result && mysql_num_rows(result) > 0)
@@ -897,16 +897,16 @@ int32 WorldDatabase::LoadItemLevelOverride(int32 item_id)
 	std::string select_query_addition = std::string("where item_id = ") + std::to_string(item_id) + " ";
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT item_id, adventure_class_id, tradeskill_class_id, level FROM item_levels_override %sORDER BY item_id asc", (item_id == 0) ? "" : select_query_addition.c_str());
 	int32 id = 0;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 total = 0;
 
 	if(result && mysql_num_rows(result) >0)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			if(id != strtoul(row[0], NULL, 0))
+			if(id != strtoul(row[0], nullptr, 0))
 			{
-				id = strtoul(row[0], NULL, 0);
+				id = strtoul(row[0], nullptr, 0);
 				item = master_item_list.GetItem(id);
 			}
 
@@ -932,16 +932,16 @@ int32 WorldDatabase::LoadItemStats(int32 item_id)
 	std::string select_query_addition = std::string("where item_id = ") + std::to_string(item_id) + " ";
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT item_id, type, subtype, iValue, fValue, sValue, level FROM item_mod_stats %sORDER BY stats_order asc", (item_id == 0) ? "" : select_query_addition.c_str());
 	int32 id = 0;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 total = 0;
 
 	if(result && mysql_num_rows(result) >0)
 	{
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			if(id != strtoul(row[0], NULL, 0))
+			if(id != strtoul(row[0], nullptr, 0))
 			{
-				id = strtoul(row[0], NULL, 0);
+				id = strtoul(row[0], nullptr, 0);
 				item = master_item_list.GetItem(id);
 			}
 
@@ -971,7 +971,7 @@ int32 WorldDatabase::LoadItemModStrings(int32 item_id)
 	DatabaseResult result;
 
 	int32 id = 0;
-	Item* item = 0;
+	Item* item = nullptr;
 	int32 total = 0;
 
 	std::string select_query_addition = std::string(" where item_id = ") + std::to_string(item_id);
@@ -1114,7 +1114,7 @@ int64 WorldDatabase::LoadNextUniqueItemID()
 	{
 		if(row[0])
 		{
-			int64 max_ = strtoull(row[0], NULL, 0);
+			int64 max_ = strtoull(row[0], nullptr, 0);
 			LogWrite(ITEM__DEBUG, 0, "Items", "%s: max(id): %u", __FUNCTION__, max_);
 			return max_;
 		}
@@ -1139,8 +1139,8 @@ void WorldDatabase::ResetNextUniqueItemID()
 	{
 		if(row[0] && row2[0])
 		{
-			int64 max_cur = strtoull(row[0], NULL, 0);
-			int64 max_expected = strtoull(row2[0], NULL, 0);
+			int64 max_cur = strtoull(row[0], nullptr, 0);
+			int64 max_expected = strtoull(row2[0], nullptr, 0);
 			string update_item = string("ALTER SEQUENCE seq_character_items RESTART WITH %llu");
 			if(max_cur < max_expected)
 				query.AddQueryAsync(0, this, Q_UPDATE, update_item.c_str(), max_expected);
@@ -1158,7 +1158,7 @@ void WorldDatabase::SaveItems(Client* client)
 
 	map<int32, Item*>* items = client->GetPlayer()->GetItemList();
 	map<int32, Item*>::iterator item_iter;
-	Item* item = 0;
+	Item* item = nullptr;
 
 	for(item_iter = items->begin(); item_iter != items->end(); item_iter++)
 	{
@@ -1169,7 +1169,7 @@ void WorldDatabase::SaveItems(Client* client)
 					item->save_needed = true; // we need to keep updating the timestamp so it doesn't expire
 			}
 			if(item->needs_deletion || (client->IsZoning() && item->CheckFlag(NO_ZONE))) {
-				DeleteItem(client->GetCharacterID(), item, 0);
+				DeleteItem(client->GetCharacterID(), item, nullptr);
 				client->GetPlayer()->item_list.DestroyItem(item->details.index);
 				if(!client->IsZoning()) {
 					client->QueuePacket(client->GetPlayer()->SendInventoryUpdate(client->GetVersion()));
@@ -1197,7 +1197,7 @@ void WorldDatabase::SaveItems(Client* client)
 					item->save_needed = true; // we need to keep updating the timestamp so it doesn't expire
 			}
 			if(item->needs_deletion || (client->IsZoning() && item->CheckFlag(NO_ZONE))) {
-				DeleteItem(client->GetCharacterID(), item, 0);
+				DeleteItem(client->GetCharacterID(), item, nullptr);
 				client->GetPlayer()->item_list.DestroyItem(item->details.index);
 				if(!client->IsZoning()) {
 					client->QueuePacket(client->GetPlayer()->SendInventoryUpdate(client->GetVersion()));
@@ -1227,7 +1227,7 @@ void WorldDatabase::SaveItems(Client* client)
 					item->save_needed = true; // we need to keep updating the timestamp so it doesn't expire
 			}
 			if(item->needs_deletion || (client->IsZoning() && item->CheckFlag(NO_ZONE))) {
-				DeleteItem(client->GetCharacterID(), item, 0);
+				DeleteItem(client->GetCharacterID(), item, nullptr);
 				client->GetPlayer()->item_list.DestroyItem(item->details.index);
 				if(!client->IsZoning()) {
 					client->QueuePacket(client->GetPlayer()->SendInventoryUpdate(client->GetVersion()));
@@ -1249,7 +1249,7 @@ void WorldDatabase::SaveItems(Client* client)
 					item->save_needed = true; // we need to keep updating the timestamp so it doesn't expire
 			}
 			if(item->needs_deletion || (client->IsZoning() && item->CheckFlag(NO_ZONE))) {
-				DeleteItem(client->GetCharacterID(), item, 0);
+				DeleteItem(client->GetCharacterID(), item, nullptr);
 				client->GetPlayer()->item_list.DestroyItem(item->details.index);
 				if(!client->IsZoning()) {
 					client->QueuePacket(client->GetPlayer()->SendInventoryUpdate(client->GetVersion()));
@@ -1325,15 +1325,15 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 
 		while(result && (row = mysql_fetch_row(result)))
 		{
-			LogWrite(ITEM__DEBUG, 5, "Items", "Loading character item: %u, slot: %i", strtoul(row[1], NULL, 0), atoi(row[2]));
-			Item* master_item = master_item_list.GetItem(strtoul(row[4], NULL, 0));
+			LogWrite(ITEM__DEBUG, 5, "Items", "Loading character item: %u, slot: %i", strtoul(row[1], nullptr, 0), atoi(row[2]));
+			Item* master_item = master_item_list.GetItem(strtoul(row[4], nullptr, 0));
 			if(master_item)
 			{
 				Item* item = new Item(master_item);
 				int32 xxx = 0;
 				if(master_item->recipebook_info)
 					item->recipebook_info->recipe_id = master_item->recipebook_info->recipe_id;
-				item->details.unique_id = strtoul(row[1], NULL, 0);
+				item->details.unique_id = strtoul(row[1], nullptr, 0);
 				item->details.slot_id = atoi(row[2]);
 				if(item->IsBag()) {
 					item->details.equip_slot_id = atoi(row[3]);
@@ -1350,7 +1350,7 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 					double timeInSeconds = std::difftime(std::time(nullptr), last_saved);
 						LogWrite(ITEM__INFO, 0, "Items", "Character ID %u has a temporary item %s time in seconds %f last saved.", char_id, item->name.c_str(), timeInSeconds);
 					if(timeInSeconds >= rule_manager.GetGlobalRule(R_Player, TemporaryItemLogoutTime)->GetFloat()) {
-						DeleteItem(char_id, item, 0);
+						DeleteItem(char_id, item, nullptr);
 						LogWrite(ITEM__INFO, 0, "Items", "\tCharacter ID %u had a temporary item %s which was removed due to time limit.", char_id, item->name.c_str());
 						lua_interface->SetLuaUserDataStale(item);
 						safe_delete(item);

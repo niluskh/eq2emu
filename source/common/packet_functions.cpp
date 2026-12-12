@@ -197,7 +197,7 @@ uint32 InflatePacket(uchar* indata, uint32 indatalen, uchar* outdata, uint32 out
 			//DumpPacket(indata-16, indatalen+16);
 		}
 		
-		if (zerror == -4 && zstream.msg == 0)
+		if (zerror == -4 && zstream.msg == nullptr)
 		{
 			return 0;
 		}

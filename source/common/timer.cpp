@@ -162,7 +162,7 @@ const int32& Timer::SetCurrentTime()
     struct timeval read_time;	
     int32 this_time;
 
-    gettimeofday(&read_time,0);
+    gettimeofday(&read_time,nullptr);
 	if(started_unix_timestamp == 0)
 		started_unix_timestamp = read_time.tv_sec;
 
@@ -185,6 +185,6 @@ const int32& Timer::SetCurrentTime()
 
 int32 Timer::GetUnixTimeStamp(){
 	struct timeval read_time;	
-    gettimeofday(&read_time,0);
+    gettimeofday(&read_time,nullptr);
 	return read_time.tv_sec;
 }

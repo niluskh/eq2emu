@@ -34,7 +34,7 @@ void ChestTrapList::AddChestTrap(ChestTrap* trap) {
 }
 
 bool ChestTrapList::GetChestTrap(int32 id, ChestTrap::ChestTrapInfo* cti) {
-	ChestTrap* res = 0;
+	ChestTrap* res = nullptr;
 	MChestTrapList.readlock(__FUNCTION__, __LINE__);
 	if (chesttrap_list.count(id) > 0)
 		res = chesttrap_list[id];
@@ -94,7 +94,7 @@ bool ChestTrapList::GetNextChestTrap(ChestTrap::ChestTrapInfo* cti) {
 }
 
 ChestTrapList* ChestTrapList::GetChestListByDifficulty(int32 difficulty) {
-		ChestTrapList* usedList = 0;
+		ChestTrapList* usedList = nullptr;
 
 		int32 id = 0;
 		if (ChestTrapParent)
@@ -134,7 +134,7 @@ ChestTrapList* ChestTrapList::GetChestListByDifficulty(int32 difficulty) {
 }
 
 ChestTrapList* ChestTrapList::GetChestListByZone(int32 zoneid) {
-	ChestTrapList* usedList = 0;
+	ChestTrapList* usedList = nullptr;
 
 	int32 id = 0;
 	if (ChestTrapParent)
@@ -189,7 +189,7 @@ void ChestTrapList::AddChestTrapList(ChestTrapList* traplist, int32 id) {
 
 
 ChestTrapList* ChestTrapList::GetChestTrapList(ChestTrapBaseList listName) {
-	ChestTrapList* ctl = 0;
+	ChestTrapList* ctl = nullptr;
 	MChestTrapInnerList.readlock(__FUNCTION__, __LINE__);
 	if (chesttrap_innerlist.count(listName) > 0)
 		ctl = chesttrap_innerlist[listName];
@@ -199,7 +199,7 @@ ChestTrapList* ChestTrapList::GetChestTrapList(ChestTrapBaseList listName) {
 }
 
 ChestTrapList* ChestTrapList::GetChestTrapListByID(int32 id) {
-	ChestTrapList* ctl = 0;
+	ChestTrapList* ctl = nullptr;
 	MChestTrapInnerList.readlock(__FUNCTION__, __LINE__);
 	if (chesttrap_innerlist.count(id) > 0)
 		ctl = chesttrap_innerlist[id];

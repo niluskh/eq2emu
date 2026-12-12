@@ -96,8 +96,8 @@ LoginServer::LoginServer(const char* iAddress, int16 iPort) {
 	maxPlayers = -1;
 	minGameFullStatus = 100;
 	last_checked_time = 0;
-	zone_updates = 0;
-	loginEquip_updates = 0;
+	zone_updates = nullptr;
+	loginEquip_updates = nullptr;
 }
 
 LoginServer::~LoginServer() {
@@ -167,7 +167,7 @@ bool LoginServer::Process() {
 	}
 
 	/************ Get all packets from packet manager out queue and process them ************/
-	ServerPacket *pack = 0;
+	ServerPacket *pack = nullptr;
 	while((pack = tcpc->PopPacket()))
 	{
 		switch(pack->opcode)
@@ -386,7 +386,7 @@ bool LoginServer::Process() {
 			{
 				zone_auth.PurgeInactiveAuth();
 				char* characterName = database.GetCharacterName( utwr->char_id );
-				if(characterName != 0){
+				if(characterName != nullptr){
 					ZoneAuthRequest* zar = new ZoneAuthRequest(utwr->lsaccountid,characterName,access_key);
 					zar->setFirstLogin ( true );
 					zone_auth.AddAuth(zar);
@@ -427,7 +427,7 @@ void *AutoInitLoginServer(void *tmp) {
 		InitLoginServer();
 	}
 #ifndef WIN32
-	return 0;
+	return nullptr;
 #endif
 }
 
@@ -464,7 +464,7 @@ bool LoginServer::Connect(const char* iAddress, int16 iPort) {
 
 	char errbuf[TCPConnection_ErrorBufferSize];
 	memset(errbuf, 0, TCPConnection_ErrorBufferSize);
-	if (iAddress == 0) {
+	if (iAddress == nullptr) {
 		LogWrite(WORLD__ERROR, 0, "World", "LoginServer::Connect: address == 0");
 		return false;
 	}

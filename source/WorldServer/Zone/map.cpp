@@ -57,7 +57,7 @@ ThreadReturnType LoadMapAsync(void* mapToLoad)
 		map->SetMapLoaded(true);
 
 	map->SetMapLoading(false);
-	THREAD_RETURN(NULL);
+	THREAD_RETURN(nullptr);
 }
 
 Map::Map(string zonename, string file) {

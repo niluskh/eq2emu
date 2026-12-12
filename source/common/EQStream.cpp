@@ -133,9 +133,9 @@ EQStream::EQStream(sockaddr_in addr){
     #else
 		bzero(&stream, sizeof(z_stream));
     #endif
-	stream.zalloc = (alloc_func)0;
-	stream.zfree = (free_func)0;
-	stream.opaque = (voidpf)0;
+	stream.zalloc = (alloc_func)nullptr;
+	stream.zfree = (free_func)nullptr;
+	stream.opaque = (voidpf)nullptr;
 	deflateInit2(&stream, 9, Z_DEFLATED, 13, 9, Z_DEFAULT_STRATEGY);
 	//deflateInit(&stream, 5);
 	compressed_offset = 0;
@@ -884,7 +884,7 @@ int16 EQStream::processRSAKey(EQProtocolPacket *p, uint16 subpacket_length){
 void EQStream::SendKeyRequest(){
 	int32 crypto_key_size = 60;
 	int16 size = sizeof(KeyGen_Struct) + sizeof(KeyGen_End_Struct) + crypto_key_size;
-	EQ2Packet *outapp=new EQ2Packet(OP_WSLoginRequestMsg,NULL,size);
+	EQ2Packet *outapp=new EQ2Packet(OP_WSLoginRequestMsg,nullptr,size);
 	memcpy(&outapp->pBuffer[0], &crypto_key_size, sizeof(int32));
 	memset(&outapp->pBuffer[4], 0xFF, crypto_key_size);
 	memset(&outapp->pBuffer[size-5], 1, 1);
@@ -1053,7 +1053,7 @@ void EQStream::SendPacket(EQProtocolPacket *p)
 		uchar* tmpbuff=p->pBuffer;
 		length=p->size - 2;
 
-		EQProtocolPacket *out=new EQProtocolPacket(OP_Fragment,NULL,MaxLen-4);
+		EQProtocolPacket *out=new EQProtocolPacket(OP_Fragment,nullptr,MaxLen-4);
 		*(uint32 *)(out->pBuffer+2)=htonl(length);
 		used=MaxLen-10;
 		memcpy(out->pBuffer+6,tmpbuff+2,used);
@@ -1067,7 +1067,7 @@ void EQStream::SendPacket(EQProtocolPacket *p)
 
 		while (used<length) {
 			chunksize=min(length-used,MaxLen-6);
-			out=new EQProtocolPacket(OP_Fragment,NULL,chunksize+2);
+			out=new EQProtocolPacket(OP_Fragment,nullptr,chunksize+2);
 			//memcpy(out->pBuffer+2,tmpbuff,1);
 			memcpy(out->pBuffer+2,tmpbuff+used+2,chunksize);
 #ifdef LE_DEBUG
@@ -1106,14 +1106,14 @@ uint32 length;
 		//cout << hex << (int)tmpbuff << dec << endl;
 		length=p->serialize(tmpbuff);
 
-		EQProtocolPacket *out=new EQProtocolPacket(OP_Fragment,NULL,MaxLen-4);
+		EQProtocolPacket *out=new EQProtocolPacket(OP_Fragment,nullptr,MaxLen-4);
 		*(uint32 *)(out->pBuffer+2)=htonl(p->Size());
 		memcpy(out->pBuffer+6,tmpbuff,MaxLen-10);
 		used=MaxLen-10;
 		SequencedPush(out);
 		//cout << "Chunk #" << ++i << " size=" << used << ", length-used=" << (length-used) << endl;
 		while (used<length) {
-			out=new EQProtocolPacket(OP_Fragment,NULL,MaxLen-4);
+			out=new EQProtocolPacket(OP_Fragment,nullptr,MaxLen-4);
 			chunksize=min(length-used,MaxLen-6);
 			memcpy(out->pBuffer+2,tmpbuff+used,chunksize);
 			out->size=chunksize+2;
@@ -1125,7 +1125,7 @@ uint32 length;
 		delete p;
 		delete[] tmpbuff;
 	} else {
-		EQProtocolPacket *out=new EQProtocolPacket(OP_Packet,NULL,p->Size()+2);
+		EQProtocolPacket *out=new EQProtocolPacket(OP_Packet,nullptr,p->Size()+2);
 		p->serialize(out->pBuffer+2);
 		SequencedPush(out);
 		//cerr << "2: Deleting 0x" << hex << (uint32)(p) << dec << endl;
@@ -1176,7 +1176,7 @@ bool EQStream::CheckCombineQueue(){
 		}
 		else{
 			PreparePacket(first);
-			EQ2Packet* second = 0;
+			EQ2Packet* second = nullptr;
 			bool combine_worked = false;
 			int16 count = 0;
 			while(combine_queue.size()){
@@ -1226,7 +1226,7 @@ bool EQStream::CheckCombineQueue(){
 
 void EQStream::CheckResend(int eq_fd){
 	int32 curr = Timer::GetCurrentTime2();
-	EQProtocolPacket* packet = 0;
+	EQProtocolPacket* packet = nullptr;
 	deque<EQProtocolPacket*>::iterator itr;
 	MResendQue.lock();
 	for(itr=resend_que.begin();itr!=resend_que.end();itr++){
@@ -1560,7 +1560,7 @@ EQProtocolPacket *p=nullptr;
 
 void EQStream::SendSessionResponse()
 {
-EQProtocolPacket *out=new EQProtocolPacket(OP_SessionResponse,NULL,sizeof(SessionResponse));
+EQProtocolPacket *out=new EQProtocolPacket(OP_SessionResponse,nullptr,sizeof(SessionResponse));
 	SessionResponse *Response=(SessionResponse *)out->pBuffer;
 	Response->Session=htonl(Session);
 	Response->MaxLength=htonl(MaxLen);
@@ -1579,7 +1579,7 @@ EQProtocolPacket *out=new EQProtocolPacket(OP_SessionResponse,NULL,sizeof(Sessio
 
 void EQStream::SendSessionRequest()
 {
-	EQProtocolPacket *out=new EQProtocolPacket(OP_SessionRequest,NULL,sizeof(SessionRequest));
+	EQProtocolPacket *out=new EQProtocolPacket(OP_SessionRequest,nullptr,sizeof(SessionRequest));
 	SessionRequest *Request=(SessionRequest *)out->pBuffer;
 	memset(Request,0,sizeof(SessionRequest));
 	Request->Session=htonl(time(nullptr));
@@ -1594,7 +1594,7 @@ void EQStream::SendDisconnect(bool setstate)
 		if(GetState() != ESTABLISHED && GetState() != WAIT_CLOSE)
 			return;
 		
-		EQProtocolPacket *out=new EQProtocolPacket(OP_SessionDisconnect,NULL,sizeof(uint32)+sizeof(int16));
+		EQProtocolPacket *out=new EQProtocolPacket(OP_SessionDisconnect,nullptr,sizeof(uint32)+sizeof(int16));
 		*(uint32 *)out->pBuffer=htonl(Session);
 		out->pBuffer[4] = 0;
 		out->pBuffer[5] = 6;
@@ -1775,7 +1775,7 @@ void EQStream::SetMaxAckReceived(uint32 seq)
 	if (long(seq) > LastSeqSent)
 		LastSeqSent=seq;
 	MResendQue.lock();
-	EQProtocolPacket* packet = 0;
+	EQProtocolPacket* packet = nullptr;
 	for(itr=resend_que.begin();itr!=resend_que.end();itr++){
 		packet = *itr;
 		if(packet && packet->sequence <= seq){

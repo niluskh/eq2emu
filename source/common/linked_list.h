@@ -127,7 +127,7 @@ public:
 template<class TYPE>
 void LinkedListIterator<TYPE>::Advance()
 {
-	if (current_element == 0)
+	if (current_element == nullptr)
 	{
 		return;
 	}
@@ -142,7 +142,7 @@ void LinkedListIterator<TYPE>::Advance()
 
 	if (list.list_destructor_invoked)
 	{
-		while(current_element && current_element->GetData() == 0)
+		while(current_element && current_element->GetData() == nullptr)
 		{
 //			if (current_element == 0)
 //			{
@@ -227,11 +227,11 @@ void LinkedListIterator<TYPE>::RemoveCurrent(bool DeleteData)
     list.first = current_element->GetNext();
   }
 
-  if (current_element->GetPrev() != 0)
+  if (current_element->GetPrev() != nullptr)
   {
     current_element->GetPrev()->SetNext(current_element->GetNext());
   }
-  if (current_element->GetNext() != 0)
+  if (current_element->GetNext() != nullptr)
   {
     current_element->GetNext()->SetPrev(current_element->GetPrev());
   }
@@ -243,10 +243,10 @@ void LinkedListIterator<TYPE>::RemoveCurrent(bool DeleteData)
   {
     save = current_element->GetPrev();
   }
-  current_element->SetNext(0);
-  current_element->SetPrev(0);
+  current_element->SetNext(nullptr);
+  current_element->SetPrev(nullptr);
   if (!DeleteData)
-	  current_element->SetData(0);
+	  current_element->SetData(nullptr);
   safe_delete(current_element);
   current_element = save;
   list.LCount();
@@ -263,7 +263,7 @@ void LinkedListIterator<TYPE>::Reset()
 {
 	if (!(&list))
 	{
-	  current_element=0;
+	  current_element=nullptr;
 	  return;
 	}
 	
@@ -273,9 +273,9 @@ void LinkedListIterator<TYPE>::Reset()
 	}
 	else
 	{
-		if (list.first == 0)
+		if (list.first == nullptr)
 		{
-			current_element = 0;
+			current_element = nullptr;
 		}
 		else
 		{
@@ -285,7 +285,7 @@ void LinkedListIterator<TYPE>::Reset()
 
 	if (list.list_destructor_invoked)
 	{
-		while(current_element && current_element->GetData() == 0)
+		while(current_element && current_element->GetData() == nullptr)
 		{
 //			if (current_element == 0)
 //			{
@@ -313,8 +313,8 @@ template<class TYPE>
 ListElement<TYPE>::ListElement(const TYPE& d)
 {
   data = d;
-  next = 0;
-  prev = 0;
+  next = nullptr;
+  prev = nullptr;
 }
 
 template<class TYPE>
@@ -322,13 +322,13 @@ ListElement<TYPE>::~ListElement()
 {
 //	cout << "ListElement<TYPE>::~ListElement()" << endl;
 
-	if (data != 0)
+	if (data != nullptr)
 		safe_delete(data);
-	data = 0;
-	if (next != 0)
+	data = nullptr;
+	if (next != nullptr)
 	{
 		safe_delete(next);
-		next = 0;
+		next = nullptr;
 	}
 }
 
@@ -344,7 +344,7 @@ template<class TYPE>
 LinkedList<TYPE>::LinkedList()
 {
 	list_destructor_invoked = false;
-	first = 0;
+	first = nullptr;
 	count = 0;
 	dont_delete = false;
 }
@@ -362,7 +362,7 @@ void LinkedList<TYPE>::Clear() {
 	while (first) {
 		ListElement<TYPE>* tmp = first;
 		first = tmp->GetNext();
-		tmp->SetNext(0);
+		tmp->SetNext(nullptr);
 		safe_delete(tmp);
 	}
 	ResetCount();
@@ -373,7 +373,7 @@ void LinkedList<TYPE>::Append(const TYPE& data)
 {
   ListElement<TYPE>* new_element = new ListElement<TYPE>(data);
   
-  if (first == 0)
+  if (first == nullptr)
   {
     first = new_element;
   }
@@ -391,7 +391,7 @@ void LinkedList<TYPE>::Insert(const TYPE& data)
   ListElement<TYPE>* new_element = new ListElement<TYPE>(data);
 
   new_element->SetNext(first);
-  if (first != 0)
+  if (first != nullptr)
   {
     first->SetPrev(new_element);
   }
@@ -401,15 +401,15 @@ void LinkedList<TYPE>::Insert(const TYPE& data)
 
 template<class TYPE>
 TYPE LinkedList<TYPE>::Pop() {
-	TYPE ret = 0;
+	TYPE ret = nullptr;
 	if (first) {
 		ListElement<TYPE>* tmpdel = first;
 		first = tmpdel->GetNext();
 		if (first)
-			first->SetPrev(0);
+			first->SetPrev(nullptr);
 		ret = tmpdel->GetData();
-		tmpdel->SetData(0);
-		tmpdel->SetNext(0);
+		tmpdel->SetData(nullptr);
+		tmpdel->SetNext(nullptr);
 		safe_delete(tmpdel);
 		count--;
 	}

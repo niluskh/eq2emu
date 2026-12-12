@@ -105,13 +105,13 @@ public:
 	static TCPNetPacket_Struct* MakePacket(ServerPacket* pack, int32 iDestination = 0);
 
 	TCPConnection(TCPServer* iServer, SOCKET iSock, int32 irIP, int16 irPort, bool iOldFormat = false);
-	TCPConnection(bool iOldFormat = false, TCPServer* iRelayServer = 0, eTCPMode iMode = modePacket);	// for outgoing connections
+	TCPConnection(bool iOldFormat = false, TCPServer* iRelayServer = nullptr, eTCPMode iMode = modePacket);	// for outgoing connections
 	TCPConnection(TCPServer* iServer, TCPConnection* iRelayLink, int32 iRemoteID, int32 irIP, int16 irPort);				// for relay connections
 	virtual ~TCPConnection();
 
 	// Functions for outgoing connections
-	bool			Connect(char* irAddress, int16 irPort, char* errbuf = 0);
-	bool			Connect(int32 irIP, int16 irPort, char* errbuf = 0);
+	bool			Connect(char* irAddress, int16 irPort, char* errbuf = nullptr);
+	bool			Connect(int32 irIP, int16 irPort, char* errbuf = nullptr);
 	void			AsyncConnect(char* irAddress, int16 irPort);
 	void			AsyncConnect(int32 irIP, int16 irPort);
 	virtual void	Disconnect(bool iSendRelayDisconnect = true);
@@ -164,18 +164,18 @@ protected:
 	void	RemoveRelay(TCPConnection* relay, bool iSendRelayDisconnect);
 private:
 	void	ProcessNetworkLayerPacket(ServerPacket* pack);
-	void	SendNetErrorPacket(const char* reason = 0);
+	void	SendNetErrorPacket(const char* reason = nullptr);
 	TCPServer*		Server;
 	TCPConnection*	RelayLink;
 	int32			RemoteID;
 	sint32			RelayCount;
 
 	bool pOldFormat;
-	bool SendData(char* errbuf = 0);
-	bool RecvData(char* errbuf = 0);
-	bool ProcessReceivedData(char* errbuf = 0);
-	bool ProcessReceivedDataAsPackets(char* errbuf = 0);
-	bool ProcessReceivedDataAsOldPackets(char* errbuf = 0);
+	bool SendData(char* errbuf = nullptr);
+	bool RecvData(char* errbuf = nullptr);
+	bool ProcessReceivedData(char* errbuf = nullptr);
+	bool ProcessReceivedDataAsPackets(char* errbuf = nullptr);
+	bool ProcessReceivedDataAsOldPackets(char* errbuf = nullptr);
 	void ClearBuffers();
 
 	bool	pAsyncConnect;
@@ -228,7 +228,7 @@ public:
 	TCPServer(int16 iPort = 0, bool iOldFormat = false);
 	virtual ~TCPServer();
 
-	bool	Open(int16 iPort = 0, char* errbuf = 0);			// opens the port
+	bool	Open(int16 iPort = 0, char* errbuf = nullptr);			// opens the port
 	void	Close();						// closes the port
 	bool	IsOpen();
 	inline int16	GetPort() const		{ return pPort; }

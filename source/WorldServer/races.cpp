@@ -114,7 +114,7 @@ const char* Races::GetRaceName(int8 race_id){
 		if(itr->second == race_id)
 			return itr->first.c_str();
 	}
-	return 0;
+	return nullptr;
 }
 
 const char* Races::GetRaceNameCase(int8 race_id) {
@@ -123,7 +123,7 @@ const char* Races::GetRaceNameCase(int8 race_id) {
 		if(itr->first == race_id)
 			return itr->second.c_str();
 	}
-	return 0;
+	return nullptr;
 }
 
 int8 Races::GetRaceNameGood() {

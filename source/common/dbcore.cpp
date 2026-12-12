@@ -50,11 +50,11 @@ using namespace std;
 
 DBcore::DBcore() {
 	mysql_init(&mysql);
-	pHost = 0;
+	pHost = nullptr;
 	pPort = 0;
-	pUser = 0;
-	pPassword = 0;
-	pDatabase = 0;
+	pUser = nullptr;
+	pPassword = nullptr;
+	pDatabase = nullptr;
 	pCompress = false;
 pSSL = false;
 pStatus = Closed;
@@ -230,7 +230,7 @@ bool DBcore::RunQuery(const char* query, int32 querylen, char* errbuf, MYSQL_RES
 			*result = mysql_store_result(&mysql);
 		}
 		else if (result)
-			*result = 0;
+			*result = nullptr;
 		if (affected_rows)
 			*affected_rows = mysql_affected_rows(&mysql);
 		if (last_insert_id)
@@ -316,7 +316,7 @@ bool DBcore::Open(int32* errnum, char* errbuf) {
 		flags |= CLIENT_COMPRESS;
 	if (pSSL)
 		flags |= CLIENT_SSL;
-	if (mysql_real_connect(&mysql, pHost, pUser, pPassword, pDatabase, pPort, 0, flags)) {
+	if (mysql_real_connect(&mysql, pHost, pUser, pPassword, pDatabase, pPort, nullptr, flags)) {
 		pStatus = Connected;
 		return true;
 	}

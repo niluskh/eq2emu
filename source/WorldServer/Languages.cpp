@@ -45,7 +45,7 @@ MasterLanguagesList::~MasterLanguagesList(){
 // don't bother calling this beyond its deconstructor its not thread-safe
 void MasterLanguagesList::Clear(){
 	list<Language*>::iterator itr;
-	Language* language = 0;
+	Language* language = nullptr;
 	for(itr = languages_list.begin(); itr != languages_list.end(); itr++){
 		language = *itr;
 		safe_delete(language);
@@ -64,8 +64,8 @@ void MasterLanguagesList::AddLanguage(Language* language){
 
 Language* MasterLanguagesList::GetLanguage(int32 id){
 	list<Language*>::iterator itr;
-	Language* language = 0;
-	Language* ret = 0;
+	Language* language = nullptr;
+	Language* ret = nullptr;
 	for(itr = languages_list.begin(); itr != languages_list.end(); itr++){
 		language = *itr;
 		if(language->GetID() == id){
@@ -78,8 +78,8 @@ Language* MasterLanguagesList::GetLanguage(int32 id){
 
 Language* MasterLanguagesList::GetLanguageByName(const char* name){
 	list<Language*>::iterator itr;
-	Language* language = 0;
-	Language* ret = 0;
+	Language* language = nullptr;
+	Language* ret = nullptr;
 	for(itr = languages_list.begin(); itr != languages_list.end(); itr++){
 		language = *itr;
 		if(!language)
@@ -104,8 +104,8 @@ PlayerLanguagesList::~PlayerLanguagesList(){
 
 void PlayerLanguagesList::Clear() {
 	list<Language*>::iterator itr;
-	Language* language = 0;
-	Language* ret = 0;
+	Language* language = nullptr;
+	Language* ret = nullptr;
 	for(itr = player_languages_list.begin(); itr != player_languages_list.end(); itr++){
 		language = *itr;
 		safe_delete(language);
@@ -120,8 +120,8 @@ void PlayerLanguagesList::Add(Language* language){
 
 Language* PlayerLanguagesList::GetLanguage(int32 id){
 	list<Language*>::iterator itr;
-	Language* language = 0;
-	Language* ret = 0;
+	Language* language = nullptr;
+	Language* ret = nullptr;
 	for(itr = player_languages_list.begin(); itr != player_languages_list.end(); itr++){
 		language = *itr;
 		if(language->GetID() == id){
@@ -134,8 +134,8 @@ Language* PlayerLanguagesList::GetLanguage(int32 id){
 
 Language* PlayerLanguagesList::GetLanguageByName(const char* name){
 	list<Language*>::iterator itr;
-	Language* language = 0;
-	Language* ret = 0;
+	Language* language = nullptr;
+	Language* ret = nullptr;
 	for(itr = player_languages_list.begin(); itr != player_languages_list.end(); itr++){
 		language = *itr;
 		if(!language)

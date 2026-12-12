@@ -50,9 +50,9 @@ public:
 	virtual bool InZoneLine(const glm::vec3& location) const = 0;
 	
 	virtual void IdentifyRegionsInGrid(Client* client, const glm::vec3& location) const = 0;
-	virtual void MapRegionsNearSpawn(Spawn* spawn, Client* client=0) const = 0;
-	virtual void UpdateRegionsNearSpawn(Spawn* spawn, Client* client=0) const = 0;
-	virtual void TicRegionsNearSpawn(Spawn* spawn, Client* client=0) const = 0;
+	virtual void MapRegionsNearSpawn(Spawn* spawn, Client* client=nullptr) const = 0;
+	virtual void UpdateRegionsNearSpawn(Spawn* spawn, Client* client=nullptr) const = 0;
+	virtual void TicRegionsNearSpawn(Spawn* spawn, Client* client=nullptr) const = 0;
 	
 	virtual void InsertRegionNode(ZoneServer* zone, int32 version, std::string regionName, std::string envName, uint32 gridID, uint32 triggerWidgetID, float dist = 0.0f) = 0;
 	virtual void RemoveRegionNode(std::string regionName) = 0;

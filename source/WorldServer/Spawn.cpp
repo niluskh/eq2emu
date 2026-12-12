@@ -63,7 +63,7 @@ Spawn::Spawn(){
 	appearance.pos.collision_radius = 32;
 	id = Spawn::NextID();
 	oversized_packet = 0xFF;
-	zone = 0;
+	zone = nullptr;
 	spawn_location_id = 0;
 	spawn_entry_id = 0;
 	spawn_location_spawns_id = 0;
@@ -89,9 +89,9 @@ Spawn::Spawn(){
 	tmp_action_state = -1;
 	transporter_id = 0;
 	invulnerable = false;
-	spawn_group_list = 0;
-	MSpawnGroup = 0;
-	movement_locations = 0;
+	spawn_group_list = nullptr;
+	MSpawnGroup = nullptr;
+	movement_locations = nullptr;
 	target = 0;
 	primary_command_list_id = 0;
 	secondary_command_list_id = 0;
@@ -537,7 +537,7 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 	header->ResetData();
 	InitializeHeaderPacketData(player, header, index);
 
-	PacketStruct* footer = 0;
+	PacketStruct* footer = nullptr;
 	if (IsWidget())
 		footer = player->GetWidgetFooterStruct();
 	else if (IsSign())
@@ -619,7 +619,7 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 	player->vis_mutex.releasewritelock(__FUNCTION__, __LINE__);
 
 	string* part1 = header->serializeString();
-	string* part3 = 0;
+	string* part3 = nullptr;
 	if (footer)
 		part3 = footer->serializeString();
 
@@ -974,11 +974,11 @@ uchar* Spawn::spawn_pos_changes(Player* player, int16 version, int16* pos_packet
 EQ2Packet* Spawn::player_position_update_packet(Player* player, int16 version, bool override_){
 	if(!player || player->IsPlayer() == false){
 		LogWrite(SPAWN__ERROR, 0, "Spawn", "Error: Called player_position_update_packet without player!");
-		return 0;
+		return nullptr;
 	}
 	else if(IsPlayer() == false){
 		LogWrite(SPAWN__ERROR, 0, "Spawn", "Error: Called player_position_update_packet from spawn!");
-		return 0;
+		return nullptr;
 	}
 
 	static const int8 info_size = 1;
@@ -1054,16 +1054,16 @@ EQ2Packet* Spawn::player_position_update_packet(Player* player, int16 version, b
 EQ2Packet* Spawn::spawn_update_packet(Player* player, int16 version, bool override_changes, bool override_vis_changes){
 	if(!player || player->IsPlayer() == false){
 		LogWrite(SPAWN__ERROR, 0, "Spawn", "Error: Called spawn_update_packet without player!");
-		return 0;
+		return nullptr;
 	}
 	else if((IsPlayer() && info_changed == false && vis_changed == false) || (info_changed == false && vis_changed == false && position_changed == false)){
 		if(!override_changes && !override_vis_changes)
-			return 0;
+			return nullptr;
 	}
 
-	uchar* info_changes = 0;
-	uchar* pos_changes = 0;
-	uchar* vis_changes = 0;
+	uchar* info_changes = nullptr;
+	uchar* pos_changes = nullptr;
+	uchar* vis_changes = nullptr;
 	static const int8 oversized = 255;
 	int16 opcode_val = 0;
 	
@@ -1139,7 +1139,7 @@ EQ2Packet* Spawn::spawn_update_packet(Player* player, int16 version, bool overri
 	if(vis_changes)
 		memcpy(ptr, vis_changes, vis_packet_size);
 
-	EQ2Packet* ret_packet = 0;
+	EQ2Packet* ret_packet = nullptr;
 	if(info_packet_size + pos_packet_size + vis_packet_size > 0)
 		ret_packet = new EQ2Packet(OP_ClientCmdMsg, tmp, size);
 	delete[] tmp;
@@ -1386,14 +1386,14 @@ uchar* Spawn::spawn_pos_changes_ex(Player* player, int16 version, int16* pos_pac
 
 
 EQ2Packet* Spawn::serialize(Player* player, int16 version){
-	return 0;
+	return nullptr;
 }
 
 Spawn* Spawn::GetTarget(){
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 	
 	if(!GetZone())
-		return 0;
+		return nullptr;
 	
 	// only attempt to get a spawn if we had a target stored
 	if (target != 0)
@@ -1412,7 +1412,7 @@ void Spawn::SetTarget(Spawn* spawn){
 }
 
 Spawn* Spawn::GetLastAttacker() {
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 	ret = GetZone()->GetSpawnByID(last_attacker);
 	if (!ret)
 		last_attacker = 0;
@@ -1954,7 +1954,7 @@ const char* Spawn::GetSpawnScript(){
 	if(spawn_script.length() > 0)
 		return spawn_script.c_str();
 	else
-		return 0;
+		return nullptr;
 }
 
 void Spawn::SetSpawnScript(string name, bool db_set){
@@ -1981,7 +1981,7 @@ void Spawn::SetSecondaryCommands(vector<EntityCommand*>* commands){
 			}
 			secondary_command_list.clear();
 		}
-		EntityCommand* command = 0;
+		EntityCommand* command = nullptr;
 		for(itr = commands->begin(); itr != commands->end(); itr++){
 			command = CreateEntityCommand(*itr);
 			secondary_command_list.push_back(command);
@@ -1998,7 +1998,7 @@ void Spawn::SetPrimaryCommands(vector<EntityCommand*>* commands){
 			}
 			primary_command_list.clear();
 		}
-		EntityCommand* command = 0;
+		EntityCommand* command = nullptr;
 		for(itr = commands->begin(); itr != commands->end(); itr++){
 			command = CreateEntityCommand(*itr);
 			primary_command_list.push_back(command);
@@ -2007,7 +2007,7 @@ void Spawn::SetPrimaryCommands(vector<EntityCommand*>* commands){
 }
 
 EntityCommand* Spawn::FindEntityCommand(string command, bool primaryOnly) {
-	EntityCommand* entity_command = 0;
+	EntityCommand* entity_command = nullptr;
 	if (primary_command_list.size() > 0) {
 		vector<EntityCommand*>::iterator itr;
 		for (itr = primary_command_list.begin(); itr != primary_command_list.end(); itr++) {
@@ -2631,16 +2631,16 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 				if (IsPlayer()) {
 					if (((Player*)this)->get_character_flag(CF_HIDE_HELM)) {
 						packet->setDataByName("equipment_types", 0, i);
-						packet->setColorByName("equipment_colors", 0, i);
-						packet->setColorByName("equipment_highlights", 0, i);
+						packet->setColorByName("equipment_colors", nullptr, i);
+						packet->setColorByName("equipment_highlights", nullptr, i);
 						continue;
 					}
 				}
 				if (IsBot()) {
 					if (!((Bot*)this)->ShowHelm) {
 						packet->setDataByName("equipment_types", 0, i);
-						packet->setColorByName("equipment_colors", 0, i);
-						packet->setColorByName("equipment_highlights", 0, i);
+						packet->setColorByName("equipment_colors", nullptr, i);
+						packet->setColorByName("equipment_highlights", nullptr, i);
 						continue;
 					}
 				}
@@ -2649,16 +2649,16 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 				if (IsPlayer()) {
 					if (!((Player*)this)->get_character_flag(CF_SHOW_CLOAK)) {
 						packet->setDataByName("equipment_types", 0, i);
-						packet->setColorByName("equipment_colors", 0, i);
-						packet->setColorByName("equipment_highlights", 0, i);
+						packet->setColorByName("equipment_colors", nullptr, i);
+						packet->setColorByName("equipment_highlights", nullptr, i);
 						continue;
 					}
 				}
 				if (IsBot()) {
 					if (!((Bot*)this)->ShowCloak) {
 						packet->setDataByName("equipment_types", 0, i);
-						packet->setColorByName("equipment_colors", 0, i);
-						packet->setColorByName("equipment_highlights", 0, i);
+						packet->setColorByName("equipment_colors", nullptr, i);
+						packet->setColorByName("equipment_highlights", nullptr, i);
 						continue;
 					}
 				}
@@ -3009,7 +3009,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		int16 backdrop = 0;
 		int16 spell_icon = 0;
 		int32 spell_id = 0;
-		LuaSpell* spell = 0;
+		LuaSpell* spell = nullptr;
 		((Entity*)this)->GetSpellEffectMutex()->readlock(__FUNCTION__, __LINE__);
 		while(i < 30){
 			//Change value of spell id for this packet if spell exists
@@ -3109,7 +3109,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 		//Check if player is riding a boat, if so update pos (boat's current location + XYZ offsets)
 		Player* player = ((Player*)this);
 		int32 boat_id = player->GetBoatSpawn();
-		Spawn* boat = 0;
+		Spawn* boat = nullptr;
 		if(boat_id > 0)
 			boat = GetZone()->GetSpawnByID(boat_id, isSpawnListLocked);
 
@@ -3177,7 +3177,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 
 		// Need to clear m_followTarget before the zoneserver deletes it
 		if (followTarget->GetHP() <= 0) {
-			followTarget = 0;
+			followTarget = nullptr;
 			return;
 		}
 
@@ -3195,7 +3195,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				SetSpeed(speed);
 			}
 			MovementLocation tmpLoc;
-			MovementLocation* loc = 0;
+			MovementLocation* loc = nullptr;
 			MMovementLocations.lock_shared();
 			if(movement_locations && movement_locations->size() > 0){
 				loc = movement_locations->front();
@@ -3280,7 +3280,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 					// 0 delay at target location, need to set multiple locations
 					if(data->delay == 0 && movement_loop.size() > 0) {
 						int16 tmp_index = movement_index+1;
-						MovementData* data2 = 0;
+						MovementData* data2 = nullptr;
 						if(tmp_index < movement_loop.size()) 
 							data2 = movement_loop[tmp_index];
 						else
@@ -3309,7 +3309,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 					movement_start_time = Timer::GetCurrentTime2();
 					// If this waypoint had a lua function then call it
 					if(data->lua_function.length() > 0)
-						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, 0, data->lua_function.c_str());
+						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, nullptr, data->lua_function.c_str());
 
 					int16 nextMove;
 					if ((int16)(movement_index + 1) < movement_loop.size())
@@ -3328,7 +3328,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				else if(data && data->delay == 0 || (data && data->delay > 0 && Timer::GetCurrentTime2() >= (data->delay+movement_start_time))) {
 					// if no delay at this waypoint but a lua function for it then call the function
 					if(data->delay == 0 && data->lua_function.length() > 0)
-						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, 0, data->lua_function.c_str());
+						GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, nullptr, data->lua_function.c_str());
 					// since we ran a lua function make sure the movement loop is still alive and accurate
 					if(movement_loop.size() > 0)
 					{
@@ -3362,7 +3362,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 							MMovementLocations.unlock();
 							// get the data for the location after out new location
 							int16 tmp_index = movement_index+1;
-							MovementData* data2 = 0;
+							MovementData* data2 = nullptr;
 							if(tmp_index < movement_loop.size()) 
 								data2 = movement_loop[tmp_index];
 							else
@@ -3528,7 +3528,7 @@ void Spawn::RunToLocation(float x, float y, float z, float following_x, float fo
 }
 
 MovementLocation* Spawn::GetCurrentRunningLocation(){
-	MovementLocation* ret = 0;
+	MovementLocation* ret = nullptr;
 	MMovementLocations.lock_shared();
 	if(movement_locations && movement_locations->size() > 0){
 		ret = movement_locations->front();
@@ -3538,7 +3538,7 @@ MovementLocation* Spawn::GetCurrentRunningLocation(){
 }
 
 MovementLocation* Spawn::GetLastRunningLocation(){
-	MovementLocation* ret = 0;
+	MovementLocation* ret = nullptr;
 	MMovementLocations.lock_shared();
 	if(movement_locations && movement_locations->size() > 0){
 		ret = movement_locations->back();
@@ -3556,7 +3556,7 @@ void Spawn::AddRunningLocation(float x, float y, float z, float speed, float dis
 	else
 		this->SetSpeed(speed);
 
-	MovementLocation* current_location = 0;
+	MovementLocation* current_location = nullptr;
 
 	float distance = GetDistance(x, y, z, distance_away != 0);
 	if(distance_away != 0){
@@ -3643,14 +3643,14 @@ void Spawn::NewWaypointChange(MovementLocation* data){
 	}
 		
 	if (data && data->lua_function.length() > 0)
-		GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, 0, data->lua_function.c_str());
+		GetZone()->CallSpawnScript(this, SPAWN_SCRIPT_CUSTOM, nullptr, data->lua_function.c_str());
 
 	RemoveRunningLocation();
 }
 
 bool Spawn::CalculateChange(){
 	bool remove_needed = false;
-	MovementLocation* data = 0;
+	MovementLocation* data = nullptr;
 	MovementLocation tmpLoc;
 	MMovementLocations.lock_shared();
 	if(movement_locations){
@@ -3918,7 +3918,7 @@ void Spawn::FaceTarget(Spawn* target, bool disable_action_state){
 
 bool Spawn::MeetsSpawnAccessRequirements(Player* player){
 	bool ret = false;
-	Quest* quest = 0;
+	Quest* quest = nullptr;
 	//Check if we meet all quest requirements first..
 	m_requiredQuests.readlock(__FUNCTION__, __LINE__);
 	if (player && required_quests.size() > 0) {
@@ -3975,7 +3975,7 @@ bool Spawn::MeetsSpawnAccessRequirements(Player* player){
 }
 
 vector<Spawn*>* Spawn::GetSpawnGroup(){
-	vector<Spawn*>* ret_list = 0;
+	vector<Spawn*>* ret_list = nullptr;
 	if(spawn_group_list){
 		ret_list = new vector<Spawn*>();
 		if(MSpawnGroup)
@@ -4186,7 +4186,7 @@ void Spawn::RemoveSpawnFromGroup(bool erase_all, bool ignore_death){
 		MSpawnGroup->writelock(__FUNCTION__, __LINE__);
 		if(spawn_group_list){
 			vector<Spawn*>::iterator itr;
-			Spawn* spawn = 0;
+			Spawn* spawn = nullptr;
 			if(spawn_group_list->size() == 1 && !ignore_death)
 				erase_all = true;
 			for(itr = spawn_group_list->begin(); itr != spawn_group_list->end(); itr++){
@@ -4196,14 +4196,14 @@ void Spawn::RemoveSpawnFromGroup(bool erase_all, bool ignore_death){
 						if(spawn == this){
 							spawn_group_list->erase(itr);
 							MSpawnGroup->releasewritelock(__FUNCTION__, __LINE__);
-							spawn_group_list = 0;						
-							MSpawnGroup = 0;
+							spawn_group_list = nullptr;
+							MSpawnGroup = nullptr;
 							return;
 						}
 					}
 					else{
 						if (spawn != this)
-							spawn->SetSpawnGroupList(0, 0);
+							spawn->SetSpawnGroupList(nullptr, nullptr);
 					}
 				}
 			}
@@ -4293,7 +4293,7 @@ string Spawn::GetTempVariable(string var) {
 }
 
 Spawn* Spawn::GetTempVariableSpawn(string var) {
-	Spawn* ret = 0;
+	Spawn* ret = nullptr;
 	
 	if (m_tempVariableSpawn.count(var) > 0)
 		ret = GetZone()->GetSpawnByID(m_tempVariableSpawn[var]);
@@ -4302,7 +4302,7 @@ Spawn* Spawn::GetTempVariableSpawn(string var) {
 }
 
 ZoneServer* Spawn::GetTempVariableZone(string var) {
-	ZoneServer* ret = 0;
+	ZoneServer* ret = nullptr;
 
 	if (m_tempVariableZone.count(var) > 0)
 		ret = m_tempVariableZone[var];
@@ -4311,7 +4311,7 @@ ZoneServer* Spawn::GetTempVariableZone(string var) {
 }
 
 Item* Spawn::GetTempVariableItem(string var) {
-	Item* ret = 0;
+	Item* ret = nullptr;
 
 	if (m_tempVariableItem.count(var) > 0)
 		ret = m_tempVariableItem[var];
@@ -4320,7 +4320,7 @@ Item* Spawn::GetTempVariableItem(string var) {
 }
 
 Quest* Spawn::GetTempVariableQuest(string var) {
-	Quest* ret = 0;
+	Quest* ret = nullptr;
 
 	if (m_tempVariableQuest.count(var) > 0)
 		ret = m_tempVariableQuest[var];
@@ -4549,7 +4549,7 @@ void Spawn::CalculateNewFearpoint()
 }
 
 Item* Spawn::LootItem(int32 id) {
-	Item* ret = 0;
+	Item* ret = nullptr;
 	vector<Item*>::iterator itr;
 	MLootItems.lock();
 	for (itr = loot_items.begin(); itr != loot_items.end(); itr++) {
@@ -4631,10 +4631,10 @@ void Spawn::CheckProximities()
 			SpawnProximity* prox = itr.value;
 			map<int32, bool>::iterator spawnsItr;
 			for (spawnsItr = prox->spawns_in_proximity.begin(); spawnsItr != prox->spawns_in_proximity.end(); spawnsItr++) {
-				Spawn* tmpSpawn = 0;
+				Spawn* tmpSpawn = nullptr;
 				if (spawnsItr->first &&
-					((prox->spawn_type == SPAWNPROXIMITY_DATABASE_ID && (tmpSpawn = GetZone()->GetSpawnByDatabaseID(spawnsItr->first)) != 0) ||
-						(prox->spawn_type == SPAWNPROXIMITY_LOCATION_ID && (tmpSpawn = GetZone()->GetSpawnByLocationID(spawnsItr->first)) != 0)))
+					((prox->spawn_type == SPAWNPROXIMITY_DATABASE_ID && (tmpSpawn = GetZone()->GetSpawnByDatabaseID(spawnsItr->first)) != nullptr) ||
+						(prox->spawn_type == SPAWNPROXIMITY_LOCATION_ID && (tmpSpawn = GetZone()->GetSpawnByLocationID(spawnsItr->first)) != nullptr)))
 				{
 					if (!spawnsItr->second && tmpSpawn->GetDistance(this) <= prox->distance)
 					{

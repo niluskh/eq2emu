@@ -49,7 +49,7 @@ public:
 	Recipe(Recipe *in);
 	virtual ~Recipe();
 
-	EQ2Packet *SerializeRecipe(Client *client, Recipe *recipe, bool display, int8 packet_type = 0, int8 sub_packet_type = 0, const char *struct_name = 0);
+	EQ2Packet *SerializeRecipe(Client *client, Recipe *recipe, bool display, int8 packet_type = 0, int8 sub_packet_type = 0, const char *struct_name = nullptr);
 	void SetID(int32 id) {this->id = id;}
 	void SetSoeID(int32 soe_id) { this->soe_id = soe_id; }
 	void SetBookID(int32 book_id) {this->book_id = book_id;}
@@ -202,7 +202,7 @@ public:
 	Recipe* GetRecipeByCRC(int32 recipe_crc);
 	void ClearRecipes();
 	int32 Size();
-	EQ2Packet* GetRecipePacket(int32 recipe_id, Client *client = 0, bool display = false, int8 packet_type = 0);
+	EQ2Packet* GetRecipePacket(int32 recipe_id, Client *client = nullptr, bool display = false, int8 packet_type = 0);
 	
 	/// <summary>Gets all the recipes for the given book name</summary>
 	/// <param name="book_name">Book name to get recipes for</param>

@@ -167,7 +167,7 @@ bool Chat::PasswordMatches(const char *channel_name, const char *password) {
 }
 
 bool Chat::CreateChannel(const char *channel_name, bool fromPeer) {
-	return CreateChannel(channel_name, NULL, fromPeer);
+	return CreateChannel(channel_name, nullptr, fromPeer);
 }
 
 bool Chat::CreateChannel(const char *channel_name, const char *password, bool fromPeer) {
@@ -335,7 +335,7 @@ bool Chat::SendChannelUserList(Client *client, const char *channel_name) {
 
 ChatChannel* Chat::GetChannel(const char *channel_name) {
 	vector<ChatChannel *>::iterator itr;
-	ChatChannel* ret = 0;
+	ChatChannel* ret = nullptr;
 
 	m_channels.readlock(__FUNCTION__, __LINE__);
 	for (itr = channels.begin(); itr != channels.end(); itr++) {

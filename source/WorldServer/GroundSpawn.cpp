@@ -89,10 +89,10 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 	vector<GroundSpawnEntry*>* groundspawn_entries = GetZone()->GetGroundSpawnEntries(groundspawn_id);
 	vector<GroundSpawnEntryItem*>* groundspawn_items = GetZone()->GetGroundSpawnEntryItems(groundspawn_id);
 
-	Item*	master_item = 0;
-	Item*	master_rare = 0;
-	Item*	item = 0;
-	Item*	item_rare = 0;
+	Item*	master_item = nullptr;
+	Item*	master_rare = nullptr;
+	Item*	item = nullptr;
+	Item*	item_rare = nullptr;
 
 	int16	lowest_skill_level = 0;
 	int16	table_choice = 0;
@@ -119,7 +119,7 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 		return;
 	}
 
-	Skill* skill = 0;
+	Skill* skill = nullptr;
 	if (collection_skill == "Collecting") {
 		skill = client->GetPlayer()->GetSkillByName("Gathering");
 		is_collection = true;
@@ -154,8 +154,8 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 			vector<GroundSpawnEntry*> highest_match;
 			vector<GroundSpawnEntry*>::iterator itr;
 
-			GroundSpawnEntry* entry = 0;			// current data
-			GroundSpawnEntry* selected_table = 0;	// selected table data
+			GroundSpawnEntry* entry = nullptr;			// current data
+			GroundSpawnEntry* selected_table = nullptr;	// selected table data
 
 													// first, iterate through groundspawn_entries, discard tables player cannot use
 			for (itr = groundspawn_entries->begin(); itr != groundspawn_entries->end(); itr++) {
@@ -179,7 +179,7 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 			// if anything remains, find lowest min_skill_level in remaining set(s)
 			if (mod_groundspawn_entries.size() > 0) {
 				vector<GroundSpawnEntry*>::iterator itr;
-				GroundSpawnEntry* entry = 0;
+				GroundSpawnEntry* entry = nullptr;
 
 				for (itr = mod_groundspawn_entries.begin(); itr != mod_groundspawn_entries.end(); itr++) {
 					entry = *itr;
@@ -293,7 +293,7 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 				vector<GroundSpawnEntryItem*> mod_groundspawn_imbue;
 
 				vector<GroundSpawnEntryItem*>::iterator itr;
-				GroundSpawnEntryItem* entry = 0;
+				GroundSpawnEntryItem* entry = nullptr;
 
 				// iterate through groundspawn_items, discard items player cannot roll for
 				for (itr = groundspawn_items->begin(); itr != groundspawn_items->end(); itr++) {

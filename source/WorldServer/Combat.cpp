@@ -91,7 +91,7 @@ bool Entity::RangeWeaponReady() {
 
 bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 	Entity* attacker = this;
-	Client* client = 0;
+	Client* client = nullptr;
 	if(!target || IsMezzedOrStunned() || IsDazed()) {
 		LogWrite(COMBAT__DEBUG, 3, "AttackAllowed", "Failed to attack: no target, mezzed, stunned or dazed");
 		return false;
@@ -183,8 +183,8 @@ bool Entity::AttackAllowed(Entity* target, float distance, bool range_attack) {
 	}
 
 	if(range_attack && distance != 0) {
-		Item* weapon = 0;
-		Item* ammo = 0;
+		Item* weapon = nullptr;
+		Item* ammo = nullptr;
 		if(attacker->IsPlayer()) {
 				weapon = ((Player*)attacker)->GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
 				ammo = GetAmmoFromSlot(true, true);
@@ -229,7 +229,7 @@ Item* Entity::GetAmmoFromSlot(bool is_ammo, bool is_thrown) {
 		
 		vector<Item*>::iterator itr;
 		int16 i = 0;
-		Item* tmp_bag_item = 0;
+		Item* tmp_bag_item = nullptr;
 		for (itr = items->begin(); itr != items->end(); itr++) {
 			tmp_bag_item = *itr;
 			if (tmp_bag_item) {
@@ -294,7 +294,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 			DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SIMPLE_CRIT_DMG, damage_type, min_damage, max_damage, 0);
 		}
 		else*/
-			DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, min_damage, max_damage, 0, 0, false, false, false, false, nullptr, false, true);
+			DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, damage_type, min_damage, max_damage, nullptr, 0, false, false, false, false, nullptr, false, true);
 			if (!multi_attack) {
 				CheckProcs(PROC_TYPE_OFFENSIVE, victim);
 				CheckProcs(PROC_TYPE_PHYSICAL_OFFENSIVE, victim);
@@ -302,7 +302,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 	}
 	else{
 
-		GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, hit_result, damage_type, 0, 0);
+		GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_SIMPLE_DAMAGE, hit_result, damage_type, 0, nullptr);
 		if(hit_result == DAMAGE_PACKET_RESULT_RIPOSTE && victim->IsEntity())
 			((Entity*)victim)->MeleeAttack(this, distance, true);
 	}
@@ -335,7 +335,7 @@ void Entity::MeleeAttack(Spawn* victim, float distance, bool primary, bool multi
 	}
 
 	if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
-		Entity* pet = 0;
+		Entity* pet = nullptr;
 		bool AddHate = false;
 		if (victim->IsPlayer()) {
 			if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
@@ -366,14 +366,14 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 		if(weapon->ranged_info->range_low <= distance && (weapon->ranged_info->range_high + ammo->thrown_info->range) >= distance) {
 			int8 hit_result = DetermineHit(victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, ammo->thrown_info->hit_bonus, false);
 			if(hit_result == DAMAGE_PACKET_RESULT_SUCCESSFUL) {
-				DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, weapon->ranged_info->weapon_info.damage_low3, weapon->ranged_info->weapon_info.damage_high3+ammo->thrown_info->damage_modifier, 0);
+				DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, ammo->thrown_info->damage_type, weapon->ranged_info->weapon_info.damage_low3, weapon->ranged_info->weapon_info.damage_high3+ammo->thrown_info->damage_modifier, nullptr);
 				if (!multi_attack) {
 					CheckProcs(PROC_TYPE_OFFENSIVE, victim);
 					CheckProcs(PROC_TYPE_PHYSICAL_OFFENSIVE, victim);
 				}
 			}
 			else
-				GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, hit_result, ammo->thrown_info->damage_type, 0, 0);
+				GetZone()->SendDamagePacket(this, victim, DAMAGE_PACKET_TYPE_RANGE_DAMAGE, hit_result, ammo->thrown_info->damage_type, 0, nullptr);
 			
 			bool inv_slot_incl = false;
 			if(ammo->details.inv_slot_id >= 6)
@@ -418,7 +418,7 @@ bool Entity::RangeAttack(Spawn* victim, float distance, Item* weapon, Item* ammo
 			}
 
 			if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
-				Entity* pet = 0;
+				Entity* pet = nullptr;
 				bool AddHate = false;
 				if (victim->IsPlayer()) {
 					if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
@@ -557,7 +557,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 			if (victim->IsNPC())
 				((NPC*)victim)->AddHate(this, 5);
 			else {
-				Client* client = 0;
+				Client* client = nullptr;
 				if(IsPlayer())
 					client = ((Player*)this)->GetClient();
 				if(client) {
@@ -569,7 +569,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 	}
 
 	if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
-		Entity* pet = 0;
+		Entity* pet = nullptr;
 		bool AddHate = false;
 		if (victim->IsPlayer()) {
 			if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
@@ -598,7 +598,7 @@ bool Entity::ProcAttack(Spawn* victim, int8 damage_type, int32 low_damage, int32
 		DamageSpawn((Entity*)victim, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, low_damage, high_damage, name.c_str());
 
 		if (success_msg.length() > 0) {
-			Client* client = 0;
+			Client* client = nullptr;
 			if(IsPlayer())
 				client = ((Player*)this)->GetClient();
 			if(client) {
@@ -621,7 +621,7 @@ bool Entity::ProcAttack(Spawn* victim, int8 damage_type, int32 low_damage, int32
 	
 
 	if (victim->IsEntity() && victim->GetHP() > 0 && ((Entity*)victim)->HasPet()) {
-		Entity* pet = 0;
+		Entity* pet = nullptr;
 		bool AddHate = false;
 		if (victim->IsPlayer()) {
 			if (((Player*)victim)->GetInfoStruct()->get_pet_behavior() & 1)
@@ -1059,7 +1059,7 @@ Skill* Entity::GetSkillByWeaponType(int8 type, int8 damage_type, bool update) {
 		return GetSkillByName("Focus", update);
 	}
 
-	return 0;
+	return nullptr;
 }
 
 bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_damage, int32 high_damage, const char* spell_name, int8 crit_mod, bool is_tick, bool no_calcs, bool ignore_attacker, bool take_power, LuaSpell* spell, bool skip_check_wards, bool is_melee_spawn) {
@@ -1159,7 +1159,7 @@ bool Entity::DamageSpawn(Entity* victim, int8 type, int8 damage_type, int32 low_
 	else{
 		hit_result = DAMAGE_PACKET_RESULT_SUCCESSFUL;
 		sint32 return_damage = 0;
-		if(GetZone()->CallSpawnScript(victim, SPAWN_SCRIPT_HEALTHCHANGED, this, 0, false, damage, &return_damage) && return_damage != 0)
+		if(GetZone()->CallSpawnScript(victim, SPAWN_SCRIPT_HEALTHCHANGED, this, nullptr, false, damage, &return_damage) && return_damage != 0)
 		{
 			// anything not 0 (no return) becomes considered 'immune' to the damage
 			if(return_damage < 0) {
@@ -1562,9 +1562,9 @@ void Player::ProcessCombat() {
 	//If no target delete combat_target and return out
 	Spawn* Target = GetZone()->GetSpawnByID(target, true);
 	if (!Target) {
-		combat_target = 0;
+		combat_target = nullptr;
 		if (target > 0) {
-			SetTarget(0);
+			SetTarget(nullptr);
 		}
 		return;
 	}
@@ -1573,7 +1573,7 @@ void Player::ProcessCombat() {
 		return;
 
 	// Reset combat target
-	combat_target = 0;
+	combat_target = nullptr;
 
 	if (Target->HasTarget()) {
 		if (Target->IsPlayer() || (Target->IsNPC() && Target->IsPet() && ((NPC*)Target)->GetOwner() && ((NPC*)Target)->GetOwner()->IsPlayer())){
@@ -1603,8 +1603,8 @@ void Player::ProcessCombat() {
 		
 		//check to see if we can attack the target AND the ranged weapon is ready
 		if(AttackAllowed((Entity*)combat_target, distance, true) && RangeWeaponReady()) {
-			Item* weapon = 0;
-			Item* ammo = 0;
+			Item* weapon = nullptr;
+			Item* ammo = nullptr;
 			// Get the currently equiped weapon and ammo for the ranged attack
 			weapon = GetEquipmentList()->GetItem(EQ2_RANGE_SLOT);
 			ammo = GetAmmoFromSlot(true, true);
@@ -1743,10 +1743,10 @@ void Entity::RemoveProc(Item* item, LuaSpell* spell) {
 }
 
 bool Entity::CastProc(Proc* proc, int8 type, Spawn* target) {
-	lua_State* state = 0;
+	lua_State* state = nullptr;
 	bool item_proc = false;
 	int8 num_args = 3;
-	Mutex* mutex = 0;
+	Mutex* mutex = nullptr;
 	if (proc->spell) {
 		state = proc->spell->state;
 	}

@@ -38,7 +38,7 @@ public:
 	void SetRecast(Spell* spell, int32 time);
 	bool ShouldMelee();
 
-	Spell* GetNextBuffSpell(Spawn* target = 0) override { return GetBuffSpell(); }
+	Spell* GetNextBuffSpell(Spawn* target = nullptr) override { return GetBuffSpell(); }
 	Spell* GetHealSpell();
 	Spell* GetRezSpell();
 

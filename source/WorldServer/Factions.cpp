@@ -87,8 +87,8 @@ int8 PlayerFaction::GetPercent(int32 faction_id){
 }
 
 EQ2Packet* PlayerFaction::FactionUpdate(int16 version){
-	EQ2Packet* ret = 0;
-	Faction* faction = 0;
+	EQ2Packet* ret = nullptr;
+	Faction* faction = nullptr;
 	PacketStruct* packet = configReader.getStruct("WS_FactionUpdate", version);
 	MFactionUpdateNeeded.lock();
 	if(packet){

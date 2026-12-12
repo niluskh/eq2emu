@@ -25,11 +25,11 @@
 using namespace std;
 
 //atoi is not int32 or uint32 safe!!!!
-#define atoul(str) strtoul(str, NULL, 10)
+#define atoul(str) strtoul(str, nullptr, 10)
 #ifdef WIN32
 	#define atoi64(str) _atoi64(str)
 #else
-	#define atoi64(str) strtoll(str, NULL, 10)
+	#define atoi64(str) strtoll(str, nullptr, 10)
 #endif
 typedef unsigned char		int8;
 typedef unsigned short		int16;
@@ -77,8 +77,8 @@ typedef unsigned char		uchar;
 	#define THREAD_RETURN(x) return(x);
 #endif
 
-#define safe_delete(d) if(d) { delete d; d=0; }
-#define safe_delete_array(d) if(d) { delete[] d; d=0; }
+#define safe_delete(d) if(d) { delete d; d=nullptr; }
+#define safe_delete_array(d) if(d) { delete[] d; d=nullptr; }
 #define L32(i)	((int32) i)
 #define H32(i)	((int32) (i >> 32))
 #define L16(i)	((int16) i)

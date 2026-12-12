@@ -305,7 +305,7 @@ public:
 	int32	GetBanker();
 	void	SetBanker(int32 in_banker);
 	bool	AddItem(int32 item_id, int16 quantity = 0, AddItemType type = AddItemType::NOT_SET);
-	bool	AddItem(Item* item, bool* item_deleted = 0, AddItemType type = AddItemType::NOT_SET);
+	bool	AddItem(Item* item, bool* item_deleted = nullptr, AddItemType type = AddItemType::NOT_SET);
 	bool	AddItemToBank(int32 item_id, int16 quantity = 0);
 	bool	AddItemToBank(Item* item);
 	void	UnequipItem(int16 index, sint32 bag_id = -999, int8 to_slot = 255, int8 appearance_equip = 0);
@@ -382,26 +382,26 @@ public:
 	void	SetPlayerQuest(Quest* quest, map<int32, int32>* progress);
 	void	AddPlayerQuest(Quest* quest, bool call_accepted = true, bool send_packets = true);
 	void	RemovePlayerQuest(int32 id, bool send_update = true, bool delete_quest = true);
-	void	SendQuestJournal(bool all_quests = false, Client* client = 0, bool updated = true);
+	void	SendQuestJournal(bool all_quests = false, Client* client = nullptr, bool updated = true);
 	void	SendQuestUpdate(Quest* quest);
 	void	SendQuestFailure(Quest* quest);
 	void	SendQuestUpdateStep(Quest* quest, int32 step, bool display_quest_helper = true);
 	void	SendQuestUpdateStepImmediately(Quest* quest, int32 step, bool display_quest_helper = true);
-	void	DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* rewards = 0, vector<Item*>* selectable_rewards = 0, map<int32, sint32>* factions = 0, const char* header = "Quest Reward!", int32 status_points = 0, const char* text = 0, bool was_displayed = false);
+	void	DisplayQuestRewards(Quest* quest, int64 coin, vector<Item*>* rewards = nullptr, vector<Item*>* selectable_rewards = nullptr, map<int32, sint32>* factions = nullptr, const char* header = "Quest Reward!", int32 status_points = 0, const char* text = nullptr, bool was_displayed = false);
 	void	PopulateQuestRewardItems(vector <Item*>* items, PacketStruct* packet, std::string num_rewards_str = "num_rewards", std::string reward_id_str = "reward_id", std::string item_str = "item");
 	void	DisplayQuestComplete(Quest* quest, bool tempReward = false, std::string customDescription = string(""), bool was_displayed = false);
 	void	DisplayRandomizeFeatures(int32 features);
 	void	AcceptQuestReward(Quest* quest, int32 item_id);
 	Quest* GetPendingQuestAcceptance(int32 item_id);
 	void	DisplayConversation(int32 conversation_id, int32 spawn_id, vector<ConversationOption>* conversations, const char* text, const char* mp3, int32 key1, int32 key2, int8 language = 0, int8 can_close = 1);
-	void	DisplayConversation(Item* item, vector<ConversationOption>* conversations, const char* text, int8 type, const char* mp3 = 0, int32 key1 = 0, int32 key2 = 0, int8 language = 0, int8 can_close = 1);
-	void	DisplayConversation(Spawn* src, int8 type, vector<ConversationOption>* conversations, const char* text, const char* mp3 = 0, int32 key1 = 0, int32 key2 = 0, int8 language = 0, int8 can_close = 1);
+	void	DisplayConversation(Item* item, vector<ConversationOption>* conversations, const char* text, int8 type, const char* mp3 = nullptr, int32 key1 = 0, int32 key2 = 0, int8 language = 0, int8 can_close = 1);
+	void	DisplayConversation(Spawn* src, int8 type, vector<ConversationOption>* conversations, const char* text, const char* mp3 = nullptr, int32 key1 = 0, int32 key2 = 0, int8 language = 0, int8 can_close = 1);
 	void	CloseDialog(int32 conversation_id);
 	int32	GetConversationID(Spawn* spawn, Item* item);
 	void	CombineSpawns(float radius, Spawn* spawn);
 	void	AddCombineSpawn(Spawn* spawn);
 	void	RemoveCombineSpawn(Spawn* spawn);
-	void	SaveCombineSpawns(const char* name = 0);
+	void	SaveCombineSpawns(const char* name = nullptr);
 	Spawn* GetCombineSpawn();
 	void	SetCombineSpawn(Spawn* spawn) { combine_spawn = spawn; }
 	bool	ShouldTarget();
@@ -470,7 +470,7 @@ public:
 	void	AddWaypoint(const char* waypoint_name, int8 waypoint_category, int32 spawn_id);
 	void	BeginWaypoint(const char* waypoint_name, float x, float y, float z);
 	void	InspectPlayer(Player* player_to_inspect);
-	void	SetPendingGuildInvite(Guild* guild, Player* invited_by = 0);
+	void	SetPendingGuildInvite(Guild* guild, Player* invited_by = nullptr);
 	PendingGuildInvite* GetPendingGuildInvite() { return &pending_guild_invite; }
 	void	ShowClaimWindow();
 	void	ShowGuildSearchWindow();

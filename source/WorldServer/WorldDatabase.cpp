@@ -154,7 +154,7 @@ void WorldDatabase::SaveBuyBacks(Client* client)
 
 	if(buybacks && buybacks->size() > 0)
 	{
-		BuyBackItem* item = 0;
+		BuyBackItem* item = nullptr;
 		deque<BuyBackItem*>::iterator itr;
 
 		for(itr = buybacks->begin(); itr != buybacks->end(); itr++)
@@ -228,7 +228,7 @@ void WorldDatabase::SavePlayerSpells(Client* client)
 	if(spells)
 	{
 		vector<SpellBookEntry*>::iterator itr;
-		SpellBookEntry* spell = 0;
+		SpellBookEntry* spell = nullptr;
 
 		for(itr = spells->begin(); itr != spells->end(); itr++)
 		{
@@ -255,8 +255,8 @@ int32 WorldDatabase::LoadCharacterSkills(int32 char_id, Player* player)
 		while(result && (row = mysql_fetch_row(result)))
 		{
 			count++;
-			LogWrite(SKILL__DEBUG, 5, "Skills", "Loading SkillID: %u, cur_val: %i, max_val: %l", strtoul(row[0], NULL, 0), atoi(row[1]), atoi(row[2]));
-			player->AddSkill(strtoul(row[0], NULL, 0), atoi(row[1]), atoi(row[2]));
+			LogWrite(SKILL__DEBUG, 5, "Skills", "Loading SkillID: %u, cur_val: %i, max_val: %l", strtoul(row[0], nullptr, 0), atoi(row[1]), atoi(row[2]));
+			player->AddSkill(strtoul(row[0], nullptr, 0), atoi(row[1]), atoi(row[2]));
 		}
 	}
 	return count;
@@ -283,19 +283,19 @@ int32 WorldDatabase::LoadSkills()
 	{
 		if (mysql_num_rows(result) >0)
 		{
-			Skill* skill = 0;
+			Skill* skill = nullptr;
 
 			while(result && (row = mysql_fetch_row(result)))
 			{
 				skill = new Skill();
-				skill->skill_id = strtoul(row[0], NULL, 0);
+				skill->skill_id = strtoul(row[0], nullptr, 0);
 				skill->short_name.data = string(row[1]);
 				skill->short_name.size = skill->short_name.data.length();
 				skill->name.data = string(row[2]);
 				skill->name.size = skill->name.data.length();
 				skill->description.data = string(row[3]);
 				skill->description.size = skill->description.data.length();
-				skill->skill_type = strtoul(row[4], NULL, 0);
+				skill->skill_type = strtoul(row[4], nullptr, 0);
 				//these two need to be converted to the correct numbers
 				if(skill->skill_type == 13)
 					skill->skill_type = SKILL_TYPE_LANGUAGE;
@@ -338,7 +338,7 @@ map<int8, vector<MacroData*> >*	WorldDatabase::LoadCharacterMacros(int32 char_id
 		LogWrite(PLAYER__DEBUG, 0, "Player", "\tLoaded %u macro%s", total, total == 1 ? "" : "s");
 		return macros;
 	}
-	return 0;
+	return nullptr;
 }
 
 void WorldDatabase::UpdateCharacterMacro(int32 char_id, int8 number, const char* name, int16 icon, vector<string>* updates)
@@ -457,7 +457,7 @@ void WorldDatabase::LoadVisualStates()
 	MYSQL_RES* result2 = query2.RunQuery2(Q_SELECT, "SELECT name, visual_state_id, message, targeted_message, min_version_range, max_version_range FROM emotes");
 	while(result2 && (row2 = mysql_fetch_row(result2)))
 	{
-		EmoteVersionRange* range = 0;
+		EmoteVersionRange* range = nullptr;
 		if ((range = visual_states.FindEmoteRange(string(row2[0]))) == nullptr)
 		{
 			range = new EmoteVersionRange(row2[0]);
@@ -475,7 +475,7 @@ void WorldDatabase::LoadVisualStates()
 	MYSQL_RES* result3 = query3.RunQuery2(Q_SELECT, "SELECT name, spell_visual_id, alternate_spell_visual, min_version_range, max_version_range FROM spell_visuals");
 	while(result3 && (row3 = mysql_fetch_row(result3)))
 	{
-		EmoteVersionRange* range = 0;
+		EmoteVersionRange* range = nullptr;
 		if ((range = visual_states.FindSpellVisualRange(string(row3[0]))) == nullptr)
 		{
 			range = new EmoteVersionRange(row3[0]);
@@ -497,7 +497,7 @@ void WorldDatabase::LoadSubCommandList()
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT command, subcommand, handler, required_status FROM commands where length(subcommand) > 0 ORDER BY handler asc");
 	while(result && (row = mysql_fetch_row(result)))
 	{
-		commands.GetRemoteCommands()->CheckAddSubCommand(string(row[0]), EQ2_RemoteCommandString(row[1], (int32)strtoul(row[2], NULL, 0), atoi(row[3])));
+		commands.GetRemoteCommands()->CheckAddSubCommand(string(row[0]), EQ2_RemoteCommandString(row[1], (int32)strtoul(row[2], nullptr, 0), atoi(row[3])));
 		total++;
 		LogWrite(COMMAND__DEBUG, 5, "Command", "---Loading Command: '%s', sub '%s', handler, %u status %i", row[0], row[1], atoul(row[2]), atoi(row[3]));
 	}
@@ -513,7 +513,7 @@ void WorldDatabase::LoadCommandList()
 
 	while(result && (row = mysql_fetch_row(result)))
 	{
-		int32 handler = strtoul(row[1], NULL, 0);
+		int32 handler = strtoul(row[1], nullptr, 0);
 		while(handler>index && handler != 999)
 		{
 			LogWrite(COMMAND__DEBUG, 5, "Command", "---Loading Remote Commands: handler %u, index %u", handler, index);
@@ -691,7 +691,7 @@ int32 WorldDatabase::LoadAppearances(ZoneServer* zone, Client* client){
 	Query query, query2;
 	MYSQL_ROW row;
 	int32 count = 0, spawn_id = 0, new_spawn_id = 0;
-	Entity* entity = 0;
+	Entity* entity = nullptr;
 	if(client)
 		entity = client->GetPlayer();
 	map<string, int8> appearance_types;
@@ -701,7 +701,7 @@ int32 WorldDatabase::LoadAppearances(ZoneServer* zone, Client* client){
 	color.green = 0;
 	color.blue = 0;
 	string type;
-	MYSQL_RES* result = 0;
+	MYSQL_RES* result = nullptr;
 	if(!client)
 		result = query.RunQuery2(Q_SELECT, "SELECT distinct `type` FROM npc_appearance where length(type) > 0");
 	else
@@ -713,7 +713,7 @@ int32 WorldDatabase::LoadAppearances(ZoneServer* zone, Client* client){
 			LogWrite(WORLD__ERROR, 0, "Appearance", "Unknown appearance type '%s' in LoadAppearances.", type.c_str());
 	}
 
-	MYSQL_RES* result2 = 0;
+	MYSQL_RES* result2 = nullptr;
 	if(!client)
 		result2 = query2.RunQuery2(Q_SELECT, "SELECT `type`, spawn_id, signed_value, red, green, blue FROM npc_appearance where length(type) > 0 ORDER BY spawn_id");
 	else
@@ -957,7 +957,7 @@ int32 WorldDatabase::LoadAppearances(ZoneServer* zone, Client* client){
 void WorldDatabase::LoadNPCs(ZoneServer* zone, bool isInstanceType){
 	Query query;
 	MYSQL_ROW row;
-	NPC* npc = 0;
+	NPC* npc = nullptr;
 	int32 id = 0;
 	int32 total = 0;
 	
@@ -1168,7 +1168,7 @@ void WorldDatabase::LoadSpiritShards(ZoneServer* zone){
 #ifdef WIN32
 			timestamp = _strtoui64(row[0], NULL, 10);
 #else
-			timestamp = strtoull(row[0], 0, 10);
+			timestamp = strtoull(row[0], nullptr, 10);
 #endif
 		
 		if(!row[1])
@@ -1255,7 +1255,7 @@ void WorldDatabase::LoadSpiritShards(ZoneServer* zone){
 void WorldDatabase::LoadSigns(ZoneServer* zone, bool isInstanceType){
 	Query query;
 	MYSQL_ROW row;
-	Sign* sign = 0;
+	Sign* sign = nullptr;
 	int32 id = 0;
 	int32 total = 0;
 	std::string houseTable;
@@ -1360,7 +1360,7 @@ void WorldDatabase::LoadSigns(ZoneServer* zone, bool isInstanceType){
 void WorldDatabase::LoadWidgets(ZoneServer* zone, bool isInstanceType){
 	Query query;
 	MYSQL_ROW row;
-	Widget* widget = 0;
+	Widget* widget = nullptr;
 	int32 id = 0;
 	int32 total = 0;
 	
@@ -1478,7 +1478,7 @@ void WorldDatabase::LoadWidgets(ZoneServer* zone, bool isInstanceType){
 void WorldDatabase::LoadObjects(ZoneServer* zone, bool isInstanceType){
 	Query query;
 	MYSQL_ROW row;
-	Object* object = 0;
+	Object* object = nullptr;
 	int32 id = 0;
 	int32 total = 0;
 	
@@ -1569,7 +1569,7 @@ void WorldDatabase::LoadObjects(ZoneServer* zone, bool isInstanceType){
 void WorldDatabase::LoadGroundSpawns(ZoneServer* zone, bool isInstanceType){
 	Query query;
 	MYSQL_ROW row;
-	GroundSpawn* spawn = 0;
+	GroundSpawn* spawn = nullptr;
 	int32 id = 0;
 	int32 total = 0;
 	
@@ -1838,7 +1838,7 @@ bool WorldDatabase::loadCharacter(const char* ch_name, int32 account_id, Client*
 	if (mysql_num_rows(result) == 1){
 		row = mysql_fetch_row(result);
 
-		id = strtoul(row[0], NULL, 0);
+		id = strtoul(row[0], nullptr, 0);
 		LogWrite(PLAYER__DEBUG, 0, "Player", "Loading character for '%s' (char_id: %u)", ch_name, id);
 
 		client->SetCharacterID(id);
@@ -1998,7 +1998,7 @@ void WorldDatabase::LoadCharacterQuestRewards(Client* client) {
 #ifdef WIN32
 			tmp_coin = _strtoui64(row[5], NULL, 10);
 #else
-			tmp_coin = strtoull(row[5], 0, 10);
+			tmp_coin = strtoull(row[5], nullptr, 10);
 #endif
 
 
@@ -2013,7 +2013,7 @@ void WorldDatabase::LoadCharacterQuestRewards(Client* client) {
 			if(is_collection) { 			
 				map<int32, Collection*>* collections = client->GetPlayer()->GetCollectionList()->GetCollections();
 				map<int32, Collection*>::iterator itr;
-				Collection* collection = 0;
+				Collection* collection = nullptr;
 				for (itr = collections->begin(); itr != collections->end(); itr++) {
 					collection = itr->second;
 				if (collection->GetIsReadyToTurnIn()) {
@@ -2494,7 +2494,7 @@ int32 WorldDatabase::LoadNPCAppearanceEquipmentData(ZoneServer* zone){
 	MYSQL_ROW row;
 
 	int32 spawn_id = 0, new_spawn_id = 0, count = 0;
-	NPC* npc = 0;
+	NPC* npc = nullptr;
 	int8 slot = 0;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT spawn_id, slot_id, equip_type, red, green, blue, highlight_red, highlight_green, highlight_blue FROM npc_appearance_equip ORDER BY spawn_id");
 	while(result && (row = mysql_fetch_row(result))){
@@ -2531,7 +2531,7 @@ int16 WorldDatabase::GetAppearanceID(string name){
 }
 
 vector<int16>* WorldDatabase::GetAppearanceIDsLikeName(string name, bool filtered) {
-	vector<int16>* ids = 0;
+	vector<int16>* ids = nullptr;
 	Query query;
 	MYSQL_ROW row;
 	query.escaped_name = getEscapeString(name.c_str());
@@ -2745,7 +2745,7 @@ int8 WorldDatabase::CheckNameFilter(const char* name, int8 min_length, int8 max_
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result);
-		if(row[0] != 0 && atoi(row[0]) > 0)
+		if(row[0] != nullptr && atoi(row[0]) > 0)
 			return NAMETAKEN_REPLY;
 	}
 	else
@@ -2757,7 +2757,7 @@ int8 WorldDatabase::CheckNameFilter(const char* name, int8 min_length, int8 max_
 	if (result3 && mysql_num_rows(result3) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result3);
-		if (row[0] != 0 && atoi(row[0]) > 0)
+		if (row[0] != nullptr && atoi(row[0]) > 0)
 			return NAMETAKEN_REPLY;
 	}
 	else
@@ -2770,9 +2770,9 @@ int8 WorldDatabase::CheckNameFilter(const char* name, int8 min_length, int8 max_
 	if(result2 && mysql_num_rows(result2) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result2);
-		if(row[0] != 0 && atoi(row[0]) > 0)
+		if(row[0] != nullptr && atoi(row[0]) > 0)
 			return NAMEFILTER_REPLY;
-		else if(row[0] != 0 && atoi(row[0]) == 0)
+		else if(row[0] != nullptr && atoi(row[0]) == 0)
 			return CREATESUCCESS_REPLY;
 	}
 	else
@@ -2786,7 +2786,7 @@ char* WorldDatabase::GetCharacterName(int32 character_id){
 	LogWrite(WORLD__TRACE, 9, "World", "Enter: %s", __FUNCTION__);
 
 	Query query;
-	char* name = 0;
+	char* name = nullptr;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT name FROM characters where id=%u",character_id);
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
@@ -2880,7 +2880,7 @@ void WorldDatabase::SaveCharacterSkills(Client* client){
 	if(skills){
 		Query query;
 		if(skills->size() > 0){
-			Skill* skill = 0;
+			Skill* skill = nullptr;
 			for(int32 i=0;i<skills->size();i++){
 				skill = skills->at(i);
 				query.AddQueryAsync(client->GetCharacterID(),this,Q_REPLACE, "replace into character_skills (char_id, skill_id, current_val, max_val) values(%u, %u, %i, %i)", client->GetCharacterID(), skill->skill_id, skill->current_val, skill->max_val);
@@ -2936,7 +2936,7 @@ void WorldDatabase::SaveCharRepeatableQuest(Client* client, int32 quest_id, int1
 void WorldDatabase::SaveCharacterQuestProgress(Client* client, Quest* quest){
 	vector<QuestStep*>* steps = quest->GetQuestSteps();
 	vector<QuestStep*>::iterator itr;
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	quest->MQuestSteps.readlock(__FUNCTION__, __LINE__);
 	if(steps){
 		for(itr = steps->begin(); itr != steps->end(); itr++){
@@ -2958,7 +2958,7 @@ void WorldDatabase::LoadCharacterQuestProgress(Client* client){
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT character_quest_progress.quest_id, step_id, progress FROM character_quest_progress, character_quests where character_quest_progress.char_id=%u and character_quest_progress.quest_id = character_quests.quest_id and character_quest_progress.char_id = character_quests.char_id ORDER BY character_quest_progress.quest_id",client->GetCharacterID());
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
-		Quest* quest = 0;
+		Quest* quest = nullptr;
 		int32 quest_id = 0;
 		map<int32, int32>* progress_map = new map<int32, int32>();
 		while(result && (row = mysql_fetch_row(result))){
@@ -2990,7 +2990,7 @@ void WorldDatabase::LoadCharacterQuests(Client* client){
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT quest_id, DAY(given_date), MONTH(given_date), YEAR(given_date), DAY(completed_date), MONTH(completed_date), YEAR(completed_date), quest_giver, tracked, quest_flags, hidden, UNIX_TIMESTAMP(given_date), UNIX_TIMESTAMP(completed_date), complete_count, status_to_earn FROM character_quests WHERE char_id=%u ORDER BY current_quest", client->GetCharacterID());
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
-		Quest* quest = 0;
+		Quest* quest = nullptr;
 		while(result && (row = mysql_fetch_row(result))){
 			quest = master_quest_list.GetQuest(atoul(row[0]));
 			if(quest) {
@@ -3365,7 +3365,7 @@ void WorldDatabase::LoadSpecialZones(bool silent){
 	if(!silent)
 		LogWrite(ZONE__INFO, 0, "Zone", "Starting static zones...");
 	Query query;
-	ZoneServer* zone = 0;
+	ZoneServer* zone = nullptr;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, name, always_loaded, peer_priority FROM zones where always_loaded = 1");
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
@@ -3571,7 +3571,7 @@ int32 WorldDatabase::ProcessSpawnLocations(ZoneServer* zone, const char* sql_que
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
 		int32 spawn_location_id = 0xFFFFFFFF;
-		SpawnLocation* spawn_location = 0;
+		SpawnLocation* spawn_location = nullptr;
 		while(result && (row = mysql_fetch_row(result))){
 			if((spawn_location_id == 0xFFFFFFFF) || atoul(row[0]) != spawn_location_id){
 				if(spawn_location){
@@ -3622,8 +3622,8 @@ int32 WorldDatabase::ProcessSpawnLocations(ZoneServer* zone, const char* sql_que
 			spawn_location->roll = atof(row[20]);
 			spawn_location->conditional = atoi(row[21]);
 			spawn_location->total_percentage += entry->spawn_percentage;
-			spawn_location->grid_id = strtoul(row[15], NULL, 0);
-			spawn_location->placement_id = strtoul(row[16], NULL, 0);
+			spawn_location->grid_id = strtoul(row[15], nullptr, 0);
+			spawn_location->placement_id = strtoul(row[16], nullptr, 0);
 			spawn_location->AddSpawn(entry);
 
 		}
@@ -3732,7 +3732,7 @@ bool WorldDatabase::UpdateSpawnWidget(int32 widget_id, char* queryString,bool is
 vector<string>* WorldDatabase::GetSpawnNameList(const char* in_name){
 	Query query;
 	string names;
-	vector<string>* ret = 0;
+	vector<string>* ret = nullptr;
 	string name = getSafeEscapeString(in_name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT concat(spawn.id, ', ', name) FROM spawn where name like '%%%s%%'", name.c_str());
 	if(result && mysql_num_rows(result) > 0){
@@ -3779,7 +3779,7 @@ void WorldDatabase::LoadRevivePoints(vector<RevivePoint*>* revive_points, int32 
 	if(revive_points && result && mysql_num_rows(result) > 0){
 		MYSQL_ROW row;
 		int32 id = 0;
-		RevivePoint* point = 0;
+		RevivePoint* point = nullptr;
 		while(result && (row=mysql_fetch_row(result))){
 			point = new RevivePoint;
 			point->id = id;
@@ -3880,8 +3880,8 @@ bool WorldDatabase::SaveSpawnInfo(Spawn* spawn){
 		}
 		else if(spawn->IsWidget()){
 			Widget* widget = (Widget*)spawn;
-			char* openSound = 0;
-			char* closeSound = 0;
+			char* openSound = nullptr;
+			char* closeSound = nullptr;
 			if (widget->GetOpenSound() != nullptr) openSound = (char*)widget->GetOpenSound(); else openSound = (char*)string("0").c_str();
 			if (widget->GetCloseSound() != nullptr) closeSound = (char*)widget->GetCloseSound(); else closeSound = (char*)string("0").c_str();
 			query.RunQuery2(Q_UPDATE, "update spawn_widgets%s, spawn set name='%s', race=%i, model_type=%i, show_name=%i, attackable=%i, show_level=%i, show_command_icon=%i, display_hand_icon=%i, size=%i, hp=%u, power=%u, collision_radius=%i, command_primary=%u, command_secondary=%u, visual_state=%i, faction_id=%u, suffix ='%s', prefix='%s', last_name='%s',widget_id = %u,widget_x = %f,widget_y = %f,widget_z = %f,include_heading = %u,include_location = %u,icon = %u,type='%s',open_heading = %f,closed_heading = %f,open_x = %f,open_y = %f,open_z = %f,action_spawn_id = %u,open_sound_file='%s',close_sound_file='%s',open_duration = %u,close_x = %f,close_y=%f,close_z=%f,linked_spawn_id = %u,house_id = %u, merchant_min_level = %u, merchant_max_level = %u where spawn_widgets%s.spawn_id = spawn.id and spawn.id = %u",
@@ -3918,7 +3918,7 @@ int32 WorldDatabase::SaveCombinedSpawnLocation(ZoneServer* zone, Spawn* in_spawn
 	if(spawns && spawns->size() > 0){
 		vector<Spawn*>::iterator itr;
 		map<Spawn*, int32>::iterator freq_itr;
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		map<Spawn*, int32> database_spawns;
 		int32 total = 0;
 		float x_offset = GetSpawnLocationPlacementOffsetX(in_spawn->GetSpawnLocationID());
@@ -4058,7 +4058,7 @@ bool WorldDatabase::CreateNewSpawnLocation(int32 id, const char* name, bool isHo
 int32 WorldDatabase::GetSpawnLocationCount(int32 location, Spawn* spawn){
 	Query query;
 	int32 ret = 0;
-	MYSQL_RES* result = 0;
+	MYSQL_RES* result = nullptr;
 	
 	int8 isInstanceType = (spawn && spawn->GetZone() && spawn->GetZone()->GetInstanceType() == Instance_Type::PERSONAL_HOUSE_INSTANCE);
 	std::string houseTable;
@@ -4072,7 +4072,7 @@ int32 WorldDatabase::GetSpawnLocationCount(int32 location, Spawn* spawn){
 	if(result && mysql_num_rows(result) > 0){
 		MYSQL_ROW row;
 		while(result && (row = mysql_fetch_row(result)) && row[0]){
-			ret = strtoul(row[0], NULL, 0);
+			ret = strtoul(row[0], nullptr, 0);
 		}
 	}
 	return ret;
@@ -4085,7 +4085,7 @@ int32 WorldDatabase::GetNextSpawnLocation(bool isInstanceType){
 	if(result && mysql_num_rows(result) > 0){
 		MYSQL_ROW row;
 		while(result && (row = mysql_fetch_row(result)) && row[0]){
-			ret = strtoul(row[0], NULL, 0);
+			ret = strtoul(row[0], nullptr, 0);
 		}
 	}
 	ret++;
@@ -4122,7 +4122,7 @@ bool WorldDatabase::RemoveSpawnFromSpawnLocation(Spawn* spawn){
 map<int32, string>* WorldDatabase::GetZoneList(const char* name, bool is_admin)
 {
 	Query query;
-	map<int32, string>* ret = 0;
+	map<int32, string>* ret = nullptr;
 	string zone_name = getSafeEscapeString(name);
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT `id`, `name` FROM zones WHERE `name` RLIKE '%s' %s", zone_name.c_str(), (is_admin)?"":" LIMIT 0,10");
 	if(result && mysql_num_rows(result) > 0)
@@ -4176,7 +4176,7 @@ void WorldDatabase::UpdateStartingZone(int32 char_id, int8 class_id, int8 race_i
 	LogWrite(PLAYER__INFO, 0, "Player", "Adding default zone for race: %i, class: %i for char_id: %u (choice: %i), deity(alignment): %u, version: %u.", race_id, class_id, char_id, choice, deity, packetVersion);
 
 	// first, check to see if there is a starting_zones record for this race/class/choice combo (now using extended Archetype/BaseClass/Class combos
-	MYSQL_RES* result = 0;
+	MYSQL_RES* result = nullptr;
 	
 	string whereRuleFlag;
 	if(startingZoneRuleFlag > 0)
@@ -4349,10 +4349,10 @@ void WorldDatabase::UpdateStartingItems(int32 char_id, int8 class_id, int8 race_
 	map<int8, bool> equip_slots;
 	map<Item*, StartingItem> item_list;
 	int32 item_id = 0;
-	Item* item = 0;
-	StartingItem* starting_item = 0;
+	Item* item = nullptr;
+	StartingItem* starting_item = nullptr;
 	//first get a list of the starting items for the character
-	MYSQL_RES* result = 0;
+	MYSQL_RES* result = nullptr;
 	/*if(!base_class)
 		result = query2.RunQuery2(Q_SELECT, "SELECT `type`, item_id, creator, condition_, attuned, count FROM starting_items where (class_id=%i and race_id=%i) or (class_id=%i and race_id=255) or (class_id=255 and race_id=%i) or (class_id=255 and race_id=255) ORDER BY id", class_id, race_id, class_id, race_id);
 	else
@@ -4601,7 +4601,7 @@ void WorldDatabase::Save(Client* client){
 void WorldDatabase::LoadEntityCommands(ZoneServer* zone) {
 	int32 total = 0;
 	int32 id = 0;
-	EntityCommand* command = 0;
+	EntityCommand* command = nullptr;
 
 	DatabaseResult result;
 	if (!database_new.Select(&result, "SELECT `command_list_id`, `command_text`, `distance`, `command`, `error_text`, `cast_time`, `spell_visual` FROM `entity_commands` ORDER BY `id`")) {
@@ -4830,7 +4830,7 @@ void WorldDatabase::LoadFactionList() {
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, name, type, description, default_level, negative_change, positive_change FROM factions");
 	if(result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
-		Faction* faction = 0;
+		Faction* faction = nullptr;
 		while(result && (row = mysql_fetch_row(result))){
 			faction = new Faction;
 			faction->id = atoul(row[0]);
@@ -4964,11 +4964,11 @@ void WorldDatabase::DeletePlayerMail(Mail* mail) {
 
 vector<int32>* WorldDatabase::GetAllPlayerIDs() {
 	Query query;
-	vector<int32>* ids = 0;
+	vector<int32>* ids = nullptr;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT `id` FROM `characters`");
 	MYSQL_ROW row;
 	while (result && (row = mysql_fetch_row(result))) {
-		if (ids == 0)
+		if (ids == nullptr)
 			ids = new vector<int32>;
 		ids->push_back(atoul(row[0]));
 	}
@@ -5001,14 +5001,14 @@ int32 WorldDatabase::GetMaxHotBarID(){
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result);
 		if(row && row[0])
-			ret = strtoul(row[0], NULL, 0);
+			ret = strtoul(row[0], nullptr, 0);
 	}
 	return ret;
 }
 
 void WorldDatabase::SaveQuickBar(int32 char_id, vector<QuickBarItem*>* quickbar_items){
 	vector<QuickBarItem*>::iterator itr;
-	QuickBarItem* qbi = 0;
+	QuickBarItem* qbi = nullptr;
 	for(itr = quickbar_items->begin(); itr != quickbar_items->end(); itr++){
 		qbi = *itr;
 		if(!qbi)
@@ -5036,7 +5036,7 @@ map<int32, vector<LevelArray*> >* WorldDatabase::LoadSpellClasses(){
 	Query query;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT spell_id, adventure_class_id, tradeskill_class_id, level, classic_level FROM spell_classes");
 	MYSQL_ROW row;
-	LevelArray* level = 0;
+	LevelArray* level = nullptr;
 	while(result && (row = mysql_fetch_row(result))){
 		level = new LevelArray();
 		level->adventure_class = atoi(row[1]);
@@ -5057,7 +5057,7 @@ void WorldDatabase::LoadTraits(){
 	while (result && (row = mysql_fetch_row(result))){
 		trait = new TraitData;
 		int8 i = 0;
-		trait->spellID = strtoul(row[0], NULL, 0);
+		trait->spellID = strtoul(row[0], nullptr, 0);
 		trait->level = atoi(row[(++i)]);
 		trait->classReq = atoi(row[(++i)]);
 		trait->raceReq = atoi(row[(++i)]);
@@ -5522,17 +5522,17 @@ int32 WorldDatabase::LoadQuests(){
 	MYSQL_ROW row;
 	std::string querystr = std::string("SELECT `quest_id`, `name`, `type`, `zone`, `level`, `enc_level`, `description`, `lua_script`, `completed_text`, `spawn_id`, `shareable_flag`, `deleteable`, `status_to_earn_min`, `status_to_earn_max`, `hide_reward` FROM `quests`");
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, querystr.c_str());
-	Quest* quest = 0;
-	char* name = 0;
-	char* type = 0;
-	char* zone = 0;
+	Quest* quest = nullptr;
+	char* name = nullptr;
+	char* type = nullptr;
+	char* zone = nullptr;
 	int8 level = 0;
 	int8 enc_level = 0;
-	char* description = 0;
-	char* script = 0;
+	char* description = nullptr;
+	char* script = nullptr;
 	int32 total = 0;
 	int32 id = 0;
-	char* completed_description = 0;
+	char* completed_description = nullptr;
 	int32 return_npc_id = 0;
 	if(result){
 		while(result && (row = mysql_fetch_row(result))){
@@ -5695,7 +5695,7 @@ void WorldDatabase::LoadMerchantInformation() {
 	int32 total = 0;
 	int32 last_merchant_id = 0;
 	int32 id = 0;
-	MerchantInfo* merchant = 0;
+	MerchantInfo* merchant = nullptr;
 	if(result) {
 		while(result && (row = mysql_fetch_row(result))) {
 			id = atoul(row[0]);
@@ -5829,8 +5829,8 @@ void WorldDatabase::LoadFogInit(string zone, PacketStruct* packet)
 			explored_key = _strtoui64(row[13], NULL, 10);
 			unexplored_key = _strtoui64(row[14], NULL, 10);
 #else
-			explored_key = strtoull(row[13], 0, 10);
-			unexplored_key = strtoull(row[14], 0, 10);
+			explored_key = strtoull(row[13], nullptr, 10);
+			unexplored_key = strtoull(row[14], nullptr, 10);
 #endif
 			packet->setArrayDataByName("explored_key", explored_key, i);
 			packet->setArrayDataByName("unexplored_key", unexplored_key, i);
@@ -6387,7 +6387,7 @@ void WorldDatabase::UpdateLoginEquipment()
 MutexMap<int32, LoginEquipmentUpdate>* WorldDatabase::GetEquipmentUpdates() 
 {
 	DatabaseResult result;
-	MutexMap<int32, LoginEquipmentUpdate>* ret = 0;
+	MutexMap<int32, LoginEquipmentUpdate>* ret = nullptr;
 	LoginEquipmentUpdate update;
 	int32 count = 0;
 
@@ -6428,7 +6428,7 @@ MutexMap<int32, LoginEquipmentUpdate>* WorldDatabase::GetEquipmentUpdates()
 MutexMap<int32, LoginEquipmentUpdate>* WorldDatabase::GetEquipmentUpdates(int32 char_id) 
 {
 	DatabaseResult result;
-	MutexMap<int32, LoginEquipmentUpdate>* ret = 0;
+	MutexMap<int32, LoginEquipmentUpdate>* ret = nullptr;
 	LoginEquipmentUpdate update;
 	int32 count = 0;
 
@@ -6473,7 +6473,7 @@ void WorldDatabase::UpdateLoginZones() {
 
 MutexMap<int32, LoginZoneUpdate>* WorldDatabase::GetZoneUpdates() {
 	LogWrite(INIT__LOGIN_DEBUG, 0, "Login", "Looking for Login Zone Updates...");
-	MutexMap<int32, LoginZoneUpdate>* ret = 0;
+	MutexMap<int32, LoginZoneUpdate>* ret = nullptr;
 	LoginZoneUpdate update;
 	Query query;
 	MYSQL_ROW row;
@@ -6680,7 +6680,7 @@ void WorldDatabase::LoadTitles(){
 	int32 count = 0;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, title, prefix FROM titles");
 	if(result && mysql_num_rows(result) > 0){
-		Title* title = 0;
+		Title* title = nullptr;
 		while(result && (row = mysql_fetch_row(result))){
 			sint32 idx = atoi(row[0]);
 			LogWrite(WORLD__DEBUG, 5, "World", "\tLoading Title '%s' (%u), Prefix: %i, Index: %u", row[1], idx, atoi(row[2]), count);
@@ -6784,7 +6784,7 @@ void WorldDatabase::LoadLanguages()
 
 	if(result && mysql_num_rows(result) > 0)
 	{
-		Language* language = 0;
+		Language* language = nullptr;
 
 		while(result && (row = mysql_fetch_row(result)))
 		{
@@ -6961,7 +6961,7 @@ void WorldDatabase::LoadTransportMaps(ZoneServer* zone) {
 }
 
 bool WorldDatabase::LoadSign(ZoneServer* zone, int32 spawn_id) {
-	Sign* sign = 0;
+	Sign* sign = nullptr;
 	int32 id = 0;
 	DatabaseResult result;
 	database_new.Select(&result, "SELECT ss.spawn_id, s.name, s.model_type, s.size, s.show_command_icon, ss.widget_id, ss.widget_x, ss.widget_y, ss.widget_z, s.command_primary, s.command_secondary, s.collision_radius, ss.icon, ss.type, ss.title, ss.description, ss.sign_distance, ss.zone_id, ss.zone_x, ss.zone_y, ss.zone_z, ss.zone_heading, ss.include_heading, ss.include_location, s.transport_id, s.size_offset, s.display_hand_icon, s.visual_state, s.disable_sounds, s.merchant_min_level, s.merchant_max_level, s.aaxp_rewards, s.loot_tier, s.loot_drop_type, ss.language\n"
@@ -7039,7 +7039,7 @@ bool WorldDatabase::LoadSign(ZoneServer* zone, int32 spawn_id) {
 }
 
 bool WorldDatabase::LoadWidget(ZoneServer* zone, int32 spawn_id) {
-	Widget* widget = 0;
+	Widget* widget = nullptr;
 	int32 id = 0;
 	DatabaseResult result;
 
@@ -7123,7 +7123,7 @@ bool WorldDatabase::LoadWidget(ZoneServer* zone, int32 spawn_id) {
 }
 
 bool WorldDatabase::LoadObject(ZoneServer* zone, int32 spawn_id) {
-	Object* object = 0;
+	Object* object = nullptr;
 	int32 id = 0;
 	DatabaseResult result;
 
@@ -7185,7 +7185,7 @@ bool WorldDatabase::LoadObject(ZoneServer* zone, int32 spawn_id) {
 }
 
 bool WorldDatabase::LoadGroundSpawn(ZoneServer* zone, int32 spawn_id) {
-	GroundSpawn* spawn = 0;
+	GroundSpawn* spawn = nullptr;
 	int32 id = 0;
 	DatabaseResult result;
 
@@ -7876,7 +7876,7 @@ void WorldDatabase::LoadChestTraps() {
 	MYSQL_ROW row;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT id, applicable_zone_id, chest_min_difficulty, chest_max_difficulty, spell_id, spell_tier FROM chest_traps");
 	if (result && mysql_num_rows(result) > 0) {
-		Title* title = 0;
+		Title* title = nullptr;
 		while (result && (row = mysql_fetch_row(result))) {
 			int32 dbid = atoul(row[0]);
 			sint32 applicable_zone_id = atoi(row[1]);
@@ -7980,7 +7980,7 @@ void WorldDatabase::LoadStartingSkills(World* world)
 	{
 		if (mysql_num_rows(result) > 0)
 		{
-			Skill* skill = 0;
+			Skill* skill = nullptr;
 
 			while (result && (row = mysql_fetch_row(result)))
 			{
@@ -8024,7 +8024,7 @@ void WorldDatabase::LoadVoiceOvers(World* world)
 	{
 		if (mysql_num_rows(result) > 0)
 		{
-			Skill* skill = 0;
+			Skill* skill = nullptr;
 
 			while (result && (row = mysql_fetch_row(result)))
 			{
@@ -8062,7 +8062,7 @@ void WorldDatabase::LoadStartingSpells(World* world)
 	{
 		if (mysql_num_rows(result) > 0)
 		{
-			Skill* skill = 0;
+			Skill* skill = nullptr;
 
 			while (result && (row = mysql_fetch_row(result)))
 			{
@@ -8276,7 +8276,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 		int8 has_damaged = result.GetInt32Str("has_damaged");
 		std::string custom_function = std::string(result.GetStringStr("custom_function"));
 		int16 caster_level = result.GetInt16Str("caster_level");
-		LuaSpell* lua_spell = 0;
+		LuaSpell* lua_spell = nullptr;
 		if(custom_spell)
 		{
 			if((lua_spell = lua_interface->GetSpell(lua_file.c_str())) == nullptr)
@@ -8555,7 +8555,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 				}
 			}
 			
-			Client* tmpClient = 0;
+			Client* tmpClient = nullptr;
 			int32 targetID = 0;
 			if(target_char_id == 0xFFFFFFFF && player->HasPet())
 				targetID = player->GetPet()->GetID();
@@ -8921,7 +8921,7 @@ void WorldDatabase::ClaimItem(int32 char_id, int32 item_id, Client* client) {
 
 				//On live, characters must wait 6 seconds between claims. So..Lots of stuff here.
 				uint32 last_claim = info->get_last_claim_time(); //load our last claim
-				time_t now = time(0); //get the current epoc time
+				time_t now = time(nullptr); //get the current epoc time
 				uint32 curr_time = now; // current time.
 				uint32 total_time = curr_time - last_claim; //Time since last claim (Current time - last claim)
 
@@ -8993,7 +8993,7 @@ int32	WorldDatabase::GetAccountAge(int32 account_id) {
 
 	int32 acct_age = 0;
 	int32 acct_created = 0;
-	time_t now = time(0); //get the current epoc time
+	time_t now = time(nullptr); //get the current epoc time
 	uint32 curr_time = now; // current time.
 
 	Query query;
@@ -9021,7 +9021,7 @@ void WorldDatabase::SaveSignMark(int32 char_id, int32 sign_id, char* char_name, 
 string WorldDatabase::GetSignMark(int32 char_id, int32 sign_id, char* char_name) {
 	Query query;
 	MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT char_name from spawn_signs where widget_id=%u", sign_id);
-	char* charname = 0;
+	char* charname = nullptr;
 
 	if (result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row = mysql_fetch_row(result);
@@ -9086,11 +9086,11 @@ int32 WorldDatabase::LoadBrokerSellers(BrokerManager &broker) {
   while (result && (row = mysql_fetch_row(result))) {
 	int32   cid     = atoul(row[0]);
 	std::string name = row[1] ? row[1] : "";
-	int32   hid     = strtoull(row[2], NULL, 0);
+	int32   hid     = strtoull(row[2], nullptr, 0);
 	bool    en      = atoi(row[3]) != 0;
 	bool    inv     = atoi(row[4]) != 0;
-	int64 coin_session = strtoull(row[5], NULL, 0);
-	int64 coin_total = strtoull(row[6], NULL, 0);
+	int64 coin_session = strtoull(row[5], nullptr, 0);
+	int64 coin_total = strtoull(row[6], nullptr, 0);
 
 	broker.LoadSeller(cid, name, hid, true, inv, coin_session, coin_total);
 	++count;
@@ -9118,10 +9118,10 @@ int32 WorldDatabase::LoadBrokerItems(BrokerManager &broker) {
 
   while (result && (row = mysql_fetch_row(result))) {
 	SaleItem it{};
-	it.unique_id      = strtoull(row[0], NULL, 0);
+	it.unique_id      = strtoull(row[0], nullptr, 0);
 	it.character_id   = atoi(row[1]);
 	it.house_id       = atoi(row[2]);
-	it.item_id        = strtoull(row[3], NULL, 0);
+	it.item_id        = strtoull(row[3], nullptr, 0);
 	it.cost_copper    = atoi(row[4]);
 	it.for_sale       = atoi(row[5]) != 0;
 	it.inv_slot_id    = atoi(row[6]);

@@ -134,7 +134,7 @@ public:
 	void ClearAchievements();
 	int32 Size();
 	void CreateMasterAchievementListPacket();
-	EQ2Packet * GetAchievementPacket() { return m_packetsCreated ? masterPacket : 0;}
+	EQ2Packet * GetAchievementPacket() { return m_packetsCreated ? masterPacket : nullptr;}
 	EQ2Packet *masterPacket;
 private:
 	Mutex mutex_achievements;

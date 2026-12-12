@@ -826,7 +826,7 @@ int64 WorldDatabase::GetSellerSession(int32 character_id) {
 	if (result) {
 		MYSQL_ROW row;
 		if ((row = mysql_fetch_row(result))) {
-			return strtoull(row[0], NULL, 0);
+			return strtoull(row[0], nullptr, 0);
 		}
 	}
 	return 0;

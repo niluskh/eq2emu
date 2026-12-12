@@ -72,7 +72,7 @@ public:
 					value = *itr;
 			}
 			else
-				this->list = 0;
+				this->list = nullptr;
 		}		
 		~iterator(){
 			if(list)

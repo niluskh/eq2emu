@@ -114,7 +114,7 @@ void RuleSet::AddRule(Rule *rule) {
 }
 
 Rule * RuleSet::GetRule(int32 category, int32 type) {
-	Rule *ret = 0;
+	Rule *ret = nullptr;
 
 	m_rules.readlock(__FUNCTION__, __LINE__);
 	if (rules[category].count(type) > 0)
@@ -132,7 +132,7 @@ Rule * RuleSet::GetRule(const char *category, const char *type) {
 	map<int32, map<int32, Rule *> >::iterator itr;
 	map<int32, Rule *>::iterator itr2;
 	char combined[256];
-	Rule *ret = 0;
+	Rule *ret = nullptr;
 
 	snprintf(combined, sizeof(combined), "%s:%s", category, type);
 	// Zero terminate ([max - 1] = 0) to prevent a warning/error
@@ -522,7 +522,7 @@ bool RuleManager::SetZoneRuleSet(int32 zone_id, int32 rule_set_id) {
 }
 
 Rule * RuleManager::GetZoneRule(int32 zone_id, int32 category, int32 type) {
-	Rule *ret = 0;
+	Rule *ret = nullptr;
 
 	/* first try to get the zone rule */
 	if(zone_id) {

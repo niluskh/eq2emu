@@ -69,10 +69,10 @@ void WorldDatabase::LoadDeposits(PlayerHouse* ph)
 			Deposit d;
 			d.timestamp = atoul(row[0]);
 
-			int64 outVal = strtoull(row[1], NULL, 0);
+			int64 outVal = strtoull(row[1], nullptr, 0);
 			d.amount = outVal;
 
-			outVal = strtoull(row[2], NULL, 0);
+			outVal = strtoull(row[2], nullptr, 0);
 			d.last_amount = outVal;
 
 			d.status = atoul(row[3]);
@@ -101,7 +101,7 @@ void WorldDatabase::LoadHistory(PlayerHouse* ph)
 			HouseHistory h;
 			h.timestamp = atoul(row[0]);
 
-			int64 outVal = strtoull(row[1], NULL, 0);
+			int64 outVal = strtoull(row[1], nullptr, 0);
 			h.amount = outVal;
 
 			h.status = atoul(row[2]);

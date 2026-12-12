@@ -273,11 +273,11 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 
 	while (result && (row = mysql_fetch_row(result))) {
 		AAEntry newentry;
-		newentry.template_id = strtoul(row[0], NULL, 0);
-		newentry.tab_id = strtoul(row[1], NULL, 0);
-		newentry.aa_id = strtoul(row[2], NULL, 0);
-		newentry.order = strtoul(row[3], NULL, 0);
-		newentry.treeid = strtoul(row[4], NULL, 0);
+		newentry.template_id = strtoul(row[0], nullptr, 0);
+		newentry.tab_id = strtoul(row[1], nullptr, 0);
+		newentry.aa_id = strtoul(row[2], nullptr, 0);
+		newentry.order = strtoul(row[3], nullptr, 0);
+		newentry.treeid = strtoul(row[4], nullptr, 0);
 		AAEntryList[newentry.template_id][newentry.tab_id].push_back(newentry);
 	}
 	LogWrite(SPELL__INFO, 0, "AA", "Loaded %u AA Tree Nodes", AAEntryList.size());
@@ -286,11 +286,11 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 
 	while (result2 && (row = mysql_fetch_row(result2))) {
 		AAEntry newentry;
-		newentry.template_id = strtoul(row[0], NULL, 0);
-		newentry.tab_id = strtoul(row[1], NULL, 0);
-		newentry.aa_id = strtoul(row[2], NULL, 0);
-		newentry.order = strtoul(row[3], NULL, 0);
-		newentry.treeid = strtoul(row[4], NULL, 0);
+		newentry.template_id = strtoul(row[0], nullptr, 0);
+		newentry.tab_id = strtoul(row[1], nullptr, 0);
+		newentry.aa_id = strtoul(row[2], nullptr, 0);
+		newentry.order = strtoul(row[3], nullptr, 0);
+		newentry.treeid = strtoul(row[4], nullptr, 0);
 		AAEntryList[newentry.template_id][newentry.tab_id].push_back(newentry);
 	}
 	LogWrite(SPELL__INFO, 0, "AA", "Loaded %u AA Tree Nodes", AAEntryList.size());
@@ -503,7 +503,7 @@ void MasterAAList::DisplayAA(Client* client,int8 newtemplate,int8 changemode) {
 	int8	dragonclass_num_items = 0;
 	int8	farseas_num_items = 0;
 	int8	index = 0;
-	Spell*	spell = 0;
+	Spell*	spell = nullptr;
 	int8	current_rank = 0;
 	int32	class_node_id = 0;
 

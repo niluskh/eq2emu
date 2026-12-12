@@ -56,15 +56,15 @@ Entity::Entity(){
 	//memset(&info_struct, 0, sizeof(InfoStruct));
 	memset(&features, 0, sizeof(CharFeatures));
 	memset(&equipment, 0, sizeof(EQ2_Equipment));
-	pet = 0;
-	charmedPet = 0;
-	deityPet = 0;
-	cosmeticPet = 0;
+	pet = nullptr;
+	charmedPet = nullptr;
+	deityPet = nullptr;
+	cosmeticPet = nullptr;
 	speed = 0;
 	speed_multiplier = 1.0f;
-	m_threatTransfer = 0;
-	group_member_info = 0;
-	trade = 0;
+	m_threatTransfer = nullptr;
+	group_member_info = nullptr;
+	trade = nullptr;
 	deity = 0;
 	MProcList.SetName("Entity::m_procList");
 	MDetriments.SetName("Entity::MDetriments");
@@ -1184,7 +1184,7 @@ void Entity::AddSpellEffect(LuaSpell* luaspell, int32 override_expire_time){
 		return;
 	
 	SpellEffects* old_effect = GetSpellEffect(spell->GetSpellID(), luaspell->caster);
-	SpellEffects* effect = 0;
+	SpellEffects* effect = nullptr;
 	if (old_effect){
 		GetZone()->RemoveTargetFromSpell(old_effect->spell, this);
 		RemoveSpellEffect(old_effect->spell);
@@ -1280,7 +1280,7 @@ void Entity::RemoveSpellEffect(LuaSpell* spell) {
 }
 
 MaintainedEffects* Entity::GetFreeMaintainedSpellSlot(){
-	MaintainedEffects* ret = 0;
+	MaintainedEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	MMaintainedSpells.readlock(__FUNCTION__, __LINE__);
 	for (int i = 0; i<NUM_MAINTAINED_EFFECTS; i++){
@@ -1296,7 +1296,7 @@ MaintainedEffects* Entity::GetFreeMaintainedSpellSlot(){
 }
 
 MaintainedEffects* Entity::GetMaintainedSpell(int32 spell_id, bool on_char_load){
-	MaintainedEffects* ret = 0;
+	MaintainedEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	MMaintainedSpells.readlock(__FUNCTION__, __LINE__);
 	for (int i = 0; i<NUM_MAINTAINED_EFFECTS; i++){
@@ -1310,7 +1310,7 @@ MaintainedEffects* Entity::GetMaintainedSpell(int32 spell_id, bool on_char_load)
 }
 
 SpellEffects* Entity::GetFreeSpellEffectSlot(){
-	SpellEffects* ret = 0;
+	SpellEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	MSpellEffects.readlock(__FUNCTION__, __LINE__);
 	for(int i=0;i<45;i++){
@@ -1325,7 +1325,7 @@ SpellEffects* Entity::GetFreeSpellEffectSlot(){
 }
 
 SpellEffects* Entity::GetSpellEffect(int32 id, Entity* caster, bool on_char_load) {
-	SpellEffects* ret = 0;
+	SpellEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	MSpellEffects.readlock(__FUNCTION__, __LINE__);
 	for(int i = 0; i < 45; i++) {
@@ -1341,7 +1341,7 @@ SpellEffects* Entity::GetSpellEffect(int32 id, Entity* caster, bool on_char_load
 }
 
 SpellEffects* Entity::GetSpellEffectBySpellType(int8 spell_type) {
-	SpellEffects* ret = 0;
+	SpellEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	MSpellEffects.readlock(__FUNCTION__, __LINE__);
 	for(int i = 0; i < 45; i++) {
@@ -1355,7 +1355,7 @@ SpellEffects* Entity::GetSpellEffectBySpellType(int8 spell_type) {
 }
 
 SpellEffects* Entity::GetSpellEffectWithLinkedTimer(int32 id, int32 linked_timer, sint32 type_group_spell_id, Entity* caster, bool notCaster) {
-	SpellEffects* ret = 0;
+	SpellEffects* ret = nullptr;
 	InfoStruct* info = GetInfoStruct();
 	MSpellEffects.readlock(__FUNCTION__, __LINE__);
 	for(int i = 0; i < 45; i++) {
@@ -1431,13 +1431,13 @@ InfoStruct* Entity::GetInfoStruct(){
 Skill* Entity::GetSkillByName(const char* name, bool check_update){
 	// NPC::GetSkillByName in NPC.cpp exists for NPC's
 	// Player::GetSkillByName in Player.cpp exists for Player's
-	return 0;
+	return nullptr;
 }
 
 Skill* Entity::GetSkillByID(int32 id, bool check_update){
 	// NPC::GetSkillByID in NPC.cpp exists for NPC's
 	// Player::GetSkillByID in Player.cpp exists for Player's
-	return 0;
+	return nullptr;
 }
 
 float Entity::GetMaxSpeed(){
@@ -1967,7 +1967,7 @@ void Entity::AddSpellBonus(LuaSpell* spell, int16 type, float value, int64 class
 }
 
 BonusValues* Entity::GetSpellBonus(int32 spell_id) {
-	BonusValues *ret = 0;
+	BonusValues *ret = nullptr;
 	MutexList<BonusValues*>::iterator itr = bonus_list.begin();
 	while (itr.Next()) {
 		if (itr.value->spell_id == spell_id) {
@@ -2223,12 +2223,12 @@ void Entity::DismissPet(Entity* pet, bool from_death, bool spawnListLocked) {
 
 	if (pet->GetPetType() == PET_TYPE_CHARMED) {
 		if(PetOwner)
-			PetOwner->SetCharmedPet(0);
+			PetOwner->SetCharmedPet(nullptr);
 
 		if (!from_death) {
 			// set the pet flag to false, owner to 0, and give the mob its old brain back
 			pet->SetPet(false);
-			pet->SetOwner(0);
+			pet->SetOwner(nullptr);
 			if(pet->IsNPC())
 				((NPC*)pet)->SetBrain(new Brain((NPC*)pet));
 
@@ -2236,11 +2236,11 @@ void Entity::DismissPet(Entity* pet, bool from_death, bool spawnListLocked) {
 		}
 	}
 	else if (PetOwner && pet->GetPetType() == PET_TYPE_COMBAT)
-		PetOwner->SetCombatPet(0);
+		PetOwner->SetCombatPet(nullptr);
 	else if (PetOwner && pet->GetPetType() == PET_TYPE_DEITY)
-		PetOwner->SetDeityPet(0);
+		PetOwner->SetDeityPet(nullptr);
 	else if (PetOwner && pet->GetPetType() == PET_TYPE_COSMETIC)
-		PetOwner->SetCosmeticPet(0);
+		PetOwner->SetCosmeticPet(nullptr);
 
 	// if owner is player and no combat pets left reset the pet info
 	if (PetOwner && PetOwner->IsPlayer()) {
@@ -2294,7 +2294,7 @@ void Entity::AddWard(int32 spellID, WardInfo* ward) {
 }
 
 WardInfo* Entity::GetWard(int32 spellID) {
-	WardInfo* ret = 0;
+	WardInfo* ret = nullptr;
 
 	if (MWardList.try_lock_shared()) {
 		if (m_wardList.count(spellID) > 0)
@@ -2346,8 +2346,8 @@ void Entity::RemoveWard(LuaSpell* spell) {
 
 int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 	map<int32, WardInfo*>::iterator itr;
-	WardInfo* ward = 0;
-	LuaSpell* spell = 0;
+	WardInfo* ward = nullptr;
+	LuaSpell* spell = nullptr;
 
 	vector<LuaSpell*> tmp_deletes;
 	{
@@ -2461,7 +2461,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 				}
 
 				if (attacker && spell->caster)
-					attacker->DamageSpawn(spell->caster, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, redirectDamage, redirectDamage, 0, 0, false, false, false, false, spell, true);
+					attacker->DamageSpawn(spell->caster, DAMAGE_PACKET_TYPE_SPELL_DAMAGE, damage_type, redirectDamage, redirectDamage, nullptr, 0, false, false, false, false, spell, true);
 			}
 
 			bool shouldRemoveSpell = false;
@@ -2485,7 +2485,7 @@ int32 Entity::CheckWards(Entity* attacker, int32 damage, int8 damage_type) {
 			}
 
 			// Reset ward pointer
-			ward = 0;
+			ward = nullptr;
 		}
 	
 		for (itr = m_wardList.begin(); itr != m_wardList.end();) {
@@ -2643,12 +2643,12 @@ void Entity::CureDetrimentByType(int8 cure_count, int8 det_type, string cure_nam
 	vector<DetrimentalEffects>* det_list = &detrimental_spell_effects;
 	DetrimentalEffects* det;
 	vector<LuaSpell*> remove_list;
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 	vector<LevelArray*>* levels;
 	int8 caster_class1 = 0;
 	int8 caster_class2 = 0;
 	int8 caster_class3 = 0;
-	InfoStruct* info_struct = 0;
+	InfoStruct* info_struct = nullptr;
 	bool pass_level_check = false;
 
 	MDetriments.readlock(__FUNCTION__, __LINE__);
@@ -2698,12 +2698,12 @@ void Entity::CureDetrimentByControlEffect(int8 cure_count, int8 control_type, st
 	vector<DetrimentalEffects>* det_list = &detrimental_spell_effects;
 	DetrimentalEffects* det;
 	vector<LuaSpell*> remove_list;
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 	vector<LevelArray*>* levels;
 	int8 caster_class1 = 0;
 	int8 caster_class2 = 0;
 	int8 caster_class3 = 0;
-	InfoStruct* info_struct = 0;
+	InfoStruct* info_struct = nullptr;
 	bool pass_level_check = false;
 
 	MDetriments.readlock(__FUNCTION__, __LINE__);
@@ -2819,7 +2819,7 @@ void Entity::AddDetrimentalSpell(LuaSpell* luaspell, int32 override_expire_times
 
 DetrimentalEffects* Entity::GetDetrimentalEffect(int32 spell_id, Entity* caster){
 	vector<DetrimentalEffects>* det_list = &detrimental_spell_effects;
-	DetrimentalEffects* ret = 0;
+	DetrimentalEffects* ret = nullptr;
 	MDetriments.readlock(__FUNCTION__, __LINE__);
 	for(int32 i=0; i<det_list->size(); i++){
 		if (det_list->at(i).spell_id == spell_id && det_list->at(i).caster == caster)

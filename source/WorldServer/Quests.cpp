@@ -39,8 +39,8 @@ extern MasterRaceTypeList race_types_list;
 QuestStep::QuestStep(int32 in_id, int8 in_type, string in_description, vector<int32>* in_ids, int32 in_quantity, const char* in_task_group, vector<Location>* in_locations, float in_max_variation, float in_percentage, int32 in_usableitemid, bool in_self_only_flag){
 	type = in_type;
 	description = in_description;
-	ids = 0;
-	locations = 0;
+	ids = nullptr;
+	locations = nullptr;
 	if(in_task_group)
 		task_group = string(in_task_group);
 	if(type != QUEST_STEP_TYPE_LOCATION) {
@@ -75,8 +75,8 @@ QuestStep::QuestStep(QuestStep* old_step){
 	quantity = old_step->quantity;
 	max_variation = old_step->max_variation;
 	step_progress = 0;
-	ids = 0;
-	locations = 0;
+	ids = nullptr;
+	locations = nullptr;
 	if(type != QUEST_STEP_TYPE_LOCATION) {
 		if (old_step->ids){
 			ids = new std::map<int32, bool>();
@@ -175,7 +175,7 @@ void QuestStep::SetIcon(int16 in_icon){
 const char* QuestStep::GetUpdateName(){
 	if(update_name.length() > 0)
 		return update_name.c_str();
-	return 0;
+	return nullptr;
 }
 
 void QuestStep::SetUpdateName(const char* name){
@@ -185,7 +185,7 @@ void QuestStep::SetUpdateName(const char* name){
 const char* QuestStep::GetUpdateTargetName(){
 	if(update_target_name.length() > 0)
 		return update_target_name.c_str();
-	return 0;
+	return nullptr;
 }
 
 void QuestStep::SetUpdateTargetName(const char* name){
@@ -258,13 +258,13 @@ void QuestStep::ResetTaskGroup(){
 const char* QuestStep::GetTaskGroup(){
 	if(task_group.length() > 0)
 		return task_group.c_str();
-	return 0;
+	return nullptr;
 }
 
 const char* QuestStep::GetDescription(){
 	if(description.length() > 0)
 		return description.c_str();
-	return 0;
+	return nullptr;
 }
 
 void QuestStep::SetDescription(string desc){
@@ -286,7 +286,7 @@ Quest::Quest(int32 in_id){
 	deleted = false;
 	turned_in = false;
 	update_needed = true;
-	player = 0;
+	player = nullptr;
 	return_id = 0;
 	task_group_num = 1;
 	prereq_level = 1;
@@ -498,7 +498,7 @@ void Quest::SetYear(int8 value){
 }
 
 QuestStep* Quest::GetQuestStep(int32 step_id){
-	QuestStep* ret = 0;
+	QuestStep* ret = nullptr;
 	MQuestSteps.lock();
 	for(int32 i=0;i<quest_steps.size(); i++){
 		if(quest_steps[i] && quest_steps[i]->GetStepID() == step_id){
@@ -523,7 +523,7 @@ vector<QuestStep*>* Quest::GetQuestFailures(){
 }
 
 bool Quest::CheckQuestReferencedSpawns(Spawn* spawn){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 spawnDBID = spawn->GetDatabaseID();
 	
@@ -554,7 +554,7 @@ bool Quest::CheckQuestReferencedSpawns(Spawn* spawn){
 }
 
 bool Quest::CheckQuestKillUpdate(Spawn* spawn, bool update, bool killer_in_encounter){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 id = spawn->GetDatabaseID();
 	int32 prog_added = 0;
@@ -619,7 +619,7 @@ int16 Quest::GetTaskGroupStep(){
 }
 
 bool Quest::SetStepComplete(int32 step){
-	QuestStep* quest_step = 0;
+	QuestStep* quest_step = nullptr;
 	bool ret = false;
 	MQuestSteps.lock();
 	for(int32 i=0;i<quest_steps.size(); i++){
@@ -640,7 +640,7 @@ bool Quest::SetStepComplete(int32 step){
 }
 
 bool Quest::AddStepProgress(int32 step_id, int32 progress) {
-	QuestStep* quest_step = 0;
+	QuestStep* quest_step = nullptr;
 	bool ret = false;
 	int32 prog_added = 0;
 	MQuestSteps.lock();
@@ -672,7 +672,7 @@ bool Quest::AddStepProgress(int32 step_id, int32 progress) {
 }
 
 int32 Quest::GetStepProgress(int32 step_id) {
-	QuestStep* quest_step = 0;
+	QuestStep* quest_step = nullptr;
 	int32 ret = 0;
 
 	MQuestSteps.lock();
@@ -690,7 +690,7 @@ int32 Quest::GetStepProgress(int32 step_id) {
 
 bool Quest::GetQuestStepCompleted(int32 step_id){
 	bool ret = false;
-	QuestStep* quest_step = 0;
+	QuestStep* quest_step = nullptr;
 	MQuestSteps.lock();
 	for(int32 i=0;i<quest_steps.size(); i++){
 		quest_step = quest_steps[i];
@@ -705,7 +705,7 @@ bool Quest::GetQuestStepCompleted(int32 step_id){
 
 int16 Quest::GetQuestStep(){
 	int16 ret = 0;
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	MQuestSteps.lock();
 	for(int32 i=0;i<quest_steps.size(); i++){
 		step = quest_steps[i];
@@ -720,7 +720,7 @@ int16 Quest::GetQuestStep(){
 
 bool Quest::QuestStepIsActive(int16 quest_step_id) {
 	bool ret = false;
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	MQuestSteps.lock();
 	for (int32 i = 0; i < quest_steps.size(); i++) {
 		step = quest_steps[i];
@@ -734,7 +734,7 @@ bool Quest::QuestStepIsActive(int16 quest_step_id) {
 }
 
 bool Quest::CheckQuestChatUpdate(int32 id, bool update){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 prog_added = 0;
 	MQuestSteps.lock();
@@ -758,7 +758,7 @@ bool Quest::CheckQuestChatUpdate(int32 id, bool update){
 }
 
 bool Quest::CheckQuestItemUpdate(int32 id, int8 quantity){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 prog_added = 0;
 	MQuestSteps.lock();
@@ -787,7 +787,7 @@ bool Quest::CheckQuestItemUpdate(int32 id, int8 quantity){
 }
 
 bool Quest::CheckQuestRefIDUpdate(int32 id, int32 quantity){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 prog_added = 0;
 	MQuestSteps.lock();
@@ -833,7 +833,7 @@ bool Quest::CheckQuestRefIDUpdate(int32 id, int32 quantity){
 }
 
 bool Quest::CheckQuestLocationUpdate(float char_x, float char_y, float char_z, int32 zone_id){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 prog_added = 0;
 	MQuestSteps.lock();
@@ -855,7 +855,7 @@ bool Quest::CheckQuestLocationUpdate(float char_x, float char_y, float char_z, i
 }
 
 bool Quest::CheckQuestSpellUpdate(Spell* spell){
-	QuestStep* step = 0;
+	QuestStep* step = nullptr;
 	bool ret = false;
 	int32 id = spell->GetSpellID();
 	int32 prog_added = 0;
@@ -961,7 +961,7 @@ EQ2Packet* Quest::OfferQuest(int16 version, Player* player){
 		safe_delete(packet);
 		return outapp;
 	}
-	return 0;
+	return nullptr;
 }
 
 int32 Quest::GetQuestID(){
@@ -1067,7 +1067,7 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 		else {
 			map<QuestStep*, string> task_group_names;
 			map<int16, string>::iterator order_itr;
-			vector<QuestStep*>* steps = 0;
+			vector<QuestStep*>* steps = nullptr;
 			MQuestSteps.lock();
 			for (order_itr = task_group_order.begin(); order_itr != task_group_order.end(); order_itr++) {
 				//The following is kind of crazy, but necessary to order the quests with completed ones first.  This is to make the packet like live's packet
@@ -1103,7 +1103,7 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 			if (IsTracked() /*display_quest_helper*/ && task_groups_completed < total_task_groups)
 				packet->setDataByName("display_quest_helper", 1);
 			int16 index = 0;
-			QuestStep* step = 0;
+			QuestStep* step = nullptr;
 			for (int32 i = 0; i < primary_order.size(); i++) {
 				if (primary_order[i]->GetTaskGroup()) {
 					if (task_group_names.count(primary_order[i]) > 0)
@@ -1288,7 +1288,7 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 		if (reward_items.size() > 0) {
 			tmp = reward_str + "num_rewards";
 			packet->setArrayLengthByName(tmp.c_str(), reward_items.size());
-			Item* item = 0;
+			Item* item = nullptr;
 			for (int32 i = 0; i < reward_items.size(); i++) {
 				item = reward_items[i];
 				packet->setArrayDataByName("reward_id", item->details.item_id, i);
@@ -1303,7 +1303,7 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 		if (selectable_reward_items.size() > 0) {
 			tmp = reward_str + "num_select_rewards";
 			packet->setArrayLengthByName(tmp.c_str(), selectable_reward_items.size());
-			Item* item = 0;
+			Item* item = nullptr;
 			for (int32 i = 0; i < selectable_reward_items.size(); i++) {
 				item = selectable_reward_items[i];
 				packet->setArrayDataByName("select_reward_id", item->details.item_id, i);
@@ -1342,7 +1342,7 @@ EQ2Packet* Quest::QuestJournalReply(int16 version, int32 player_crc, Player* pla
 		return outapp;
 	}
 
-	return 0;
+	return nullptr;
 }
 
 bool Quest::AddQuestStep(QuestStep* step){
@@ -1436,7 +1436,7 @@ QuestStep* Quest::AddQuestStep(int32 id, int8 in_type, string in_description, ve
 	QuestStep* step = new QuestStep(id, in_type, in_description, in_ids, in_quantity, in_task_group, in_locations, in_max_variation, in_percentage, in_usableitemid, in_is_self_only);
 	if(!AddQuestStep(step)){
 		safe_delete(step);
-		return 0;
+		return nullptr;
 	}
 	return step;
 }
@@ -1670,11 +1670,11 @@ void Quest::SetCompleteAction(string action){
 const char* Quest::GetCompleteAction(){
 	if(complete_action.length() > 0)
 		return complete_action.c_str();
-	return 0;
+	return nullptr;
 }
 
 const char* Quest::GetCompleteAction(int32 step){
-	const char* ret = 0;
+	const char* ret = nullptr;
 	MCompletedActions.lock();
 	if(complete_actions.count(step) > 0)
 		ret = complete_actions[step].c_str();

@@ -400,7 +400,7 @@ void Commands::Command_Bot_Create(Client* client, Seperator* sep) {
 
 	if (race_string.length() > 0) {
 		string gender_string;
-		Bot* bot = 0;
+		Bot* bot = nullptr;
 
 		gender == 1 ? gender_string = "male" : gender_string = "female";
 
@@ -476,7 +476,7 @@ void Commands::Command_Bot_Create(Client* client, Seperator* sep) {
 }
 
 void Commands::Command_Bot_Customize(Client* client, Seperator* sep) {
-	Bot* bot = 0;
+	Bot* bot = nullptr;
 	if (client->GetPlayer()->GetTarget() && client->GetPlayer()->GetTarget()->IsBot())
 		bot = (Bot*)client->GetPlayer()->GetTarget();
 	

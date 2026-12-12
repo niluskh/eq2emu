@@ -40,7 +40,7 @@ private:
     template <class Body, class Allocator>
     void handle_request(http::request<Body, http::basic_fields<Allocator>>&& req, std::function<void(http::response<http::string_body>&&)> send);
 
-    std::string authenticate(const http::request<http::string_body>& req, int32* user_status = 0);
+    std::string authenticate(const http::request<http::string_body>& req, int32* user_status = nullptr);
     std::string generate_session_id();
 
     boost_net::io_context ioc_;

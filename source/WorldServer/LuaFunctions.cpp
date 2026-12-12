@@ -169,16 +169,16 @@ int EQ2Emu_lua_PlayFlavor(lua_State* state) {
 	int8 language = lua_interface->GetInt8Value(state, 8);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
-		const char* mp3 = 0;
-		const char* text = 0;
-		const char* emote = 0;
+		const char* mp3 = nullptr;
+		const char* text = nullptr;
+		const char* emote = nullptr;
 		if (mp3_string.length() > 0)
 			mp3 = mp3_string.c_str();
 		if (text_string.length() > 0)
 			text = text_string.c_str();
 		if (emote_string.length() > 0)
 			emote = emote_string.c_str();
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client) {
@@ -203,7 +203,7 @@ int EQ2Emu_lua_PlayFlavorID(lua_State* state) {
 	int8 language = lua_interface->GetInt8Value(state, 6);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
-			Client* client = 0;
+			Client* client = nullptr;
 			if (player && player->IsPlayer())
 				client = ((Player*)player)->GetClient();
 			if (client) {
@@ -229,13 +229,13 @@ int EQ2Emu_lua_PlaySound(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state, 6);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && sound_string.length() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client)
 			spawn->GetZone()->PlaySoundFile(client, sound_string.c_str(), x, y, z);
 		else
-			spawn->GetZone()->PlaySoundFile(0, sound_string.c_str(), x, y, z);
+			spawn->GetZone()->PlaySoundFile(nullptr, sound_string.c_str(), x, y, z);
 
 	}
 	return 0;
@@ -291,7 +291,7 @@ int	EQ2Emu_lua_PerformCameraShake(lua_State* state) {
 
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	float intensity = lua_interface->GetFloatValue(state, 2);
 	int8 direction = lua_interface->GetInt8Value(state, 3);
@@ -470,7 +470,7 @@ int EQ2Emu_lua_SpawnSet(lua_State* state) {
 
 	int32 type = commands.GetSpawnSetType(variable);
 	if (type != 0xFFFFFFFF && value.length() > 0 && spawn)
-		commands.SetSpawnCommand(0, spawn, type, value.c_str(), !no_update, temporary_flag, nullptr, index);
+		commands.SetSpawnCommand(nullptr, spawn, type, value.c_str(), !no_update, temporary_flag, nullptr, index);
 	return 0;
 }
 
@@ -520,7 +520,7 @@ int EQ2Emu_lua_GetSpawnFromList(lua_State* state) {
 		
 	lua_interface->ResetFunctionStack(state);
 	
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	if(position < spawns.size()) {
 		spawn = spawns.at(position);
 	}
@@ -857,7 +857,7 @@ int EQ2Emu_lua_PlayVoice(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state, 5);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && mp3_string.length() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client) {
@@ -946,17 +946,17 @@ int EQ2Emu_lua_GiveLoot(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state, 2);
 	if (entity && player && player->IsPlayer()) {
 		int32 coins = lua_interface->GetInt32Value(state, 3);
-		vector<Item*>* items = 0;
+		vector<Item*>* items = nullptr;
 		int i = 0;
 		int32 item_id = 0;
 		while ((item_id = lua_interface->GetInt32Value(state, 4 + i))) {
-			if (items == 0)
+			if (items == nullptr)
 				items = new vector<Item*>;
 			if (master_item_list.GetItem(item_id))
 				items->push_back(master_item_list.GetItem(item_id));
 			i++;
 		}
-		Client* client = 0;
+		Client* client = nullptr;
 		client = ((Player*)player)->GetClient();
 		if (client) 
 			((Player*)player)->AddPendingLootItems(entity->GetID(), items);
@@ -1033,7 +1033,7 @@ int EQ2Emu_lua_CloseConversation(lua_State* state) {
 	if (npc && player && player->IsPlayer() && player->GetZone()) {
 		Client* client = ((Player*)player)->GetClient();
 		if (client) {
-			int32 conversation_id = client->GetConversationID(npc, 0);
+			int32 conversation_id = client->GetConversationID(npc, nullptr);
 			client->CloseDialog(conversation_id);
 		}
 	}
@@ -1049,7 +1049,7 @@ int EQ2Emu_lua_CloseItemConversation(lua_State* state) {
 	if (item && player && player->IsPlayer() && player->GetZone()) {
 		Client* client = ((Player*)player)->GetClient();
 		if (client) {
-			int32 conversation_id = client->GetConversationID(0, item);
+			int32 conversation_id = client->GetConversationID(nullptr, item);
 			client->CloseDialog(conversation_id);
 		}
 	}
@@ -1060,8 +1060,8 @@ int EQ2Emu_lua_StartDialogConversation(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	vector<ConversationOption>* conversation = lua_interface->GetConversation(state);
-	Spawn* spawn = 0;
-	Item* item = 0;
+	Spawn* spawn = nullptr;
+	Item* item = nullptr;
 	int8 type = lua_interface->GetInt8Value(state, 2);
 	if (type == 1 || type == 3)
 		spawn = lua_interface->GetSpawn(state, 3);
@@ -1299,13 +1299,13 @@ int EQ2Emu_lua_Say(lua_State* state) {
 	float dist = lua_interface->GetFloatValue(state, 4);
 	int32 language = lua_interface->GetInt32Value(state, 5);
 	if (spawn && message.length() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client)
-			spawn->GetZone()->HandleChatMessage(client, spawn, 0, CHANNEL_SAY, message.c_str(), (dist > 0.0f) ? dist : 30.0f, 0, true, language);
+			spawn->GetZone()->HandleChatMessage(client, spawn, nullptr, CHANNEL_SAY, message.c_str(), (dist > 0.0f) ? dist : 30.0f, nullptr, true, language);
 		else
-			spawn->GetZone()->HandleChatMessage(spawn, 0, CHANNEL_SAY, message.c_str(), (dist > 0.0f) ? dist : 30.0f, 0, true, language);
+			spawn->GetZone()->HandleChatMessage(spawn, nullptr, CHANNEL_SAY, message.c_str(), (dist > 0.0f) ? dist : 30.0f, nullptr, true, language);
 	}
 	lua_interface->ResetFunctionStack(state);
 	return 0;
@@ -1320,13 +1320,13 @@ int EQ2Emu_lua_Shout(lua_State* state) {
 	float dist = lua_interface->GetFloatValue(state, 4);
 	int32 language = lua_interface->GetInt32Value(state, 5);
 	if (spawn && message.length() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client)
-			spawn->GetZone()->HandleChatMessage(client, spawn, 0, CHANNEL_SHOUT, message.c_str(), (dist > 0.0f) ? dist : 30.0f, 0, true, language);
+			spawn->GetZone()->HandleChatMessage(client, spawn, nullptr, CHANNEL_SHOUT, message.c_str(), (dist > 0.0f) ? dist : 30.0f, nullptr, true, language);
 		else
-			spawn->GetZone()->HandleChatMessage(spawn, 0, CHANNEL_SHOUT, message.c_str(), (dist > 0.0f) ? dist : 30.0f, 0, true, language);
+			spawn->GetZone()->HandleChatMessage(spawn, nullptr, CHANNEL_SHOUT, message.c_str(), (dist > 0.0f) ? dist : 30.0f, nullptr, true, language);
 	}
 	lua_interface->ResetFunctionStack(state);
 	return 0;
@@ -1341,13 +1341,13 @@ int EQ2Emu_lua_SayOOC(lua_State* state) {
 	float dist = lua_interface->GetFloatValue(state, 4);
 	int32 language = lua_interface->GetInt32Value(state, 5);
 	if (spawn && message.length() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client)
-			spawn->GetZone()->HandleChatMessage(client, spawn, 0, CHANNEL_OUT_OF_CHARACTER, message.c_str(), (dist > 0.0f) ? dist : 30.0f, 0, true, language);
+			spawn->GetZone()->HandleChatMessage(client, spawn, nullptr, CHANNEL_OUT_OF_CHARACTER, message.c_str(), (dist > 0.0f) ? dist : 30.0f, nullptr, true, language);
 		else
-			spawn->GetZone()->HandleChatMessage(spawn, 0, CHANNEL_OUT_OF_CHARACTER, message.c_str(), (dist > 0.0f) ? dist : 30.0f, 0, true, language);
+			spawn->GetZone()->HandleChatMessage(spawn, nullptr, CHANNEL_OUT_OF_CHARACTER, message.c_str(), (dist > 0.0f) ? dist : 30.0f, nullptr, true, language);
 	}
 	lua_interface->ResetFunctionStack(state);
 	return 0;
@@ -1360,11 +1360,11 @@ int EQ2Emu_lua_Emote(lua_State* state) {
 	string message = lua_interface->GetStringValue(state, 2);
 	Spawn* spawn2 = lua_interface->GetSpawn(state, 3);
 	Spawn* player = lua_interface->GetSpawn(state, 4);
-	char* to = 0;
+	char* to = nullptr;
 	if (spawn2)
 		to = spawn2->GetName();
 	if (spawn && message.length() > 0) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client)
@@ -1405,7 +1405,7 @@ int EQ2Emu_lua_SpellHeal(lua_State* state) {
 				success = true;
 		}
 		if ((!success || luaspell->spell->GetSpellData()->group_spell) && luaspell->GetTargetCount() > 0) {
-			Spawn* target = 0;
+			Spawn* target = nullptr;
 			ZoneServer* zone = luaspell->zone;
 			for (int32 id : luaspell->GetTargets()) {
 				if ((target = zone->GetSpawnByID(id))) {
@@ -1496,7 +1496,7 @@ int EQ2Emu_lua_SpellHealPct(lua_State* state) {
 				success = true;
 		}
 		if ((!success || luaspell->spell->GetSpellData()->group_spell) && luaspell->GetTargetCount() > 0) {
-			Spawn* target = 0;
+			Spawn* target = nullptr;
 			ZoneServer* zone = luaspell->zone;
 			for (int32 id : luaspell->GetTargets()) {
 				if ((target = zone->GetSpawnByID(id))) {
@@ -1656,7 +1656,7 @@ int EQ2Emu_lua_Spawn(lua_State* state) {
 
 			const char* spawn_script = world.GetSpawnScript(spawn_id);
 			bool scriptActive = false;
-			if (spawn_script && lua_interface->GetSpawnScript(spawn_script) != 0) {
+			if (spawn_script && lua_interface->GetSpawnScript(spawn_script) != nullptr) {
 				scriptActive = true;
 				spawn->SetSpawnScript(string(spawn_script));
 			}
@@ -1776,7 +1776,7 @@ int EQ2Emu_lua_Zone(lua_State* state) {
 		return 0;
 	ZoneServer* zone = lua_interface->GetZone(state);
 	Spawn* player = lua_interface->GetSpawn(state, 2);
-	Client* client = 0;
+	Client* client = nullptr;
 	if (player && player->IsPlayer())
 		client = ((Player*)player)->GetClient();
 	float x = lua_interface->GetFloatValue(state, 3);
@@ -1860,7 +1860,7 @@ int EQ2Emu_lua_CastSpell(lua_State* state) {
 	if (!caster)
 		caster = target;
 
-	target->GetZone()->ProcessSpell(master_spell_list.GetSpell(spell_id, spell_tier), (Entity*)caster, (Entity*)target, true, false, NULL, custom_cast_time);
+	target->GetZone()->ProcessSpell(master_spell_list.GetSpell(spell_id, spell_tier), (Entity*)caster, (Entity*)target, true, false, nullptr, custom_cast_time);
 	return 0;
 }
 
@@ -1909,7 +1909,7 @@ int EQ2Emu_lua_SpellDamage(lua_State* state) {
 		luaspell->resisted = false;
 		if (luaspell->GetTargetCount() > 0) {
 			ZoneServer* zone = luaspell->zone;
-			Spawn* target = 0;
+			Spawn* target = nullptr;
 			for (int32 id : luaspell->GetTargets()) {
 				if ((target = zone->GetSpawnByID(id))) {
 
@@ -2015,7 +2015,7 @@ int EQ2Emu_lua_SpellDamageExt(lua_State* state) {
 		luaspell->resisted = false;
 		if (luaspell->GetTargetCount() > 0) {
 			ZoneServer* zone = luaspell->zone;
-			Spawn* target = 0;
+			Spawn* target = nullptr;
 			for (int32 id : luaspell->GetTargets()) {
 				if ((target = zone->GetSpawnByID(id))) {
 
@@ -2592,7 +2592,7 @@ int EQ2Emu_lua_RemoveSpellBonus(lua_State* state) {
 		if(!zone && spawn) {
 			zone = spawn->GetZone(); // workaround to try to establish a zone to find the targets and remove the spells
 		}
-		Spawn* target = 0;
+		Spawn* target = nullptr;
 		if(zone) {
 			for (int32 id : luaspell->GetTargets()) {
 				target = zone->GetSpawnByID(id);
@@ -2626,7 +2626,7 @@ int EQ2Emu_lua_AddSkillBonus(lua_State* state) {
 			}
 			spell_id = luaspell->spell->GetSpellID();
 			ZoneServer* zone = luaspell->zone;
-			Spawn* target = 0;
+			Spawn* target = nullptr;
 			for (int32 id : luaspell->GetTargets()) {
 				target = zone->GetSpawnByID(id);
 				if (target && target->Alive()) {
@@ -2683,7 +2683,7 @@ int EQ2Emu_lua_RemoveSkillBonus(lua_State* state) {
 		}
 		spell_id = luaspell->spell->GetSpellID();
 		ZoneServer* zone = luaspell->zone;
-		Spawn* target = 0;
+		Spawn* target = nullptr;
 		for (int32 id : luaspell->GetTargets()) {
 			target = zone->GetSpawnByID(id);
 			if (target) {
@@ -2736,7 +2736,7 @@ int EQ2Emu_lua_AddControlEffect(lua_State* state) {
 	
 	if (!only_add_spawn && luaspell && luaspell->spell && luaspell->caster && type != 0) {
 		ZoneServer* zone = luaspell->zone;
-		Spawn* target = 0;
+		Spawn* target = nullptr;
 		for (int32 id : luaspell->GetTargets()) {
 			target = zone->GetSpawnByID(id);
 			if (target && target->IsEntity()) {
@@ -2877,7 +2877,7 @@ int EQ2Emu_lua_RemoveControlEffect(lua_State* state) {
 	if (spawn && spawn->IsEntity()) {
 		if (!only_remove_spawn && luaspell && luaspell->spell && luaspell->caster) {
 			ZoneServer* zone = luaspell->zone;
-			Spawn* target = 0;
+			Spawn* target = nullptr;
 			for (int32 id : luaspell->GetTargets()) {
 				target = zone->GetSpawnByID(id);
 				if (target) {
@@ -4182,22 +4182,22 @@ int EQ2Emu_lua_AddQuestStep(lua_State* state) {
 	int16 icon = lua_interface->GetInt16Value(state, 7);
 	int32 usableitemid = lua_interface->GetInt32Value(state, 8);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		
 		
 		int32 id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((id = lua_interface->GetInt32Value(state, 9 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(id);
 			i++;
 		}
 
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_NORMAL, description, ids, quantity, taskgroup, 0, 0, percentage, usableitemid);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_NORMAL, description, ids, quantity, taskgroup, nullptr, 0, percentage, usableitemid);
 		if (quest_step && icon && quantity > 0)
 			quest_step->SetIcon(icon);
 		if (quest->GetPlayer() && ((Player*)quest->GetPlayer())->GetClient()) {
@@ -4220,20 +4220,20 @@ int EQ2Emu_lua_AddQuestStepKillLogic(lua_State* state, int8 type, bool self_only
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
 	int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		
 		int32 id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((id = lua_interface->GetInt32Value(state, 8 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(id);
 			i++;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, type, description, ids, quantity, taskgroup, 0, 0, percentage, 0, self_only);
+		QuestStep* quest_step = quest->AddQuestStep(step, type, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0, self_only);
 
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
@@ -4268,14 +4268,14 @@ int EQ2Emu_lua_AddQuestStepChat(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
 	int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		int32 npc_id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((npc_id = lua_interface->GetInt32Value(state, 7 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(npc_id);
 			i++;
@@ -4305,19 +4305,19 @@ int EQ2Emu_lua_AddQuestStepObtainItem(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
 	int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		int32 item_id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((item_id = lua_interface->GetInt32Value(state, 8 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(item_id);
 			i++;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_OBTAIN_ITEM, description, ids, quantity, taskgroup, 0, 0, percentage, 0);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_OBTAIN_ITEM, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
 		if (quest->GetPlayer() && ((Player*)quest->GetPlayer())->GetClient()) {
@@ -4340,10 +4340,10 @@ int EQ2Emu_lua_AddQuestStepZoneLoc(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
 	int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
-		vector<Location>* locations = 0;
+		vector<Location>* locations = nullptr;
 		int8 i = 7;
 		int8 num_args = (int8)lua_interface->GetNumberOfArgs(state);
 		while (true) {
@@ -4355,12 +4355,12 @@ int EQ2Emu_lua_AddQuestStepZoneLoc(lua_State* state) {
 
 			if (loc.x == 0 && loc.y == 0 && loc.z == 0)
 				break;
-			if (locations == 0)
+			if (locations == nullptr)
 				locations = new vector<Location>;
 			locations->push_back(loc);
 			i += 4;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_LOCATION, description, 0, 1, taskgroup, locations, max_variation);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_LOCATION, description, nullptr, 1, taskgroup, locations, max_variation);
 		safe_delete(locations); // gets duplicated into new table in QuestStep constructor
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
@@ -4383,10 +4383,10 @@ int EQ2Emu_lua_AddQuestStepLocation(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
 	int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
-		vector<Location>* locations = 0;
+		vector<Location>* locations = nullptr;
 		int8 i = 7;
 		int8 num_args = (int8)lua_interface->GetNumberOfArgs(state);
 		while (true) {
@@ -4398,12 +4398,12 @@ int EQ2Emu_lua_AddQuestStepLocation(lua_State* state) {
 			
 			if (loc.x == 0 && loc.y == 0 && loc.z == 0)
 				break;
-			if (locations == 0)
+			if (locations == nullptr)
 				locations = new vector<Location>;
 			locations->push_back(loc);
 			i += 3;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_LOCATION, description, 0, 1, taskgroup, locations, max_variation);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_LOCATION, description, nullptr, 1, taskgroup, locations, max_variation);
 		safe_delete(locations); // gets duplicated into new table in QuestStep constructor
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
@@ -4425,10 +4425,10 @@ int EQ2Emu_lua_AddQuestUsableItem(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
 	int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
-		vector<Location>* locations = 0;
+		vector<Location>* locations = nullptr;
 		int i = 7;
 		while (true) {
 			Location loc;
@@ -4437,12 +4437,12 @@ int EQ2Emu_lua_AddQuestUsableItem(lua_State* state) {
 			loc.z = lua_interface->GetFloatValue(state, i + 2);
 			if (loc.x == 0 && loc.y == 0 && loc.z == 0)
 				break;
-			if (locations == 0)
+			if (locations == nullptr)
 				locations = new vector<Location>;
 			locations->push_back(loc);
 			i += 3;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_LOCATION, description, 0, 1, taskgroup, locations, max_variation);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_LOCATION, description, nullptr, 1, taskgroup, locations, max_variation);
 		safe_delete(locations); // gets duplicated into new table in QuestStep constructor
 		if (quest_step && icon > 0)
 			quest_step->SetIcon(icon);
@@ -4463,19 +4463,19 @@ int EQ2Emu_lua_AddQuestStepSpell(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
 	int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		int32 spell_id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((spell_id = lua_interface->GetInt32Value(state, 8 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(spell_id);
 			i++;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_SPELL, description, ids, quantity, taskgroup, 0, 0, percentage, 0);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_SPELL, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
 		if (quest->GetPlayer() && ((Player*)quest->GetPlayer())->GetClient()) {
@@ -4499,19 +4499,19 @@ int EQ2Emu_lua_AddQuestStepCraft(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
 	int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		int32 item_id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((item_id = lua_interface->GetInt32Value(state, 8 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(item_id);
 			i++;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_CRAFT, description, ids, quantity, taskgroup, 0, 0, percentage, 0);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_CRAFT, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
 		if (quest->GetPlayer() && ((Player*)quest->GetPlayer())->GetClient()) {
@@ -4535,19 +4535,19 @@ int EQ2Emu_lua_AddQuestStepHarvest(lua_State* state) {
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
 	int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
-		const char* taskgroup = 0;
+		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
 			taskgroup = str_taskgroup.c_str();
 		int32 item_id = 0;
-		vector<int32>* ids = 0;
+		vector<int32>* ids = nullptr;
 		int i = 0;
 		while ((item_id = lua_interface->GetInt32Value(state, 8 + i))) {
-			if (ids == 0)
+			if (ids == nullptr)
 				ids = new vector<int32>;
 			ids->push_back(item_id);
 			i++;
 		}
-		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_HARVEST, description, ids, quantity, taskgroup, 0, 0, percentage, 0);
+		QuestStep* quest_step = quest->AddQuestStep(step, QUEST_STEP_TYPE_HARVEST, description, ids, quantity, taskgroup, nullptr, 0, percentage, 0);
 		if (quest_step && icon > 0 && quantity > 0)
 			quest_step->SetIcon(icon);
 		if (quest->GetPlayer() && ((Player*)quest->GetPlayer())->GetClient()) {
@@ -4961,7 +4961,7 @@ int EQ2Emu_lua_AddPrimaryEntityCommand(lua_State* state) {
 		}
 		else
 		{
-			spawn->AddPrimaryEntityCommand(name.c_str(), distance, command.c_str(), error_text.c_str(), cast_time, spell_visual, denyListDefault, (player && player->IsPlayer()) ? (Player*)player : NULL);
+			spawn->AddPrimaryEntityCommand(name.c_str(), distance, command.c_str(), error_text.c_str(), cast_time, spell_visual, denyListDefault, (player && player->IsPlayer()) ? (Player*)player : nullptr);
 		}
 	}
 	return 0;
@@ -5172,7 +5172,7 @@ int EQ2Emu_lua_UseWidget(lua_State* state) {
 }
 
 int EQ2Emu_lua_SetSpellList(lua_State* state) {
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	int32 primary_list = 0;
 	int32 secondary_list = 0;
 
@@ -5323,7 +5323,7 @@ int EQ2Emu_lua_GetGroup(lua_State* state) {
 		{
 			group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 			deque<GroupMemberInfo*>* members = group->GetMembers();
-			GroupMemberInfo* info = 0;
+			GroupMemberInfo* info = nullptr;
 			for (itr = members->begin(); itr != members->end(); itr++) {
 				info = *itr;
 				if (info->client)
@@ -5653,7 +5653,7 @@ int EQ2Emu_lua_SummonPet(lua_State* state) {
 	
 	const char* spawn_script = world.GetSpawnScript(pet_id);
 	bool runScript = false;
-	if(spawn_script && lua_interface->GetSpawnScript(spawn_script) != 0){
+	if(spawn_script && lua_interface->GetSpawnScript(spawn_script) != nullptr){
 		runScript = true;
 		pet->SetSpawnScript(string(spawn_script));
 		spawn->GetZone()->CallSpawnScript(pet, SPAWN_SCRIPT_PRESPAWN);
@@ -5944,7 +5944,7 @@ int EQ2Emu_lua_SpawnByLocationID(lua_State* state) {
 	
 	int32 rand_number = MakeRandomInt(0, location->entities.size() - 1);
 
-	Spawn* spawn = 0;
+	Spawn* spawn = nullptr;
 	if (location->entities[rand_number]) {
 		if (location->entities[rand_number]->spawn_type == SPAWN_ENTRY_TYPE_NPC)
 			spawn = zone->AddNPCSpawn(location, location->entities[rand_number]);
@@ -5961,12 +5961,12 @@ int EQ2Emu_lua_SpawnByLocationID(lua_State* state) {
 		{
 			LogWrite(SPAWN__WARNING, 0, "Spawn", "Spawn (%u) was skipped due to a missing expansion / holiday flag being met.", location->entities[0]->spawn_id);
 			safe_delete(spawn);
-			spawn = 0;
+			spawn = nullptr;
 			return 0;
 		}
 
 		if (spawn) {
-			const char* script = 0;
+			const char* script = nullptr;
 			for (int x = 0; x < 3; x++) {
 				switch (x) {
 				case 0:
@@ -5979,7 +5979,7 @@ int EQ2Emu_lua_SpawnByLocationID(lua_State* state) {
 					script = world.GetSpawnScript(location->entities[0]->spawn_id);
 					break;
 				}
-				if (script && lua_interface->GetSpawnScript(script) != 0) {
+				if (script && lua_interface->GetSpawnScript(script) != nullptr) {
 					spawn->SetSpawnScript(string(script));
 					break;
 				}
@@ -6185,10 +6185,10 @@ int EQ2Emu_lua_SetTempVariable(lua_State* state) {
 	int8 dataType = 0;
 
 	// Define pointers for each potential type
-	Spawn* spawnVal = 0;
-	ZoneServer* zone = 0;
-	Item* item = 0;
-	Quest* quest = 0;
+	Spawn* spawnVal = nullptr;
+	ZoneServer* zone = nullptr;
+	Item* item = nullptr;
+	Quest* quest = nullptr;
 	string val;
 
 	// Finally we get to grabbing the third param, we will first check to see if it is light user data
@@ -6309,10 +6309,10 @@ int EQ2Emu_lua_GetTempVariable(lua_State* state) {
 	// This will tell us the type of data this variable contains, uses the same values as the previous function
 	int8 type = spawn->GetTempVariableType(var);
 
-	Spawn* spawn2 = 0;
-	ZoneServer* zone = 0;
-	Item* item = 0;
-	Quest* quest = 0;
+	Spawn* spawn2 = nullptr;
+	ZoneServer* zone = nullptr;
+	Item* item = nullptr;
+	Quest* quest = nullptr;
 
 	// Set the lua function return value based on the type of data the variable contains
 	switch (type) {
@@ -6611,7 +6611,7 @@ int EQ2Emu_lua_AddToWard(lua_State* state) {
 	int32 amount = lua_interface->GetInt32Value(state);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
-	WardInfo* ward = 0;
+	WardInfo* ward = nullptr;
 	
 	if(!spell || spell->resisted) {
 		return 0;
@@ -6737,7 +6737,7 @@ int EQ2Emu_lua_RemoveWard(lua_State* state) {
 		return 0;
 	}
 	
-	Spawn* target = 0;
+	Spawn* target = nullptr;
 	for (int32 id : spell->GetTargets()) {
 		target = zone->GetSpawnByID(id);
 		if (target && target->IsEntity()) {
@@ -7058,7 +7058,7 @@ int	EQ2Emu_lua_UnequipSlot(lua_State* state) {
 		if(item) {
 			item->save_needed = true;
 			if(no_delete_item) {
-				database.DeleteItem(((Player*)spawn)->GetClient()->GetCharacterID(), item, 0);
+				database.DeleteItem(((Player*)spawn)->GetClient()->GetCharacterID(), item, nullptr);
 				((Player*)spawn)->GetEquipmentList()->RemoveItem(slot, no_delete_item);
 			}
 			else{
@@ -7739,7 +7739,7 @@ int EQ2Emu_lua_AddSpawnIDAccess(lua_State* state) {
 	int32 id = lua_interface->GetInt32Value(state, 2);
 	ZoneServer* zone = lua_interface->GetZone(state, 3);
 	lua_interface->ResetFunctionStack(state);
-	Spawn* spawn2 = 0;
+	Spawn* spawn2 = nullptr;
 	vector<Spawn*> list;
 
 	if (!spawn) {
@@ -7773,7 +7773,7 @@ int EQ2Emu_lua_RemoveSpawnIDAccess(lua_State* state) {
 	int32 id = lua_interface->GetInt32Value(state, 2);
 	ZoneServer* zone = lua_interface->GetZone(state, 3);
 	lua_interface->ResetFunctionStack(state);
-	Spawn* spawn2 = 0;
+	Spawn* spawn2 = nullptr;
 
 	if (!spawn) {
 		lua_interface->LogError("%s: LUA RemoveSpawnIDAccess command error: spawn is not valid", lua_interface->GetScriptName(state));
@@ -8067,7 +8067,7 @@ int EQ2Emu_lua_CanHarvest(lua_State* state) {
 		return 0;
 	}
 
-	Skill* skill = 0;
+	Skill* skill = nullptr;
 	string collection_skill = string(((GroundSpawn*)ground)->GetCollectionSkill());
 	if (collection_skill == "Collecting")
 		skill = ((Player*)player)->GetSkillByName("Gathering");
@@ -8083,7 +8083,7 @@ int EQ2Emu_lua_CanHarvest(lua_State* state) {
 
 
 	vector<GroundSpawnEntry*>::iterator itr;
-	GroundSpawnEntry* entry = 0;
+	GroundSpawnEntry* entry = nullptr;
 	bool can_harvest = false;
 	sint32 min_skill = -1;
 	int16 totalSkill = skill->current_val;
@@ -8249,7 +8249,7 @@ int EQ2Emu_lua_SummonDumbFirePet(lua_State* state) {
 	spawn->GetZone()->AddSpawn(pet);
 	
 	const char* spawn_script = world.GetSpawnScript(pet_id);
-	if(spawn_script && lua_interface->GetSpawnScript(spawn_script) != 0){
+	if(spawn_script && lua_interface->GetSpawnScript(spawn_script) != nullptr){
 		spawn->SetSpawnScript(string(spawn_script));
 		spawn->GetZone()->CallSpawnScript(spawn, SPAWN_SCRIPT_SPAWN);
 	}
@@ -8657,7 +8657,7 @@ int EQ2Emu_lua_AddProc(lua_State* state) {
 	float chance = lua_interface->GetFloatValue(state, 3);
 	Item* item = lua_interface->GetItem(state, 4);
 	bool use_all_spelltargets = (lua_interface->GetInt8Value(state, 5) == 1);
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 
 	if (!item)
 		spell = lua_interface->GetCurrentSpell(state);
@@ -8711,7 +8711,7 @@ int EQ2Emu_lua_AddProcExt(lua_State* state) {
 	Item* item = lua_interface->GetItem(state, 8);
 	bool use_all_spelltargets = (lua_interface->GetInt8Value(state, 9) == 1);
 	bool extended_version = true;
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 
 	if (!item)
 		spell = lua_interface->GetCurrentSpell(state);
@@ -8757,7 +8757,7 @@ int EQ2Emu_lua_RemoveProc(lua_State* state) {
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	Item* item = lua_interface->GetItem(state, 2);
-	LuaSpell* spell = 0;
+	LuaSpell* spell = nullptr;
 
 	if (!item)
 		spell = lua_interface->GetCurrentSpell(state);
@@ -9180,8 +9180,8 @@ int EQ2Emu_lua_Resurrect(lua_State* state) {
 		return 0;
 	}
 
-	Client* client = 0;
-	PendingResurrection* rez = 0;
+	Client* client = nullptr;
+	PendingResurrection* rez = nullptr;
 	ZoneServer* zone = spell->zone;
 	if (!target) {
 		for (int32 id : spell->GetTargets()) {
@@ -10332,7 +10332,7 @@ int EQ2Emu_lua_RemoveQuestStep(lua_State* state) {
 	}
 
 	if (quest->RemoveQuestStep(step, client)) {
-		client->QueuePacket(quest->QuestJournalReply(client->GetVersion(), client->GetNameCRC(), (Player*)player, 0, 0, 0, true));
+		client->QueuePacket(quest->QuestJournalReply(client->GetVersion(), client->GetNameCRC(), (Player*)player, nullptr, 0, 0, true));
 		client->GetCurrentZone()->SendQuestUpdates(client);
 	}
 	else
@@ -10957,7 +10957,7 @@ int EQ2Emu_lua_SpawnGroupByID(lua_State* state) {
 
 	vector<Spawn*> group;
 
-	Spawn* leader = 0;
+	Spawn* leader = nullptr;
 	if(locs == nullptr)
 		return 0;
 	
@@ -10970,7 +10970,7 @@ int EQ2Emu_lua_SpawnGroupByID(lua_State* state) {
 		
 		int32 rand_number = MakeRandomInt(0, location->entities.size() - 1);
 		
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		if (location->entities[rand_number]) {
 			if (location->entities[rand_number]->spawn_type == SPAWN_ENTRY_TYPE_NPC)
 				spawn = zone->AddNPCSpawn(location, location->entities[rand_number]);
@@ -11001,7 +11001,7 @@ int EQ2Emu_lua_SpawnGroupByID(lua_State* state) {
 						spawn->SetLevel(custom_level);
 				}
 				
-				const char* script = 0;
+				const char* script = nullptr;
 				for (int x = 0; x < 3; x++) {
 					switch (x) {
 					case 0:
@@ -11014,7 +11014,7 @@ int EQ2Emu_lua_SpawnGroupByID(lua_State* state) {
 						script = world.GetSpawnScript(location->entities[rand_number]->spawn_id);
 						break;
 					}
-					if (script && lua_interface->GetSpawnScript(script) != 0) {
+					if (script && lua_interface->GetSpawnScript(script) != nullptr) {
 						spawn->SetSpawnScript(string(script));
 						break;
 					}
@@ -11516,7 +11516,7 @@ int EQ2Emu_lua_DisplayText(lua_State* state) {
 	int8 type = lua_interface->GetInt8Value(state, 2);
 	string text = lua_interface->GetStringValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
-	Client* client = 0;
+	Client* client = nullptr;
 	if (player && player->IsPlayer())
 		client = ((Player*)player)->GetClient();
 	if (!client || text.length() == 0) {
@@ -11533,7 +11533,7 @@ int EQ2Emu_lua_ShowLootWindow(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state);
 	Spawn* spawn = lua_interface->GetSpawn(state, 2);
 	lua_interface->ResetFunctionStack(state);
-	Client* client = 0;
+	Client* client = nullptr;
 	if (player && player->IsPlayer())
 		client = ((Player*)player)->GetClient();
 	if (!client || !spawn) {
@@ -11561,7 +11561,7 @@ int EQ2Emu_lua_GetRandomSpawnByID(lua_State* state) {
 			lua_interface->LogError("%s: LUA EQ2Emu_lua_GetRandomSpawnByID command error: GetSpawnsByID returned no spawns", lua_interface->GetScriptName(state));
 			return 0;
 		}
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		int16 index = MakeRandomInt(0, spawns.size());
 		if (index >= spawns.size() || index < 0)
 			index = 0;
@@ -11596,7 +11596,7 @@ int EQ2Emu_lua_AddPrimaryEntityCommandAllSpawns(lua_State* state) {
 			lua_interface->LogError("%s: LUA AddPrimaryEntityCommandAllSpawns command error: GetSpawnsByID returned no spawns", lua_interface->GetScriptName(state));
 			return 0;
 		}
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 		for (vector<Spawn*>::iterator itr = spawns.begin(); itr != spawns.end(); itr++) {
 			spawn = *itr;
 			if (spawn) {
@@ -11612,7 +11612,7 @@ int EQ2Emu_lua_AddPrimaryEntityCommandAllSpawns(lua_State* state) {
 int EQ2Emu_lua_InstructionWindowGoal(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	int8 goal_num = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
@@ -11636,7 +11636,7 @@ int EQ2Emu_lua_InstructionWindowGoal(lua_State* state) {
 int EQ2Emu_lua_InstructionWindowClose(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer() && player->GetZone())
@@ -11646,7 +11646,7 @@ int EQ2Emu_lua_InstructionWindowClose(lua_State* state) {
 		return 0;
 	}
 	if (client && client->GetVersion() >= 374) {
-		client->QueuePacket(new EQ2Packet(OP_EqInstructionWindowCloseCmd, 0, 0));
+		client->QueuePacket(new EQ2Packet(OP_EqInstructionWindowCloseCmd, nullptr, 0));
 	}
 	return 0;
 }
@@ -11654,7 +11654,7 @@ int EQ2Emu_lua_InstructionWindowClose(lua_State* state) {
 int EQ2Emu_lua_InstructionWindow(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	float duration = lua_interface->GetFloatValue(state, 2);
 	string text = lua_interface->GetStringValue(state, 3);
@@ -11737,7 +11737,7 @@ int EQ2Emu_lua_InstructionWindow(lua_State* state) {
 int EQ2Emu_lua_ShowWindow(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	string window = lua_interface->GetStringValue(state, 2);
 	int8 show = lua_interface->GetInt8Value(state, 3);
@@ -11775,7 +11775,7 @@ int EQ2Emu_lua_EnableGameEvent(lua_State* state) {
 	//See GameEvents.txt for options that can be used for this function
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	string event_name = lua_interface->GetStringValue(state, 2);
 	int8 enabled = lua_interface->GetInt8Value(state, 3);
@@ -11828,7 +11828,7 @@ int EQ2Emu_lua_SetTutorialStep(lua_State* state) {
 int EQ2Emu_lua_FlashWindow(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	Client* client = 0;
+	Client* client = nullptr;
 	Spawn* player = lua_interface->GetSpawn(state);
 	string window = lua_interface->GetStringValue(state, 2);
 	float flash_seconds = lua_interface->GetFloatValue(state, 3);
@@ -12222,7 +12222,7 @@ int EQ2Emu_lua_SendTransporters(lua_State* state) {
 
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && player && transport_id && player->IsPlayer()) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 
@@ -12252,7 +12252,7 @@ int EQ2Emu_lua_SetTemporaryTransportID(lua_State* state) {
 
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer()) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 
@@ -12271,7 +12271,7 @@ int EQ2Emu_lua_GetTemporaryTransportID(lua_State* state) {
 
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer()) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player && player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 
@@ -12370,7 +12370,7 @@ int EQ2Emu_lua_GetSpell(lua_State* state) {
 			return 0;
 		}
 		
-		LuaSpell* lua_spell = 0;
+		LuaSpell* lua_spell = nullptr;
 		if(custom_lua_script.size() > 0)
 		{
 			// attempt to load the custom script since it isn't already loaded
@@ -12725,7 +12725,7 @@ int EQ2Emu_lua_CastCustomSpell(lua_State* state) {
 		return 0;
 	}
 
-	target->GetZone()->ProcessSpell(NULL, (Entity*)caster, (Entity*)target, true, false, spell, 0);
+	target->GetZone()->ProcessSpell(nullptr, (Entity*)caster, (Entity*)target, true, false, spell, 0);
 	return 0;
 }
 
@@ -12833,7 +12833,7 @@ int EQ2Emu_lua_GetRuleFlagBool(lua_State* state) {
 	string category = lua_interface->GetStringValue(state);
 	string name = lua_interface->GetStringValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
-	Rule *ret = 0;
+	Rule *ret = nullptr;
 	if ((ret = rule_manager.GetGlobalRule(category.c_str(), name.c_str()))) {
 		
 		lua_interface->SetBooleanValue(state, ret->GetBool());
@@ -12850,7 +12850,7 @@ int EQ2Emu_lua_GetRuleFlagInt32(lua_State* state) {
 	string category = lua_interface->GetStringValue(state);
 	string name = lua_interface->GetStringValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
-	Rule *ret = 0;
+	Rule *ret = nullptr;
 	if ((ret = rule_manager.GetGlobalRule(category.c_str(), name.c_str()))) {
 		
 		lua_interface->SetInt32Value(state, ret->GetInt32());
@@ -12867,7 +12867,7 @@ int EQ2Emu_lua_GetRuleFlagFloat(lua_State* state) {
 	string category = lua_interface->GetStringValue(state);
 	string name = lua_interface->GetStringValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
-	Rule *ret = 0;
+	Rule *ret = nullptr;
 	if ((ret = rule_manager.GetGlobalRule(category.c_str(), name.c_str()))) {
 		
 		lua_interface->SetFloatValue(state, ret->GetFloat());
@@ -13398,7 +13398,7 @@ int EQ2Emu_lua_OpenDoor(lua_State* state) {
 			((Widget*)widget)->OpenDoor();
 
 			if(!disable_open_sound && ((Widget*)widget)->IsOpen() && ((Widget*)widget)->GetOpenSound())
-				widget->GetZone()->PlaySoundFile(0, ((Widget*)widget)->GetOpenSound(), ((Widget*)widget)->GetX(), ((Widget*)widget)->GetY(), ((Widget*)widget)->GetZ());
+				widget->GetZone()->PlaySoundFile(nullptr, ((Widget*)widget)->GetOpenSound(), ((Widget*)widget)->GetX(), ((Widget*)widget)->GetY(), ((Widget*)widget)->GetZ());
 		}
 		else
 			lua_interface->LogError("%s: LUA OpenDoor command error: spawn is not valid, either does not exist or is not a widget", lua_interface->GetScriptName(state));
@@ -13421,7 +13421,7 @@ int EQ2Emu_lua_CloseDoor(lua_State* state) {
 			((Widget*)widget)->CloseDoor();
 
 			if(!disable_close_sound && !((Widget*)widget)->IsOpen() && ((Widget*)widget)->GetCloseSound())
-				widget->GetZone()->PlaySoundFile(0, ((Widget*)widget)->GetCloseSound(), ((Widget*)widget)->GetX(), ((Widget*)widget)->GetY(), ((Widget*)widget)->GetZ());
+				widget->GetZone()->PlaySoundFile(nullptr, ((Widget*)widget)->GetCloseSound(), ((Widget*)widget)->GetX(), ((Widget*)widget)->GetY(), ((Widget*)widget)->GetZ());
 		}
 		else
 			lua_interface->LogError("%s: LUA CloseDoor command error: spawn is not valid, either does not exist or is not a widget", lua_interface->GetScriptName(state));
@@ -13791,7 +13791,7 @@ int EQ2Emu_lua_SendTimeUpdate(lua_State* state) {
 
 int EQ2Emu_lua_ChangeFaction(lua_State* state) {
 	bool update_result = false;
-	Faction* faction = 0;	
+	Faction* faction = nullptr;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	int32 faction_id = lua_interface->GetInt32Value(state, 2);
@@ -14675,7 +14675,7 @@ int EQ2Emu_lua_ShowShopWindow(lua_State* state) {
 	Spawn* from_spawn = lua_interface->GetSpawn(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (player) {
-		Client* client = 0;
+		Client* client = nullptr;
 		if (player->IsPlayer())
 			client = ((Player*)player)->GetClient();
 		if (client) {
@@ -14693,7 +14693,7 @@ int EQ2Emu_lua_SetSpawnHouseScript(lua_State* state) {
 	if (target && target->GetDatabaseID() && !target->IsPlayer() && !target->IsBot()) {
 		database.UpdateHouseSpawnScript(target->GetDatabaseID(), lua_script);
 		bool scriptActive = false;
-		if (lua_interface && lua_interface->GetSpawnScript(lua_script.c_str()) != 0) {
+		if (lua_interface && lua_interface->GetSpawnScript(lua_script.c_str()) != nullptr) {
 			scriptActive = true;
 			target->SetSpawnScript(lua_script);
 		}
@@ -14841,7 +14841,7 @@ int EQ2Emu_lua_GetRaid(lua_State* state) {
 				{
 					group->MGroupMembers.readlock(__FUNCTION__, __LINE__);
 					deque<GroupMemberInfo*>* members = group->GetMembers();
-					GroupMemberInfo* info = 0;
+					GroupMemberInfo* info = nullptr;
 					for (itr = members->begin(); itr != members->end(); itr++) {
 						info = *itr;
 						if (info->client)

@@ -167,7 +167,7 @@ int32 WorldDatabase::LoadGuildMembers(Guild* guild) {
 		}
 		else {
 			gm->recruiter_picture_data_size = 0;
-			gm->recruiter_picture_data = 0;
+			gm->recruiter_picture_data = nullptr;
 		}
 		strncpy(gm->name, name, sizeof(gm->name));
 		gm->account_id = GetCharacterAccountID(char_id);
@@ -558,7 +558,7 @@ bool WorldDatabase::AddNewPlayerToServerGuild(int32 account_id, int32 char_id)
 	{
 		// if so, what is the guild ID of the default server guild?
 		int32 guild_id = rule_manager.GetGlobalRule(R_World, GuildAutoJoinID)->GetInt32();
-		Guild* guild = 0;
+		Guild* guild = nullptr;
 		guild = guild_list.GetGuild(guild_id);
 		if (!guild) 
 		{
@@ -594,7 +594,7 @@ bool WorldDatabase::AddNewPlayerToServerGuild(int32 account_id, int32 char_id)
 			gm->member_flags = GUILD_MEMBER_FLAGS_NOTIFY_LOGINS;
 			gm->recruiting_show_adventure_class = 1;
 			gm->recruiter_picture_data_size = 0;
-			gm->recruiter_picture_data = 0;
+			gm->recruiter_picture_data = nullptr;
 
 			guild->AddGuildMember(gm);
 

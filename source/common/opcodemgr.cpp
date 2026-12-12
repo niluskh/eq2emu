@@ -161,7 +161,7 @@ EmuOpcode OpcodeManager::NameSearch(const char *name) {
 RegularOpcodeManager::RegularOpcodeManager()
 {
 	emu_to_eq = nullptr;
-	eq_to_emu = NULL;
+	eq_to_emu = nullptr;
 	EQOpcodeCount = 0;
 	EmuOpcodeCount = 0;
 }

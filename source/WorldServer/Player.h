@@ -523,7 +523,7 @@ public:
 	Skill*	GetSkillByName(const char* name, bool check_update = false) override;
 	Skill*	GetSkillByID(int32 skill_id, bool check_update = false) override;
 	PlayerSkillList* GetSkills();
-	bool DamageEquippedItems(int8 amount = 10, Client* client = 0);
+	bool DamageEquippedItems(int8 amount = 10, Client* client = nullptr);
 	vector<EQ2Packet*>	EquipItem(int16 index, int16 version, int8 appearance_type, int8 slot_id = 255);
 	bool CanEquipItem(Item* item, int8 slot);
 	void SetEquippedItemAppearances();
@@ -665,11 +665,11 @@ public:
 	void	ResetSpawnPackets(int32 id);
 	void	RemoveSpawn(Spawn* spawn, bool delete_spawn = true);
 	bool	ShouldSendSpawn(Spawn* spawn);
-	Client* client = 0;
+	Client* client = nullptr;
 	void SetLevel(int16 level, bool setUpdateFlags = true) override;
 
 	Spawn* GetSpawnWithPlayerID(int32 id){
-		Spawn* spawn = 0;
+		Spawn* spawn = nullptr;
 
 		index_mutex.readlock(__FUNCTION__, __LINE__);
 		if (player_spawn_id_map.count(id) > 0)
@@ -904,7 +904,7 @@ public:
 	PlayerLanguagesList* GetPlayerLanguages() { return &player_languages_list; }
 	bool				HasLanguage(int32 id);
 	bool				HasLanguage(const char* name);
-	bool                CanReceiveQuest(int32 quest_id, int8* ret = 0);
+	bool                CanReceiveQuest(int32 quest_id, int8* ret = nullptr);
 	float               GetBoatX() { if (info) return info->GetBoatX(); return 0; }
 	float               GetBoatY() { if (info) return info->GetBoatY(); return 0; }
 	float               GetBoatZ() { if (info) return info->GetBoatZ(); return 0; }
@@ -968,7 +968,7 @@ public:
 	void LockAllSpells();
 
 	/// <summary>Unlocks all Spells, Combat arts, and Abilities (not trade skill spells)</summary>
-	void UnlockAllSpells(bool modify_recast = false, Spell* exception = 0);
+	void UnlockAllSpells(bool modify_recast = false, Spell* exception = nullptr);
 
 	/// <summary>Locks the given spell as well as all spells with a shared timer</summary>
 	void LockSpell(Spell* spell, int16 recast);
@@ -1085,7 +1085,7 @@ public:
 		reset_mentorship = true;
 	}
 	
-	bool SerializeItemPackets(EquipmentItemList* equipList, vector<EQ2Packet*>* packets, Item* item, int16 version, Item* to_item = 0);
+	bool SerializeItemPackets(EquipmentItemList* equipList, vector<EQ2Packet*>* packets, Item* item, int16 version, Item* to_item = nullptr);
 
 	void AddGMVisualFilter(int32 filter_type, int32 filter_value, const char* filter_search_str, int16 visual_tag);
 	int16 MatchGMVisualFilter(int32 filter_type, int32 filter_value, const char* filter_search_str, bool in_vismutex_lock = false);
