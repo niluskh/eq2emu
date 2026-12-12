@@ -741,7 +741,7 @@ void SpellProcess::SendFinishedCast(LuaSpell* spell, Client* client){
 			AddConcentration(spell);
 			if (client && spell->spell && !spell->spell->GetSpellData()->friendly_spell) {
 				if(!client->GetPlayer()->EngagedInCombat()) {
-					client->GetPlayer()->InCombat(true, false);
+					client->GetPlayer()->SetPlayerCombat(true, false);
 					client->GetPlayer()->SetRangeAttack(false);
 				}
 				else if(client->GetPlayer()->EngagedInCombat() && 
@@ -750,7 +750,7 @@ void SpellProcess::SendFinishedCast(LuaSpell* spell, Client* client){
 					if(target) {
 						float distance = client->GetPlayer()->GetDistance(target);
 						if(distance <= rule_manager.GetZoneRule(client->GetCurrentZoneID(), R_Combat, MaxCombatRange)->GetFloat()) {
-							client->GetPlayer()->InCombat(true, false);
+							client->GetPlayer()->SetPlayerCombat(true, false);
 							client->GetPlayer()->SetRangeAttack(false);
 						}
 					}

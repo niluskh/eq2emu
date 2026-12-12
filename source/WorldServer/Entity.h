@@ -1896,7 +1896,7 @@ public:
 	float GetSpeed() override;
 	float GetAirSpeed();
 	float GetBaseSpeed() override { return base_speed; }
-	void SetSpeed(float val, bool override_ = false) { if ((base_speed == 0.0f && val > 0.0f) || override_) base_speed = val;  speed = val; }
+	void SetEntitySpeed(float val, bool override_ = false) { if ((base_speed == 0.0f && val > 0.0f) || override_) base_speed = val;  speed = val; }
 	void SetSpeedMultiplier(float val) { speed_multiplier = val; }
 
 	void SetThreatTransfer(ThreatTransfer* transfer);

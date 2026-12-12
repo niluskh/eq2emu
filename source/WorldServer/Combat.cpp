@@ -561,7 +561,7 @@ bool Entity::SpellAttack(Spawn* victim, float distance, LuaSpell* luaspell, int8
 				if(IsPlayer())
 					client = static_cast<Player*>(this)->GetClient();
 				if(client) {
-					client->GetPlayer()->InCombat(true, client->GetPlayer()->GetRangeAttack());
+					client->GetPlayer()->SetPlayerCombat(true, client->GetPlayer()->GetRangeAttack());
 				}
 				InCombat(true);
 			}
@@ -1458,7 +1458,7 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 			safe_delete(packet);
 		}
 
-		static_cast<Player*>(this)->InCombat(false);
+		static_cast<Player*>(this)->SetPlayerCombat(false);
 	}
 
 	if (IsPlayer() && dead->IsEntity())

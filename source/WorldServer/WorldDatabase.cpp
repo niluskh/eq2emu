@@ -2186,7 +2186,7 @@ bool WorldDatabase::loadCharacterProperties(Client* client, bool preload) {
 			matched = true;
 			if (!preload) {
 				float new_speed = static_cast<float>(atof(prop_value));
-				client->GetPlayer()->SetSpeed(new_speed, true);
+				client->GetPlayer()->SetEntitySpeed(new_speed, true);
 				client->GetPlayer()->SetCharSheetChanged(true);
 			}
 		}

@@ -1454,7 +1454,7 @@ bool Spawn::TakeDamage(int32 damage){
 	if(damage >= hp) {
 		SetHP(0);
 		if (IsPlayer()) {
-			static_cast<Player*>(this)->InCombat(false);
+			static_cast<Player*>(this)->SetPlayerCombat(false);
 			static_cast<Player*>(this)->SetRangeAttack(false);
 			GetZone()->TriggerCharSheetTimer(); // force char sheet updates now
 		}
@@ -3154,7 +3154,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 		if(IsEntity() && (static_cast<Entity*>(this)->IsMezzedOrStunned() || static_cast<Entity*>(this)->IsRooted())) {
 			SetAppearancePosition(GetX(),GetY(),GetZ());
 			if ( IsEntity() )
-				static_cast<Entity*>(this)->SetSpeed(0.0f);
+				static_cast<Entity*>(this)->SetEntitySpeed(0.0f);
 			
 			SetSpeed(0.0f);
 			position_changed = true;
@@ -3198,7 +3198,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				if (IsEntity())
 					speed = static_cast<Entity*>(this)->GetMaxSpeed();
 				if (IsEntity())
-					static_cast<Entity*>(this)->SetSpeed(speed);
+					static_cast<Entity*>(this)->SetEntitySpeed(speed);
 				
 				SetSpeed(speed);
 			}
@@ -3278,7 +3278,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 				if(data)
 				{
 					if(IsEntity()) {
-						static_cast<Entity*>(this)->SetSpeed(data->speed);
+						static_cast<Entity*>(this)->SetEntitySpeed(data->speed);
 					}
 					SetSpeed(data->speed);
 					if(data->use_movement_location_heading)
@@ -3560,7 +3560,7 @@ void Spawn::AddRunningLocation(float x, float y, float z, float speed, float dis
 		return;
 
 	if ( IsEntity() )
-		static_cast<Entity*>(this)->SetSpeed(speed);
+		static_cast<Entity*>(this)->SetEntitySpeed(speed);
 	else
 		this->SetSpeed(speed);
 

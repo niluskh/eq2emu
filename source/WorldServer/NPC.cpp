@@ -43,7 +43,7 @@ extern RuleManager rule_manager;
 NPC::NPC(){	
 	Initialize();
 	if (GetMaxSpeed() > 0)
-		SetSpeed(GetMaxSpeed());
+		SetEntitySpeed(GetMaxSpeed());
 }
 
 NPC::NPC(NPC* old_npc){
@@ -266,7 +266,7 @@ void NPC::Runback(float distance, bool stopFollowing){
 	}
 
 	m_runningBack = true;
-	SetSpeed(GetMaxSpeed()*2);
+	SetEntitySpeed(GetMaxSpeed()*2);
 
 	if (distance <= 5.0f && CheckLoS(glm::vec3(runback->x, runback->z, runback->y + 1.0f), glm::vec3(GetX(), GetZ(), GetY() + 1.0f)))
 	{
@@ -360,7 +360,7 @@ void NPC::InCombat(bool val){
 		AddIconValue(64);
 		// In combat so lets set the NPC's speed to its max speed
 		if (GetMaxSpeed() > 0)
-			SetSpeed(GetMaxSpeed());
+			SetEntitySpeed(GetMaxSpeed());
 	}
 	else{
 		SetLockedNoLoot(ENCOUNTER_STATE_AVAILABLE);

@@ -1956,7 +1956,7 @@ int EQ2Emu_lua_SpellDamage(lua_State* state) {
 		if (success) {
 			Spell* spell = luaspell->spell;
 			if (caster->IsPlayer() && spell && spell->GetSpellData()->target_type == 1 && spell->GetSpellData()->spell_book_type == 1) { //offense combat art
-				static_cast<Player*>(caster)->InCombat(true);
+				static_cast<Player*>(caster)->SetPlayerCombat(true);
 				if (caster->GetZone())
 					caster->GetZone()->TriggerCharSheetTimer();
 			}
@@ -2062,7 +2062,7 @@ int EQ2Emu_lua_SpellDamageExt(lua_State* state) {
 		if (success) {
 			Spell* spell = luaspell->spell;
 			if (caster->IsPlayer() && spell && spell->GetSpellData()->target_type == 1 && spell->GetSpellData()->spell_book_type == 1) { //offense combat art
-				static_cast<Player*>(caster)->InCombat(true);
+				static_cast<Player*>(caster)->SetPlayerCombat(true);
 				if (caster->GetZone())
 					caster->GetZone()->TriggerCharSheetTimer();
 			}
@@ -2392,7 +2392,7 @@ int EQ2Emu_lua_SetSpeed(lua_State* state) {
 		spawn->SetSpeed(value);
 		
 		if(spawn->IsEntity())
-			static_cast<Entity*>(spawn)->SetSpeed(value);
+			static_cast<Entity*>(spawn)->SetEntitySpeed(value);
 		if (spawn->IsPlayer()) {
 			Client* client = static_cast<Player*>(spawn)->GetClient();
 			if (client) {

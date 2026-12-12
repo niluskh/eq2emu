@@ -3933,7 +3933,7 @@ PlayerSkillList* Player::GetSkills(){
 	return &skill_list;
 }
 
-void Player::InCombat(bool val, bool range) {
+void Player::SetPlayerCombat(bool val, bool range) {
 	if (val)
 		GetInfoStruct()->set_flags(GetInfoStruct()->get_flags() | (1 << (range?CF_RANGED_AUTO_ATTACK:CF_AUTO_ATTACK)));
 	else

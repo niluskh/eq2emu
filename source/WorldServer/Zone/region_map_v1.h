@@ -65,6 +65,7 @@ public:
 	void InsertRegionNode(ZoneServer* zone, int32 version, std::string regionName, std::string envName, uint32 gridID, uint32 triggerWidgetID, float dist = 0.0f) override;
 	void RemoveRegionNode(std::string regionName) override;
 protected:
+	using RegionMap::Load;
 	virtual bool Load(FILE *fp, std::string inZoneLowerName, int32 regionVersion);
 
 private:

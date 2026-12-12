@@ -1798,7 +1798,7 @@ void Entity::CalculateApplyWeight() {
 		GetInfoStruct()->set_weight(total_weight);
 		
 		SetSpeedMultiplier(GetHighestSnare());
-		static_cast<Player*>(this)->SetSpeed(GetSpeed());
+		static_cast<Player*>(this)->SetEntitySpeed(GetSpeed());
 		if(static_cast<Player*>(this)->GetClient()) {
 			static_cast<Player*>(this)->GetClient()->SendControlGhost();
 		}
