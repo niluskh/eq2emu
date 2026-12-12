@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../common/FixedField.h"
 #ifdef WIN32
 	#include <WinSock2.h>
 	#include <windows.h>
@@ -215,13 +216,13 @@ void WorldDatabase::LoadDataFromRow(DatabaseResult* result, Item* item)
 
 	const char* offerQuestName = result->GetFieldValueStr("offers_quest_name");
 	if(offerQuestName)
-		strncpy(item->generic_info.offers_quest_name,offerQuestName,255);
+		CopyPaddedPrefix<255>(item->generic_info.offers_quest_name, offerQuestName);
 	else
 		strcpy(item->generic_info.offers_quest_name,"");
 
 	const char* requiredQuestName = result->GetFieldValueStr("required_by_quest_name");
 	if(requiredQuestName)
-		strncpy(item->generic_info.required_by_quest_name,requiredQuestName,255);
+		CopyPaddedPrefix<255>(item->generic_info.required_by_quest_name, requiredQuestName);
 	else
 		strcpy(item->generic_info.required_by_quest_name,"");
 		

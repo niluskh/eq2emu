@@ -20,6 +20,7 @@
 #ifndef TITLES_H_
 #define TITLES_H_
 
+#include "../common/FixedField.h"
 #include <string>
 #include <map>
 #include <vector>
@@ -34,7 +35,7 @@ public:
 	Title(Title* title);
 	~Title();
 	void			SetID(int32 id) {this->id = id;}
-	void			SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
+	void			SetName(const char *name) {CopyPaddedField(this->name, name);}
 	void			SetPrefix(int8 prefix) {this->prefix = prefix;}
 	void			SetSaveNeeded(bool save_needed) {this->save_needed = save_needed;}
 

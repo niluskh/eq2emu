@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../common/FixedField.h"
 #include <assert.h>
 #include "../../common/debug.h"
 #include "../../common/Log.h"
@@ -36,8 +37,8 @@ Rule::Rule() {
 Rule::Rule(int32 category, int32 type, const char *value, const char *combined) {
 	this->category = category;
 	this->type = type;
-	strncpy(this->value, value, sizeof(this->value));
-	strncpy(this->combined, combined, sizeof(this->combined));
+	CopyPaddedField(this->value, value);
+	CopyPaddedField(this->combined, combined);
 }
 
 Rule::Rule (Rule *rule_in) {

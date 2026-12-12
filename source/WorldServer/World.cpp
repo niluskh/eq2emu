@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../common/FixedField.h"
 #include <boost/algorithm/string.hpp>
 #include <string>
 #include <iostream>
@@ -1231,7 +1232,7 @@ bool PeerManager::GetClientGuildDetails(int32 matchCharID, GuildMember* member_d
 				if(character_id == matchCharID) {
 					member_details->account_id = account_id;
 					member_details->character_id = character_id;
-					strncpy(member_details->name, char_name.c_str(), sizeof(member_details->name));
+					CopyPaddedField(member_details->name, char_name.c_str());
 					member_details->guild_status = 0;
 					member_details->points = 0.0;
 					member_details->adventure_class = adventure_class;
@@ -1755,13 +1756,13 @@ bool World::ReportBug(string data, char* player_name, int32 account_id, const ch
 	BugReport* report = (BugReport*)outpack->pBuffer;
 
 	if (list.size() < 7) {
-		strncpy(report->category, "AutoBug", 7);
-		strncpy(report->subcategory, "AutoGenerate", 12);
-		strncpy(report->causes_crash, "N", 1);
-		strncpy(report->reproducible, "Y", 1);
+		memcpy(report->category, "AutoBug", 7);
+		memcpy(report->subcategory, "AutoGenerate", 12);
+		memcpy(report->causes_crash, "N", 1);
+		memcpy(report->reproducible, "Y", 1);
 		strncpy(report->summary, data.c_str(), data.length() > 127 ? 127 : data.length());
 		strncpy(report->description, data.c_str(), data.length() > 1999 ? 1999 : data.length());
-		strncpy(report->version, "CUR", 3);
+		memcpy(report->version, "CUR", 3);
 	}
 	else
 	{
@@ -1774,8 +1775,8 @@ bool World::ReportBug(string data, char* player_name, int32 account_id, const ch
 		strncpy(report->version, list[6].c_str(), list[6].length() > 31 ? 31 : list[6].length());
 	}
 
-	strncpy(report->player, player_name, strlen(player_name) > 63 ? 63 : strlen(player_name));
-	strncpy(report->spawn_name, spawn_name, strlen(spawn_name) > 63 ? 63 : strlen(spawn_name));
+	memcpy(report->player, player_name, strlen(player_name) > 63 ? 63 : strlen(player_name));
+	memcpy(report->spawn_name, spawn_name, strlen(spawn_name) > 63 ? 63 : strlen(spawn_name));
 	report->spawn_id = spawn_id;
 	report->account_id = account_id;
 	report->zone_id = zone_id;

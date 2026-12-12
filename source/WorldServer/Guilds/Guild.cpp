@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../../common/FixedField.h"
 #include <string.h>
 #include <math.h>
 #include <assert.h>
@@ -109,7 +110,7 @@ void Guild::SetName(const char* name, bool send_packet) {
 
 	assert(name);
 
-	strncpy(this->name, name, sizeof(this->name));
+	CopyPaddedField(this->name, name);
 	if (send_packet) {
 		LogWrite(GUILD__DEBUG, 1, "Guilds", "Setting Guild Name to '%s'...", name);
 		SendGuildUpdate();
@@ -131,7 +132,7 @@ void Guild::SetMOTD(const char *motd, bool send_packet) {
 
 	assert(motd);
 
-	strncpy(this->motd, motd, sizeof(this->motd));
+	CopyPaddedField(this->motd, motd);
 	if (send_packet) {
 		LogWrite(GUILD__DEBUG, 1, "Guilds", "Setting Guild MOTD text:\n'%s'", motd);
 		SendGuildUpdate();
@@ -667,7 +668,7 @@ bool Guild::AddNewGuildMember(Client *client, const char *invited_by, int8 rank)
 
 		gm->account_id = player->GetClient()->GetAccountID();
 		gm->character_id = player->GetCharacterID();
-		strncpy(gm->name, player->GetName(), sizeof(gm->name));
+		CopyPaddedField(gm->name, player->GetName());
 		gm->guild_status = 0;
 		gm->points = 0.0;
 		gm->adventure_class = player->GetAdventureClass();

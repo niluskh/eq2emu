@@ -1,6 +1,7 @@
 #ifndef COLLECTIONS_H_
 #define COLLECTIONS_H_
 
+#include "../../common/FixedField.h"
 #include "../../common/types.h"
 #include "../../common/Mutex.h"
 #include "../Items/Items.h"
@@ -27,8 +28,8 @@ public:
 	virtual ~Collection();
 
 	void SetID(int32 id) {this->id = id;}
-	void SetName(const char *name) {strncpy(this->name, name, sizeof(this->name));}
-	void SetCategory(const char *category) {strncpy(this->category, category, sizeof(this->category));}
+	void SetName(const char *name) {CopyPaddedField(this->name, name);}
+	void SetCategory(const char *category) {CopyPaddedField(this->category, category);}
 	void SetLevel(int8 level) {this->level = level;}
 	void SetCompleted(bool completed) {this->completed = completed;}
 	void SetSaveNeeded(bool save_needed) {this->save_needed = save_needed;}

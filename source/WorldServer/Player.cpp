@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../common/FixedField.h"
 #include "Player.h"
 #include "../common/MiscFunctions.h"
 #include "World.h"
@@ -388,7 +389,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 
 	if (packet) {
 		char name[40];
-		strncpy(name,info_struct->get_name().c_str(),40);
+		CopyPaddedPrefix<40>(name, info_struct->get_name().c_str());
 		packet->setDataByName("character_name", name);
 		packet->setDataByName("race", info_struct->get_race());
 		packet->setDataByName("gender", info_struct->get_gender());
@@ -409,7 +410,7 @@ EQ2Packet* PlayerInfo::serialize(int16 version) {
 			packet->setDataByName("account_age_bonus", 0);
 		//TODO: 2021 FIX THIS CASTING
 		char deity[32];
-		strncpy(deity, info_struct->get_deity().c_str(), 32);
+		CopyPaddedPrefix<32>(deity, info_struct->get_deity().c_str());
 		packet->setDataByName("deity", deity);
 		
 		packet->setDataByName("last_name", player->GetLastName());
@@ -1005,7 +1006,7 @@ EQ2Packet* PlayerInfo::serializePet(int16 version) {
 			if(info_struct->get_pet_id() != 0xFFFFFFFF) {
 				packet->setDataByName("pet_id", info_struct->get_pet_id());
 				char pet_name[32];
-				strncpy(pet_name, info_struct->get_pet_name().c_str(), 32);
+				CopyPaddedPrefix<32>(pet_name, info_struct->get_pet_name().c_str());
 				packet->setDataByName("name", pet_name);
 			}
 			else {

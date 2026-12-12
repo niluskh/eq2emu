@@ -21,6 +21,7 @@ along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef ACHIEVEMENTS_H_
 #define ACHIEVEMENTS_H_
 
+#include "../../common/FixedField.h"
 #include "../../common/types.h"
 #include "../../common/Mutex.h"
 #include "../Items/Items.h"
@@ -55,11 +56,11 @@ public:
 	virtual ~Achievement();
 
 	void SetID(int32 id) {this->id = id;}
-	void SetTitle(const char *title) {strncpy(this->title, title, sizeof(this->title));}
-	void SetUncompletedText(const char *uncompleted_text) {strncpy(this->uncompleted_text, uncompleted_text, sizeof(this->uncompleted_text));}
-	void SetCompletedText(const char *completed_text) {strncpy(this->completed_text, completed_text, sizeof(this->completed_text));}
-	void SetCategory(const char *category) {strncpy(this->category, category, sizeof(this->category));}
-	void SetExpansion(const char *expansion) {strncpy(this->expansion, expansion, sizeof(this->expansion));}
+	void SetTitle(const char *title) {CopyPaddedField(this->title, title);}
+	void SetUncompletedText(const char *uncompleted_text) {CopyPaddedField(this->uncompleted_text, uncompleted_text);}
+	void SetCompletedText(const char *completed_text) {CopyPaddedField(this->completed_text, completed_text);}
+	void SetCategory(const char *category) {CopyPaddedField(this->category, category);}
+	void SetExpansion(const char *expansion) {CopyPaddedField(this->expansion, expansion);}
 	void SetIcon(int16 icon) {this->icon = icon;}
 	void SetPointValue(int32 point_value) {this->point_value = point_value;}
 	void SetQtyReq(int32 qty_req) {this->qty_req = qty_req;}

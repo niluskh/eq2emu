@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "../common/FixedField.h"
 #include <math.h>
 #include <iostream>
 #include <sstream>
@@ -1209,7 +1210,7 @@ void WorldDatabase::LoadSpiritShards(ZoneServer* zone){
 		shard->appearance.activity_status = atoul(row[23]);
 
 		if(row[24])
-			strncpy(shard->appearance.sub_title, row[24], sizeof(shard->appearance.sub_title));
+			CopyPaddedField(shard->appearance.sub_title, row[24]);
 
 		if(row[25])
 			shard->SetPrefixTitle(row[25]);
@@ -3160,9 +3161,9 @@ void WorldDatabase::LoadZoneInfo(ZoneInfo* zone_info) {
 	if (result && mysql_num_rows(result) > 0) {
 		MYSQL_ROW row;
 		row = mysql_fetch_row(result);
-		strncpy(zone_info->name, row[0], sizeof(zone_info->name));
-		strncpy(zone_info->file, row[1], sizeof(zone_info->file));
-		strncpy(zone_info->description, row[2], sizeof(zone_info->description));
+		CopyPaddedField(zone_info->name, row[0]);
+		CopyPaddedField(zone_info->file, row[1]);
+		CopyPaddedField(zone_info->description, row[2]);
 		zone_info->underworld = atof(row[3]);
 		zone_info->safe_x = atof(row[4]);
 		zone_info->safe_y = atof(row[5]);
@@ -3172,12 +3173,12 @@ void WorldDatabase::LoadZoneInfo(ZoneInfo* zone_info) {
 		zone_info->max_level = atoi(row[9]);
 		zone_info->instance_type = (atoi(row[10]) == 0) ? 0 : atoi(row[10]) - 1;
 		zone_info->shutdown_timer = atoul(row[11]);
-		row[12] == nullptr ? strncpy(zone_info->zone_motd, "", sizeof(zone_info->zone_motd)) : strncpy(zone_info->zone_motd, row[12], sizeof(zone_info->zone_motd));
+		CopyPaddedField(zone_info->zone_motd, row[12] ? row[12] : "");
 		zone_info->default_reenter_time = atoi(row[13]);
 		zone_info->default_reset_time = atoi(row[14]);
 		zone_info->default_lockout_time = atoi(row[15]);
 		zone_info->force_group_to_zone = atoi(row[16]);
-		row[17] == nullptr ? strncpy(zone_info->lua_script, "", sizeof(zone_info->lua_script)) : strncpy(zone_info->lua_script, row[17], sizeof(zone_info->lua_script));
+		CopyPaddedField(zone_info->lua_script, row[17] ? row[17] : "");
 		zone_info->xp_modifier = atof(row[18]);
 		zone_info->ruleset_id = atoul(row[19]);
 		if ((ruleset_id = atoul(row[19])) > 0 && !rule_manager.SetZoneRuleSet(zone_info->id, ruleset_id))
@@ -3188,10 +3189,10 @@ void WorldDatabase::LoadZoneInfo(ZoneInfo* zone_info) {
 		zone_info->always_loaded	= atoi(row[21]);
 		zone_info->city_zone		= atoi(row[22]);
 		zone_info->start_zone		= atoi(row[23]);
-		row[24] == nullptr ? strncpy(zone_info->zone_type, "", sizeof(zone_info->zone_type)) : strncpy(zone_info->zone_type, row[24], sizeof(zone_info->zone_type));
+		CopyPaddedField(zone_info->zone_type, row[24] ? row[24] : "");
 		zone_info->weather_allowed	= atoi(row[25]);
 
-		strncpy(zone_info->sky_file, row[26], sizeof(zone_info->sky_file));
+		CopyPaddedField(zone_info->sky_file, row[26]);
 	}
 }
 
@@ -4546,7 +4547,7 @@ void WorldDatabase::Save(Client* client){
 		zone_id = client->GetCurrentZone()->GetZoneID();
 	
 	char charName[64];
-	strncpy(charName, client->GetPlayer()->GetName(),64);
+	CopyPaddedPrefix<64>(charName, client->GetPlayer()->GetName());
 	query.AddQueryAsync(client->GetCharacterID(), this, Q_UPDATE, "update characters set name='%s',current_zone_id=%u, x=%f, y=%f, z=%f, heading=%f, level=%i,instance_id=%i,last_saved=%i, `class`=%i, `tradeskill_level`=%i, `tradeskill_class`=%i, `group_id`=%u, deity = %u, alignment = %u, zone_duplicating_id = %u, grid_id = %u where id = %u", getSafeEscapeString(charName).c_str(), zone_id, player->GetX(), player->GetY(), player->GetZ(), player->GetHeading(), player->GetLevel(), instance_id, client->GetLastSavedTimeStamp(), client->GetPlayer()->GetAdventureClass(), client->GetPlayer()->GetTSLevel(), client->GetPlayer()->GetTradeskillClass(), client->GetPlayer()->GetGroupMemberInfo() ? client->GetPlayer()->GetGroupMemberInfo()->group_id : client->GetRejoinGroupID(), client->GetPlayer()->GetDeity(), client->GetPlayer()->GetInfoStruct()->get_alignment(), client->GetDuplicatingZoneID(), client->GetPlayer()->GetLocation(), client->GetCharacterID());
 	Query query2;
 	query2.AddQueryAsync(client->GetCharacterID(), this, Q_UPDATE, "update character_details set hp=%u, power=%u, str=%i, sta=%i, agi=%i, wis=%i, intel=%i, heat=%i, cold=%i, magic=%i, mental=%i, divine=%i, disease=%i, poison=%i, coin_copper=%u, coin_silver=%u, coin_gold=%u, coin_plat=%u, max_hp = %u, max_power=%u, xp = %u, xp_needed = %u, xp_debt = %f, xp_vitality = %f, tradeskill_xp = %u, tradeskill_xp_needed = %u, tradeskill_xp_vitality = %f, bank_copper = %u, bank_silver = %u, bank_gold = %u, bank_plat = %u, status_points = %u, bind_zone_id=%u, bind_x = %f, bind_y = %f, bind_z = %f, bind_heading = %f, house_zone_id=%u, combat_voice = %i, emote_voice = %i, biography='%s', flags=%u, flags2=%u, last_name='%s', assigned_aa = %i, unassigned_aa = %i, tradeskill_aa = %i, unassigned_tradeskill_aa = %i, prestige_aa = %i, unassigned_prestige_aa = %i, tradeskill_prestige_aa = %i, unassigned_tradeskill_prestige_aa = %i, pet_name = '%s' where char_id = %u",
@@ -8245,7 +8246,7 @@ void WorldDatabase::LoadCharacterSpellEffects(int32 char_id, Client* client, int
 	while (result.Next()) {
 //result.GetInt8Str
 		char spell_name[60];
-		strncpy(spell_name, result.GetStringStr("name"), 60);
+		CopyPaddedPrefix<60>(spell_name, result.GetStringStr("name"));
 
 		const int32 caster_char_id = result.GetInt32Str("caster_char_id");
 		const int32 target_char_id = result.GetInt32Str("target_char_id");

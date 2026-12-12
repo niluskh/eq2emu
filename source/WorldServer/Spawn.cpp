@@ -17,6 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../common/FixedField.h"
 #include "Spawn.h"
 #include <stdio.h>
 #include "../common/timer.h"
@@ -493,7 +494,7 @@ void Spawn::InitializeFooterPacketData(Player* player, PacketStruct* footer) {
 
 
 	if (strlen(appearance.name) < 1)
-		strncpy(appearance.name,to_string(GetID()).c_str(),128);
+		CopyPaddedPrefix<128>(appearance.name, to_string(GetID()).c_str());
 	if(footer->GetVersion() > 561) {
 		footer->setMediumStringByName("name", appearance.name);
 		footer->setMediumStringByName("guild", appearance.sub_title);
