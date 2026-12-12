@@ -1,6 +1,8 @@
 name: Static analysis
 
 on:
+  push:
+    branches: [epic-19-development-foundation]
   pull_request:
     branches: [develop]
 
@@ -8,14 +10,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: static-analysis-${{ github.event.pull_request.number }}
+  group: static-analysis-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   analyze:
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
+      PRESET: ${{ matrix.preset }}
       LC_ALL: C
       TIDY: clang-tidy-18
       JOBS: 3
@@ -41,7 +48,22 @@ jobs:
             libboost-program-options-dev libboost-regex-dev libfmt-dev \
             libssl-dev zlib1g-dev liblua5.4-dev libglm-dev
 
-      - name: Configure Debug
+      - name: Check out Catch2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: catchorg/Catch2
+          ref: 2b60af89e23d28eefc081bc930831ee9d45ea58b # v3.8.1
+          path: build/catch-src
+          persist-credentials: false
+
+      - name: Prepare the private Catch2 prefix
+        run: |
+          cmake -S build/catch-src -B build/catch-build -G Ninja -DBUILD_TESTING=OFF \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/build/catch"
+          cmake --build build/catch-build --parallel "$JOBS"
+          cmake --install build/catch-build
+
+      - name: Configure servers and tests
         run: |
           mkdir -p build/reports
           {
@@ -49,18 +71,29 @@ jobs:
             g++ --version
             "$TIDY" --version
           } > build/reports/versions.txt
-          cmake --preset debug -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DEQ2EMU_NATIVE_ARCH=OFF \
+          cmake --preset "$PRESET" -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$PWD/build/catch" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DEQ2EMU_NATIVE_ARCH=OFF \
             -DCMAKE_POLICY_DEFAULT_CMP0077=NEW \
             -DEQ2EMU_RECAST_SOURCE_DIR="$PWD/build/recastnavigation"
+
+      - name: Verify analysis configuration
+        if: matrix.preset == 'debug'
+        run: |
           test -s .clang-tidy
           test -s build/debug/compile_commands.json
           "$TIDY" -p build/debug --verify-config source/LoginServer/net.cpp
 
-      - name: Build Login and WorldServer
+      - name: Build Login, WorldServer and offline tests
         id: compile
         run: |
-          cmake --build --preset debug --target Login WorldServer --parallel "$JOBS" \
-            > build/reports/build.log 2>&1
+          cmake --build --preset "$PRESET" --target Login WorldServer eq2emu_tests packet_tests \
+            --parallel "$JOBS" \
+            > build/reports/build.log 2>&1 || { tail -n 100 build/reports/build.log; exit 1; }
+
+      - name: Run offline tests
+        shell: bash
+        run: |
+          ctest --test-dir "build/$PRESET" --no-tests=error --output-on-failure 2>&1 | tee build/reports/ctest.log
 
       - name: Summarize compiler diagnostics
         if: always() && steps.compile.outcome != 'skipped'
@@ -71,6 +104,7 @@ jobs:
           cat build/reports/compiler.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run Clang-Tidy and Clang Static Analyzer
+        if: matrix.preset == 'debug'
         run: |
           status=0
           python3 tools/clang-tidy.py build/debug --tool "$TIDY" -j "$JOBS" \
@@ -83,7 +117,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: static-analysis
+          name: static-analysis-${{ matrix.preset }}
           path: build/reports/
           if-no-files-found: error
           retention-days: 14
