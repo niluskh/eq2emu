@@ -4,7 +4,6 @@
         "loginport": "9100",
         "worldname": "TestLabs",
         "worldaddress": "ENTERIP",
-        "internalworldaddress": "ENTERIP",
         "worldport": "9001",
         "locked": "false",
         "account": "testlabs",
