@@ -17,6 +17,7 @@ catch_discover_tests(eq2emu_tests)
 # Exercise the login payload writer without linking either server entry point.
 add_executable(packet_tests
     characterization/login_packet.cpp
+    unit/login_listener.cpp
     ../source/common/ConfigReader.cpp
     ../source/common/PacketStruct.cpp
     ../source/common/xmlParser.cpp
