@@ -259,9 +259,9 @@ void Widget::OpenDoor(){
 	std::lock_guard<std::mutex> lk(MWidgetMutex);
 	if(GetOpenHeading() >= 0)
 		SetHeading(GetOpenHeading());
-	float openX = GetOpenX();
-	float openY = GetOpenY();
-	float openZ = GetOpenZ();
+	const float openX = GetOpenX();
+	const float openY = GetOpenY();
+	const float openZ = GetOpenZ();
 	if(openX != 0 || openY != 0 || openZ != 0 ) {
 		float x = GetX();
 		float y = GetY();
@@ -360,7 +360,7 @@ void Widget::HandleUse(Client* client, string command, int8 overrideWidgetType){
 		overrideWidgetType = widget_type;
 
 	if (client) {
-		bool meets_quest_reqs = MeetsSpawnAccessRequirements(client->GetPlayer());
+		const bool meets_quest_reqs = MeetsSpawnAccessRequirements(client->GetPlayer());
 		if (!meets_quest_reqs && (GetQuestsRequiredOverride() & 2) == 0)
 			return;
 		else if (meets_quest_reqs && appearance.show_command_icon != 1)
@@ -374,7 +374,7 @@ void Widget::HandleUse(Client* client, string command, int8 overrideWidgetType){
 		client->SetTemporaryTransportID(0);
 		GetZone()->GetTransporters(&destinations, client, GetTransporterID());
 	}
-	bool skipHouseCommands = (cmdlower == "access" || cmdlower == "visit");
+	const bool skipHouseCommands = (cmdlower == "access" || cmdlower == "visit");
 	if (!skipHouseCommands && destinations.size() && client)
 		client->ProcessTeleport(this, &destinations, GetTransporterID());
 	else if (!skipHouseCommands && (overrideWidgetType == WIDGET_TYPE_DOOR || overrideWidgetType == WIDGET_TYPE_LIFT)){

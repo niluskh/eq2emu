@@ -31,7 +31,7 @@ void WorldDatabase::LoadRaceTypes() {
 		int32 count = 0;
 
 		while (result.Next()) {
-			int16 race_id = result.GetInt16Str("race_id");
+			const int16 race_id = result.GetInt16Str("race_id");
 			if (race_id > 0) {
 				race_types_list.AddRaceType(result.GetInt16Str("model_type"), race_id, result.GetStringStr("category"), result.GetStringStr("subcategory"), result.GetStringStr("model_name"));
 				count++;

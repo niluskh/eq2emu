@@ -53,7 +53,7 @@ sint8 PlayerFaction::GetCon(int32 faction_id){
 		return (faction_id-5);
 	}
 
-	sint32 value = GetFactionValue(faction_id);
+	const sint32 value = GetFactionValue(faction_id);
 	if(value >= -9999 && value <= 9999)
 		return 0;
 	else{

@@ -982,7 +982,7 @@ int32 WorldDatabase::LoadItemModStrings(int32 item_id)
 	else {
 		while( result.Next() )
 		{
-			int32 item_id = result.GetInt32Str("item_id");
+			const int32 item_id = result.GetInt32Str("item_id");
 			if(id != item_id)
 			{
 				item = master_item_list.GetItem(item_id);
@@ -1114,7 +1114,7 @@ int64 WorldDatabase::LoadNextUniqueItemID()
 	{
 		if(row[0])
 		{
-			int64 max_ = strtoull(row[0], nullptr, 0);
+			const int64 max_ = strtoull(row[0], nullptr, 0);
 			LogWrite(ITEM__DEBUG, 0, "Items", "%s: max(id): %u", __FUNCTION__, max_);
 			return max_;
 		}
@@ -1139,8 +1139,8 @@ void WorldDatabase::ResetNextUniqueItemID()
 	{
 		if(row[0] && row2[0])
 		{
-			int64 max_cur = strtoull(row[0], nullptr, 0);
-			int64 max_expected = strtoull(row2[0], nullptr, 0);
+			const int64 max_cur = strtoull(row[0], nullptr, 0);
+			const int64 max_expected = strtoull(row2[0], nullptr, 0);
 			string update_item = string("ALTER SEQUENCE seq_character_items RESTART WITH %llu");
 			if(max_cur < max_expected)
 				query.AddQueryAsync(0, this, Q_UPDATE, update_item.c_str(), max_expected);
@@ -1347,7 +1347,7 @@ void WorldDatabase::LoadCharacterItemList(int32 account_id, int32 char_id, Playe
 				// we need the items basics (unique id slot id bag id) to continue this temporary check
 				if(item->CheckFlag(TEMPORARY)) {
 					std::time_t last_saved =  static_cast<std::time_t>(atoul(row[15]));
-					double timeInSeconds = std::difftime(std::time(nullptr), last_saved);
+					const double timeInSeconds = std::difftime(std::time(nullptr), last_saved);
 						LogWrite(ITEM__INFO, 0, "Items", "Character ID %u has a temporary item %s time in seconds %f last saved.", char_id, item->name.c_str(), timeInSeconds);
 					if(timeInSeconds >= rule_manager.GetGlobalRule(R_Player, TemporaryItemLogoutTime)->GetFloat()) {
 						DeleteItem(char_id, item, nullptr);

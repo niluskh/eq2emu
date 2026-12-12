@@ -333,8 +333,8 @@ bool DBcore::Open(int32* errnum, char* errbuf) {
 char* DBcore::getEscapeString(const char* from_string){
 	if(!from_string)
 		from_string ="";
-	int orig_size = strlen(from_string);
-	int escape_size = (orig_size * 2) + 1;
+	const int orig_size = strlen(from_string);
+	const int escape_size = (orig_size * 2) + 1;
 	char* escaped = new char[escape_size];
 	memset(escaped, 0, escape_size);
 	DoEscapeString(escaped, from_string, orig_size);
@@ -344,8 +344,8 @@ char* DBcore::getEscapeString(const char* from_string){
 string DBcore::getSafeEscapeString(const char* from_string){
 	if(!from_string)
 		from_string ="";
-	int orig_size = strlen(from_string);
-	int escape_size = (orig_size * 2) + 1;
+	const int orig_size = strlen(from_string);
+	const int escape_size = (orig_size * 2) + 1;
 	char* escaped = new char[escape_size];
 	memset(escaped, 0, escape_size);
 	DoEscapeString(escaped, from_string, orig_size);
@@ -357,8 +357,8 @@ string DBcore::getSafeEscapeString(const char* from_string){
 string DBcore::getSafeEscapeString(string* from_string){
 	if(!from_string)
 		return "";
-	int orig_size = from_string->length();
-	int escape_size = (orig_size * 2) + 1;
+	const int orig_size = from_string->length();
+	const int escape_size = (orig_size * 2) + 1;
 	char* escaped = new char[escape_size];
 	memset(escaped, 0, escape_size);
 	DoEscapeString(escaped, from_string->c_str(), orig_size);

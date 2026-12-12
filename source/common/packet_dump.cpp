@@ -82,7 +82,7 @@ void DumpPacketHex(const uchar* buf, int32 size, int32 cols, int32 skip) {
 		}
 //		cout << setfill(0) << setw(2) << hex << (int)buf[i] << " ";
     }
-	int32 k = ((i-skip)-1)%cols;
+	const int32 k = ((i-skip)-1)%cols;
 	if (k < 8)
 		cout << "  ";
 	for (int32 h = k+1; h < cols; h++) {

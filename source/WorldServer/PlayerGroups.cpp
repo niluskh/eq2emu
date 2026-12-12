@@ -918,7 +918,7 @@ bool PlayerGroupManager::HasGroupCompletedQuest(int32 group_id, int32 quest_id) 
 		for (itr = members->begin(); itr != members->end(); itr++) {
 			info = *itr;
 			if (info->client) {
-				bool isComplete = info->client->GetPlayer()->HasQuestBeenCompleted(quest_id);
+				const bool isComplete = info->client->GetPlayer()->HasQuestBeenCompleted(quest_id);
 				if (!isComplete)
 				{
 					questComplete = isComplete;
@@ -1795,7 +1795,7 @@ void PlayerGroupManager::SplitWithGroupOrRaid(Client* client, int32 coin_plat, i
 		std::vector<int32>::iterator group_itr;
 
 		int32 split_coin_per_player = 0;
-		int32 actual_coins = coin_plat * 1000000 + coin_gold * 10000 + coin_silver * 100 + coin_copper;
+		const int32 actual_coins = coin_plat * 1000000 + coin_gold * 10000 + coin_silver * 100 + coin_copper;
 		int32 coins_remain_after_split = actual_coins;
 		int32 total_coins = actual_coins;
 

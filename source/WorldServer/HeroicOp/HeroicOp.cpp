@@ -303,7 +303,7 @@ HeroicOPWheel* MasterHeroicOPList::GetWheel(HeroicOPStarter* starter) {
 		return nullptr;
 	}
 
-	int index = MakeRandomInt(0, m_hoList[starter->start_class][starter].size() - 1);
+	const int index = MakeRandomInt(0, m_hoList[starter->start_class][starter].size() - 1);
 
 	if(index < m_hoList[starter->start_class][starter].size())
 		return m_hoList[starter->start_class][starter].at(index);

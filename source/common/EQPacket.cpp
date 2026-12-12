@@ -590,7 +590,7 @@ void EQProtocolPacket::ChatEncode(unsigned char *buffer, int size, int EncodeKey
 		size-=2;
 		for ( i = 0 ; i+4 <= size ; i+=4)
 		{
-			int pt = (*(int*)&buffer[i])^(Key);
+			const int pt = (*(int*)&buffer[i])^(Key);
 			Key = pt;
 			*(int*)&test[i]=pt;
 		}

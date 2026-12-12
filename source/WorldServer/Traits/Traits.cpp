@@ -172,7 +172,7 @@ bool MasterTraitList::GenerateTraitLists(Client* client, map <int8, map <int8, v
 bool MasterTraitList::IdentifyNextTrait(Client* client, map <int8, vector<TraitData*> >* traitList, vector<TraitData*>* collectTraits, vector<TraitData*>* tieredTraits, std::map<int32, int8>* previousMatchedSpells, bool omitFoundMatches) {
 	bool found_spell_match = false;
 	bool match = false;
-	bool tiered_selection = rule_manager.GetGlobalRule(R_Player, TraitTieringSelection)->GetBool();
+	const bool tiered_selection = rule_manager.GetGlobalRule(R_Player, TraitTieringSelection)->GetBool();
 	int8 group_to_apply = 255;
 	int8 count = 0;
 	map <int8, vector<TraitData*> >::iterator itr2;
@@ -243,7 +243,7 @@ bool MasterTraitList::IdentifyNextTrait(Client* client, map <int8, vector<TraitD
 bool MasterTraitList::ChooseNextTrait(Client* client) {
 	map <int8, map <int8, vector<TraitData*> > >* SortedTraitList = new map <int8, map <int8, vector<TraitData*> > >;
 	map <int8, map <int8, vector<TraitData*> > >::iterator itr;
-	bool tiered_selection = rule_manager.GetGlobalRule(R_Player, TraitTieringSelection)->GetBool();
+	const bool tiered_selection = rule_manager.GetGlobalRule(R_Player, TraitTieringSelection)->GetBool();
 	vector<TraitData*>::iterator itr3;
 
 	map <int8, vector<TraitData*> >* ClassTraining = new map <int8, vector<TraitData*> >;
@@ -401,7 +401,7 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 	map <int8, map <int8, vector<TraitData*> > >::iterator itr;
 	map <int8, vector<TraitData*> >::iterator itr2;
 	vector<TraitData*>::iterator itr3;
-	bool use_classic_table = rule_manager.GetGlobalRule(R_Player, ClassicTraitLevelTable)->GetBool();
+	const bool use_classic_table = rule_manager.GetGlobalRule(R_Player, ClassicTraitLevelTable)->GetBool();
 
 	map <int8, vector<TraitData*> >* ClassTraining = client->GetPlayer()->ClassTraining;
 	map <int8, vector<TraitData*> >* RaceTraits = client->GetPlayer()->RaceTraits;
@@ -419,12 +419,12 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 		client->GetPlayer()->need_trait_update = false;
 		if(trait->isFocusEffect) {
 			
-			int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitFocusSelectLevel)->GetInt32();
+			const int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitFocusSelectLevel)->GetInt32();
 			int16 num_available_selections = 0;
 			if(trait_level > 0) {
 				num_available_selections = client->GetPlayer()->GetLevel() / trait_level;
 			}
-			int16 total_used = GetSpellCount(client, FocusEffects);
+			const int16 total_used = GetSpellCount(client, FocusEffects);
 			
 			int16 classic_avail = 0;
 			
@@ -444,12 +444,12 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 			}
 		}
 		else if(trait->isTraining) {
-			int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitTrainingSelectLevel)->GetInt32();
+			const int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitTrainingSelectLevel)->GetInt32();
 			int16 num_available_selections = 0;
 			if(trait_level > 0) {
 				num_available_selections = client->GetPlayer()->GetLevel() / trait_level;
 			}
-			int16 total_used = GetSpellCount(client, ClassTraining);
+			const int16 total_used = GetSpellCount(client, ClassTraining);
 			
 			int16 classic_avail = 0;
 			
@@ -470,13 +470,13 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 		}
 		else {
 				if(trait->raceReq == client->GetPlayer()->GetRace()) {
-					int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitRaceSelectLevel)->GetInt32();
+					const int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitRaceSelectLevel)->GetInt32();
 					int16 num_available_selections = 0;
 					if(trait_level > 0) {
 						num_available_selections = client->GetPlayer()->GetLevel() / trait_level;
 					}
-					int16 total_used = GetSpellCount(client, RaceTraits);
-					int16 total_used2 = GetSpellCount(client, InnateRaceTraits);
+					const int16 total_used = GetSpellCount(client, RaceTraits);
+					const int16 total_used2 = GetSpellCount(client, InnateRaceTraits);
 					
 					int16 classic_avail = 0;
 					
@@ -497,7 +497,7 @@ bool MasterTraitList::IsPlayerAllowedTrait(Client* client, TraitData* trait) {
 				}
 				else { // character trait?
 					int16 num_available_selections = 0;
-					int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitCharacterSelectLevel)->GetInt32();
+					const int32 trait_level = rule_manager.GetGlobalRule(R_Player, TraitCharacterSelectLevel)->GetInt32();
 					if(trait_level > 0) {
 						num_available_selections = client->GetPlayer()->GetLevel() / trait_level;
 					}

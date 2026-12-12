@@ -37,7 +37,7 @@ void WorldDatabase::LoadLoot(ZoneServer* zone)
 		LootTable* table = nullptr;
 		// Load loottable from DB
 		while(result.Next()) {
-			int32 id = result.GetInt32Str("id");
+			const int32 id = result.GetInt32Str("id");
 			
 			table = new LootTable;
 			table->name = result.GetStringStr("name");
@@ -62,7 +62,7 @@ void WorldDatabase::LoadLoot(ZoneServer* zone)
 		LootDrop* drop = nullptr;
 
 		while(result.Next()) {
-			int32 id = result.GetInt32Str("loot_table_id");
+			const int32 id = result.GetInt32Str("loot_table_id");
 			drop = new LootDrop;
 			drop->item_id = result.GetInt32Str("item_id");
 			drop->item_charges = result.GetInt16Str("item_charges");
@@ -84,8 +84,8 @@ void WorldDatabase::LoadLoot(ZoneServer* zone)
 		LogWrite(LOOT__DEBUG, 0, "Loot", "--Assigning loot table(s) to spawn(s)...");
 
 		while(result.Next()) {
-			int32 spawn_id = result.GetInt32Str("spawn_id");
-			int32 table_id = result.GetInt32Str("loottable_id");
+			const int32 spawn_id = result.GetInt32Str("spawn_id");
+			const int32 table_id = result.GetInt32Str("loottable_id");
 			zone->AddSpawnLootList(spawn_id, table_id);
 			LogWrite(LOOT__DEBUG, 5, "Loot", "---Adding loot table %u to spawn %u", table_id, spawn_id);
 			count++;
@@ -104,7 +104,7 @@ void WorldDatabase::LoadGlobalLoot(ZoneServer* zone) {
 	if (database_new.Select(&result, "SELECT type, loot_table, value1, value2, value3, value4 FROM loot_global")) {
 		while(result.Next()) {
 			const char* type = result.GetStringStr("type");
-			int32 table_id = result.GetInt32Str("loot_table");
+			const int32 table_id = result.GetInt32Str("loot_table");
 			if (strcmp(type, "Level") == 0) {
 				GlobalLoot* loot = new GlobalLoot();
 				loot->minLevel = result.GetInt8Str("value1");
@@ -121,7 +121,7 @@ void WorldDatabase::LoadGlobalLoot(ZoneServer* zone) {
 			}
 			else if (strcmp(type, "Racial") == 0) {
 				GlobalLoot* loot = new GlobalLoot();
-				int16 race_id = result.GetInt16Str("value1");
+				const int16 race_id = result.GetInt16Str("value1");
 				loot->minLevel = result.GetInt8Str("value2");
 				loot->maxLevel = result.GetInt8Str("value3");
 				loot->table_id = table_id;
@@ -136,7 +136,7 @@ void WorldDatabase::LoadGlobalLoot(ZoneServer* zone) {
 			}
 			else if (strcmp(type, "Zone") == 0) {
 				GlobalLoot* loot = new GlobalLoot();
-				int32 zoneID = result.GetInt32Str("value1");
+				const int32 zoneID = result.GetInt32Str("value1");
 				loot->minLevel = result.GetInt8Str("value2");
 				loot->maxLevel = result.GetInt8Str("value3");
 				loot->table_id = table_id;
@@ -171,8 +171,8 @@ bool WorldDatabase::LoadSpawnLoot(ZoneServer* zone, Spawn* spawn)
 		LogWrite(LOOT__DEBUG, 0, "Loot", "--Assigning loot table(s) to spawn(s)...");
 
 		while (result.Next()) {
-			int32 spawn_id = result.GetInt32Str("spawn_id");
-			int32 table_id = result.GetInt32Str("loottable_id");
+			const int32 spawn_id = result.GetInt32Str("spawn_id");
+			const int32 table_id = result.GetInt32Str("loottable_id");
 			zone->AddSpawnLootList(spawn_id, table_id);
 			LogWrite(LOOT__DEBUG, 5, "Loot", "---Adding loot table %u to spawn %u", table_id, spawn_id);
 			count++;

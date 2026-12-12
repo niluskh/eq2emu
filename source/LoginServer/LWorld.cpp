@@ -66,7 +66,7 @@ LWorld::LWorld(TCPConnection* in_con, bool in_OutgoingLoginUplink, int32 iIP, in
 
 	struct in_addr  in;
 	in.s_addr = in_con->GetrIP();
-	char* ipadd = inet_ntoa(in);
+	const char* ipadd = inet_ntoa(in);
 	if(ipadd)
 		strncpy(IPAddr,ipadd,64);
 
@@ -163,7 +163,7 @@ LWorld::LWorld(TCPConnection* in_RemoteLink, int32 in_ip, int32 in_RemoteID, int
 		in.s_addr = in_RemoteLink->GetrIP();
 	else if (in_ip)
 		in.s_addr = in_ip;
-	char* ipadd = inet_ntoa(in);
+	const char* ipadd = inet_ntoa(in);
 	if(ipadd)
 		strncpy(IPAddr,ipadd,64);
 
@@ -285,7 +285,7 @@ bool LWorld::Process() {
 			break;
 									}
 		case ServerOP_CharacterCreate: {
-			WorldCharNameFilterResponse_Struct* wcnfr = (WorldCharNameFilterResponse_Struct*) pack->pBuffer;
+			const WorldCharNameFilterResponse_Struct* wcnfr = (WorldCharNameFilterResponse_Struct*) pack->pBuffer;
 
 			Client* client = client_list.FindByLSID(wcnfr->account_id);
 			if(!client){
@@ -351,7 +351,7 @@ bool LWorld::Process() {
 			if(pack->size != sizeof(CharacterTimeStamp_Struct))
 				break;
 
-			CharacterTimeStamp_Struct* cts = (CharacterTimeStamp_Struct*) pack->pBuffer;
+			const CharacterTimeStamp_Struct* cts = (CharacterTimeStamp_Struct*) pack->pBuffer;
 
 			if(!database.UpdateCharacterTimeStamp(cts->account_id,cts->char_id,cts->unix_timestamp,GetAccountID()))
 				printf("TimeStamp update error with character id %i of account id %i on server %i\n",cts->char_id,cts->account_id,GetAccountID());
@@ -375,7 +375,7 @@ bool LWorld::Process() {
 		case ServerOP_ZoneUpdate:{
 			if(pack->size > CHARZONESTRUCT_MAXSIZE)
 				break;
-			CharZoneUpdate_Struct* czu = (CharZoneUpdate_Struct*)pack->pBuffer;
+			const CharZoneUpdate_Struct* czu = (CharZoneUpdate_Struct*)pack->pBuffer;
 			database.UpdateCharacterZone(czu->account_id, czu->char_id, czu->zone_id, GetAccountID());
 			break;
 		}
@@ -384,7 +384,7 @@ bool LWorld::Process() {
 			if(pack->size != sizeof(RaceUpdate_Struct))
 				break;
 
-			RaceUpdate_Struct* ru = (RaceUpdate_Struct*) pack->pBuffer;
+			const RaceUpdate_Struct* ru = (RaceUpdate_Struct*) pack->pBuffer;
 			database.UpdateCharacterRace(ru->account_id , ru->char_id , ru->model_type , ru->race , this->GetAccountID ( ));
 			break;
 								  }
@@ -392,7 +392,7 @@ bool LWorld::Process() {
 			if(pack->size != sizeof(CharDataUpdate_Struct))
 				break;
 
-			CharDataUpdate_Struct* cdu = (CharDataUpdate_Struct*) pack->pBuffer;
+			const CharDataUpdate_Struct* cdu = (CharDataUpdate_Struct*) pack->pBuffer;
 
 			switch(cdu->update_field)
 			{
@@ -466,7 +466,7 @@ bool LWorld::Process() {
 			break;
 							  }
 		case ServerOP_LSStatus: {
-			ServerLSStatus_Struct* lss = (ServerLSStatus_Struct*) pack->pBuffer;
+			const ServerLSStatus_Struct* lss = (ServerLSStatus_Struct*) pack->pBuffer;
 
 			if(lss->num_players > 5000 || lss->num_zones > 500) {
 				this->Kick("Your server has exceeded a number of players and/or zone limit.");
@@ -722,7 +722,7 @@ bool LWorld::SetupWorld(char* in_worldname, char* in_worldaddress, char* in_acco
 		memcpy(tmpAccount, in_account, 29);
 		tmpAccount[29] = '\0';
 
-		int32 id = database.CheckServerAccount(tmpAccount, in_password);
+		const int32 id = database.CheckServerAccount(tmpAccount, in_password);
 
 		if(id == 0)
 			return false;

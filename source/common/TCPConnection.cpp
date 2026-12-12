@@ -568,7 +568,7 @@ void TCPConnection::AsyncConnect(int32 irIP, int16 irPort) {
 bool TCPConnection::Connect(char* irAddress, int16 irPort, char* errbuf) {
 	if (errbuf)
 		errbuf[0] = 0;
-	int32 tmpIP = ResolveIP(irAddress);
+	const int32 tmpIP = ResolveIP(irAddress);
 	if (!tmpIP) {
 		if (errbuf) {
 #ifdef WIN32
@@ -1193,7 +1193,7 @@ bool TCPConnection::ProcessReceivedDataAsOldPackets(char* errbuf) {
 }
 
 void TCPConnection::ProcessNetworkLayerPacket(ServerPacket* pack) {
-	int8 opcode = pack->pBuffer[0];
+	const int8 opcode = pack->pBuffer[0];
 
 
 	/** disabling RELAY capabilities, this functionality is poorly implemented

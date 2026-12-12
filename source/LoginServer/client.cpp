@@ -368,9 +368,9 @@ bool Client::Process() {
 				PacketStruct* response = configReader.getStruct("LS_DeleteCharacterResponse", GetVersion());
 				if(request && response && request->LoadPacketData(app->pBuffer,app->size)){
 					EQ2_16BitString name = request->getType_EQ2_16BitString_ByName("name");
-					int32 acct_id = GetAccountID();
-					int32 char_id = request->getType_int32_ByName("char_id");
-					int32 server_id = request->getType_int32_ByName("server_id");
+					const int32 acct_id = GetAccountID();
+					const int32 char_id = request->getType_int32_ByName("char_id");
+					const int32 server_id = request->getType_int32_ByName("server_id");
 					if(database.VerifyDelete(acct_id, char_id, name.data.c_str())){
 						response->setDataByName("response", 1);
 						GetLoginAccount()->removeCharacter((char*)name.data.c_str(), GetVersion());

@@ -258,7 +258,7 @@ int32 CRCLookup(uchar idx) {
 uint32 GenerateCRC(int32 b, int32 bufsize, uchar *buf) {
 	int32 CRC = (b ^ 0xFFFFFFFF);
 	int32 bufremain = bufsize;
-	uchar* bufptr = buf;
+	const uchar* bufptr = buf;
 	
 	while (bufremain--) {
 		CRC = CRCLookup(static_cast<uchar>(*(bufptr++)^ (CRC&0xFF))) ^ (CRC >> 8);

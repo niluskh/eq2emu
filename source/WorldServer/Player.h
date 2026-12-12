@@ -1072,7 +1072,7 @@ public:
 	void SetMentorStats(int32 effective_level, int32 target_char_id = 0, bool update_stats = true);
 
 	bool ResetMentorship() { 
-		bool mentorship_status = reset_mentorship;
+		const bool mentorship_status = reset_mentorship;
 		if(mentorship_status)
 		{
 			SetMentorStats(GetLevel());

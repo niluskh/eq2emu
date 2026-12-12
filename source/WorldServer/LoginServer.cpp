@@ -213,7 +213,7 @@ bool LoginServer::Process() {
 
 			if( pack->size == sizeof(EquipmentUpdateRequest_Struct) )
 			{
-				int16 max = ((EquipmentUpdateRequest_Struct*)pack->pBuffer)->max_per_batch;
+				const int16 max = ((EquipmentUpdateRequest_Struct*)pack->pBuffer)->max_per_batch;
 				int16 count = 0;
 				if(!loginEquip_updates)
 					loginEquip_updates = database.GetEquipmentUpdates();
@@ -268,7 +268,7 @@ bool LoginServer::Process() {
 			LogWrite(OPCODE__DEBUG, 1, "Opcode", "Opcode 0x%X (%i): ServerOP_ZoneUpdates", pack->opcode, pack->opcode);
 
 			if(pack->size == sizeof(ZoneUpdateRequest_Struct)){
-				int16 max = ((ZoneUpdateRequest_Struct*)pack->pBuffer)->max_per_batch;
+				const int16 max = ((ZoneUpdateRequest_Struct*)pack->pBuffer)->max_per_batch;
 				int16 count = 0;
 				if(!zone_updates)
 					zone_updates = database.GetZoneUpdates();
@@ -570,7 +570,7 @@ void LoginServer::SendFilterNameResponse ( int8 resp, int32 acct_id , int32 char
 int32 LoginServer::DetermineCharacterLoginRequest ( UsertoWorldRequest_Struct* utwr, ZoneChangeDetails* details, std::string name) {
 	LogWrite(LOGIN__TRACE, 9, "Login", "Enter: %s", __FUNCTION__);
 	int32 timestamp = Timer::GetUnixTimeStamp();
-	int32 key = static_cast<unsigned int>(MakeRandomFloat(0.01,1.0) * UINT32_MAX);
+	const int32 key = static_cast<unsigned int>(MakeRandomFloat(0.01,1.0) * UINT32_MAX);
 	int8 response = 0;
 
 	sint16 lowestStatus = database.GetLowestCharacterAdminStatus( utwr->lsaccountid );

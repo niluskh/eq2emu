@@ -464,11 +464,11 @@ bool SpellProcess::DeleteCasterSpell(LuaSpell* spell, string reason, bool removi
 				}
 				if (spell->spell && spell->spell->GetSpellData()->cast_type == SPELL_CAST_TYPE_TOGGLE){
 					
-					int8 actual_concentration = spell->spell->GetSpellData()->req_concentration;
+					const int8 actual_concentration = spell->spell->GetSpellData()->req_concentration;
 
 					if (actual_concentration > 0)
 					{
-						int8 curConcentration = spell->caster->GetInfoStruct()->get_cur_concentration();
+						const int8 curConcentration = spell->caster->GetInfoStruct()->get_cur_concentration();
 						if(curConcentration >= actual_concentration)
 						{
 							spell->caster->GetInfoStruct()->set_cur_concentration(curConcentration - actual_concentration);
@@ -678,7 +678,7 @@ bool SpellProcess::CastInstant(Spell* spell, Entity* caster, Entity* target, boo
 			lua_interface->ResetFunctionStack(lua_spell->state);
 	}
 
-	bool result = CastProcessedSpell(lua_spell, passive);
+	const bool result = CastProcessedSpell(lua_spell, passive);
 	
 	caster->GetZone()->SendCastSpellPacket(lua_spell, caster);
 	
@@ -846,7 +846,7 @@ bool SpellProcess::TakeHP(LuaSpell* spell, int32 custom_hp_req) {
 
 bool SpellProcess::CheckConcentration(LuaSpell* spell) {
 	if (spell && spell->caster) {
-		int8 req = spell->spell->GetSpellData()->req_concentration;
+		const int8 req = spell->spell->GetSpellData()->req_concentration;
 		if(spell->caster->GetConcentrationCurrent() >= spell->caster->GetConcentrationMax()) {
 			if(req) {
 				return false; // req needed, no concentration or beyond our concentration
@@ -864,7 +864,7 @@ bool SpellProcess::CheckConcentration(LuaSpell* spell) {
 
 bool SpellProcess::AddConcentration(LuaSpell* spell) {
 	if (spell && spell->caster) {
-		int8 req = spell->spell->GetSpellData()->req_concentration;
+		const int8 req = spell->spell->GetSpellData()->req_concentration;
 		
 		if(spell->caster->GetConcentrationCurrent() >= spell->caster->GetConcentrationMax()) {
 			if(req) {
@@ -1089,8 +1089,8 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 		if (!target)
 			target = caster;
 
-		int8 target_type = spell->GetSpellData()->target_type;
-		int8 spell_type = spell->GetSpellData()->spell_type;
+		const int8 target_type = spell->GetSpellData()->target_type;
+		const int8 spell_type = spell->GetSpellData()->spell_type;
 		
 		lua_spell->caster = caster;
 		lua_spell->initial_caster_level = caster->GetInfoStruct()->get_effective_level() != 0 ? caster->GetInfoStruct()->get_effective_level() : caster->GetLevel();
@@ -1099,7 +1099,7 @@ void SpellProcess::ProcessSpell(ZoneServer* zone, Spell* spell, Entity* caster, 
 		lua_spell->spell = spell;
 		lua_spell->is_loaded_recast = false;
 
-		int32 target_id = target->GetID();
+		const int32 target_id = target->GetID();
 		lua_spell->initial_target = target_id;
 		lua_spell->initial_target_char_id = (target && target->IsPlayer()) ? static_cast<Player*>(target)->GetCharacterID() : 0;
 
@@ -2054,7 +2054,7 @@ bool SpellProcess::CastProcessedEntityCommand(EntityCommand* entity_command, Cli
 			EQ2_16BitString command;
 			command.data = entity_command->command;
 			command.size = entity_command->command.length();
-			int32 handler = commands.GetCommandHandler(command.data.c_str());
+			const int32 handler = commands.GetCommandHandler(command.data.c_str());
 			if (handler != 0xFFFFFFFF && handler < 999)
 				commands.Process(handler, &command, client, target);
 		}
@@ -2176,8 +2176,8 @@ void SpellProcess::GetSpellTargets(LuaSpell* luaspell)
 {
 	if (luaspell && luaspell->spell && luaspell->caster && luaspell->spell->GetSpellData()->max_aoe_targets == 0) 
 	{
-		int8 target_type = luaspell->spell->GetSpellData()->target_type;
-		int8 spell_type = luaspell->spell->GetSpellData()->spell_type;
+		const int8 target_type = luaspell->spell->GetSpellData()->target_type;
+		const int8 spell_type = luaspell->spell->GetSpellData()->spell_type;
 		Spawn* caster = luaspell->caster;
 		Spawn* target = caster->GetZone()->GetSpawnByID(luaspell->initial_target);
 		SpellData* data = luaspell->spell->GetSpellData();
@@ -2702,7 +2702,7 @@ void SpellProcess::GetSpellTargetsTrueAOE(LuaSpell* luaspell) {
 				if (luaspell->GetTargetCount() >= luaspell->spell->GetSpellData()->max_aoe_targets)
 					break;
 				
-				int32 target_id = pair.first;
+				const int32 target_id = pair.first;
 				Spawn* spawn = luaspell->caster->GetZone()->GetSpawnByID(target_id);
 				if(!spawn) {
 					LogWrite(SPELL__ERROR, 0, "Spell", "Error: Spell target is NULL!  SpellProcess::ProcessSpell for Spell '%s' target id %u", (luaspell->spell != nullptr) ? luaspell->spell->GetName() : "Unknown", target_id);
@@ -3117,7 +3117,7 @@ void SpellProcess::AddSelfAndPetToCharTargets(LuaSpell* spell, Spawn* caster, bo
 		return;
 	
 	Player* player = (static_cast<Player*>(caster));
-	int32 charID = player->GetCharacterID();
+	const int32 charID = player->GetCharacterID();
 	
 	if(player->HasPet() && player->GetPet())
 		spell->AddCharIDTarget(charID, player->GetPet()->GetPetType());

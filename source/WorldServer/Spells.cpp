@@ -63,7 +63,7 @@ Spell::Spell(Spell* host_spell, bool unique_spell)
 		}
 		else {
 			// try inheriting an existing custom spell id, otherwise obtain the new highest number on the spell list
-			int32 tmpid = lua_interface->GetFreeCustomSpellID();
+			const int32 tmpid = lua_interface->GetFreeCustomSpellID();
 			if (tmpid)
 				spell->id = tmpid;
 			else
@@ -311,7 +311,7 @@ int16 Spell::GetLevelRequired(Player* player){
 }
 
 void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, Client* client, bool display_tier) {
-	int8 current_tier = client->GetPlayer()->GetSpellTier(spell->id);
+	const int8 current_tier = client->GetPlayer()->GetSpellTier(spell->id);
 	Spell* next_spell = nullptr;
 	if (data->maxRank > current_tier) {
 		next_spell = master_spell_list.GetSpell(spell->id, current_tier + 1);
@@ -426,7 +426,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				effect_message = effects[i]->description;
 				if (effect_message.find("%LM") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%LM");
-					int data_index = stoi(effect_message.substr(string_index + 3, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 3, 2));
 					float value;
 					if (lua_data[data_index]->type == 1)
 						value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -439,7 +439,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// Magic damage min
 				if (effect_message.find("%DML") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%DML");
-					int data_index = stoi(effect_message.substr(string_index + 4, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 4, 2));
 					float value;
 					if (lua_data[data_index]->type == 1)
 						value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -453,7 +453,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// Magic damage max
 				if (effect_message.find("%DMH") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%DMH");
-					int data_index = stoi(effect_message.substr(string_index + 4, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 4, 2));
 					float value;
 					if (lua_data[data_index]->type == 1)
 						value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -467,7 +467,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// level based Magic damage min
 				if (effect_message.find("%LDML") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%LDML");
-					int data_index = stoi(effect_message.substr(string_index + 5, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 5, 2));
 					float value;
 					if (lua_data[data_index]->type == 1)
 						value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -481,7 +481,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// level based Magic damage max
 				if (effect_message.find("%LDMH") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%LDMH");
-					int data_index = stoi(effect_message.substr(string_index + 5, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 5, 2));
 					float value;
 					if (lua_data[data_index]->type == 1)
 						value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -613,7 +613,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				effect_message = next_spell->effects[i]->description;
 				if (effect_message.find("%LM") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%LM");
-					int data_index = stoi(effect_message.substr(string_index + 3, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 3, 2));
 					float value;
 					if (next_spell->lua_data[data_index]->type == 1)
 						value = next_spell->lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -626,7 +626,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// Magic damage min
 				if (effect_message.find("%DML") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%DML");
-					int data_index = stoi(effect_message.substr(string_index + 4, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 4, 2));
 					float value;
 					if (next_spell->lua_data[data_index]->type == 1)
 						value = next_spell->lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -641,7 +641,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// Magic damage max
 				if (effect_message.find("%DMH") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%DMH");
-					int data_index = stoi(effect_message.substr(string_index + 4, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 4, 2));
 					float value;
 					if (next_spell->lua_data[data_index]->type == 1)
 						value = next_spell->lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -656,7 +656,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// level based Magic damage min
 				if (effect_message.find("%LDML") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%LDML");
-					int data_index = stoi(effect_message.substr(string_index + 5, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 5, 2));
 					float value;
 					if (next_spell->lua_data[data_index]->type == 1)
 						value = next_spell->lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -670,7 +670,7 @@ void Spell::SetAAPacketInformation(PacketStruct* packet, AltAdvanceData* data, C
 				// level based Magic damage max
 				if (effect_message.find("%LDMH") < 0xFFFFFFFF) {
 					int string_index = effect_message.find("%LDMH");
-					int data_index = stoi(effect_message.substr(string_index + 5, 2));
+					const int data_index = stoi(effect_message.substr(string_index + 5, 2));
 					float value;
 					if (next_spell->lua_data[data_index]->type == 1)
 						value = next_spell->lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -860,7 +860,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			effect_message = effects[i]->description;
 			if (effect_message.find("%LM") < 0xFFFFFFFF) {
 				int string_index = effect_message.find("%LM");
-				int data_index = stoi(effect_message.substr(string_index + 3, 2));
+				const int data_index = stoi(effect_message.substr(string_index + 3, 2));
 				float value;
 				if (lua_data[data_index]->type == 1)
 					value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -873,7 +873,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			// Magic damage min
 			if (effect_message.find("%DML") < 0xFFFFFFFF) {
 				int string_index = effect_message.find("%DML");
-				int data_index = stoi(effect_message.substr(string_index + 4, 2));
+				const int data_index = stoi(effect_message.substr(string_index + 4, 2));
 				float value;
 				if (lua_data[data_index]->type == 1)
 					value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -887,7 +887,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			// Magic damage max
 			if (effect_message.find("%DMH") < 0xFFFFFFFF) {
 				int string_index = effect_message.find("%DMH");
-				int data_index = stoi(effect_message.substr(string_index + 4, 2));
+				const int data_index = stoi(effect_message.substr(string_index + 4, 2));
 				float value;
 				if (lua_data[data_index]->type == 1)
 					value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -901,7 +901,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			// level based Magic damage min
 			if (effect_message.find("%LDML") < 0xFFFFFFFF) {
 				int string_index = effect_message.find("%LDML");
-				int data_index = stoi(effect_message.substr(string_index + 5, 2));
+				const int data_index = stoi(effect_message.substr(string_index + 5, 2));
 				float value;
 				if (lua_data[data_index]->type == 1)
 					value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -915,7 +915,7 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			// level based Magic damage max
 			if (effect_message.find("%LDMH") < 0xFFFFFFFF) {
 				int string_index = effect_message.find("%LDMH");
-				int data_index = stoi(effect_message.substr(string_index + 5, 2));
+				const int data_index = stoi(effect_message.substr(string_index + 5, 2));
 				float value;
 				if (lua_data[data_index]->type == 1)
 					value = lua_data[data_index]->float_value * client->GetPlayer()->GetLevel();
@@ -931,11 +931,11 @@ void Spell::SetPacketInformation(PacketStruct* packet, Client* client, bool disp
 			boost::match_results<std::string::const_iterator> base_match;
 			if (boost::regex_search(effect_message, base_match, re, boost::match_partial)) {
 				const std::string match = base_match[0].str();
-				std::size_t midPos = match.find(" - ");
+				const std::size_t midPos = match.find(" - ");
 				if(midPos != std::string::npos)
 				{
-					int32 minValue = atoul(match.substr(0, midPos).c_str());
-					int32 maxValue = atoul(match.substr(midPos+3).c_str());
+					const int32 minValue = atoul(match.substr(0, midPos).c_str());
+					const int32 maxValue = atoul(match.substr(midPos+3).c_str());
 
 					int32 newMin = minValue;
 					
@@ -1202,7 +1202,7 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 					ministration_skill_reduce = 25;
 				
 				float item_stat_bonus = 0.0f;
-				int32 item_stat = master_item_list.GetItemStatIDByName(::ToLower(skill->name.data));
+				const int32 item_stat = master_item_list.GetItemStatIDByName(::ToLower(skill->name.data));
 				if(item_stat != 0xFFFFFFFF) {
 					item_stat_bonus = static_cast<Entity*>(spawn)->GetStat(item_stat);
 				}
@@ -1211,7 +1211,7 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 				
 				if(reduction > ministry_reduction_percent)
 					reduction = ministry_reduction_percent;
-				int16 power_to_reduce = static_cast<int16>(static_cast<float>(power_req * (ministry_reduction_percent/100.0f))) * (reduction / ministry_reduction_percent);
+				const int16 power_to_reduce = static_cast<int16>(static_cast<float>(power_req * (ministry_reduction_percent/100.0f))) * (reduction / ministry_reduction_percent);
 				if(power_to_reduce > power_req) {
 					power_req = 0;
 				}
@@ -1221,9 +1221,9 @@ int16 Spell::GetPowerRequired(Spawn* spawn){
 			}
 		}
 		
-		float power_reduction = static_cast<Entity*>(spawn)->GetStat(ITEM_STAT_POWER_COST_REDUCTION);
+		const float power_reduction = static_cast<Entity*>(spawn)->GetStat(ITEM_STAT_POWER_COST_REDUCTION);
 		if(power_reduction > 0.0f) {
-				int16 power_to_reduce = static_cast<int16>(static_cast<float>(power_req * (power_reduction/100.0f)));
+				const int16 power_to_reduce = static_cast<int16>(static_cast<float>(power_req * (power_reduction/100.0f)));
 				if(power_to_reduce > power_req) {
 					power_req = 0;
 				}
@@ -1809,7 +1809,7 @@ bool Spell::SetSpellData(lua_State* state, std::string field, int8 fieldArg)
 	}
 	else if (field == "cast_time")
 	{
-		int16 cast_time = lua_interface->GetInt16Value(state, fieldArg);
+		const int16 cast_time = lua_interface->GetInt16Value(state, fieldArg);
 		GetSpellData()->orig_cast_time = cast_time;
 		GetSpellData()->cast_time = cast_time;
 		valSet = true;
@@ -2129,9 +2129,9 @@ bool Spell::IsCopiedSpell() {
 }
 
 void Spell::ModifyCastTime(Entity* caster){
-	int16 cast_time = spell->orig_cast_time;
+	const int16 cast_time = spell->orig_cast_time;
 	spell->cast_time = cast_time;
-	float cast_speed = caster->GetInfoStruct()->get_casting_speed();
+	const float cast_speed = caster->GetInfoStruct()->get_casting_speed();
 	if (cast_speed > 0.0f){
 		bool modifiedSpeed = false;
 		if (cast_speed > 0.0f && (modifiedSpeed = true)) // casting speed can only reduce up to half a cast time
@@ -2153,7 +2153,7 @@ int32 Spell::CalculateRecastTimer(Entity* caster, float override_timer) {
 	}
 	
 	int32 recast_time = original_recast;
-	float cast_speed = caster->GetInfoStruct()->get_spell_reuse_speed();
+	const float cast_speed = caster->GetInfoStruct()->get_spell_reuse_speed();
 	if (cast_speed > 0.0f){
 		bool modifiedSpeed = false;
 		if (cast_speed > 0.0f && (modifiedSpeed = true)) // casting speed can only reduce up to half a cast time
@@ -2353,7 +2353,7 @@ vector<Spell*>* MasterSpellList::GetSpellListByAdventureClass(int8 class_id, dou
 		return ret;
 	}
 	
-	int8 use_classic_levels = rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8();
+	const int8 use_classic_levels = rule_manager.GetGlobalRule(R_Spells, UseClassicSpellLevel)->GetInt8();
 	Spell* spell = nullptr;
 	vector<LevelArray*>* levels = nullptr;
 	LevelArray* level = nullptr;

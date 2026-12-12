@@ -94,7 +94,7 @@ int16 MasterRaceTypeList::GetRaceBaseType(int16 model_id) {
 	if (m_raceList.count(model_id) == 0)
 		return ret;
 
-	int16 race = m_raceList[model_id].race_type_id;
+	const int16 race = m_raceList[model_id].race_type_id;
 	if (race >= DRAGONKIND && race < FAY)
 		ret = DRAGONKIND;
 	else if (race >= FAY && race < MAGICAL)

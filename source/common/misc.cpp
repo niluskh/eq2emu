@@ -50,7 +50,7 @@ int print_stacktrace()
 int print_stacktrace()
 {
   void *ba[20];
-  int n = backtrace (ba, 20);
+  const int n = backtrace (ba, 20);
   if (n != 0)
     {
       char **names = backtrace_symbols (ba, n);
@@ -208,9 +208,9 @@ string ret;
 unsigned long i;
 bool in_quote=false;
 
-	unsigned long length=s.length();
+	const unsigned long length=s.length();
 	for(i=0;i<length;i++) {
-		char c=s[i];
+		const char c=s[i];
 		if (c=='"' && obey_quotes) {
 			in_quote=!in_quote;
 		}

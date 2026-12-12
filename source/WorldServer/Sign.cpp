@@ -233,7 +233,7 @@ void Sign::HandleUse(Client* client, string command)
 	//The following check disables the use of doors and other widgets if the player does not meet the quest requirements
 	//If this is from a script ignore this check (client will be null)
 	if (client) {
-		bool meets_quest_reqs = MeetsSpawnAccessRequirements(client->GetPlayer());
+		const bool meets_quest_reqs = MeetsSpawnAccessRequirements(client->GetPlayer());
 		if (!meets_quest_reqs && (GetQuestsRequiredOverride() & 2) == 0)
 			return;
 		else if (meets_quest_reqs && appearance.show_command_icon != 1)
@@ -260,7 +260,7 @@ void Sign::HandleUse(Client* client, string command)
 
 				// determine if the coordinates should be set (returns false if they should)
 				// clearer, if the sign has x,y,z,heading coordinates, use them otherwise I assume we use the zones safe coords(?)
-				bool zone_coords_invalid = ( zone_x == 0 && zone_y == 0 && zone_z == 0 && zone_heading == 0 );
+				const bool zone_coords_invalid = ( zone_x == 0 && zone_y == 0 && zone_z == 0 && zone_heading == 0 );
 
 				// I really hate double-negatives. Seriously?
 				if ( !zone_coords_invalid )

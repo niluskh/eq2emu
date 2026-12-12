@@ -163,10 +163,10 @@ int EQ2Emu_lua_PlayFlavor(lua_State* state) {
 	string mp3_string = lua_interface->GetStringValue(state, 2);
 	string text_string = lua_interface->GetStringValue(state, 3);
 	string emote_string = lua_interface->GetStringValue(state, 4);
-	int32 key1 = lua_interface->GetInt32Value(state, 5);
-	int32 key2 = lua_interface->GetInt32Value(state, 6);
+	const int32 key1 = lua_interface->GetInt32Value(state, 5);
+	const int32 key2 = lua_interface->GetInt32Value(state, 6);
 	Spawn* player = lua_interface->GetSpawn(state, 7);
-	int8 language = lua_interface->GetInt8Value(state, 8);
+	const int8 language = lua_interface->GetInt8Value(state, 8);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		const char* mp3 = nullptr;
@@ -196,11 +196,11 @@ int EQ2Emu_lua_PlayFlavorID(lua_State* state) {
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	
-	int8 type = lua_interface->GetInt8Value(state, 2);
-	int32 id = lua_interface->GetInt32Value(state, 3);
-	int16 index = lua_interface->GetInt16Value(state, 4);
+	const int8 type = lua_interface->GetInt8Value(state, 2);
+	const int32 id = lua_interface->GetInt32Value(state, 3);
+	const int16 index = lua_interface->GetInt16Value(state, 4);
 	Spawn* player = lua_interface->GetSpawn(state, 5);
-	int8 language = lua_interface->GetInt8Value(state, 6);
+	const int8 language = lua_interface->GetInt8Value(state, 6);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 			Client* client = nullptr;
@@ -223,9 +223,9 @@ int EQ2Emu_lua_PlaySound(lua_State* state) {
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	string sound_string = lua_interface->GetStringValue(state, 2);
-	float x = lua_interface->GetFloatValue(state, 3);
-	float y = lua_interface->GetFloatValue(state, 4);
-	float z = lua_interface->GetFloatValue(state, 5);
+	const float x = lua_interface->GetFloatValue(state, 3);
+	const float y = lua_interface->GetFloatValue(state, 4);
+	const float z = lua_interface->GetFloatValue(state, 5);
 	Spawn* player = lua_interface->GetSpawn(state, 6);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && sound_string.length() > 0) {
@@ -244,11 +244,11 @@ int EQ2Emu_lua_SetRequiredQuest(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	int16 quest_step = lua_interface->GetInt16Value(state, 3);
 	bool private_spawn = (lua_interface->GetInt8Value(state, 4) == 1);
 	bool continued_access = (lua_interface->GetInt8Value(state, 5) == 1);
-	int16 flag_override = lua_interface->GetInt16Value(state, 6);
+	const int16 flag_override = lua_interface->GetInt16Value(state, 6);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -279,7 +279,7 @@ int EQ2Emu_lua_SpawnSetByDistance(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float max_distance = lua_interface->GetFloatValue(state, 2);
+	const float max_distance = lua_interface->GetFloatValue(state, 2);
 	string variable = lua_interface->GetStringValue(state, 3);
 	string value = lua_interface->GetStringValue(state, 4);
 	lua_interface->ResetFunctionStack(state);
@@ -347,7 +347,7 @@ int EQ2Emu_lua_KillSpawnByDistance(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float max_distance = lua_interface->GetFloatValue(state, 2);
+	const float max_distance = lua_interface->GetFloatValue(state, 2);
 	bool include_players = lua_interface->GetInt8Value(state, 3);
 	bool send_packet = (lua_interface->GetInt8Value(state, 4) == 1);
 	lua_interface->ResetFunctionStack(state);
@@ -412,7 +412,7 @@ int EQ2Emu_lua_SendStateCommand(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 new_state = lua_interface->GetInt32Value(state, 2);
+	const int32 new_state = lua_interface->GetInt32Value(state, 2);
 	Spawn* player = lua_interface->GetSpawn(state, 3);
 
 	lua_interface->ResetFunctionStack(state);
@@ -468,7 +468,7 @@ int EQ2Emu_lua_SpawnSet(lua_State* state) {
 	
 	lua_interface->ResetFunctionStack(state);
 
-	int32 type = commands.GetSpawnSetType(variable);
+	const int32 type = commands.GetSpawnSetType(variable);
 	if (type != 0xFFFFFFFF && value.length() > 0 && spawn)
 		commands.SetSpawnCommand(nullptr, spawn, type, value.c_str(), !no_update, temporary_flag, nullptr, index);
 	return 0;
@@ -478,7 +478,7 @@ int EQ2Emu_lua_GetSpawn(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 spawn_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spawn_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn_id > 0) {
 		Spawn* closest_spawn = spawn->GetZone()->GetClosestSpawn(spawn, spawn_id);
@@ -758,7 +758,7 @@ int EQ2Emu_lua_AddSpawnToGroup(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 new_group_id = lua_interface->GetInt32Value(state, 2);
+	const int32 new_group_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		if(spawn->GetSpawnGroupID() == new_group_id) {
@@ -796,7 +796,7 @@ int EQ2Emu_lua_GetSpawnLocationPlacementID(lua_State* state) {
 
 int EQ2Emu_lua_GetFactionAmount(lua_State* state) {
 	Player* player = static_cast<Player*>(lua_interface->GetSpawn(state));
-	int32 faction_id = lua_interface->GetInt32Value(state, 2);
+	const int32 faction_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer() && faction_id > 0) {
 		lua_interface->SetSInt32Value(state, player->GetFactions()->GetFactionValue(faction_id));
@@ -852,8 +852,8 @@ int EQ2Emu_lua_PlayVoice(lua_State* state) {
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	string mp3_string = lua_interface->GetStringValue(state, 2);
-	int32 key1 = lua_interface->GetInt32Value(state, 3);
-	int32 key2 = lua_interface->GetInt32Value(state, 4);
+	const int32 key1 = lua_interface->GetInt32Value(state, 3);
+	const int32 key2 = lua_interface->GetInt32Value(state, 4);
 	Spawn* player = lua_interface->GetSpawn(state, 5);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && mp3_string.length() > 0) {
@@ -945,7 +945,7 @@ int EQ2Emu_lua_GiveLoot(lua_State* state) {
 	Spawn* entity = lua_interface->GetSpawn(state);
 	Spawn* player = lua_interface->GetSpawn(state, 2);
 	if (entity && player && player->IsPlayer()) {
-		int32 coins = lua_interface->GetInt32Value(state, 3);
+		const int32 coins = lua_interface->GetInt32Value(state, 3);
 		vector<Item*>* items = nullptr;
 		int i = 0;
 		int32 item_id = 0;
@@ -973,7 +973,7 @@ int EQ2Emu_lua_HasPendingLootItem(lua_State* state) {
 		return 0;
 	Spawn* entity = lua_interface->GetSpawn(state);
 	Spawn* player = lua_interface->GetSpawn(state, 2);
-	int32 item_id = lua_interface->GetInt32Value(state, 3);
+	const int32 item_id = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (entity && entity->IsEntity() && player && player->IsPlayer() && item_id > 0) {
 		lua_interface->SetBooleanValue(state, static_cast<Player*>(player)->HasPendingLootItem(entity->GetID(), item_id));
@@ -1070,9 +1070,9 @@ int EQ2Emu_lua_StartDialogConversation(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state, 4);
 	string text = lua_interface->GetStringValue(state, 5);
 	string mp3 = lua_interface->GetStringValue(state, 6);
-	int32 key1 = lua_interface->GetInt32Value(state, 7);
-	int32 key2 = lua_interface->GetInt32Value(state, 8);
-	int8 language = lua_interface->GetInt8Value(state, 9);
+	const int32 key1 = lua_interface->GetInt32Value(state, 7);
+	const int32 key2 = lua_interface->GetInt32Value(state, 8);
+	const int8 language = lua_interface->GetInt8Value(state, 9);
 	
 	int numargs = lua_interface->GetNumberOfArgs(state);
 	int8 can_close = 1;
@@ -1116,7 +1116,7 @@ int EQ2Emu_lua_StartConversation(lua_State* state) {
 	string mp3 = lua_interface->GetStringValue(state, 5);
 	int32 key1 = lua_interface->GetInt32Value(state, 6);
 	int32 key2 = lua_interface->GetInt32Value(state, 7);
-	int8 language = lua_interface->GetInt32Value(state, 8);
+	const int8 language = lua_interface->GetInt32Value(state, 8);
 	
 	int numargs = lua_interface->GetNumberOfArgs(state);
 	int8 can_close = 1;
@@ -1142,7 +1142,7 @@ int EQ2Emu_lua_SetPlayerProximityFunction(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float distance = lua_interface->GetFloatValue(state, 2);
+	const float distance = lua_interface->GetFloatValue(state, 2);
 	string in_range_function = lua_interface->GetStringValue(state, 3);
 	string leaving_range_function = lua_interface->GetStringValue(state, 4);
 	if (spawn && !spawn->IsPlayer() && distance > 0 && in_range_function.length() > 0)
@@ -1296,8 +1296,8 @@ int EQ2Emu_lua_Say(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	string message = lua_interface->GetStringValue(state, 2);
 	Spawn* player = lua_interface->GetSpawn(state, 3);
-	float dist = lua_interface->GetFloatValue(state, 4);
-	int32 language = lua_interface->GetInt32Value(state, 5);
+	const float dist = lua_interface->GetFloatValue(state, 4);
+	const int32 language = lua_interface->GetInt32Value(state, 5);
 	if (spawn && message.length() > 0) {
 		Client* client = nullptr;
 		if (player && player->IsPlayer())
@@ -1317,8 +1317,8 @@ int EQ2Emu_lua_Shout(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	string message = lua_interface->GetStringValue(state, 2);
 	Spawn* player = lua_interface->GetSpawn(state, 3);
-	float dist = lua_interface->GetFloatValue(state, 4);
-	int32 language = lua_interface->GetInt32Value(state, 5);
+	const float dist = lua_interface->GetFloatValue(state, 4);
+	const int32 language = lua_interface->GetInt32Value(state, 5);
 	if (spawn && message.length() > 0) {
 		Client* client = nullptr;
 		if (player && player->IsPlayer())
@@ -1338,8 +1338,8 @@ int EQ2Emu_lua_SayOOC(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	string message = lua_interface->GetStringValue(state, 2);
 	Spawn* player = lua_interface->GetSpawn(state, 3);
-	float dist = lua_interface->GetFloatValue(state, 4);
-	int32 language = lua_interface->GetInt32Value(state, 5);
+	const float dist = lua_interface->GetFloatValue(state, 4);
+	const int32 language = lua_interface->GetInt32Value(state, 5);
 	if (spawn && message.length() > 0) {
 		Client* client = nullptr;
 		if (player && player->IsPlayer())
@@ -1387,11 +1387,11 @@ int EQ2Emu_lua_SpellHeal(lua_State* state) {
 	}
 	Spawn* caster = luaspell->caster;
 	string heal_type = lua_interface->GetStringValue(state);//power, heal ect
-	int32 min_heal = lua_interface->GetInt32Value(state, 2);
-	int32 max_heal = lua_interface->GetInt32Value(state, 3);
+	const int32 min_heal = lua_interface->GetInt32Value(state, 2);
+	const int32 max_heal = lua_interface->GetInt32Value(state, 3);
 	Spawn* target = lua_interface->GetSpawn(state, 4);
-	int8 crit_mod = lua_interface->GetInt32Value(state, 5);
-	bool no_calcs = lua_interface->GetInt32Value(state, 6) == 1;
+	const int8 crit_mod = lua_interface->GetInt32Value(state, 5);
+	const bool no_calcs = lua_interface->GetInt32Value(state, 6) == 1;
 	string custom_spell_name = lua_interface->GetStringValue(state, 7);//custom spell name
 	lua_interface->ResetFunctionStack(state);
 	
@@ -1434,12 +1434,12 @@ int EQ2Emu_lua_SpellHealPct(lua_State* state) {
 	}
 	Spawn* caster = luaspell->caster;
 	string heal_type = lua_interface->GetStringValue(state);//power, heal ect
-	float percentage = lua_interface->GetFloatValue(state, 2);
-	bool current_value = lua_interface->GetBooleanValue(state, 3);
-	bool caster_value = lua_interface->GetBooleanValue(state, 4);
+	const float percentage = lua_interface->GetFloatValue(state, 2);
+	const bool current_value = lua_interface->GetBooleanValue(state, 3);
+	const bool caster_value = lua_interface->GetBooleanValue(state, 4);
 	Spawn* target = lua_interface->GetSpawn(state, 5);
-	int8 crit_mod = lua_interface->GetInt32Value(state, 6);
-	bool no_calcs = lua_interface->GetInt32Value(state, 7) == 1;
+	const int8 crit_mod = lua_interface->GetInt32Value(state, 6);
+	const bool no_calcs = lua_interface->GetInt32Value(state, 7) == 1;
 	string custom_spell_name = lua_interface->GetStringValue(state, 8);//custom spell name
 	lua_interface->ResetFunctionStack(state);
 
@@ -1518,7 +1518,7 @@ int EQ2Emu_lua_AddItem(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 item_id = lua_interface->GetInt32Value(state, 2);
+	const int32 item_id = lua_interface->GetInt32Value(state, 2);
 	int16 quantity = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -1543,7 +1543,7 @@ int EQ2Emu_lua_SummonItem(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 item_id = lua_interface->GetInt32Value(state, 2);
+	const int32 item_id = lua_interface->GetInt32Value(state, 2);
 	bool send_messages = (lua_interface->GetInt8Value(state, 3) == 1);
 	string location = lua_interface->GetStringValue(state, 4);
 	int16 item_count = lua_interface->GetInt16Value(state,5);
@@ -1588,7 +1588,7 @@ int EQ2Emu_lua_SummonItem(lua_State* state) {
 
 int EQ2Emu_lua_RemoveItem(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 item_id = lua_interface->GetInt32Value(state, 2);
+	const int32 item_id = lua_interface->GetInt32Value(state, 2);
 	int16 quantity = lua_interface->GetInt16Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -1616,7 +1616,7 @@ int EQ2Emu_lua_RemoveItem(lua_State* state) {
 
 int EQ2Emu_lua_HasItem(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 item_id = lua_interface->GetInt32Value(state, 2);
+	const int32 item_id = lua_interface->GetInt32Value(state, 2);
 	bool include_bank = lua_interface->GetInt8Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer()) {
@@ -1635,11 +1635,11 @@ int EQ2Emu_lua_Spawn(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	ZoneServer* zone = lua_interface->GetZone(state);
-	int32 spawn_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spawn_id = lua_interface->GetInt32Value(state, 2);
 	bool restricted_npc = (lua_interface->GetInt8Value(state, 3) == 1);
-	float x = lua_interface->GetFloatValue(state, 4);
-	float y = lua_interface->GetFloatValue(state, 5);
-	float z = lua_interface->GetFloatValue(state, 6);
+	const float x = lua_interface->GetFloatValue(state, 4);
+	const float y = lua_interface->GetFloatValue(state, 5);
+	const float z = lua_interface->GetFloatValue(state, 6);
 	float heading = lua_interface->GetFloatValue(state, 7);
 	if (zone && spawn_id > 0 && (x != 0 || y != 0 || z != 0)) {
 		Spawn* spawn = zone->GetSpawn(spawn_id);
@@ -1711,7 +1711,7 @@ int EQ2Emu_lua_GetZoneID(lua_State* state) {
 int EQ2Emu_lua_GetZone(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	int32 zone_id = lua_interface->GetInt32Value(state);
+	const int32 zone_id = lua_interface->GetInt32Value(state);
 	ZoneChangeDetails zone_details;
 	std::string zone_name;
 	ZoneServer* zone = nullptr;
@@ -1739,7 +1739,7 @@ int EQ2Emu_lua_GetZone(lua_State* state) {
 int EQ2Emu_lua_AddHate(lua_State* state) {
 	Spawn* entity = lua_interface->GetSpawn(state);
 	Spawn* npc = lua_interface->GetSpawn(state, 2);
-	sint32 amount = lua_interface->GetSInt32Value(state, 3);
+	const sint32 amount = lua_interface->GetSInt32Value(state, 3);
 	bool send_packet = lua_interface->GetInt8Value(state, 4) == 1 ? true : false;
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
@@ -1779,10 +1779,10 @@ int EQ2Emu_lua_Zone(lua_State* state) {
 	Client* client = nullptr;
 	if (player && player->IsPlayer())
 		client = static_cast<Player*>(player)->GetClient();
-	float x = lua_interface->GetFloatValue(state, 3);
-	float y = lua_interface->GetFloatValue(state, 4);
-	float z = lua_interface->GetFloatValue(state, 5);
-	float heading = lua_interface->GetFloatValue(state, 6);
+	const float x = lua_interface->GetFloatValue(state, 3);
+	const float y = lua_interface->GetFloatValue(state, 4);
+	const float z = lua_interface->GetFloatValue(state, 5);
+	const float heading = lua_interface->GetFloatValue(state, 6);
 	lua_interface->ResetFunctionStack(state);
 
 	if (zone && client) {
@@ -1828,7 +1828,7 @@ int EQ2Emu_lua_CastSpell(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* target = lua_interface->GetSpawn(state);
-	int32 spell_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spell_id = lua_interface->GetInt32Value(state, 2);
 	int8 spell_tier = lua_interface->GetInt8Value(state, 3);
 	Spawn* caster = lua_interface->GetSpawn(state, 4);
 	int16 custom_cast_time = lua_interface->GetInt16Value(state, 5);
@@ -1875,11 +1875,11 @@ int EQ2Emu_lua_SpellDamage(lua_State* state) {
 		return 1;
 	}
 	Spawn* caster = luaspell->caster;
-	sint32 type = lua_interface->GetSInt32Value(state, 2);
-	int32 min_damage = lua_interface->GetInt32Value(state, 3);
-	int32 max_damage = lua_interface->GetInt32Value(state, 4);
-	int8 crit_mod = lua_interface->GetInt32Value(state, 5);
-	bool no_calcs = lua_interface->GetInt32Value(state, 6) == 1;
+	const sint32 type = lua_interface->GetSInt32Value(state, 2);
+	const int32 min_damage = lua_interface->GetInt32Value(state, 3);
+	const int32 max_damage = lua_interface->GetInt32Value(state, 4);
+	const int8 crit_mod = lua_interface->GetInt32Value(state, 5);
+	const bool no_calcs = lua_interface->GetInt32Value(state, 6) == 1;
 	//lua_interface->ResetFunctionStack(state);
 	int32 class_id = lua_interface->GetInt32Value(state, 7);
 	vector<int16> faction_req;
@@ -1979,13 +1979,13 @@ int EQ2Emu_lua_SpellDamageExt(lua_State* state) {
 		return 1;
 	}
 	Spawn* caster = luaspell->caster;
-	sint32 type = lua_interface->GetSInt32Value(state, 2);
-	int32 min_damage = lua_interface->GetInt32Value(state, 3);
-	int32 max_damage = lua_interface->GetInt32Value(state, 4);
-	int8 crit_mod = lua_interface->GetInt32Value(state, 5);
-	bool no_calcs = lua_interface->GetInt32Value(state, 6) == 1;
-	int32 override_packet_type = lua_interface->GetInt32Value(state, 7);
-	bool take_power = lua_interface->GetInt32Value(state, 8) == 1;
+	const sint32 type = lua_interface->GetSInt32Value(state, 2);
+	const int32 min_damage = lua_interface->GetInt32Value(state, 3);
+	const int32 max_damage = lua_interface->GetInt32Value(state, 4);
+	const int8 crit_mod = lua_interface->GetInt32Value(state, 5);
+	const bool no_calcs = lua_interface->GetInt32Value(state, 6) == 1;
+	const int32 override_packet_type = lua_interface->GetInt32Value(state, 7);
+	const bool take_power = lua_interface->GetInt32Value(state, 8) == 1;
 	//lua_interface->ResetFunctionStack(state);
 	int32 class_id = lua_interface->GetInt32Value(state, 9);
 	vector<int16> faction_req;
@@ -2077,7 +2077,7 @@ int EQ2Emu_lua_ModifyPower(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && value != 0) {
 		if (spawn->GetPower() + value > spawn->GetTotalPower())
@@ -2091,7 +2091,7 @@ int EQ2Emu_lua_ModifyHP(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && value != 0) {
 		if (spawn->GetHP() + value > spawn->GetTotalHP())
@@ -2105,7 +2105,7 @@ int EQ2Emu_lua_ModifyMaxPower(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && value != 0) {
 		spawn->SetTotalPower(value);
@@ -2117,7 +2117,7 @@ int EQ2Emu_lua_ModifyMaxHP(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && value != 0) {
 		spawn->SetTotalHP(value);
@@ -2129,7 +2129,7 @@ int EQ2Emu_lua_SetCurrentHP(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		spawn->SetHP(value);
@@ -2143,7 +2143,7 @@ int EQ2Emu_lua_SetMaxHP(lua_State* state) {
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn->IsEntity() && value > 0)
 		static_cast<Entity*>(spawn)->AddSpellBonus(luaspell, ITEM_STAT_HEALTH, value - spawn->GetTotalHP());
@@ -2158,7 +2158,7 @@ int EQ2Emu_lua_SetMaxHPBase(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn->IsEntity() && value > 0)
 		static_cast<Entity*>(spawn)->SetTotalHPBase(value);
@@ -2169,7 +2169,7 @@ int EQ2Emu_lua_SetCurrentPower(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && value > 0) {
 		spawn->SetPower(value);
@@ -2183,7 +2183,7 @@ int EQ2Emu_lua_SetMaxPower(lua_State* state) {
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn->IsEntity() && value > 0)
 		static_cast<Entity*>(spawn)->AddSpellBonus(luaspell, ITEM_STAT_POWER, value - spawn->GetTotalPower());
@@ -2193,7 +2193,7 @@ int EQ2Emu_lua_SetMaxPowerBase(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 value = lua_interface->GetSInt32Value(state, 2);
+	const sint32 value = lua_interface->GetSInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn->IsEntity() && value > 0)
 		static_cast<Entity*>(spawn)->SetTotalPowerBase(value);
@@ -2203,10 +2203,10 @@ int EQ2Emu_lua_SetPosition(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float x = lua_interface->GetFloatValue(state, 2);
-	float y = lua_interface->GetFloatValue(state, 3);
-	float z = lua_interface->GetFloatValue(state, 4);
-	float heading = lua_interface->GetFloatValue(state, 5);
+	const float x = lua_interface->GetFloatValue(state, 2);
+	const float y = lua_interface->GetFloatValue(state, 3);
+	const float z = lua_interface->GetFloatValue(state, 4);
+	const float heading = lua_interface->GetFloatValue(state, 5);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		spawn->SetX(x);
@@ -2233,7 +2233,7 @@ int EQ2Emu_lua_SetHeading(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float value = lua_interface->GetFloatValue(state, 2);
+	const float value = lua_interface->GetFloatValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		spawn->SetHeading(value);
@@ -2261,7 +2261,7 @@ int EQ2Emu_lua_SetAdventureClass(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 value = lua_interface->GetInt8Value(state, 2);
+	const int8 value = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		if (spawn->IsPlayer())
@@ -2386,7 +2386,7 @@ int EQ2Emu_lua_SetSpeed(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float value = lua_interface->GetFloatValue(state, 2);
+	const float value = lua_interface->GetFloatValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		spawn->SetSpeed(value);
@@ -2487,7 +2487,7 @@ int EQ2Emu_lua_AddSpawnSpellBonus(lua_State* state) {
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	int16 type = lua_interface->GetInt16Value(state, 2);
-	sint32 value = lua_interface->GetSInt32Value(state, 3);
+	const sint32 value = lua_interface->GetSInt32Value(state, 3);
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -2614,8 +2614,8 @@ int EQ2Emu_lua_AddSkillBonus(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 skill_id = lua_interface->GetInt32Value(state, 2);
-	float value = lua_interface->GetFloatValue(state, 3);
+	const int32 skill_id = lua_interface->GetInt32Value(state, 2);
+	const float value = lua_interface->GetFloatValue(state, 3);
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	if (value != 0) {
 		int32 spell_id = 0;
@@ -2725,8 +2725,8 @@ int EQ2Emu_lua_AddControlEffect(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 type = lua_interface->GetInt32Value(state, 2);
-	bool only_add_spawn = lua_interface->GetInt8Value(state, 3) == 1;
+	const int8 type = lua_interface->GetInt32Value(state, 2);
+	const bool only_add_spawn = lua_interface->GetInt8Value(state, 3) == 1;
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 	
@@ -2870,8 +2870,8 @@ int EQ2Emu_lua_RemoveControlEffect(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 type = lua_interface->GetInt8Value(state, 2);
-	bool only_remove_spawn = lua_interface->GetInt8Value(state, 3) == 1;
+	const int8 type = lua_interface->GetInt8Value(state, 2);
+	const bool only_remove_spawn = lua_interface->GetInt8Value(state, 3) == 1;
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn->IsEntity()) {
@@ -2950,7 +2950,7 @@ int EQ2Emu_lua_HasControlEffect(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 type = lua_interface->GetInt8Value(state, 2);
+	const int8 type = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	bool hasEffect = false;
@@ -3527,7 +3527,7 @@ int EQ2Emu_lua_SetStepComplete(lua_State* state) {
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
 	int32 quest_id = lua_interface->GetInt32Value(state, 2);
-	int32 step = lua_interface->GetInt32Value(state, 3);
+	const int32 step = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (!player || !player->IsPlayer()) {
 		lua_interface->LogError("%s: LUA SetStepComplete command error: player is not valid", lua_interface->GetScriptName(state));
@@ -3553,8 +3553,8 @@ int EQ2Emu_lua_SetStepComplete(lua_State* state) {
 int EQ2Emu_lua_AddStepProgress(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state);
 	int32 quest_id = lua_interface->GetInt32Value(state, 2);
-	int32 step = lua_interface->GetInt32Value(state, 3);
-	int32 progress = lua_interface->GetInt32Value(state, 4);
+	const int32 step = lua_interface->GetInt32Value(state, 3);
+	const int32 progress = lua_interface->GetInt32Value(state, 4);
 	if (player && player->IsPlayer() && quest_id > 0 && step > 0 && progress > 0 && (static_cast<Player*>(player)->player_quests.count(quest_id) > 0)) {
 		Client* client = static_cast<Player*>(player)->GetClient();
 		if (client)
@@ -3567,7 +3567,7 @@ int EQ2Emu_lua_GetTaskGroupStep(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	if (player && player->IsPlayer() && quest_id > 0) {
 		lua_interface->SetInt32Value(state, static_cast<Player*>(player)->GetTaskGroupStep(quest_id));
 		return 1;
@@ -3579,7 +3579,7 @@ int EQ2Emu_lua_QuestStepIsComplete(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	int32 step_id = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer() && quest_id > 0) {
@@ -3593,7 +3593,7 @@ int EQ2Emu_lua_GetQuestStep(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer() && quest_id > 0) {
 		lua_interface->SetInt32Value(state, static_cast<Player*>(player)->GetQuestStep(quest_id));
@@ -3609,7 +3609,7 @@ int EQ2Emu_lua_RegisterQuest(lua_State* state) {
 	string name = lua_interface->GetStringValue(state, 2);
 	string type = lua_interface->GetStringValue(state, 3);
 	string zone = lua_interface->GetStringValue(state, 4);
-	int16 level = lua_interface->GetInt16Value(state, 5);
+	const int16 level = lua_interface->GetInt16Value(state, 5);
 	string description = lua_interface->GetStringValue(state, 6);
 	lua_interface->ResetFunctionStack(state);
 	bool load = true;
@@ -3689,7 +3689,7 @@ int EQ2Emu_lua_HasQuest(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if(!player || !player->IsPlayer()) {
 		lua_interface->LogError("%s: LUA HasQuest command error: player is not valid", lua_interface->GetScriptName(state));
@@ -3727,7 +3727,7 @@ int EQ2Emu_lua_QuestReturnNPC(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 spawn_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spawn_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (quest && spawn_id > 0)
 		quest->SetQuestReturnNPC(spawn_id);
@@ -3829,7 +3829,7 @@ int EQ2Emu_lua_HasCompletedQuest(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer() && quest_id > 0) {
 		lua_interface->SetBooleanValue(state, (static_cast<Player*>(player)->HasQuestBeenCompleted(quest_id) != 0));
@@ -3842,7 +3842,7 @@ int EQ2Emu_lua_ProvidesQuest(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* npc = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (npc && !npc->IsPlayer() && quest_id > 0)
 		npc->AddProvidedQuest(quest_id);
@@ -3854,7 +3854,7 @@ int EQ2Emu_lua_OfferQuest(lua_State* state) {
 		return 0;
 	Spawn* npc = lua_interface->GetSpawn(state);
 	Spawn* player = lua_interface->GetSpawn(state, 2);
-	int32 quest_id = lua_interface->GetInt32Value(state, 3);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 3);
 	bool forced = lua_interface->GetBooleanValue(state, 4);
 	lua_interface->ResetFunctionStack(state);
 
@@ -3891,7 +3891,7 @@ int EQ2Emu_lua_DeleteQuest(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	bool override_deny_delete = lua_interface->GetBooleanValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -4096,8 +4096,8 @@ int EQ2Emu_lua_AddQuestRewardFaction(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 faction_id = lua_interface->GetInt32Value(state, 2);
-	sint32 amount = lua_interface->GetSInt32Value(state, 3);
+	const int32 faction_id = lua_interface->GetInt32Value(state, 2);
+	const sint32 amount = lua_interface->GetSInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (quest && faction_id > 0 && amount != 0)
 		quest->AddRewardFaction(faction_id, amount);
@@ -4109,8 +4109,8 @@ int EQ2Emu_lua_SetQuestRewardStatus(lua_State* state) {
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 status = lua_interface->GetInt32Value(state, 2);
-	int32 min_status_earned = lua_interface->GetInt32Value(state, 3);
-	int32 max_status_earned = lua_interface->GetInt32Value(state, 4);
+	const int32 min_status_earned = lua_interface->GetInt32Value(state, 3);
+	const int32 max_status_earned = lua_interface->GetInt32Value(state, 4);
 	lua_interface->ResetFunctionStack(state);
 	if (quest) {
 		quest->SetRewardStatus(status);
@@ -4176,10 +4176,10 @@ int EQ2Emu_lua_AddQuestStep(lua_State* state) {
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 quantity = lua_interface->GetInt32Value(state, 4);
+	const int32 quantity = lua_interface->GetInt32Value(state, 4);
 	float percentage = lua_interface->GetFloatValue(state, 5);
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
-	int16 icon = lua_interface->GetInt16Value(state, 7);
+	const int16 icon = lua_interface->GetInt16Value(state, 7);
 	int32 usableitemid = lua_interface->GetInt32Value(state, 8);
 	if (quest) {
 		const char* taskgroup = nullptr;
@@ -4215,10 +4215,10 @@ int EQ2Emu_lua_AddQuestStepKillLogic(lua_State* state, int8 type, bool self_only
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 quantity = lua_interface->GetInt32Value(state, 4);
+	const int32 quantity = lua_interface->GetInt32Value(state, 4);
 	float percentage = lua_interface->GetFloatValue(state, 5);
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
-	int16 icon = lua_interface->GetInt16Value(state, 7);
+	const int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4266,7 +4266,7 @@ int EQ2Emu_lua_AddQuestStepChat(lua_State* state) {
 	string description = lua_interface->GetStringValue(state, 3);
 	int32 quantity = lua_interface->GetInt32Value(state, 4);
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
-	int16 icon = lua_interface->GetInt16Value(state, 6);
+	const int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4300,10 +4300,10 @@ int EQ2Emu_lua_AddQuestStepObtainItem(lua_State* state) {
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 quantity = lua_interface->GetInt32Value(state, 4);
+	const int32 quantity = lua_interface->GetInt32Value(state, 4);
 	float percentage = lua_interface->GetFloatValue(state, 5);
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
-	int16 icon = lua_interface->GetInt16Value(state, 7);
+	const int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4338,7 +4338,7 @@ int EQ2Emu_lua_AddQuestStepZoneLoc(lua_State* state) {
 	string description = lua_interface->GetStringValue(state, 3);
 	float max_variation = lua_interface->GetFloatValue(state, 4);
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
-	int16 icon = lua_interface->GetInt16Value(state, 6);
+	const int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4381,7 +4381,7 @@ int EQ2Emu_lua_AddQuestStepLocation(lua_State* state) {
 	string description = lua_interface->GetStringValue(state, 3);
 	float max_variation = lua_interface->GetFloatValue(state, 4);
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
-	int16 icon = lua_interface->GetInt16Value(state, 6);
+	const int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4423,7 +4423,7 @@ int EQ2Emu_lua_AddQuestUsableItem(lua_State* state) {
 	string description = lua_interface->GetStringValue(state, 3);
 	float max_variation = lua_interface->GetFloatValue(state, 4);
 	string str_taskgroup = lua_interface->GetStringValue(state, 5);
-	int16 icon = lua_interface->GetInt16Value(state, 6);
+	const int16 icon = lua_interface->GetInt16Value(state, 6);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4458,10 +4458,10 @@ int EQ2Emu_lua_AddQuestStepSpell(lua_State* state) {
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 quantity = lua_interface->GetInt32Value(state, 4);
+	const int32 quantity = lua_interface->GetInt32Value(state, 4);
 	float percentage = lua_interface->GetFloatValue(state, 5);
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
-	int16 icon = lua_interface->GetInt16Value(state, 7);
+	const int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4494,10 +4494,10 @@ int EQ2Emu_lua_AddQuestStepCraft(lua_State* state) {
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 quantity = lua_interface->GetInt32Value(state, 4);
+	const int32 quantity = lua_interface->GetInt32Value(state, 4);
 	float percentage = lua_interface->GetFloatValue(state, 5);
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
-	int16 icon = lua_interface->GetInt16Value(state, 7);
+	const int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4530,10 +4530,10 @@ int EQ2Emu_lua_AddQuestStepHarvest(lua_State* state) {
 	Quest* quest = lua_interface->GetQuest(state);
 	int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 quantity = lua_interface->GetInt32Value(state, 4);
+	const int32 quantity = lua_interface->GetInt32Value(state, 4);
 	float percentage = lua_interface->GetFloatValue(state, 5);
 	string str_taskgroup = lua_interface->GetStringValue(state, 6);
-	int16 icon = lua_interface->GetInt16Value(state, 7);
+	const int16 icon = lua_interface->GetInt16Value(state, 7);
 	if (quest) {
 		const char* taskgroup = nullptr;
 		if (str_taskgroup.length() > 0)
@@ -4577,7 +4577,7 @@ int EQ2Emu_lua_AddQuestStepCompleteAction(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 step = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 2);
 	string action = lua_interface->GetStringValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (quest) {
@@ -4591,7 +4591,7 @@ int EQ2Emu_lua_AddQuestStepProgressAction(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 step = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 2);
 	string action = lua_interface->GetStringValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (quest) {
@@ -4627,7 +4627,7 @@ int EQ2Emu_lua_UpdateQuestTaskGroupDescription(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 step = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
 	bool display_bullets = (lua_interface->GetInt8Value(state, 4) == 1);
 	lua_interface->ResetFunctionStack(state);
@@ -4641,7 +4641,7 @@ int EQ2Emu_lua_UpdateQuestStepDescription(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 step = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (quest && step > 0 && description.length() > 0) {
@@ -4705,7 +4705,7 @@ int EQ2Emu_lua_Bind(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 zone_id = lua_interface->GetInt32Value(state, 2);
+	const int32 zone_id = lua_interface->GetInt32Value(state, 2);
 	float x = lua_interface->GetFloatValue(state, 3);
 	float y = lua_interface->GetFloatValue(state, 4);
 	float z = lua_interface->GetFloatValue(state, 5);
@@ -4887,8 +4887,8 @@ int EQ2Emu_lua_SendPopUpMessage(lua_State* state) {
 
 int EQ2Emu_lua_SetServerControlFlag(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 param = lua_interface->GetInt8Value(state, 2);
-	int8 param_value = lua_interface->GetInt8Value(state, 3);
+	const int8 param = lua_interface->GetInt8Value(state, 2);
+	const int8 param_value = lua_interface->GetInt8Value(state, 3);
 	int8 value = lua_interface->GetInt8Value(state, 4);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && spawn->IsPlayer() && (param >= 1 && param <= 5)) {
@@ -4985,10 +4985,10 @@ int EQ2Emu_lua_AddSpellBookEntry(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 spellid = lua_interface->GetInt32Value(state, 2);
-	int16 tier = lua_interface->GetInt16Value(state, 3);
+	const int32 spellid = lua_interface->GetInt32Value(state, 2);
+	const int16 tier = lua_interface->GetInt16Value(state, 3);
 	int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
-	bool add_silently = lua_interface->GetBooleanValue(state, 4);
+	const bool add_silently = lua_interface->GetBooleanValue(state, 4);
 	bool add_to_hotbar = true;
 	if (num_args > 4) {
 		add_to_hotbar = lua_interface->GetBooleanValue(state, 5);
@@ -5078,7 +5078,7 @@ int EQ2Emu_lua_RemoveSpellBookEntry(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 spellid = lua_interface->GetInt32Value(state, 2);
+	const int32 spellid = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer()) {
 		SpellBookEntry* sbe = static_cast<Player*>(player)->GetSpellBookSpell(spellid);
@@ -5482,7 +5482,7 @@ int EQ2Emu_lua_SetTradeskillLevel(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int16 level = lua_interface->GetInt8Value(state, 2);
+	const int16 level = lua_interface->GetInt8Value(state, 2);
 	
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
@@ -5517,9 +5517,9 @@ int EQ2Emu_lua_SummonPet(lua_State* state) {
 	// Get the spawn that is getting the pet
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	// Get the DB ID of the pet
-	int32 pet_id = lua_interface->GetInt32Value(state, 2);
+	const int32 pet_id = lua_interface->GetInt32Value(state, 2);
 	// The max level the pet can gain
-	int8 max_level = lua_interface->GetInt8Value(state, 3);
+	const int8 max_level = lua_interface->GetInt8Value(state, 3);
 	// Get the spell that this command was called from
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
@@ -5590,7 +5590,7 @@ int EQ2Emu_lua_SummonPet(lua_State* state) {
 	}
 	
 	if(petName.size() < 1) {
-		int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
+		const int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
 		petName = spawn->GetZone()->pet_names.at(rand_index);
 		LogWrite(PET__DEBUG, 0, "Pets", "Randomize Pet Name: '%s' (rand: %i)", petName.c_str(), rand_index);
 	}
@@ -5674,7 +5674,7 @@ int EQ2Emu_lua_SummonDeityPet(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 pet_id = lua_interface->GetInt32Value(state, 2);
+	const int32 pet_id = lua_interface->GetInt32Value(state, 2);
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -5732,7 +5732,7 @@ int EQ2Emu_lua_SummonDeityPet(lua_State* state) {
 	spawn->GetZone()->AddSpawn(pet);
 
 	string random_pet_name;
-	int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
+	const int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
 	random_pet_name = spawn->GetZone()->pet_names.at(rand_index);
 	LogWrite(PET__DEBUG, 0, "Pets", "Randomize Pet Name: '%s' (rand: %i)", random_pet_name.c_str(), rand_index);
 
@@ -5766,7 +5766,7 @@ int EQ2Emu_lua_SummonCosmeticPet(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 pet_id = lua_interface->GetInt32Value(state, 2);
+	const int32 pet_id = lua_interface->GetInt32Value(state, 2);
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -5824,7 +5824,7 @@ int EQ2Emu_lua_SummonCosmeticPet(lua_State* state) {
 	spawn->GetZone()->AddSpawn(pet);
 
 	string random_pet_name;
-	int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
+	const int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
 	random_pet_name = spawn->GetZone()->pet_names.at(rand_index);
 	LogWrite(PET__DEBUG, 0, "Pets", "Randomize Pet Name: '%s' (rand: %i)", random_pet_name.c_str(), rand_index);
 
@@ -5888,7 +5888,7 @@ int EQ2Emu_lua_SetQuestFeatherColor(lua_State* state) {
 		return 0;
 	}
 
-	int8 feather_color = lua_interface->GetInt8Value(state, 2);
+	const int8 feather_color = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (feather_color > 0)
 		quest->SetFeatherColor(feather_color);
@@ -5923,7 +5923,7 @@ int EQ2Emu_lua_SpawnByLocationID(lua_State* state) {
 		return 0;
 
 	ZoneServer* zone = lua_interface->GetZone(state);
-	int32 location_id = lua_interface->GetInt32Value(state, 2);
+	const int32 location_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!zone) {
@@ -5942,7 +5942,7 @@ int EQ2Emu_lua_SpawnByLocationID(lua_State* state) {
 		return 0;
 	}
 	
-	int32 rand_number = MakeRandomInt(0, location->entities.size() - 1);
+	const int32 rand_number = MakeRandomInt(0, location->entities.size() - 1);
 
 	Spawn* spawn = nullptr;
 	if (location->entities[rand_number]) {
@@ -6004,7 +6004,7 @@ int EQ2Emu_lua_CastEntityCommand(lua_State* state) {
 
 	Spawn* caster = lua_interface->GetSpawn(state);
 	Spawn* target = lua_interface->GetSpawn(state, 2);
-	int32 id = lua_interface->GetInt32Value(state, 3);
+	const int32 id = lua_interface->GetInt32Value(state, 3);
 	string command = lua_interface->GetStringValue(state, 4);
 	lua_interface->ResetFunctionStack(state);
 
@@ -6067,7 +6067,7 @@ int EQ2Emu_lua_SetBrainTick(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int16 tick = lua_interface->GetInt16Value(state, 2);
+	const int16 tick = lua_interface->GetInt16Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -6360,7 +6360,7 @@ int EQ2Emu_lua_GiveQuestItem(lua_State* state)
 	Quest* quest = lua_interface->GetQuest(state);
 	Spawn* spawn = lua_interface->GetSpawn(state, 2);
 	string description = lua_interface->GetStringValue(state, 3);
-	int32 item_id = lua_interface->GetInt32Value(state, 4);
+	const int32 item_id = lua_interface->GetInt32Value(state, 4);
 
 	if (!quest) {
 		lua_interface->LogError("%s: LUA GiveQuestItem command error: quest is not valid", lua_interface->GetScriptName(state));
@@ -6409,7 +6409,7 @@ int EQ2Emu_lua_GiveQuestItem(lua_State* state)
 	Item* firstItem = new Item(item);
 	quest->AddTmpRewardItem(firstItem);
 
-	int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
+	const int8 num_args = static_cast<int8>(lua_interface->GetNumberOfArgs(state));
 	bool itemsAddedSuccessfully = true;
 	if(num_args > 4)
 	{
@@ -6522,14 +6522,14 @@ int EQ2Emu_lua_AddWard(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 
-	int32 damage = lua_interface->GetInt32Value(state);
+	const int32 damage = lua_interface->GetInt32Value(state);
 	bool keepWard = (lua_interface->GetInt8Value(state, 2) == 1);
-	int8 wardType = lua_interface->GetInt8Value(state, 3);
+	const int8 wardType = lua_interface->GetInt8Value(state, 3);
 	int8 damageTypes = lua_interface->GetInt8Value(state, 4);
 	int32 damageAbsorptionPercent = lua_interface->GetInt32Value(state, 5);
 	int32 damageAbsorptionMaxHealthPercent = lua_interface->GetInt32Value(state, 6);
 	int32 redirectDamagePercent = lua_interface->GetInt32Value(state, 7);
-	int32 maxHitCount = lua_interface->GetInt32Value(state, 8);
+	const int32 maxHitCount = lua_interface->GetInt32Value(state, 8);
 
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
@@ -6608,7 +6608,7 @@ int EQ2Emu_lua_AddToWard(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 
-	int32 amount = lua_interface->GetInt32Value(state);
+	const int32 amount = lua_interface->GetInt32Value(state);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 	WardInfo* ward = nullptr;
@@ -6801,7 +6801,7 @@ int EQ2Emu_lua_Stealth(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 
-	int8 type = lua_interface->GetInt8Value(state);
+	const int8 type = lua_interface->GetInt8Value(state);
 	Spawn* spawn = lua_interface->GetSpawn(state, 2);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
@@ -6958,8 +6958,8 @@ int	EQ2Emu_lua_SetEquippedItemByID(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 slot = lua_interface->GetInt8Value(state, 2);
-	int32 item_id = lua_interface->GetInt32Value(state, 3);
+	const int8 slot = lua_interface->GetInt8Value(state, 2);
+	const int32 item_id = lua_interface->GetInt32Value(state, 3);
 
 	lua_interface->ResetFunctionStack(state);
 	if (!spawn) {
@@ -6978,7 +6978,7 @@ int	EQ2Emu_lua_SetEquippedItemByID(lua_State* state) {
 	}
 	
 	Item* copy = new Item(item);
-	bool result = static_cast<Entity*>(spawn)->GetEquipmentList()->AddItem(slot, copy);
+	const bool result = static_cast<Entity*>(spawn)->GetEquipmentList()->AddItem(slot, copy);
 
 	if(result)
 	{
@@ -7002,7 +7002,7 @@ int	EQ2Emu_lua_SetEquippedItem(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 slot = lua_interface->GetInt8Value(state, 2);
+	const int8 slot = lua_interface->GetInt8Value(state, 2);
 	Item* item = lua_interface->GetItem(state, 3);
 
 	lua_interface->ResetFunctionStack(state);
@@ -7019,7 +7019,7 @@ int	EQ2Emu_lua_SetEquippedItem(lua_State* state) {
 		return 0;
 	}
 	
-	bool result = static_cast<Entity*>(spawn)->GetEquipmentList()->AddItem(slot, item);
+	const bool result = static_cast<Entity*>(spawn)->GetEquipmentList()->AddItem(slot, item);
 	if(result)
 	{
 		static_cast<Entity*>(spawn)->SetEquipment(item, slot);
@@ -7036,8 +7036,8 @@ int	EQ2Emu_lua_UnequipSlot(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 slot = lua_interface->GetInt8Value(state, 2);
-	bool no_delete_item = (lua_interface->GetBooleanValue(state, 3) == false); // if not set then we default to deleting it, otherwise if set to true we don't delete
+	const int8 slot = lua_interface->GetInt8Value(state, 2);
+	const bool no_delete_item = (lua_interface->GetBooleanValue(state, 3) == false); // if not set then we default to deleting it, otherwise if set to true we don't delete
 
 	lua_interface->ResetFunctionStack(state);
 	if (!spawn) {
@@ -7144,9 +7144,9 @@ int EQ2Emu_lua_PlayAnimation(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 anim = lua_interface->GetInt32Value(state, 2);
+	const int32 anim = lua_interface->GetInt32Value(state, 2);
 	Spawn* spawn2 = lua_interface->GetSpawn(state, 3);
-	int8 type = lua_interface->GetInt8Value(state, 4);
+	const int8 type = lua_interface->GetInt8Value(state, 4);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -7178,7 +7178,7 @@ int EQ2Emu_lua_PlayAnimationString(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	std::string name = lua_interface->GetStringValue(state, 2);
 	Spawn* opt_target = lua_interface->GetSpawn(state, 3);
-	bool set_no_target = lua_interface->GetBooleanValue(state, 4);
+	const bool set_no_target = lua_interface->GetBooleanValue(state, 4);
 	bool use_all_spelltargets = lua_interface->GetBooleanValue(state, 5);
 	bool ignore_self = lua_interface->GetBooleanValue(state, 6);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
@@ -7258,7 +7258,7 @@ int EQ2Emu_lua_SetInCombat(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	bool val = lua_interface->GetBooleanValue(state, 2);
+	const bool val = lua_interface->GetBooleanValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (!spawn) {
 		lua_interface->LogError("%s: LUA SetInCombat command error: spawn is not valid", lua_interface->GetScriptName(state));
@@ -7689,8 +7689,8 @@ int EQ2Emu_lua_HasSpellEffect(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 spellID = lua_interface->GetInt32Value(state, 2);
-	int8 tier = lua_interface->GetInt8Value(state, 3);
+	const int32 spellID = lua_interface->GetInt32Value(state, 2);
+	const int8 tier = lua_interface->GetInt8Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -8171,7 +8171,7 @@ int EQ2Emu_lua_SummonDumbFirePet(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	Spawn* target = lua_interface->GetSpawn(state, 2);
 	// Get the DB ID of the pet
-	int32 pet_id = lua_interface->GetInt32Value(state, 3);
+	const int32 pet_id = lua_interface->GetInt32Value(state, 3);
 
 	float x = lua_interface->GetFloatValue(state, 4);
 	float y = lua_interface->GetFloatValue(state, 5);
@@ -8260,7 +8260,7 @@ int EQ2Emu_lua_SummonDumbFirePet(lua_State* state) {
 	}
 	
 	if(petName.size() < 1) {
-		int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
+		const int16 rand_index = MakeRandomInt(0, spawn->GetZone()->pet_names.size() - 1);
 		petName = spawn->GetZone()->pet_names.at(rand_index);
 		LogWrite(PET__DEBUG, 0, "Pets", "Randomize Pet Name: '%s' (rand: %i)", petName.c_str(), rand_index);
 	}
@@ -8489,7 +8489,7 @@ int EQ2Emu_lua_SetSkillValue(lua_State* state) {
 		return 0;
 
 	Skill* skill = lua_interface->GetSkill(state);
-	int16 value = lua_interface->GetInt16Value(state, 2);
+	const int16 value = lua_interface->GetInt16Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (!skill) {
 		lua_interface->LogError("%s: LUA SetSkillValue command error: skill is not valid", lua_interface->GetScriptName(state));
@@ -8508,7 +8508,7 @@ int EQ2Emu_lua_HasSkill(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 skill_id = lua_interface->GetInt32Value(state, 2);
+	const int32 skill_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (skill_id > 0 && player && player->IsPlayer()) {
 		lua_interface->SetBooleanValue(state, static_cast<Player*>(player)->skill_list.HasSkill(skill_id));
@@ -8521,9 +8521,9 @@ int EQ2Emu_lua_AddSkill(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player_spawn = lua_interface->GetSpawn(state);
-	int32 skill_id = lua_interface->GetInt32Value(state, 2);
-	int16 current_val = lua_interface->GetInt16Value(state, 3);
-	int16 max_val = lua_interface->GetInt16Value(state, 4);
+	const int32 skill_id = lua_interface->GetInt32Value(state, 2);
+	const int16 current_val = lua_interface->GetInt16Value(state, 3);
+	const int16 max_val = lua_interface->GetInt16Value(state, 4);
 	bool more_to_add = lua_interface->GetBooleanValue(state, 5);
 	lua_interface->ResetFunctionStack(state);
 	if (skill_id > 0 && current_val > 0 && max_val > 0) {
@@ -8562,7 +8562,7 @@ int EQ2Emu_lua_RemoveSkill(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player_spawn = lua_interface->GetSpawn(state);
-	int32 skill_id = lua_interface->GetInt32Value(state, 2);
+	const int32 skill_id = lua_interface->GetInt32Value(state, 2);
 	bool more_to_remove = lua_interface->GetBooleanValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (skill_id > 0) {
@@ -8594,8 +8594,8 @@ int EQ2Emu_lua_IncreaseSkillCapsByType(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player_spawn = lua_interface->GetSpawn(state);
-	int8 skill_type = lua_interface->GetInt8Value(state, 2);
-	int16 amount = lua_interface->GetInt8Value(state, 3);
+	const int8 skill_type = lua_interface->GetInt8Value(state, 2);
+	const int16 amount = lua_interface->GetInt8Value(state, 3);
 	bool more_to_increase = lua_interface->GetBooleanValue(state, 4);
 	lua_interface->ResetFunctionStack(state);
 	if (amount > 0 && skill_type < 100) {
@@ -8653,10 +8653,10 @@ int EQ2Emu_lua_AddProc(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 type = lua_interface->GetInt8Value(state, 2);
-	float chance = lua_interface->GetFloatValue(state, 3);
+	const int8 type = lua_interface->GetInt8Value(state, 2);
+	const float chance = lua_interface->GetFloatValue(state, 3);
 	Item* item = lua_interface->GetItem(state, 4);
-	bool use_all_spelltargets = (lua_interface->GetInt8Value(state, 5) == 1);
+	const bool use_all_spelltargets = (lua_interface->GetInt8Value(state, 5) == 1);
 	LuaSpell* spell = nullptr;
 
 	if (!item)
@@ -8702,14 +8702,14 @@ int EQ2Emu_lua_AddProcExt(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int8 type = lua_interface->GetInt8Value(state, 2);
+	const int8 type = lua_interface->GetInt8Value(state, 2);
 	int8 damage_type = lua_interface->GetInt8Value(state, 3);
-	float chance = lua_interface->GetFloatValue(state, 4);
+	const float chance = lua_interface->GetFloatValue(state, 4);
 	int8 hp_ratio = lua_interface->GetInt8Value(state, 5);
 	bool below_health = lua_interface->GetBooleanValue(state, 6);
 	bool target_health = lua_interface->GetBooleanValue(state, 7);
 	Item* item = lua_interface->GetItem(state, 8);
-	bool use_all_spelltargets = (lua_interface->GetInt8Value(state, 9) == 1);
+	const bool use_all_spelltargets = (lua_interface->GetInt8Value(state, 9) == 1);
 	bool extended_version = true;
 	LuaSpell* spell = nullptr;
 
@@ -8801,8 +8801,8 @@ int EQ2Emu_lua_Knockback(lua_State* state) {
 	Spawn* target_spawn = lua_interface->GetSpawn(state);
 	Spawn* spawn = lua_interface->GetSpawn(state, 2);
 	int32 duration = lua_interface->GetInt32Value(state, 3);
-	float vertical = lua_interface->GetFloatValue(state, 4);
-	float horizontal = lua_interface->GetFloatValue(state, 5);
+	const float vertical = lua_interface->GetFloatValue(state, 4);
+	const float horizontal = lua_interface->GetFloatValue(state, 5);
 	bool use_heading = lua_interface->GetInt8Value(state, 6) == 1 ? true : false;
 	lua_interface->ResetFunctionStack(state);
 
@@ -9050,7 +9050,7 @@ int EQ2Emu_lua_SetItemCount(lua_State* state) {
 
 	Item* item = lua_interface->GetItem(state);
 	Spawn* owner = lua_interface->GetSpawn(state, 2);
-	int16 new_count = lua_interface->GetInt32Value(state, 3);
+	const int16 new_count = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!item) {
@@ -9105,7 +9105,7 @@ int EQ2Emu_lua_AddSpellTimer(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 
-	int32 time = lua_interface->GetInt32Value(state);
+	const int32 time = lua_interface->GetInt32Value(state);
 	string function = lua_interface->GetStringValue(state, 2);
 	Spawn* caster = lua_interface->GetSpawn(state, 3);
 	Spawn* target = lua_interface->GetSpawn(state, 4);
@@ -9157,15 +9157,15 @@ int EQ2Emu_lua_Resurrect(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 
-	float hp_perc = lua_interface->GetFloatValue(state);
-	float power_perc = lua_interface->GetFloatValue(state, 2);
-	bool send_window = lua_interface->GetInt32Value(state, 3) == 1;
+	const float hp_perc = lua_interface->GetFloatValue(state);
+	const float power_perc = lua_interface->GetFloatValue(state, 2);
+	const bool send_window = lua_interface->GetInt32Value(state, 3) == 1;
 	Spawn* target = lua_interface->GetSpawn(state, 4);
 	string heal_name = lua_interface->GetStringValue(state, 5);
-	int8 crit_mod = lua_interface->GetInt32Value(state, 6);
-	bool no_calcs = lua_interface->GetInt32Value(state, 7) == 1;
-	int32 revive_spell_id = lua_interface->GetInt32Value(state, 8);
-	int8 revive_spell_tier = lua_interface->GetInt32Value(state, 9);
+	const int8 crit_mod = lua_interface->GetInt32Value(state, 6);
+	const bool no_calcs = lua_interface->GetInt32Value(state, 7) == 1;
+	const int32 revive_spell_id = lua_interface->GetInt32Value(state, 8);
+	const int8 revive_spell_tier = lua_interface->GetInt32Value(state, 9);
 
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
@@ -9280,7 +9280,7 @@ int EQ2Emu_lua_SetVision(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 vision = lua_interface->GetInt32Value(state, 2);
+	const int32 vision = lua_interface->GetInt32Value(state, 2);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -9318,7 +9318,7 @@ int EQ2Emu_lua_BlurVision(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float intensity = lua_interface->GetFloatValue(state, 2);
+	const float intensity = lua_interface->GetFloatValue(state, 2);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -9356,7 +9356,7 @@ int EQ2Emu_lua_BreatheUnderwater(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	bool breatheUnderwater = lua_interface->GetBooleanValue(state, 2);
+	const bool breatheUnderwater = lua_interface->GetBooleanValue(state, 2);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -9394,7 +9394,7 @@ int EQ2Emu_lua_GetItemSkillReq(lua_State* state) {
 		return 0;
 
 	Item* item = lua_interface->GetItem(state);
-	int8 type = lua_interface->GetInt32Value(state, 2);
+	const int8 type = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (!item) {
 		lua_interface->LogError("%s: LUA GetItemSkillReq command error: item not valid", lua_interface->GetScriptName(state));
@@ -9452,7 +9452,7 @@ int EQ2Emu_lua_SetIllusion(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int16 model = lua_interface->GetInt16Value(state, 2);
+	const int16 model = lua_interface->GetInt16Value(state, 2);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -9533,7 +9533,7 @@ int EQ2Emu_lua_AddThreatTransfer(lua_State* state) {
 
 	Spawn* caster = lua_interface->GetSpawn(state);
 	Spawn* target = lua_interface->GetSpawn(state, 2);
-	float chance = lua_interface->GetFloatValue(state, 3);
+	const float chance = lua_interface->GetFloatValue(state, 3);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	lua_interface->ResetFunctionStack(state);
 
@@ -9624,10 +9624,10 @@ int EQ2Emu_lua_CureByType(lua_State* state) {
 		return 0;
 
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
-	int8 cure_count = lua_interface->GetInt8Value(state);
-	int8 cure_type = lua_interface->GetInt8Value(state, 2);
+	const int8 cure_count = lua_interface->GetInt8Value(state);
+	const int8 cure_type = lua_interface->GetInt8Value(state, 2);
 	string cure_name = lua_interface->GetStringValue(state, 3);
-	int8 cure_level = lua_interface->GetInt8Value(state, 4);
+	const int8 cure_level = lua_interface->GetInt8Value(state, 4);
 	Spawn* target = lua_interface->GetSpawn(state, 5);
 	Spawn* caster = lua_interface->GetSpawn(state, 6); // optional
 	lua_interface->ResetFunctionStack(state);
@@ -9685,10 +9685,10 @@ int EQ2Emu_lua_CureByControlEffect(lua_State* state) {
 		return 0;
 	}
 	
-	int8 cure_count = lua_interface->GetInt8Value(state);
-	int8 cure_type = lua_interface->GetInt8Value(state, 2);
+	const int8 cure_count = lua_interface->GetInt8Value(state);
+	const int8 cure_type = lua_interface->GetInt8Value(state, 2);
 	string cure_name = lua_interface->GetStringValue(state, 3);
-	int8 cure_level = lua_interface->GetInt8Value(state, 4);
+	const int8 cure_level = lua_interface->GetInt8Value(state, 4);
 	Spawn* target = lua_interface->GetSpawn(state, 5);
 	lua_interface->ResetFunctionStack(state);
 
@@ -9881,7 +9881,7 @@ int EQ2Emu_lua_SetSpellTriggerCount(lua_State* state) {
 		return 0;
 	}
 
-	int16 triggerCount = lua_interface->GetInt16Value(state);
+	const int16 triggerCount = lua_interface->GetInt16Value(state);
 	bool cancel_after_triggers = (lua_interface->GetInt8Value(state, 2) == 1);
 
 	if (!triggerCount) {
@@ -9995,7 +9995,7 @@ int EQ2Emu_lua_AddImmunitySpell(lua_State* state) {
 		return 0;
 
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
-	int8 type = lua_interface->GetInt8Value(state);
+	const int8 type = lua_interface->GetInt8Value(state);
 	Spawn* spawn = lua_interface->GetSpawn(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
@@ -10034,7 +10034,7 @@ int EQ2Emu_lua_RemoveImmunitySpell(lua_State* state) {
 		return 0;
 
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
-	int8 type = lua_interface->GetInt8Value(state);
+	const int8 type = lua_interface->GetInt8Value(state);
 	Spawn* spawn = lua_interface->GetSpawn(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
@@ -10108,7 +10108,7 @@ int EQ2Emu_lua_CheckRaceType(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int16 race_id = lua_interface->GetInt16Value(state, 2);
+	const int16 race_id = lua_interface->GetInt16Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -10211,8 +10211,8 @@ int EQ2Emu_lua_SetQuestTimer(lua_State* state) {
 
 	Quest* quest = lua_interface->GetQuest(state);
 	Spawn* player = lua_interface->GetSpawn(state, 2);
-	int32 step = lua_interface->GetInt32Value(state, 3);
-	int32 duration = lua_interface->GetInt32Value(state, 4);
+	const int32 step = lua_interface->GetInt32Value(state, 3);
+	const int32 duration = lua_interface->GetInt32Value(state, 4);
 	string action = lua_interface->GetStringValue(state, 5);
 	lua_interface->ResetFunctionStack(state);
 
@@ -10302,7 +10302,7 @@ int EQ2Emu_lua_RemoveQuestStep(lua_State* state) {
 
 	Spawn* player = lua_interface->GetSpawn(state);
 	Quest* quest = lua_interface->GetQuest(state, 2);
-	int32 step = lua_interface->GetInt32Value(state, 3);
+	const int32 step = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10346,7 +10346,7 @@ int EQ2Emu_lua_ResetQuestStep(lua_State* state) {
 		return 0;
 
 	Quest* quest = lua_interface->GetQuest(state, 1);
-	int32 step = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 2);
 	string desc = lua_interface->GetStringValue(state, 3);
 	string task_group = lua_interface->GetStringValue(state, 4);
 	lua_interface->ResetFunctionStack(state);
@@ -10379,7 +10379,7 @@ int EQ2Emu_lua_AddQuestStepFailureAction(lua_State* state) {
 		return 0;
 
 	Quest* quest = lua_interface->GetQuest(state);
-	int32 step = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 2);
 	string action = lua_interface->GetStringValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -10407,8 +10407,8 @@ int EQ2Emu_lua_SetStepFailed(lua_State* state) {
 		return 0;
 
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
-	int32 step = lua_interface->GetInt32Value(state, 3);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 step = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10446,7 +10446,7 @@ int EQ2Emu_lua_GetQuestCompleteCount(lua_State* state) {
 		return 0;
 
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 quest_id = lua_interface->GetInt32Value(state, 2);
+	const int32 quest_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10616,7 +10616,7 @@ int EQ2Emu_lua_StartAutoMount(lua_State* state) {
 		return 0;
 
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 path = lua_interface->GetInt32Value(state, 2);
+	const int32 path = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10752,7 +10752,7 @@ int EQ2Emu_lua_SetGridID(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 grid = lua_interface->GetInt32Value(state, 2);
+	const int32 grid = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -10778,7 +10778,7 @@ int EQ2Emu_lua_SetRequiredHistory(lua_State* state) {
 	int32 value1 = lua_interface->GetInt32Value(state, 3);
 	int32 value2 = lua_interface->GetInt32Value(state, 4);
 	bool private_spawn = (lua_interface->GetInt8Value(state, 5) == 1);
-	int16 flag_override = lua_interface->GetInt16Value(state, 6);
+	const int16 flag_override = lua_interface->GetInt16Value(state, 6);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spawn) {
@@ -10829,7 +10829,7 @@ int EQ2Emu_lua_SetPlayerLevel(lua_State* state) {
 		return 0;
 
 	Spawn* player = lua_interface->GetSpawn(state);
-	int8 level = lua_interface->GetInt8Value(state, 2);
+	const int8 level = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10862,7 +10862,7 @@ int EQ2Emu_lua_AddCoin(lua_State* state) {
 		return 0;
 
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 amount = lua_interface->GetInt32Value(state, 2);
+	const int32 amount = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10889,7 +10889,7 @@ int EQ2Emu_lua_RemoveCoin(lua_State* state) {
 		return 0;
 
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 amount = lua_interface->GetInt32Value(state, 2);
+	const int32 amount = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!player) {
@@ -10946,8 +10946,8 @@ int EQ2Emu_lua_SpawnGroupByID(lua_State* state) {
 		return 0;
 	}
 
-	int32 group_id = lua_interface->GetInt32Value(state, 2);
-	int16 custom_level = lua_interface->GetInt32Value(state, 3);
+	const int32 group_id = lua_interface->GetInt32Value(state, 2);
+	const int16 custom_level = lua_interface->GetInt32Value(state, 3);
 
 	lua_interface->ResetFunctionStack(state);
 	
@@ -10968,7 +10968,7 @@ int EQ2Emu_lua_SpawnGroupByID(lua_State* state) {
 			return 0;
 		}
 		
-		int32 rand_number = MakeRandomInt(0, location->entities.size() - 1);
+		const int32 rand_number = MakeRandomInt(0, location->entities.size() - 1);
 		
 		Spawn* spawn = nullptr;
 		if (location->entities[rand_number]) {
@@ -11049,7 +11049,7 @@ int EQ2Emu_lua_SetSpawnAnimation(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state, 1);
-	int32 anim_id = lua_interface->GetInt32Value(state, 2);
+	const int32 anim_id = lua_interface->GetInt32Value(state, 2);
 	int16 leeway = lua_interface->GetInt16Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -11172,7 +11172,7 @@ int EQ2Emu_lua_GetPCTOfHP(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float pct = lua_interface->GetFloatValue(state, 2);
+	const float pct = lua_interface->GetFloatValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (!spawn) {
 		lua_interface->LogError("%s: LUA GetPCTOfHP command error: spawn is not valid", lua_interface->GetScriptName(state));
@@ -11194,7 +11194,7 @@ int EQ2Emu_lua_GetPCTOfPower(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	float pct = lua_interface->GetFloatValue(state, 2);
+	const float pct = lua_interface->GetFloatValue(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (!spawn) {
 		lua_interface->LogError("%s: LUA GetPCTOfPower command error: spawn is not valid", lua_interface->GetScriptName(state));
@@ -11468,7 +11468,7 @@ int EQ2Emu_lua_ProcHate(lua_State* state) {
 
 	Spawn* caster = lua_interface->GetSpawn(state);
 	Spawn* target = lua_interface->GetSpawn(state, 2);
-	int32 threat_amt = lua_interface->GetInt32Value(state, 3);
+	const int32 threat_amt = lua_interface->GetInt32Value(state, 3);
 	string spell_name = lua_interface->GetStringValue(state, 4);
 	lua_interface->ResetFunctionStack(state);
 	if (!caster) {
@@ -11500,7 +11500,7 @@ int EQ2Emu_lua_GiveExp(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 amount = lua_interface->GetInt32Value(state, 2);
+	const int32 amount = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	
 	if (player && player->IsPlayer() && amount > 0) {
@@ -11553,7 +11553,7 @@ int EQ2Emu_lua_GetRandomSpawnByID(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* spawnref = lua_interface->GetSpawn(state);
-	int32 spawn_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spawn_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn_id > 0 && spawnref) {
 		vector<Spawn*> spawns = spawnref->GetZone()->GetSpawnsByID(spawn_id);
@@ -11578,7 +11578,7 @@ int EQ2Emu_lua_GetRandomSpawnByID(lua_State* state) {
 
 int EQ2Emu_lua_AddPrimaryEntityCommandAllSpawns(lua_State* state) {
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 spawn_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spawn_id = lua_interface->GetInt32Value(state, 2);
 	string name = lua_interface->GetStringValue(state, 3);
 	float distance = lua_interface->GetFloatValue(state, 4);
 	string command = lua_interface->GetStringValue(state, 5);
@@ -11817,7 +11817,7 @@ int EQ2Emu_lua_SetTutorialStep(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int8 step = lua_interface->GetInt8Value(state, 2);
+	const int8 step = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (player && player->IsPlayer() && step > 0) {
 		static_cast<Player*>(player)->SetTutorialStep(step);
@@ -12055,7 +12055,7 @@ int EQ2Emu_lua_AddSpawnProximity(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	int32 spawn_value = lua_interface->GetInt32Value(state, 2);
 	int8 spawn_type = lua_interface->GetInt8Value(state, 3);
-	float distance = lua_interface->GetFloatValue(state, 4);
+	const float distance = lua_interface->GetFloatValue(state, 4);
 	string in_range_function = lua_interface->GetStringValue(state, 5);
 	string leaving_range_function = lua_interface->GetStringValue(state, 6);
 	lua_interface->ResetFunctionStack(state);
@@ -12160,7 +12160,7 @@ int EQ2Emu_lua_SetAccessToEntityCommandByCharID(lua_State* state)
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 charID = lua_interface->GetInt32Value(state, 2);
+	const int32 charID = lua_interface->GetInt32Value(state, 2);
 	string command = lua_interface->GetStringValue(state, 3);
 	bool val = (lua_interface->GetInt8Value(state, 4) == 1);
 
@@ -12218,7 +12218,7 @@ int EQ2Emu_lua_SendTransporters(lua_State* state) {
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	Spawn* player = lua_interface->GetSpawn(state, 2);
-	int32 transport_id = lua_interface->GetInt32Value(state, 3);
+	const int32 transport_id = lua_interface->GetInt32Value(state, 3);
 
 	lua_interface->ResetFunctionStack(state);
 	if (spawn && player && transport_id && player->IsPlayer()) {
@@ -12289,7 +12289,7 @@ int EQ2Emu_lua_SetAlignment(lua_State* state) {
 		return 0;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	sint32 alignment = lua_interface->GetSInt32Value(state, 2);
+	const sint32 alignment = lua_interface->GetSInt32Value(state, 2);
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 
 	if (!spawn) {
@@ -12354,7 +12354,7 @@ int EQ2Emu_lua_GetAlignment(lua_State* state) {
 int EQ2Emu_lua_GetSpell(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	int32 spell_id = lua_interface->GetInt32Value(state);
+	const int32 spell_id = lua_interface->GetInt32Value(state);
 	int8 spell_tier = lua_interface->GetInt8Value(state, 2);
 	string custom_lua_script = lua_interface->GetStringValue(state, 3);
 	if (spell_id > 0) {
@@ -12464,7 +12464,7 @@ int EQ2Emu_lua_SetSpellDataIndex(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	LuaSpell* spell = lua_interface->GetSpell(state);
-	int8 idx = lua_interface->GetInt32Value(state, 2);
+	const int8 idx = lua_interface->GetInt32Value(state, 2);
 
 	if (!spell) {
 		lua_interface->LogError("%s: Spell not given in SetSpellDataIndex!", lua_interface->GetScriptName(state));
@@ -12540,8 +12540,8 @@ int EQ2Emu_lua_GetSpellDataIndex(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	LuaSpell* spell = lua_interface->GetSpell(state);
-	int8 idx = lua_interface->GetInt32Value(state, 2);
-	bool secondfield = lua_interface->GetBooleanValue(state, 3);
+	const int8 idx = lua_interface->GetInt32Value(state, 2);
+	const bool secondfield = lua_interface->GetBooleanValue(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
 	if (!spell) {
@@ -12606,7 +12606,7 @@ int EQ2Emu_lua_SetSpellDisplayEffect(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	LuaSpell* spell = lua_interface->GetSpell(state);
-	int8 idx = lua_interface->GetInt32Value(state, 2);
+	const int8 idx = lua_interface->GetInt32Value(state, 2);
 	string field = lua_interface->GetStringValue(state, 3);
 
 	boost::to_lower(field);
@@ -12660,7 +12660,7 @@ int EQ2Emu_lua_GetSpellDisplayEffect(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	LuaSpell* spell = lua_interface->GetSpell(state);
-	int8 idx = lua_interface->GetInt32Value(state, 2);
+	const int8 idx = lua_interface->GetInt32Value(state, 2);
 	string field = lua_interface->GetStringValue(state, 3);
 
 	lua_interface->ResetFunctionStack(state);
@@ -12921,7 +12921,7 @@ int EQ2Emu_lua_SetAAInfo(lua_State* state) {
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
 	string type = lua_interface->GetStringValue(state, 2);
-	sint32 value = lua_interface->GetSInt32Value(state, 3);
+	const sint32 value = lua_interface->GetSInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		boost::to_lower(type);
@@ -12997,7 +12997,7 @@ int EQ2Emu_lua_AddCharacterTitle(lua_State* state) {
 	}
 	
 
-	sint32 returnIdx = database.AddCharacterTitle(title->GetID(), player->GetCharacterID(), player);
+	const sint32 returnIdx = database.AddCharacterTitle(title->GetID(), player->GetCharacterID(), player);
 
 	if(returnIdx < 0)
 	{
@@ -13559,7 +13559,7 @@ int EQ2Emu_lua_GetShardCreatedTimestamp(lua_State* state) {
 int EQ2Emu_lua_DeleteDBShardID(lua_State* state) {
 	if (!lua_interface)
 		return 0;
-	int32 shardid = lua_interface->GetInt32Value(state);
+	const int32 shardid = lua_interface->GetInt32Value(state);
 
 	lua_interface->ResetFunctionStack(state);
 
@@ -13595,7 +13595,7 @@ int EQ2Emu_lua_StopMovement(lua_State* state) {
 
 int EQ2Emu_lua_GetArrowColor(lua_State* state) {
 	Player* player = static_cast<Player*>(lua_interface->GetSpawn(state));
-	int8 level = lua_interface->GetInt8Value(state, 2);
+	const int8 level = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (player && player->IsPlayer() && level > 0) {
@@ -13606,7 +13606,7 @@ int EQ2Emu_lua_GetArrowColor(lua_State* state) {
 }
 int EQ2Emu_lua_GetTSArrowColor(lua_State* state) {
 	Player* player = static_cast<Player*>(lua_interface->GetSpawn(state));
-	int8 level = lua_interface->GetInt8Value(state, 2);
+	const int8 level = lua_interface->GetInt8Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 
 	if (player && player->IsPlayer() && level > 0) {
@@ -13687,7 +13687,7 @@ int EQ2Emu_lua_GetZoneLockoutTimer(lua_State* state) {
 	if (!lua_interface)
 		return 0;
 	Spawn* player = lua_interface->GetSpawn(state);
-	int32 zoneID = lua_interface->GetInt32Value(state, 2);
+	const int32 zoneID = lua_interface->GetInt32Value(state, 2);
 	bool displayClient = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -13794,7 +13794,7 @@ int EQ2Emu_lua_ChangeFaction(lua_State* state) {
 	Faction* faction = nullptr;
 
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 faction_id = lua_interface->GetInt32Value(state, 2);
+	const int32 faction_id = lua_interface->GetInt32Value(state, 2);
 	sint32 increase = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 
@@ -13962,7 +13962,7 @@ int EQ2Emu_lua_DamageEquippedItems(lua_State* state) {
 
 int EQ2Emu_lua_CreateWidgetRegion(lua_State* state) {
 	ZoneServer* zone = lua_interface->GetZone(state);
-	int32 version = lua_interface->GetInt32Value(state, 2);
+	const int32 version = lua_interface->GetInt32Value(state, 2);
 	
 	RegionMap* region_map = world.GetRegionMap(std::string(zone->GetZoneFile()), version);
 	if(region_map == nullptr) {
@@ -13985,7 +13985,7 @@ int EQ2Emu_lua_CreateWidgetRegion(lua_State* state) {
 
 int EQ2Emu_lua_RemoveRegion(lua_State* state) {
 	ZoneServer* zone = lua_interface->GetZone(state);
-	int32 version = lua_interface->GetInt32Value(state, 2);
+	const int32 version = lua_interface->GetInt32Value(state, 2);
 	
 	RegionMap* region_map = world.GetRegionMap(std::string(zone->GetZoneFile()), version);
 	if(region_map == nullptr) {
@@ -14250,8 +14250,8 @@ int EQ2Emu_lua_SendHearCast(lua_State* state) {
 		return 0;
 	LuaSpell* spell = lua_interface->GetCurrentSpell(state);
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 spell_visual_id = lua_interface->GetInt32Value(state, 2);
-	int16 cast_time = lua_interface->GetInt16Value(state, 3);
+	const int32 spell_visual_id = lua_interface->GetInt32Value(state, 2);
+	const int16 cast_time = lua_interface->GetInt16Value(state, 3);
 	Spawn* caster = lua_interface->GetSpawn(state, 4);
 	Spawn* target = lua_interface->GetSpawn(state, 5);
 	lua_interface->ResetFunctionStack(state);
@@ -14426,7 +14426,7 @@ int EQ2Emu_lua_GetSpellTargets(lua_State* state) {
 int EQ2Emu_lua_DespawnByLocationID(lua_State* state) {
 	ZoneServer* zone = lua_interface->GetZone(state);
 	int32 location_id = lua_interface->GetInt32Value(state, 2);
-	int32 delay = lua_interface->GetInt32Value(state, 3);
+	const int32 delay = lua_interface->GetInt32Value(state, 3);
 	lua_interface->ResetFunctionStack(state);
 	if (zone) {
 		Spawn* spawn = zone->GetSpawnByLocationID(location_id);
@@ -14468,10 +14468,10 @@ int EQ2Emu_lua_AddRespawn(lua_State* state) {
 
 
 int EQ2Emu_lua_CreatePersistedRespawn(lua_State* state) {
-	int32 location_id = lua_interface->GetInt32Value(state);
+	const int32 location_id = lua_interface->GetInt32Value(state);
 	int8 spawn_type = lua_interface->GetInt32Value(state, 2);
 	int32 respawn_time = lua_interface->GetInt32Value(state, 3);
-	int32 zone_id = lua_interface->GetInt32Value(state, 4);
+	const int32 zone_id = lua_interface->GetInt32Value(state, 4);
 	lua_interface->ResetFunctionStack(state);
 	if (location_id && zone_id) {
 			database.CreatePersistedRespawn(location_id,spawn_type,respawn_time,zone_id);
@@ -14730,7 +14730,7 @@ int EQ2Emu_lua_GetPickupItemID(lua_State* state) {
 
 int EQ2Emu_lua_SetHouseCharacterID(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 character_id = lua_interface->GetInt32Value(state, 2);
+	const int32 character_id = lua_interface->GetInt32Value(state, 2);
 	lua_interface->ResetFunctionStack(state);
 	if (spawn) {
 		if(!character_id) {
@@ -14872,7 +14872,7 @@ int EQ2Emu_lua_GetRaid(lua_State* state) {
 int EQ2Emu_lua_AdjustHatePosition(lua_State* state) {
 	Spawn* entity = lua_interface->GetSpawn(state);
 	Spawn* npc = lua_interface->GetSpawn(state, 2);
-	bool increase = lua_interface->GetBooleanValue(state, 3);
+	const bool increase = lua_interface->GetBooleanValue(state, 3);
 	
 	LuaSpell* luaspell = lua_interface->GetCurrentSpell(state);
 	if(luaspell && luaspell->resisted) {
@@ -14918,7 +14918,7 @@ int EQ2Emu_lua_RemoveCharacterProperty(lua_State* state) {
 
 int EQ2Emu_lua_RemoveSpell(lua_State* state) {
 	Spawn* spawn = lua_interface->GetSpawn(state);
-	int32 spell_id = lua_interface->GetInt32Value(state, 2);
+	const int32 spell_id = lua_interface->GetInt32Value(state, 2);
 	bool maintained_spell = lua_interface->GetBooleanValue(state, 3);
 	string reason = lua_interface->GetStringValue(state, 4);
 	lua_interface->ResetFunctionStack(state);

@@ -242,7 +242,7 @@ void GroundSpawn::ProcessHarvest(Client* client) {
 
 
 				// roll 1-100 for chance-to-harvest percentage
-				float chance = MakeRandomFloat(0, 100);
+				const float chance = MakeRandomFloat(0, 100);
 				LogWrite(GROUNDSPAWN__DEBUG, 3, "GSpawn", "Random FLOAT for harvest percentages: %.2f", chance);
 
 				// starting with the lowest %, select a harvest type + reward qty
@@ -554,7 +554,7 @@ void GroundSpawn::HandleUse(Client* client, string type){
 		return;
 	//The following check disables the use of the groundspawn if spawn access is not granted
 	if (client) {
-		bool meets_quest_reqs = MeetsSpawnAccessRequirements(client->GetPlayer());
+		const bool meets_quest_reqs = MeetsSpawnAccessRequirements(client->GetPlayer());
 		if (!meets_quest_reqs && (GetQuestsRequiredOverride() & 2) == 0)
 			return;
 		else if (meets_quest_reqs && appearance.show_command_icon != 1)

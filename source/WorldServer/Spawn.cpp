@@ -282,7 +282,7 @@ void Spawn::InitializeHeaderPacketData(Player* player, PacketStruct* header, int
 }
 
 void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
-	int16 version = vis_packet->GetVersion();
+	const int16 version = vis_packet->GetVersion();
 
 //why?
 	/*if (IsPlayer()) {
@@ -334,7 +334,7 @@ void Spawn::InitializeVisPacketData(Player* player, PacketStruct* vis_packet) {
 					arrow_color += 7;
 				else {
 					if (primary_command_list.size() > 0) {
-						int16 len = strlen(primary_command_list[0]->command.c_str());
+						const int16 len = strlen(primary_command_list[0]->command.c_str());
 						if(len >= 4 && strncmp(primary_command_list[0]->command.c_str(), "bank", 4) == 0)
 							arrow_color += 14;
 						else if (len >= 4 && strncmp(primary_command_list[0]->command.c_str(), "hail", 4) == 0)
@@ -766,7 +766,7 @@ EQ2Packet* Spawn::spawn_serialize(Player* player, int16 version, int16 offset, i
 }
 
 uchar* Spawn::spawn_info_changes(Player* player, int16 version, int16* info_packet_size){
-	int16 index = player->GetIndexForSpawn(this);
+	const int16 index = player->GetIndexForSpawn(this);
 
 	PacketStruct* packet = player->GetSpawnInfoStruct();
 
@@ -785,7 +785,7 @@ uchar* Spawn::spawn_info_changes(Player* player, int16 version, int16* info_pack
 
 	uchar* orig_packet = player->GetSpawnInfoPacketForXOR(id);
 	if(orig_packet){
-		int32 orig_length = player->GetSpawnInfoPacketForXorLength(id);
+		const int32 orig_length = player->GetSpawnInfoPacketForXorLength(id);
 		if(orig_length != size) {
 			uchar* resized_packet = ResizePacketWithPadding(orig_packet, orig_length, size);
 			player->AddSpawnInfoPacketForXOR(id, resized_packet, size);
@@ -829,7 +829,7 @@ uchar* Spawn::spawn_info_changes(Player* player, int16 version, int16* info_pack
 
 uchar* Spawn::spawn_vis_changes(Player* player, int16 version, int16* vis_packet_size){
 	PacketStruct* vis_struct = player->GetSpawnVisStruct();
-	int16 index = player->GetIndexForSpawn(this);
+	const int16 index = player->GetIndexForSpawn(this);
 
 	player->vis_mutex.writelock(__FUNCTION__, __LINE__);
 	uchar* orig_packet = player->GetSpawnVisPacketForXOR(id);
@@ -845,7 +845,7 @@ uchar* Spawn::spawn_vis_changes(Player* player, int16 version, int16* vis_packet
 		xor_vis_packet = player->SetTempVisPacketForXOR(size);
 	}
 	if(orig_packet){
-		int32 orig_length = player->GetSpawnVisPacketForXorLength(id);
+		const int32 orig_length = player->GetSpawnVisPacketForXorLength(id);
 		if(orig_length != size) {
 			uchar* resized_packet = ResizePacketWithPadding(orig_packet, orig_length, size);
 			player->AddSpawnVisPacketForXOR(id, resized_packet, size);
@@ -886,7 +886,7 @@ uchar* Spawn::spawn_vis_changes(Player* player, int16 version, int16* vis_packet
 }
 
 uchar* Spawn::spawn_pos_changes(Player* player, int16 version, int16* pos_packet_size, bool override_) {
-	int16 index = player->GetIndexForSpawn(this);
+	const int16 index = player->GetIndexForSpawn(this);
 
 	PacketStruct* packet = player->GetSpawnPosStruct();
 
@@ -904,7 +904,7 @@ uchar* Spawn::spawn_pos_changes(Player* player, int16 version, int16* pos_packet
 		xor_pos_packet = player->SetTempPosPacketForXOR(size);
 	}
 	if(orig_packet){
-		int32 orig_length = player->GetSpawnPosPacketForXorLength(id);
+		const int32 orig_length = player->GetSpawnPosPacketForXorLength(id);
 		if(orig_length != size) {
 			uchar* resized_packet = ResizePacketWithPadding(orig_packet, orig_length, size);
 			player->AddSpawnPosPacketForXOR(id, resized_packet, size);
@@ -927,7 +927,7 @@ uchar* Spawn::spawn_pos_changes(Player* player, int16 version, int16* pos_packet
 		return nullptr;
 	}
 
-	int16 newSize = size + 1000;
+	const int16 newSize = size + 1000;
 	uchar* tmp = new uchar[newSize];
 	size = Pack(tmp, xor_pos_packet, size, newSize, version);
 	player->pos_mutex.releasewritelock(__FUNCTION__, __LINE__);
@@ -1152,7 +1152,7 @@ EQ2Packet* Spawn::spawn_update_packet(Player* player, int16 version, bool overri
 }
 
 uchar* Spawn::spawn_info_changes_ex(Player* player, int16 version, int16* info_packet_size) {
-	int16 index = player->GetIndexForSpawn(this);
+	const int16 index = player->GetIndexForSpawn(this);
 
 	PacketStruct* packet = player->GetSpawnInfoStruct();
 
@@ -1174,7 +1174,7 @@ uchar* Spawn::spawn_info_changes_ex(Player* player, int16 version, int16* info_p
 	uchar* orig_packet = player->GetSpawnInfoPacketForXOR(id);
 
 	if (orig_packet) {		
-		int32 orig_length = player->GetSpawnInfoPacketForXorLength(id);
+		const int32 orig_length = player->GetSpawnInfoPacketForXorLength(id);
 		if(orig_length != size) {
 			uchar* resized_packet = ResizePacketWithPadding(orig_packet, orig_length, size);
 			player->AddSpawnInfoPacketForXOR(id, resized_packet, size);
@@ -1221,7 +1221,7 @@ uchar* Spawn::spawn_info_changes_ex(Player* player, int16 version, int16* info_p
 
 uchar* Spawn::spawn_vis_changes_ex(Player* player, int16 version, int16* vis_packet_size) {
 	PacketStruct* vis_struct = player->GetSpawnVisStruct();
-	int16 index = player->GetIndexForSpawn(this);
+	const int16 index = player->GetIndexForSpawn(this);
 
 	player->vis_mutex.writelock(__FUNCTION__, __LINE__);
 
@@ -1241,7 +1241,7 @@ uchar* Spawn::spawn_vis_changes_ex(Player* player, int16 version, int16* vis_pac
 	}
 
 	if (orig_packet) {		
-		int32 orig_length = player->GetSpawnVisPacketForXorLength(id);
+		const int32 orig_length = player->GetSpawnVisPacketForXorLength(id);
 		if(orig_length != size) {
 			uchar* resized_packet = ResizePacketWithPadding(orig_packet, orig_length, size);
 			player->AddSpawnVisPacketForXOR(id, resized_packet, size);
@@ -1288,7 +1288,7 @@ uchar* Spawn::spawn_vis_changes_ex(Player* player, int16 version, int16* vis_pac
 }
 
 uchar* Spawn::spawn_pos_changes_ex(Player* player, int16 version, int16* pos_packet_size) {
-	int16 index = player->GetIndexForSpawn(this);
+	const int16 index = player->GetIndexForSpawn(this);
 
 	PacketStruct* packet = player->GetSpawnPosStruct();
 
@@ -1310,7 +1310,7 @@ uchar* Spawn::spawn_pos_changes_ex(Player* player, int16 version, int16* pos_pac
 	}
 
 	if (orig_packet) {
-		int32 orig_length = player->GetSpawnPosPacketForXorLength(id);
+		const int32 orig_length = player->GetSpawnPosPacketForXorLength(id);
 		if(orig_length != size) {
 			uchar* resized_packet = ResizePacketWithPadding(orig_packet, orig_length, size);
 			player->AddSpawnPosPacketForXOR(id, resized_packet, size);
@@ -1333,7 +1333,7 @@ uchar* Spawn::spawn_pos_changes_ex(Player* player, int16 version, int16* pos_pac
 		return nullptr;
 	}
 
-	int16 newSize = size + 1000;
+	const int16 newSize = size + 1000;
 	uchar* tmp = new uchar[newSize];
 	size = Pack(tmp, xor_pos_packet, size, newSize, version);
 	player->pos_mutex.releasewritelock(__FUNCTION__, __LINE__);
@@ -1442,7 +1442,7 @@ bool Spawn::TakeDamage(int32 damage){
 			return true;
 	}
 
-	int32 hp = GetHP();
+	const int32 hp = GetHP();
 	if(damage >= hp) {
 		SetHP(0);
 		if (IsPlayer()) {
@@ -1884,7 +1884,7 @@ float Spawn::GetDistance(Spawn* spawn, float x1, float y1, float z1, bool includ
 
 float Spawn::CalculateRadius(Spawn* target)
 {
-	float srcRadius = short_to_float(appearance.pos.collision_radius);
+	const float srcRadius = short_to_float(appearance.pos.collision_radius);
 	if (target)
 	{
 		float targRadius = short_to_float(target->appearance.pos.collision_radius);
@@ -2155,7 +2155,7 @@ int32 Spawn::GetTransporterID(){
 }
 
 void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool bSpawnUpdate) {
-	int16 version = packet->GetVersion();
+	const int16 version = packet->GetVersion();
 
 	int32 new_grid_id = 0;
 	int32 new_widget_id = 0;
@@ -2298,9 +2298,9 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 			sint16 max_val = 450;
 			if(skill->max_val > 0)
 				max_val = skill->max_val;
-			sint16 max_swim_mod = rule_manager.GetGlobalRule(R_Player, SwimmingSkillMaxSpeed)->GetSInt16();
+			const sint16 max_swim_mod = rule_manager.GetGlobalRule(R_Player, SwimmingSkillMaxSpeed)->GetSInt16();
 			float diff = static_cast<float>(skill->current_val + static_cast<Player*>(this)->GetStat(ITEM_STAT_SWIMMING)) / static_cast<float>(max_val);
-			sint16 diff_mod = static_cast<sint16>(static_cast<float>(max_swim_mod)) * diff;
+			const sint16 diff_mod = static_cast<sint16>(static_cast<float>(max_swim_mod)) * diff;
 			if(diff_mod > max_swim_mod)
 				swim_modifier = max_swim_mod;
 			else if(diff_mod > swim_modifier)
@@ -2423,7 +2423,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 	}
 	//packet->setDataByName("pos_unknown2", 4, 2);
 
-	int16 speed_multiplier = rule_manager.GetGlobalRule(R_Spawn, SpeedMultiplier)->GetInt16(); // was 1280, 600 and now 300... investigating why
+	const int16 speed_multiplier = rule_manager.GetGlobalRule(R_Spawn, SpeedMultiplier)->GetInt16(); // was 1280, 600 and now 300... investigating why
 	int8 movement_mode = 0;
 	if (IsPlayer()) {
 		Player* player = static_cast<Player*>(this);
@@ -2433,7 +2433,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 		packet->setDataByName("pos_side_speed", side_speed);
 	}
 	else if (bSendSpeed && (!IsNPC() || Alive()) && GetBaseSpeed() != 0.0f) {
-		sint16 side_speed = GetSpeed() * speed_multiplier;
+		const sint16 side_speed = GetSpeed() * speed_multiplier;
 		packet->setDataByName("pos_speed", side_speed);
 		if(side_speed != 0 && ((IsWidget() && static_cast<Widget*>(this)->GetMultiFloorLift()) || IsTransportSpawn())) {
 			movement_mode = 2;
@@ -2468,7 +2468,7 @@ void Spawn::InitializePosPacketData(Player* player, PacketStruct* packet, bool b
 }
 
 void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
-	int16 version = packet->GetVersion();
+	const int16 version = packet->GetVersion();
 
 	bool spawnHiddenFromClient = false;
 
@@ -3108,7 +3108,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 	if(IsPlayer()){
 		//Check if player is riding a boat, if so update pos (boat's current location + XYZ offsets)
 		Player* player = (static_cast<Player*>(this));
-		int32 boat_id = player->GetBoatSpawn();
+		const int32 boat_id = player->GetBoatSpawn();
 		Spawn* boat = nullptr;
 		if(boat_id > 0)
 			boat = GetZone()->GetSpawnByID(boat_id, isSpawnListLocked);
@@ -3216,14 +3216,14 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 			}
 			MMovementLocations.unlock_shared();
 
-			float dist = GetDistance(followTarget, true);
+			const float dist = GetDistance(followTarget, true);
 			if ((!EngagedInCombat() && m_followDistance > 0 && dist <= m_followDistance) || 
 				(dist <= rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxCombatRange)->GetFloat())) {
 				ClearRunningLocations();
 				CalculateRunningLocation(true);
 			}
 			else if (loc) {
-				float distance = GetDistance(followTarget, loc->x, loc->y, loc->z);
+				const float distance = GetDistance(followTarget, loc->x, loc->y, loc->z);
 				if ( (!EngagedInCombat() && m_followDistance > 0 && distance > m_followDistance) ||
 					 ( EngagedInCombat() && distance > rule_manager.GetZoneRule(GetZoneID(), R_Combat, MaxCombatRange)->GetFloat())) {
 					float self_distance = GetDistance(this, loc->x, loc->y, loc->z);
@@ -3279,7 +3279,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 						FaceTarget(data->x, data->z);
 					// 0 delay at target location, need to set multiple locations
 					if(data->delay == 0 && movement_loop.size() > 0) {
-						int16 tmp_index = movement_index+1;
+						const int16 tmp_index = movement_index+1;
 						MovementData* data2 = nullptr;
 						if(tmp_index < movement_loop.size()) 
 							data2 = movement_loop[tmp_index];
@@ -3361,7 +3361,7 @@ void Spawn::ProcessMovement(bool isSpawnListLocked){
 							}
 							MMovementLocations.unlock();
 							// get the data for the location after out new location
-							int16 tmp_index = movement_index+1;
+							const int16 tmp_index = movement_index+1;
 							MovementData* data2 = nullptr;
 							if(tmp_index < movement_loop.size()) 
 								data2 = movement_loop[tmp_index];
@@ -3689,23 +3689,23 @@ bool Spawn::CalculateChange(){
 		time_step = fmax(time_step, 0.01f); // Minimum time_step of 10ms to ensure meaningful movement
 
 		// Get current location
-		float nx = GetX();
-		float ny = GetY();
-		float nz = GetZ();
+		const float nx = GetX();
+		const float ny = GetY();
+		const float nz = GetZ();
 		
 		// Get Forward vecotr
 		float tar_vx = data->x - nx;
 		float tar_vy = data->y - ny;
 		float tar_vz = data->z - nz;
 		
-		float len = sqrtf(tar_vx * tar_vx + tar_vy * tar_vy + tar_vz * tar_vz);
+		const float len = sqrtf(tar_vx * tar_vx + tar_vy * tar_vy + tar_vz * tar_vz);
 		
 		float lenNoY = sqrtf(tar_vx * tar_vx + tar_vz * tar_vz);
 
 		// Scale speed based on distance, ensuring smooth slow down
-		float base_speed = GetSpeed();
+		const float base_speed = GetSpeed();
 		float snap_threshold = fmax(0.4f * base_speed, 0.5f); // Minimum threshold of 0.5 ensures entities can snap even at low speeds
-		float speed = fmin(base_speed, len / time_step); // Prevent overshooting by capping speed to remaining distance / time_step
+		const float speed = fmin(base_speed, len / time_step); // Prevent overshooting by capping speed to remaining distance / time_step
 		
 		// Normalize the forward vector and scale by adjusted speed
 		if (len > 0.0f) { // Avoid division by zero
@@ -3746,7 +3746,7 @@ bool Spawn::CalculateChange(){
 				}
 				else {
 					auto loc = glm::vec3(GetX(), GetZ(), GetY());
-					float new_z = FindBestZ(loc, nullptr, &newGrid);
+					const float new_z = FindBestZ(loc, nullptr, &newGrid);
 					TimedGridData data;
 					data.grid_id = newGrid;
 					data.x = GetX();
@@ -3772,7 +3772,7 @@ bool Spawn::CalculateChange(){
 
 void Spawn::CalculateRunningLocation(bool stop){
 
-	bool pauseTimerEnabled = IsPauseMovementTimerActive();
+	const bool pauseTimerEnabled = IsPauseMovementTimerActive();
 	if (!pauseTimerEnabled && !stop && (last_location_update + 10) > Timer::GetCurrentTime2())
 		return;
 	else if (!pauseTimerEnabled && !stop)
@@ -3839,8 +3839,8 @@ void Spawn::CalculateRunningLocation(bool stop){
 float Spawn::GetFaceTarget(float x, float z) {
 	float angle;
 
-	double diff_x = x - GetX();
-	double diff_z = z - GetZ();
+	const double diff_x = x - GetX();
+	const double diff_z = z - GetZ();
 
 	if (diff_z == 0) {
 		if (diff_x > 0)
@@ -3871,8 +3871,8 @@ void Spawn::FaceTarget(float x, float z){
 
 	float angle;
 
-	double diff_x = x - GetX();
-	double diff_z = z - GetZ();
+	const double diff_x = x - GetX();
+	const double diff_z = z - GetZ();
 
 	if (diff_z == 0) {
 		if (diff_x > 0)
@@ -4835,8 +4835,8 @@ float Spawn::SpawnAngle(Spawn* target, float selfx, float selfz)
 		return 0.0f;
 
 	float angle, lengthb, vectorx, vectorz, dotp;
-	float spx = (target->GetX());	// mob xloc (inverse because eq)
-	float spz = -(target->GetZ());		// mob yloc
+	const float spx = (target->GetX());	// mob xloc (inverse because eq)
+	const float spz = -(target->GetZ());		// mob yloc
 	float heading = target->GetHeading();	// mob heading
 	if (heading < 270)
 		heading += 90;
@@ -5281,7 +5281,7 @@ void Spawn::DistributeGroupLoot_RoundRobin(std::vector<int32>* item_list, bool r
 	std::vector<int32>::iterator item_itr;
 
 	for (item_itr = item_list->begin(); item_itr != item_list->end(); item_itr++) {
-		int32 item_id = *item_itr;
+		const int32 item_id = *item_itr;
 		Item* tmpItem = master_item_list.GetItem(item_id);
 		Spawn* looter = nullptr;
 		int8 group_idx = 0;
@@ -5468,7 +5468,7 @@ glm::vec3 Spawn::CalculateProjectilePosition(glm::vec3 initialVelocity, float ti
     position.z = knocked_back_start_z + initialVelocity.z * time;
 	
 	auto loc = glm::vec3(position.x, position.z, position.y);
-	float new_z = FindBestZ(loc, nullptr);
+	const float new_z = FindBestZ(loc, nullptr);
 	if(new_z > position.y)
 		position.y = new_z;
 	
@@ -5476,8 +5476,8 @@ glm::vec3 Spawn::CalculateProjectilePosition(glm::vec3 initialVelocity, float ti
 }
 
 bool Spawn::CalculateSpawnProjectilePosition(float x, float y, float z) {
-	float currentTimeOffset = (Timer::GetCurrentTime2() - last_movement_update) * 0.001; // * 0.001 is the same as / 1000, float muliplications is suppose to be faster though
-	float stepAheadOne = currentTimeOffset+currentTimeOffset;
+	const float currentTimeOffset = (Timer::GetCurrentTime2() - last_movement_update) * 0.001; // * 0.001 is the same as / 1000, float muliplications is suppose to be faster though
+	const float stepAheadOne = currentTimeOffset+currentTimeOffset;
 	
 	knocked_back_time_step += currentTimeOffset;
 	if(Timer::GetCurrentTime2() >= knocked_back_end_time) {

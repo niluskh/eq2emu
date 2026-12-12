@@ -544,7 +544,7 @@ EQ2Packet * Recipe::SerializeRecipe(Client *client, Recipe *recipe, bool display
 	
 	
 
-	int8 total_build_components = recipe->GetTotalBuildComponents();
+	const int8 total_build_components = recipe->GetTotalBuildComponents();
 
 	int8 index = 0;
 	int8 count = 0;

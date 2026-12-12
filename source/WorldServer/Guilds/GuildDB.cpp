@@ -204,9 +204,9 @@ void WorldDatabase::LoadGuildRanks(Guild* guild) {
 		MYSQL_ROW row;
 		MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT `rank_id`, `rank_name`, `permission1`, `permission2` FROM `guild_ranks` WHERE `guild_id`=%u", guild->GetID());
 		while (result && (row = mysql_fetch_row(result))) {
-			int8 rank_id = atoi(row[0]);
-			int32 permission1 = atoul(row[2]);
-			int32 permission2 = atoul(row[3]);
+			const int8 rank_id = atoi(row[0]);
+			const int32 permission1 = atoul(row[2]);
+			const int32 permission2 = atoul(row[3]);
 			guild->SetRankName(rank_id, row[1], false);
 			LogWrite(GUILD__DEBUG, 5, "Guilds", "\tLoading rank_id: %i", rank_id);
 			LogWrite(GUILD__DEBUG, 5, "Guilds", "\tPermission1: %ul, Permission2: %ul", permission1, permission2);
@@ -512,9 +512,9 @@ void WorldDatabase::LoadGuildDefaultRanks(Guild* guild) {
 		MYSQL_ROW row;
 		MYSQL_RES* result = query.RunQuery2(Q_SELECT, "SELECT DISTINCT `rank_id`, `rank_name`, `permission1`, `permission2` FROM `guild_ranks_defaults`");
 		while (result && (row = mysql_fetch_row(result))) {
-			int8 rank_id = atoi(row[0]);
-			int32 permission1 = atoul(row[2]);
-			int32 permission2 = atoul(row[3]);
+			const int8 rank_id = atoi(row[0]);
+			const int32 permission1 = atoul(row[2]);
+			const int32 permission2 = atoul(row[3]);
 
 			LogWrite(GUILD__DEBUG, 3, "Guilds", "\tSetting RankID %i, permission1: %u, permission2: %u", rank_id, permission1, permission2);
 
@@ -557,7 +557,7 @@ bool WorldDatabase::AddNewPlayerToServerGuild(int32 account_id, int32 char_id)
 	if( autojoin )
 	{
 		// if so, what is the guild ID of the default server guild?
-		int32 guild_id = rule_manager.GetGlobalRule(R_World, GuildAutoJoinID)->GetInt32();
+		const int32 guild_id = rule_manager.GetGlobalRule(R_World, GuildAutoJoinID)->GetInt32();
 		Guild* guild = nullptr;
 		guild = guild_list.GetGuild(guild_id);
 		if (!guild) 

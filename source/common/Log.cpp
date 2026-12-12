@@ -178,7 +178,7 @@ static FILE * OpenLogFile() {
 	return f;
 }
 
-static void WriteQueuedLogs(int count) {
+static void WriteQueuedLogs(const int count) {
 	logq_t pending_head, pending_tail, *logq, *tmp;
 	int i = 0;
 	FILE *f;
@@ -303,7 +303,7 @@ void LogStop() {
 	start_called = false;
 }
 
-static void LogQueueAdd(LogType log_type, char *text, int len, const char *cat_text = nullptr) {
+static void LogQueueAdd(LogType log_type, char *text, const int len, const char *cat_text = nullptr) {
 	logq_t *logq;
 	struct tm *tm;
 	time_t now;
