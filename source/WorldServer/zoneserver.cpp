@@ -18,6 +18,7 @@
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "EncounterEnd.h"
 #include "../common/debug.h"
 #include <iostream>
 using namespace std;
@@ -5257,7 +5258,7 @@ void ZoneServer::KillSpawn(bool spawnListLocked, Spawn* dead, Spawn* killer, boo
 				killer_in_encounter = true;
 
 			if (spawn && spawn->IsPlayer()) {
-				static_cast<Player*>(spawn)->RefreshRegen();
+				encounter::onDeath(*static_cast<Player*>(spawn), dead);
 				// Update players total kill count
 				static_cast<Player*>(spawn)->UpdatePlayerStatistic(STAT_PLAYER_TOTAL_NPC_KILLS, 1);
 

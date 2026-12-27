@@ -1116,6 +1116,8 @@ void Entity::RefreshRegen(bool override_) {
 	if(GetInfoStruct()->get_engaged_encounter()) {
 		if(!IsEngagedInEncounter()) {
 			GetInfoStruct()->set_engaged_encounter(0);
+			info_changed = true;
+			AddChangedZoneSpawn();
 			update_regen = true;
 		}
 	}

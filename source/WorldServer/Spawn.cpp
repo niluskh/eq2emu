@@ -17,6 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "EncounterEnd.h"
 #include "../common/FixedField.h"
 #include "Spawn.h"
 #include <stdio.h>
@@ -2879,7 +2880,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		if ((appearance.activity_status & ACTIVITY_STATUS_AFK) > 0)
 			temp_activity_status += ACTIVITY_STATUS_AFK_1188;
 
-		if (EngagedInCombat())
+		if (IsPlayer() ? encounter::activity(*static_cast<Player*>(this)) : EngagedInCombat())
 			temp_activity_status += ACTIVITY_STATUS_INCOMBAT_1188;
 
 		// if this is either a boat or lift let the client be manipulated by the object
@@ -2930,7 +2931,7 @@ void Spawn::InitializeInfoPacketData(Player* spawn, PacketStruct* packet) {
 		if ((appearance.activity_status & ACTIVITY_STATUS_AFK) > 0)
 			temp_activity_status += ACTIVITY_STATUS_AFK_561;
 
-		if (EngagedInCombat())
+		if (IsPlayer() ? encounter::activity(*static_cast<Player*>(this)) : EngagedInCombat())
 			temp_activity_status += ACTIVITY_STATUS_INCOMBAT_561;
 
 		// if this is either a boat or lift let the client be manipulated by the object
@@ -4059,6 +4060,15 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 		else
 			attacker = ent;
 
+		auto engage = [](Entity* participant) {
+			if (participant->GetInfoStruct()->get_engaged_encounter())
+				return;
+			participant->GetInfoStruct()->set_engaged_encounter(1);
+			if (participant->IsPlayer()) {
+				participant->info_changed = true;
+				participant->AddChangedZoneSpawn();
+			}
+		};
 		bool matchedAutoLock = false;
 		if (attacker->IsEntity() && attacker->GetGroupMemberInfo()) {
 			world.GetGroupManager()->GroupLock(__FUNCTION__, __LINE__);
@@ -4078,9 +4088,7 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 							continue;
 
 						if (member->IsEntity()) {
-							if (!member->GetInfoStruct()->get_engaged_encounter()) {
-								member->GetInfoStruct()->set_engaged_encounter(1);
-							}
+							engage(member);
 							if (static_cast<NPC*>(victim)->Brain()) {
 								static_cast<NPC*>(victim)->Brain()->AddHate(member, 0);
 								static_cast<NPC*>(victim)->Brain()->AddToEncounter(member);
@@ -4106,13 +4114,9 @@ void Spawn::CheckEncounterState(Entity* victim, bool test_auto_lock) {
 			return;
 		}
 
-		if (!ent->GetInfoStruct()->get_engaged_encounter()) {
-			ent->GetInfoStruct()->set_engaged_encounter(1);
-		}
+		engage(ent);
 
-		if (!attacker->GetInfoStruct()->get_engaged_encounter()) {
-			attacker->GetInfoStruct()->set_engaged_encounter(1);
-		}
+		engage(attacker);
 
 		int8 skip_loot_gray_mob_flag = rule_manager.GetZoneRule(GetZoneID(), R_Loot, SkipLootGrayMob)->GetInt8();
 

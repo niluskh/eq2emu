@@ -17,6 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with EQ2Emulator.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "EncounterEnd.h"
 #include "Combat.h"
 #include "client.h"
 #include "../common/ConfigReader.h"
@@ -1456,7 +1457,7 @@ void Entity::KillSpawn(Spawn* dead, int8 type, int8 damage_type, int16 kill_blow
 			safe_delete(packet);
 		}
 
-		static_cast<Player*>(this)->SetPlayerCombat(false);
+		encounter::stopDeadTarget(*static_cast<Player*>(this), dead);
 	}
 
 	if (IsPlayer() && dead->IsEntity())
