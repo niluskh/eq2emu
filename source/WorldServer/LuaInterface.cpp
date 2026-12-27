@@ -1022,7 +1022,10 @@ void LuaInterface::RemoveSpawnFromSpell(LuaSpell* spell, Spawn* spawn) {
 		static_cast<Entity*>(spawn)->RemoveSpellBonus(spell);
 		static_cast<Entity*>(spawn)->RemoveEffectsFromLuaSpell(spell);
 		static_cast<Entity*>(spawn)->RemoveWard(spell);
-		static_cast<Entity*>(spawn)->RemoveMaintainedSpell(spell);
+		// Only the caster maintains this cast. Group updates may already hold
+		// a read lock on a recipient while removing a competing buff.
+		if (spell && spell->caster == spawn)
+			static_cast<Entity*>(spawn)->RemoveMaintainedSpell(spell);
 		
 		if(spell->spell && spell->spell->GetSpellData() && spell->spell->GetSpellData()->det_type > 0 && (spell->spell->GetSpellDuration() > 0 || spell->spell->GetSpellData()->duration_until_cancel))
 			static_cast<Entity*>(spawn)->RemoveDetrimentalSpell(spell);
