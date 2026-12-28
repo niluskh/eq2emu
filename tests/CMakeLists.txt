@@ -4,6 +4,7 @@ include(Catch)
 add_executable(eq2emu_tests
     unit/fixed_field.cpp
     unit/mob_coins.cpp
+    unit/coin_purse.cpp
     unit/encounter_end.cpp
     unit/timer.cpp
     unit/race_labels.cpp

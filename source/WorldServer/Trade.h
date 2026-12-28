@@ -2,6 +2,7 @@
 
 #include "../common/types.h"
 #include <map>
+#include "CoinPurse.h"
 
 class Item;
 class Entity;
@@ -18,8 +19,7 @@ public:
 
 	int8 AddItemToTrade(Entity* character, Item* item, int8 quantity, int8 slot);
 	void RemoveItemFromTrade(Entity* character, int8 slot);
-	void AddCoinToTrade(Entity* character, int64 amount);
-	void RemoveCoinFromTrade(Entity* character, int64 amount);
+	void ChangeOffer(Entity* character, unsigned denomination, int32 amount, bool add);
 	Entity* GetTradee(Entity* character);
 
 	bool SetTradeAccepted(Entity* character);
@@ -41,17 +41,18 @@ private:
 	void CompleteTrade();
 	void OpenTradeWindow();
 	void SendTradePacket();
-	void CalculateCoins(int64 val, int32& plat, int32& gold, int32& silver, int32& copper);
+	void CalculateCoins(const CoinPurse& val, int32& plat, int32& gold, int32& silver, int32& copper);
 	int8 GetNextFreeSlot(Entity* character);
 
 	Entity* trader1;
 	map<int8, TradeItemInfo> trader1_items;
-	int64 trader1_coins;
+	bool convert_coins;
+	CoinPurse trader1_coins;
 	bool trader1_accepted;
 
 	Entity* trader2;
 	map<int8, TradeItemInfo> trader2_items;
-	int64 trader2_coins;
+	CoinPurse trader2_coins;
 	bool trader2_accepted;
 	int32 trade_max_slots;
 };

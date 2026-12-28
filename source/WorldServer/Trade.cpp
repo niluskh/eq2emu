@@ -28,8 +28,7 @@ Trade::Trade(Entity* trader1, Entity* trader2) {
 	trader1_accepted = false;
 	trader2_accepted = false;
 
-	trader1_coins = 0;
-	trader2_coins = 0;
+	convert_coins = rule_manager.GetZoneRule(trader1->GetZoneID(), R_Player, AutoConvertCoins)->GetBool();
 
 
 	OpenTradeWindow();
@@ -146,34 +145,27 @@ void Trade::RemoveItemFromTrade(Entity* character, int8 slot) {
 	}
 }
 
-void Trade::AddCoinToTrade(Entity* character, int64 amount) {
-	if (!character->IsPlayer())
-		return;
-
-	if (character == trader1) {
-		trader1_coins += amount;
-		if (!static_cast<Player*>(character)->HasCoins(trader1_coins)) {
-			trader1_coins -= amount;
-			LogWrite(PLAYER__ERROR, 0, "Trade", "Player (%s) tried to add more coins then they had ", character->GetName());
-		}
+void Trade::ChangeOffer(Entity* character, unsigned denomination, int32 amount, bool add) {
+	if (!character->IsPlayer() || !GetTradee(character) || denomination >= 4 ||
+	    !amount || trader1_accepted || trader2_accepted) return;
+	auto& offer = character == trader1 ? trader1_coins : trader2_coins;
+	const auto held = character->GetInfoStruct()->purse();
+	if (convert_coins) {
+		const auto value = amount * CoinPurse::units[denomination];
+		if (add) {
+			if (offer.value()+value > held.value() || !offer.credit(value, true)) return;
+		} else if (!offer.debit(std::min(value, offer.value()), true)) return;
+	} else {
+		auto& coins = offer.count[denomination];
+		if (add) {
+			if (coins > held.count[denomination] || amount > held.count[denomination]-coins) {
+				if (auto* client = static_cast<Player*>(character)->GetClient())
+					client->SimpleMessage(CHANNEL_ERROR, "You do not have those coins.");
+				return;
+			}
+			coins += amount;
+		} else coins -= std::min(coins, amount);
 	}
-	else if (character == trader2) {
-		trader2_coins += amount;
-		if (!static_cast<Player*>(character)->HasCoins(trader2_coins)) {
-			trader2_coins -= amount;
-			LogWrite(PLAYER__ERROR, 0, "Trade", "Player (%s) tried to add more coins then they had ", character->GetName());
-		}
-	}
-
-	SendTradePacket();
-}
-
-void Trade::RemoveCoinFromTrade(Entity* character, int64 amount) {
-	if (character == trader1)
-		trader1_coins = (amount >= trader1_coins) ? 0 : trader1_coins - amount;
-	else if (character == trader2)
-		trader2_coins = (amount >= trader2_coins) ? 0 : trader2_coins - amount;
-
 	SendTradePacket();
 }
 
@@ -210,7 +202,7 @@ bool Trade::SetTradeAccepted(Entity* character) {
 		}
 		else if (other->IsBot()) {
 			Client* client = static_cast<Player*>(character)->GetClient();
-			if (trader1_coins > 0) {
+			if (trader1_coins.value() > 0) {
 				CancelTrade(other);
 				if (client)
 					client->SimpleMessage(CHANNEL_ERROR, "Bots can't take coins so the trade was canceled.");
@@ -298,6 +290,16 @@ Item* Trade::GetTraderSlot(Entity* trader, int8 slot) {
 }
 
 void Trade::CompleteTrade() {
+	if (trader1_coins.value() || trader2_coins.value()) {
+		if (!trader1->IsPlayer() || !trader2->IsPlayer() ||
+		    !trader1->GetInfoStruct()->tradeMoney(*trader2->GetInfoStruct(), trader1_coins, trader2_coins, convert_coins)) {
+			CancelTrade(trader1);
+			CancelTrade(trader2);
+			return;
+		}
+		static_cast<Player*>(trader1)->MoneyChanged();
+		static_cast<Player*>(trader2)->MoneyChanged();
+	}
 	map<int8, TradeItemInfo>::iterator itr;
 	vector<Item*> trader1_item_pass;
 	vector<Item*>::iterator itr2;
@@ -310,9 +312,8 @@ void Trade::CompleteTrade() {
 			log_string += "Trader1 = ";
 			log_string += trader1->GetName();
 			log_string += "(" + to_string(client->GetCharacterID()) + ")\n";
-			log_string += "Coins: " + to_string(trader1_coins) + "\n";
+			log_string += "Coins: " + to_string(trader1_coins.value()) + "\n";
 			log_string += "Items:\n";
-			player->RemoveCoins(trader1_coins);
 			for (itr = trader1_items.begin(); itr != trader1_items.end(); itr++) {
 				// client->RemoveItem can delete the item so we need to store the item id's and quantity to give to trader2
 				Item* newitem = new Item(itr->second.item);
@@ -323,7 +324,6 @@ void Trade::CompleteTrade() {
 				client->RemoveItem(itr->second.item, itr->second.quantity);
 			}
 
-			player->AddCoins(trader2_coins);
 			for (itr = trader2_items.begin(); itr != trader2_items.end(); itr++) {
 				Item* newitem = new Item(itr->second.item);
 				newitem->details.count = itr->second.quantity;
@@ -349,15 +349,13 @@ void Trade::CompleteTrade() {
 			log_string += "Trader2 = ";
 			log_string += trader2->GetName();
 			log_string += "(" + to_string(client->GetCharacterID()) + ")\n";
-			log_string += "Coins: " + to_string(trader2_coins) + "\n";
+			log_string += "Coins: " + to_string(trader2_coins.value()) + "\n";
 			log_string += "Items:\n";
-			player->RemoveCoins(trader2_coins);
 			for (itr = trader2_items.begin(); itr != trader2_items.end(); itr++) {
 				log_string += itr->second.item->name + " (" + to_string(itr->second.item->details.item_id) + ") x" + to_string(itr->second.quantity) + "\n";
 				client->RemoveItem(itr->second.item, itr->second.quantity);
 			}
 
-			player->AddCoins(trader1_coins);
 			for (itr2 = trader1_item_pass.begin(); itr2 != trader1_item_pass.end(); itr2++) {
 				client->AddItem(*itr2, nullptr);
 			}
@@ -560,26 +558,11 @@ void Trade::SendTradePacket() {
 	}
 }
 
-void Trade::CalculateCoins(int64 val, int32& plat, int32& gold, int32& silver, int32& copper) {
-	int32 tmp = 0;
-	if (val >= 1000000) {
-		tmp = val / 1000000;
-		val -= tmp * 1000000;
-		plat = tmp;
-	}
-	if (val >= 10000) {
-		tmp = val / 10000;
-		val -= tmp * 10000;
-		gold = tmp;
-	}
-	if (val >= 100) {
-		tmp = val / 100;
-		val -= tmp * 100;
-		silver = tmp;
-	}
-	if (val > 0) {
-		copper = val;
-	}
+void Trade::CalculateCoins(const CoinPurse& val, int32& plat, int32& gold, int32& silver, int32& copper) {
+	copper = val.count[0];
+	silver = val.count[1];
+	gold = val.count[2];
+	plat = val.count[3];
 }
 
 int8 Trade::GetNextFreeSlot(Entity* character) {

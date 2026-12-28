@@ -6587,305 +6587,34 @@ void Client::Bank(Spawn* banker, bool cancel) {
 }
 
 bool Client::BankHasCoin(int64 amount) {
-	int32 tmp = 0;
-
-	if (amount <= 0)
-		return 0;
-
-	//plat
-	if (amount >= 1000000) {
-		tmp = amount / 1000000;
-		int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
-
-		if (bank_coins_plat >= tmp)
-			return 1;
-	}
-	//gold
-	if (amount >= 10000) {
-		tmp = amount / 10000;
-		int32 bank_coins_gold = GetPlayer()->GetBankCoinsGold();
-
-		if (bank_coins_gold >= tmp)
-			return 1;
-	}
-	//silver
-	if (amount >= 100) {
-		tmp = amount / 100;
-		int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
-
-		if (bank_coins_silver >= tmp)
-			return 1;
-	}
-	//copper
-	if (amount > 0) {
-		int32 bank_coins_copper = GetPlayer()->GetBankCoinsCopper();
-
-		if (bank_coins_copper >= amount)
-			return 1;
-	}
-
-	return 0;
+	return amount && GetPlayer()->GetInfoStruct()->purse(true).value() >= amount;
 }
 
 bool Client::BankWithdrawalNoBanker(int64 amount) {
-	bool cheater = false;
-	if (amount > 0) {
-		string withdrawal;
-		char withdrawal_data[512] = { 0 };
-		int32 tmp = 0;
-		if (amount >= 1000000) {
-			tmp = amount / 1000000;
-			const int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
-			if (tmp > bank_coins_plat)
-				cheater = true;
-			else {
-				GetPlayer()->GetInfoStruct()->set_bank_coin_plat(bank_coins_plat - tmp);
-				GetPlayer()->GetInfoStruct()->add_coin_plat(tmp);
-				amount -= static_cast<int64>(tmp) * 1000000;
-				sprintf(withdrawal_data, "%u Platinum ", tmp);
-				withdrawal.append(withdrawal_data);
-				memset(withdrawal_data, 0, sizeof(withdrawal_data));
-			}
-		}
-		if (!cheater && amount >= 10000) {
-			tmp = amount / 10000;
-			if (tmp > GetPlayer()->GetBankCoinsGold())
-				cheater = true;
-			else {
-				int32 bank_coins_gold = GetPlayer()->GetInfoStruct()->get_bank_coin_gold();
-				bank_coins_gold -= tmp;
-				if ((GetPlayer()->GetInfoStruct()->get_coin_gold() + tmp) > 100) {
-					GetPlayer()->GetInfoStruct()->set_coin_gold((GetPlayer()->GetInfoStruct()->get_coin_gold() + tmp) - 100);
-					GetPlayer()->GetInfoStruct()->add_coin_plat(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_coin_gold(tmp);
-				amount -= tmp * 10000;
-				sprintf(withdrawal_data, "%u Gold ", tmp);
-				withdrawal.append(withdrawal_data);
-				memset(withdrawal_data, 0, sizeof(withdrawal_data));
-			}
-		}
-		if (!cheater && amount >= 100) {
-			tmp = amount / 100;
-			const int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
-			if (tmp > bank_coins_silver)
-				cheater = true;
-			else {
-				GetPlayer()->GetInfoStruct()->set_bank_coin_silver(bank_coins_silver - tmp);
-				if ((GetPlayer()->GetInfoStruct()->get_coin_silver() + tmp) > 100) {
-					GetPlayer()->GetInfoStruct()->set_coin_silver((GetPlayer()->GetInfoStruct()->get_coin_silver() + tmp) - 100);
-					GetPlayer()->GetInfoStruct()->add_coin_gold(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_coin_silver(tmp);
-				amount -= tmp * 100;
-				sprintf(withdrawal_data, "%u Silver ", tmp);
-				withdrawal.append(withdrawal_data);
-				memset(withdrawal_data, 0, sizeof(withdrawal_data));
-			}
-		}
-		if (!cheater) {
-			if (amount > 0) {
-				sprintf(withdrawal_data, "%u Copper ", static_cast<int32>(amount));
-				withdrawal.append(withdrawal_data);
-				int32 bank_coin_copper = GetPlayer()->GetInfoStruct()->get_bank_coin_copper();
+	// Housing charges spend bank funds directly, with no change paid to the player.
+	return amount && GetPlayer()->ChangeMoney(CoinAction::BankPayment, amount);
+}
 
-				GetPlayer()->GetInfoStruct()->set_bank_coin_copper(bank_coin_copper - amount);
-				if ((GetPlayer()->GetInfoStruct()->get_coin_copper() + amount) > 100) {
-					GetPlayer()->GetInfoStruct()->set_coin_copper((GetPlayer()->GetInfoStruct()->get_coin_copper() + amount) - 100);
-					GetPlayer()->GetInfoStruct()->add_coin_silver(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_coin_copper(amount);
-			}
-			if (withdrawal.length() > 0) {
-				withdrawal.append("withdrawn ");
-				sprintf(withdrawal_data, "(%u Plat %u Gold %u Silver %u Copper in the bank now.)", GetPlayer()->GetInfoStruct()->get_bank_coin_plat(),
-					GetPlayer()->GetInfoStruct()->get_bank_coin_gold(), GetPlayer()->GetInfoStruct()->get_bank_coin_silver(), GetPlayer()->GetInfoStruct()->get_bank_coin_copper());
-				withdrawal.append(withdrawal_data);
-				SimpleMessage(CHANNEL_NARRATIVE, withdrawal.c_str());
-				return 1;
-			}
-		}
-		else
-			Message(CHANNEL_COLOR_RED, "Stop trying to cheat!");
-		return 0;
-	}
-	return 0;
+static void TransferBankCoins(Client& client, CoinAction action, int64 amount) {
+	auto* banker = client.GetCurrentZone()->GetSpawnByID(client.GetBanker());
+	auto* player = client.GetPlayer();
+	if (!amount || !banker || banker->primary_command_list.empty()) return;
+	const auto* command = banker->primary_command_list.front();
+	if (!command || command->command != "bank" || player->GetDistance(banker) > command->distance)
+		return;
+	if (!player->ChangeMoney(action, amount))
+		client.SimpleMessage(CHANNEL_COLOR_RED, "Unable to transfer that amount.");
+	else
+		client.SimpleMessage(CHANNEL_NARRATIVE, action == CoinAction::Deposit ? "Money deposited." : "Money withdrawn.");
+	client.Bank(banker);
 }
 
 void Client::BankWithdrawal(int64 amount) {
-	bool cheater = false;
-	Spawn* banker = GetCurrentZone()->GetSpawnByID(GetBanker());
-	if (banker && amount > 0) {
-		string withdrawal;
-		char withdrawal_data[512] = { 0 };
-		int32 tmp = 0;
-		if (amount >= 1000000) {
-			tmp = amount / 1000000;
-			const int32 bank_coins_plat = GetPlayer()->GetBankCoinsPlat();
-			if (tmp > bank_coins_plat)
-				cheater = true;
-			else {
-				GetPlayer()->GetInfoStruct()->set_bank_coin_plat(bank_coins_plat - tmp);
-				GetPlayer()->GetInfoStruct()->add_coin_plat(tmp);
-				amount -= static_cast<int64>(tmp) * 1000000;
-				sprintf(withdrawal_data, "%u Platinum ", tmp);
-				withdrawal.append(withdrawal_data);
-				memset(withdrawal_data, 0, sizeof(withdrawal_data));
-			}
-		}
-		if (!cheater && amount >= 10000) {
-			tmp = amount / 10000;
-			if (tmp > GetPlayer()->GetBankCoinsGold())
-				cheater = true;
-			else {
-				int32 bank_coins_gold = GetPlayer()->GetInfoStruct()->get_bank_coin_gold();
-				bank_coins_gold -= tmp;
-				if ((GetPlayer()->GetInfoStruct()->get_coin_gold() + tmp) > 100) {
-					GetPlayer()->GetInfoStruct()->set_coin_gold((GetPlayer()->GetInfoStruct()->get_coin_gold() + tmp) - 100);
-					GetPlayer()->GetInfoStruct()->add_coin_plat(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_coin_gold(tmp);
-				amount -= tmp * 10000;
-				sprintf(withdrawal_data, "%u Gold ", tmp);
-				withdrawal.append(withdrawal_data);
-				memset(withdrawal_data, 0, sizeof(withdrawal_data));
-			}
-		}
-		if (!cheater && amount >= 100) {
-			tmp = amount / 100;
-			const int32 bank_coins_silver = GetPlayer()->GetBankCoinsSilver();
-			if (tmp > bank_coins_silver)
-				cheater = true;
-			else {
-				GetPlayer()->GetInfoStruct()->set_bank_coin_silver(bank_coins_silver - tmp);
-				if ((GetPlayer()->GetInfoStruct()->get_coin_silver() + tmp) > 100) {
-					GetPlayer()->GetInfoStruct()->set_coin_silver((GetPlayer()->GetInfoStruct()->get_coin_silver() + tmp) - 100);
-					GetPlayer()->GetInfoStruct()->add_coin_gold(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_coin_silver(tmp);
-				amount -= tmp * 100;
-				sprintf(withdrawal_data, "%u Silver ", tmp);
-				withdrawal.append(withdrawal_data);
-				memset(withdrawal_data, 0, sizeof(withdrawal_data));
-			}
-		}
-		if (!cheater) {
-			if (amount > 0) {
-				sprintf(withdrawal_data, "%u Copper ", static_cast<int32>(amount));
-				withdrawal.append(withdrawal_data);
-				int32 bank_coin_copper = GetPlayer()->GetInfoStruct()->get_bank_coin_copper();
-
-				GetPlayer()->GetInfoStruct()->set_bank_coin_copper(bank_coin_copper - amount);
-				if ((GetPlayer()->GetInfoStruct()->get_coin_copper() + amount) > 100) {
-					GetPlayer()->GetInfoStruct()->set_coin_copper((GetPlayer()->GetInfoStruct()->get_coin_copper() + amount) - 100);
-					GetPlayer()->GetInfoStruct()->add_coin_silver(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_coin_copper(amount);
-			}
-			if (withdrawal.length() > 0) {
-				withdrawal.append("withdrawn ");
-				sprintf(withdrawal_data, "(%u Plat %u Gold %u Silver %u Copper in the bank now.)", GetPlayer()->GetInfoStruct()->get_bank_coin_plat(),
-					GetPlayer()->GetInfoStruct()->get_bank_coin_gold(), GetPlayer()->GetInfoStruct()->get_bank_coin_silver(), GetPlayer()->GetInfoStruct()->get_bank_coin_copper());
-				withdrawal.append(withdrawal_data);
-				SimpleMessage(CHANNEL_NARRATIVE, withdrawal.c_str());
-			}
-		}
-		else
-			Message(CHANNEL_COLOR_RED, "Stop trying to cheat!");
-		player->SetCharSheetChanged(true);
-		Bank(banker);
-	}
-
+	TransferBankCoins(*this, CoinAction::Withdraw, amount);
 }
 
 void Client::BankDeposit(int64 amount) {
-	bool cheater = false;
-	Spawn* banker = GetCurrentZone()->GetSpawnByID(GetBanker());
-	if (banker && amount > 0) {
-		int32 tmp = 0;
-		char deposit_data[512] = { 0 };
-		string deposit;
-		if (amount >= 1000000) {
-			tmp = amount / 1000000;
-			if (tmp > GetPlayer()->GetCoinsPlat())
-				cheater = true;
-			else {
-				GetPlayer()->GetInfoStruct()->add_bank_coin_plat(tmp);
-				GetPlayer()->GetInfoStruct()->set_coin_plat(GetPlayer()->GetInfoStruct()->get_coin_plat() - tmp);
-				amount -= static_cast<int64>(tmp) * 1000000;
-				sprintf(deposit_data, "%u Platinum ", tmp);
-				deposit.append(deposit_data);
-				memset(deposit_data, 0, sizeof(deposit_data));
-			}
-		}
-		if (!cheater && amount >= 10000) {
-			tmp = amount / 10000;
-			if (tmp > GetPlayer()->GetCoinsGold())
-				cheater = true;
-			else {
-				if ((GetPlayer()->GetInfoStruct()->get_bank_coin_gold() + tmp) > 100) {
-					GetPlayer()->GetInfoStruct()->set_bank_coin_gold((GetPlayer()->GetInfoStruct()->get_bank_coin_gold() + tmp) - 100);
-					GetPlayer()->GetInfoStruct()->add_bank_coin_plat(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_bank_coin_gold(tmp);
-				GetPlayer()->GetInfoStruct()->set_coin_gold(GetPlayer()->GetInfoStruct()->get_coin_gold() - tmp);
-				amount -= tmp * 10000;
-				sprintf(deposit_data, "%u Gold ", tmp);
-				deposit.append(deposit_data);
-				memset(deposit_data, 0, sizeof(deposit_data));
-			}
-		}
-		if (!cheater && amount >= 100) {
-			tmp = amount / 100;
-			if (tmp > GetPlayer()->GetCoinsSilver())
-				cheater = true;
-			else {
-				if ((GetPlayer()->GetInfoStruct()->get_bank_coin_silver() + tmp) > 100) {
-					GetPlayer()->GetInfoStruct()->set_bank_coin_silver((GetPlayer()->GetInfoStruct()->get_bank_coin_silver() + tmp) - 100);
-					GetPlayer()->GetInfoStruct()->add_bank_coin_gold(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_bank_coin_silver(tmp);
-				GetPlayer()->GetInfoStruct()->set_coin_silver(GetPlayer()->GetInfoStruct()->get_coin_silver() - tmp);
-				amount -= tmp * 100;
-				sprintf(deposit_data, "%u Silver ", tmp);
-				deposit.append(deposit_data);
-				memset(deposit_data, 0, sizeof(deposit_data));
-			}
-		}
-		if (!cheater) {
-			if (amount > 0) {
-				sprintf(deposit_data, "%u Copper ", static_cast<int32>(amount));
-				deposit.append(deposit_data);
-				if ((GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + amount) > 100) {
-					GetPlayer()->GetInfoStruct()->set_bank_coin_copper((GetPlayer()->GetInfoStruct()->get_bank_coin_copper() + amount) - 100);
-					GetPlayer()->GetInfoStruct()->add_bank_coin_silver(1);
-				}
-				else
-					GetPlayer()->GetInfoStruct()->add_bank_coin_copper(amount);
-				GetPlayer()->GetInfoStruct()->set_coin_copper(GetPlayer()->GetInfoStruct()->get_coin_copper() - amount);
-			}
-			if (deposit.length() > 0) {
-				deposit.append("deposited ");
-				sprintf(deposit_data, "(%u Plat %u Gold %u Silver %u Copper in the bank now.)", GetPlayer()->GetInfoStruct()->get_bank_coin_plat(),
-					GetPlayer()->GetInfoStruct()->get_bank_coin_gold(), GetPlayer()->GetInfoStruct()->get_bank_coin_silver(), GetPlayer()->GetInfoStruct()->get_bank_coin_copper());
-				deposit.append(deposit_data);
-				SimpleMessage(CHANNEL_NARRATIVE, deposit.c_str());
-			}
-		}
-		else
-			Message(CHANNEL_COLOR_RED, "Stop trying to cheat!");
-		player->SetCharSheetChanged(true);
-		Bank(banker);
-	}
-
+	TransferBankCoins(*this, CoinAction::Deposit, amount);
 }
 
 void Client::AddPendingQuestAcceptReward(Quest* quest)

@@ -5575,72 +5575,31 @@ int8 Player::GetTSArrowColor(int8 level){
 	return color;
 }
 
-void Player::AddCoins(int64 val){
-	int32 tmp = 0;
-	UpdatePlayerStatistic(STAT_PLAYER_TOTAL_WEALTH, (GetCoinsCopper() + (GetCoinsSilver() * 100) + (GetCoinsGold() * 10000) + (GetCoinsPlat() * 1000000)) + val, true);
-	if(val >= 1000000){
-		tmp = val / 1000000;
-		val -= tmp*1000000;
-		GetInfoStruct()->add_coin_plat(tmp);
-	}
-	if(val >= 10000){
-		tmp = val / 10000;
-		val -= tmp*10000;
-		GetInfoStruct()->add_coin_gold(tmp);
-	}
-	if(val >= 100){
-		tmp = val / 100;
-		val -= tmp*100;
-		GetInfoStruct()->add_coin_silver(tmp);
-	}
-	GetInfoStruct()->add_coin_copper(val);
-	const int32 new_copper_value = GetInfoStruct()->get_coin_copper();
-	if(new_copper_value >= 100){
-		tmp = new_copper_value/100;
-		GetInfoStruct()->set_coin_copper(new_copper_value - (100 * tmp));
-		GetInfoStruct()->add_coin_silver(tmp);
-	}
-	const int32 new_silver_value = GetInfoStruct()->get_coin_silver();
-	if(new_silver_value >= 100){
-		tmp = new_silver_value/100;
-		GetInfoStruct()->set_coin_silver(new_silver_value - (100 * tmp));
-		GetInfoStruct()->add_coin_gold(tmp);
-	}
-	const int32 new_gold_value = GetInfoStruct()->get_coin_gold();
-	if(new_gold_value >= 100){
-		tmp = new_gold_value/100;
-		GetInfoStruct()->set_coin_gold(new_gold_value - (100 * tmp));
-		GetInfoStruct()->add_coin_plat(tmp);
-	}
-	charsheet_changed = true;
+bool Player::ChangeMoney(CoinAction action, int64 amount) {
+	const bool convert = rule_manager.GetZoneRule(GetZoneID(), R_Player, AutoConvertCoins)->GetBool();
+	if (!GetInfoStruct()->changeMoney(action, amount, convert))
+		return false;
+	MoneyChanged();
+	return true;
 }
 
-bool Player::RemoveCoins(int64 val){
-	int64 total_coins = GetInfoStruct()->get_coin_plat()*1000000;
-	total_coins += GetInfoStruct()->get_coin_gold()*10000;
-	total_coins += GetInfoStruct()->get_coin_silver()*100;
-	total_coins += GetInfoStruct()->get_coin_copper();
-	if(total_coins >= val){
-		total_coins -= val;
-		GetInfoStruct()->set_coin_plat(0);
-		GetInfoStruct()->set_coin_gold(0);
-		GetInfoStruct()->set_coin_silver(0);
-		GetInfoStruct()->set_coin_copper(0);
-		AddCoins(total_coins);
-		return true;
-	}
-	return false;
+void Player::MoneyChanged() {
+	const auto wealth = std::min<CoinPurse::Value>(GetInfoStruct()->purse().value(), CoinPurse::limit);
+	UpdatePlayerStatistic(STAT_PLAYER_TOTAL_WEALTH, static_cast<sint32>(wealth), true);
+	CalculateApplyWeight();
+}
+
+void Player::AddCoins(int64 val) {
+	if (val && !ChangeMoney(CoinAction::Earn, val))
+		LogWrite(PLAYER__ERROR, 0, "Player", "Cannot represent coin reward for character %u", GetCharacterID());
+}
+
+bool Player::RemoveCoins(int64 val) {
+	return !val || ChangeMoney(CoinAction::Spend, val);
 }
 
 bool Player::HasCoins(int64 val) {
-	int64 total_coins = GetInfoStruct()->get_coin_plat()*1000000;
-	total_coins += GetInfoStruct()->get_coin_gold()*10000;
-	total_coins += GetInfoStruct()->get_coin_silver()*100;
-	total_coins += GetInfoStruct()->get_coin_copper();
-	if(total_coins >= val)
-		return true;
-
-	return false;
+	return GetInfoStruct()->purse().value() >= val;
 }
 
 bool Player::HasPendingLootItems(int32 id){

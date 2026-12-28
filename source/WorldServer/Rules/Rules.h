@@ -86,6 +86,7 @@ enum RuleType {
 	WeightPercentImpact,
 	WeightPercentCap,
 	CoinWeightPerStone,
+	AutoConvertCoins,
 	WeightInflictsSpeed,
 	LevelMasterySkillMultiplier,
 	TraitTieringSelection,

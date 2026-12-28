@@ -101,7 +101,55 @@ enum RACE_ALIGNMENT {
 	ALIGNMENT_GOOD=1
 	// neutral?
 };
+#include "CoinPurse.h"
+
 struct InfoStruct{
+private:
+	CoinPurse carriedUnlocked() const {
+		return {{coin_copper_, coin_silver_, coin_gold_, coin_plat_}};
+	}
+	CoinPurse bankUnlocked() const {
+		return {{bank_coin_copper_, bank_coin_silver_, bank_coin_gold_, bank_coin_plat_}};
+	}
+	void setCarriedUnlocked(const CoinPurse& carried) {
+		coin_copper_ = carried.count[0];
+		coin_silver_ = carried.count[1];
+		coin_gold_ = carried.count[2];
+		coin_plat_ = carried.count[3];
+	}
+public:
+	CoinPurse purse(bool bank=false) {
+		std::lock_guard<std::mutex> lk(classMutex);
+		return bank ? bankUnlocked() : carriedUnlocked();
+	}
+	void snapshotMoney(CoinPurse& carried, CoinPurse& bank) {
+		std::lock_guard<std::mutex> lk(classMutex);
+		carried = carriedUnlocked();
+		bank = bankUnlocked();
+	}
+	bool changeMoney(CoinAction action, int64 amount, bool convert) {
+		std::lock_guard<std::mutex> lk(classMutex);
+		auto carried = carriedUnlocked();
+		auto bank = bankUnlocked();
+		if (!changeCoins(carried, bank, action, amount, convert)) return false;
+		setCarriedUnlocked(carried);
+		bank_coin_copper_ = bank.count[0];
+		bank_coin_silver_ = bank.count[1];
+		bank_coin_gold_ = bank.count[2];
+		bank_coin_plat_ = bank.count[3];
+		return true;
+	}
+	bool tradeMoney(InfoStruct& other, const CoinPurse& give, const CoinPurse& receive, bool convert) {
+		if (&other == this) return false;
+		std::scoped_lock lk(classMutex, other.classMutex);
+		auto left = carriedUnlocked();
+		auto right = other.carriedUnlocked();
+		if (!exchangeCoins(left, right, give, receive, convert)) return false;
+		setCarriedUnlocked(left);
+		other.setCarriedUnlocked(right);
+		return true;
+	}
+
 	InfoStruct()
 	{
 		name_ = std::string("");
@@ -388,6 +436,7 @@ struct InfoStruct{
 		status_points_ = oldStruct->get_status_points();
 		deity_ = std::string("");
 		weight_ = oldStruct->get_weight();
+		exact_weight_ = oldStruct->get_exact_weight();
 		max_weight_ = oldStruct->get_max_weight();
 		tradeskill_class1_ = oldStruct->get_tradeskill_class1();
 		tradeskill_class2_ = oldStruct->get_tradeskill_class2();
@@ -605,6 +654,7 @@ struct InfoStruct{
 	int32	 get_bank_coin_plat() { std::lock_guard<std::mutex> lk(classMutex); return bank_coin_plat_; }
 	int32	 get_status_points() { std::lock_guard<std::mutex> lk(classMutex); return status_points_; }
 	std::string get_deity() { std::lock_guard<std::mutex> lk(classMutex); return deity_; }
+	double get_exact_weight() { std::lock_guard<std::mutex> lk(classMutex); return exact_weight_; }
 	int32	 get_weight() { std::lock_guard<std::mutex> lk(classMutex); return weight_; }
 	int32	 get_max_weight() { std::lock_guard<std::mutex> lk(classMutex); return max_weight_; }
 
@@ -1001,7 +1051,7 @@ struct InfoStruct{
 	void	set_pet_health_pct(float value) { std::lock_guard<std::mutex> lk(classMutex); pet_health_pct_ = value; }
 	void	set_pet_power_pct(float value) { std::lock_guard<std::mutex> lk(classMutex); pet_power_pct_ = value; }
 
-	void	set_weight(int32 value) { std::lock_guard<std::mutex> lk(classMutex); weight_ = value; }
+	void	set_weight(double value) { std::lock_guard<std::mutex> lk(classMutex); exact_weight_ = value; weight_ = static_cast<int32>(value); }
 	void	set_max_weight(int32 value) { std::lock_guard<std::mutex> lk(classMutex); max_weight_ = value; }
 
 	void	set_vision(int32 value) { std::lock_guard<std::mutex> lk(classMutex); vision_ = value; }
@@ -1190,6 +1240,7 @@ private:
 	
 	int32			status_points_;
 	std::string		deity_;
+	double exact_weight_ = 0;
 	int32			weight_;
 	int32			max_weight_;
 	int8			tradeskill_class1_;

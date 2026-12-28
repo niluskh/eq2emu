@@ -1774,31 +1774,11 @@ float Entity::CalculateLevelStatBonus(int16 stat_value) {
 
 void Entity::CalculateApplyWeight() {
 	if (IsPlayer()) {
-		GetInfoStruct()->get_weight();
-		int32 inv_weight = static_cast<Player*>(this)->item_list.GetWeight();
-		
-		// calculate coin
-		int32 coin_copper = GetInfoStruct()->get_coin_copper();
-		int32 coin_silver = GetInfoStruct()->get_coin_silver();
-		int32 coin_gold = GetInfoStruct()->get_coin_gold();
-		int32 coin_plat = GetInfoStruct()->get_coin_plat();
-		
-		float weight_per_stone = rule_manager.GetZoneRule(GetZoneID(), R_Player, CoinWeightPerStone)->GetFloat();
-		if(weight_per_stone < 0.0f) {
-			weight_per_stone = 0.0f;
-		}
-		
-		const double weight_copper = static_cast<double>(coin_copper) / weight_per_stone;
-		const double weight_silver = static_cast<double>(coin_silver) / weight_per_stone;
-		const double weight_gold = static_cast<double>(coin_gold) / weight_per_stone;
-		const double weight_platinum = static_cast<double>(coin_plat) / weight_per_stone;
-		int32 total_weight = static_cast<int32>(weight_copper + weight_silver + weight_gold + weight_platinum);
-		LogWrite(PLAYER__DEBUG, 0, "Debug", "Coin Weight Calculated to: %u.  Weight_Copper: %f, Weight_Silver: %f, Weight_Gold: %f, Weight_Platinum: %f", total_weight, weight_copper, weight_silver, weight_gold, weight_platinum);
-		
-		total_weight += static_cast<int32>(static_cast<double>(inv_weight) / 10.0);
-		
-		GetInfoStruct()->set_weight(total_weight);
-		
+		const auto inventory = static_cast<Player*>(this)->item_list.GetWeight();
+		const auto perStone = rule_manager.GetZoneRule(GetZoneID(), R_Player, CoinWeightPerStone)->GetFloat();
+		// Retain fractions for encumbrance. The legacy character sheet carries whole stones.
+		GetInfoStruct()->set_weight(inventory / 10.0 + GetInfoStruct()->purse().weight(perStone));
+
 		SetSpeedMultiplier(GetHighestSnare());
 		static_cast<Player*>(this)->SetEntitySpeed(GetSpeed());
 		if(static_cast<Player*>(this)->GetClient()) {
@@ -3062,10 +3042,10 @@ float Entity::GetHighestSnare() {
 		if(weight_pct_cap < weight_pct_impact) {
 			weight_pct_impact = weight_pct_cap;
 		}
-		const int32 weight = GetInfoStruct()->get_weight();
+		const double weight = GetInfoStruct()->get_exact_weight();
 		const int32 max_weight = GetInfoStruct()->get_max_weight();
 		if(weight > max_weight) {
-			int32 diff = weight - max_weight;
+			const double diff = weight - max_weight;
 			weight_diff = static_cast<float>(diff) * weight_pct_impact; // percentage impact rule on weight "per stone", default 1%
 			if(weight_diff > weight_pct_cap) // cap weight impact rule
 				weight_diff = weight_pct_cap; // cap weight impact rule

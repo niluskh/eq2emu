@@ -9927,35 +9927,22 @@ void Commands::Command_TradeAddCoin(Client* client, Seperator* sep, int handler)
 	if (trade) {
 		if (sep && sep->IsSet(0) && sep->IsNumber(0)) {
 			const int32 amount = atoi(sep->arg[0]);
-			int64 val = 0;
 			switch (handler) {
 			case COMMAND_ADD_TRADE_COPPER:
-			{
-				val = amount;
-				trade->AddCoinToTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 0, amount, true);
 				break;
-			}
 
 			case COMMAND_ADD_TRADE_SILVER:
-			{
-				val = amount * 100;
-				trade->AddCoinToTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 1, amount, true);
 				break;
-			}
 
 			case COMMAND_ADD_TRADE_GOLD:
-			{
-				val = amount * 10000;
-				trade->AddCoinToTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 2, amount, true);
 				break;
-			}
 
 			case COMMAND_ADD_TRADE_PLAT:
-			{
-				val = amount * 1000000;
-				trade->AddCoinToTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 3, amount, true);
 				break;
-			}
 
 			default:
 			{
@@ -9986,35 +9973,22 @@ void Commands::Command_TradeRemoveCoin(Client* client, Seperator* sep, int handl
 	if (trade) {
 		if (sep && sep->IsSet(0) && sep->IsNumber(0)) {
 			const int32 amount = atoi(sep->arg[0]);
-			int64 val = 0;
 			switch (handler) {
 			case COMMAND_REMOVE_TRADE_COPPER:
-			{
-				val = amount;
-				trade->RemoveCoinFromTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 0, amount, false);
 				break;
-			}
 
 			case COMMAND_REMOVE_TRADE_SILVER:
-			{
-				val = amount * 100;
-				trade->RemoveCoinFromTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 1, amount, false);
 				break;
-			}
 
 			case COMMAND_REMOVE_TRADE_GOLD:
-			{
-				val = amount * 10000;
-				trade->RemoveCoinFromTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 2, amount, false);
 				break;
-			}
 
 			case COMMAND_REMOVE_TRADE_PLAT:
-			{
-				val = amount * 1000000;
-				trade->RemoveCoinFromTrade(client->GetPlayer(), val);
+				trade->ChangeOffer(client->GetPlayer(), 3, amount, false);
 				break;
-			}
 
 			default:
 			{

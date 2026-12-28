@@ -570,6 +570,8 @@ public:
 	void reset_character_flag(int flag);
 	void toggle_character_flag(int flag);
 	bool get_character_flag(int flag);
+	void MoneyChanged();
+	bool ChangeMoney(CoinAction action, int64 amount);
 	void AddCoins(int64 val);
 	bool RemoveCoins(int64 val);
 	/// <summary>Checks to see if the player has the given amount of coins</summary>
