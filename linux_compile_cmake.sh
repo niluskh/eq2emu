@@ -1,13 +1,38 @@
 #!/bin/bash
 
-LOG_FILE="${LOG_FILE:-$(pwd)/eq2emu_install.log}"
-EQ2EMU_HOME_DIR="${EQ2EMU_HOME_DIR:-/home/eq2emu}"
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
+LOG_FILE="$(realpath -m -- "${LOG_FILE:-$PWD/eq2emu_install.log}")" || exit 1
+# Resolve caller-supplied paths before changing the working directory.
+if [[ -f "$SCRIPT_DIR/CMakeLists.txt" && -d "$SCRIPT_DIR/source/WorldServer" ]]; then
+    EQ2_SOURCE_DIR="${EQ2_SOURCE_DIR:-$SCRIPT_DIR}"
+fi
+if [[ -n "${EQ2_SOURCE_DIR:-}" ]]; then
+    EQ2_SOURCE_DIR="$(realpath -m -- "$EQ2_SOURCE_DIR")" || exit 1
+    EQ2EMU_HOME_DIR="${EQ2EMU_HOME_DIR:-$(dirname -- "$EQ2_SOURCE_DIR")}"
+fi
+EQ2EMU_HOME_DIR="$(realpath -m -- "${EQ2EMU_HOME_DIR:-$PWD}")" || exit 1
+EQ2EMU_FMT_SOURCE_DIR="$(realpath -m -- "${EQ2EMU_FMT_SOURCE_DIR:-$EQ2EMU_HOME_DIR/fmt}")" || exit 1
+EQ2EMU_RECAST_SOURCE_DIR="$(realpath -m -- "${EQ2EMU_RECAST_SOURCE_DIR:-$EQ2EMU_HOME_DIR/recastnavigation}")" || exit 1
+EQ2_CONTENT_DIR="$(realpath -m -- "${EQ2_CONTENT_DIR:-$EQ2EMU_HOME_DIR/eq2emu-content}")" || exit 1
+EQ2_MAPS_DIR="$(realpath -m -- "${EQ2_MAPS_DIR:-$EQ2EMU_HOME_DIR/eq2emu-maps}")" || exit 1
 RECAST_GIT="https://github.com/recastnavigation/recastnavigation.git"
 FMT_GIT="https://github.com/fmtlib/fmt.git"
-EQ2SOURCE_GIT="https://github.com/emagi/eq2emu.git"
+EQ2SOURCE_GIT="${EQ2SOURCE_GIT:-https://github.com/niluskh/eq2emu.git}"
 EQ2CONTENT_GIT="https://github.com/emagi/eq2emu-content.git"
 EQ2MAPS_GIT="https://github.com/emagi/eq2emu-maps.git"
+
+# A standalone installer can also create a fresh checkout.
+if [[ -z "${EQ2_SOURCE_DIR:-}" ]]; then
+    name="${EQ2SOURCE_GIT##*/}"
+    EQ2_SOURCE_DIR="$EQ2EMU_HOME_DIR/${name%.git}"
+fi
+SERVER_DIR="$EQ2_SOURCE_DIR/server"
+if [[ "${1:-}" == --print-paths ]]; then
+    printf '%s\n' "Source: $EQ2_SOURCE_DIR" "Runtime: $SERVER_DIR" \
+        "fmt: $EQ2EMU_FMT_SOURCE_DIR" "Recast: $EQ2EMU_RECAST_SOURCE_DIR" \
+        "Content: $EQ2_CONTENT_DIR" "Maps: $EQ2_MAPS_DIR"
+    exit 0
+fi
 
 log() {
     echo "$(date +"%Y-%m-%d %H:%M:%S") - $1" | tee -a "$LOG_FILE"
@@ -44,7 +69,6 @@ install_packages
 log "Creating home directory..."
 mkdir -p "${EQ2EMU_HOME_DIR}" || handle_error "Failed to create home directory."
 cd "${EQ2EMU_HOME_DIR}" || handle_error "Failed to navigate to home directory."
-EQ2EMU_HOME_DIR="$(pwd)"
 
 clone_if_missing() {
     local repository="$1"
@@ -54,37 +78,35 @@ clone_if_missing() {
     fi
 }
 
-log "Preparing EQ2EMU source and dependencies..."
-if [[ -f "$SCRIPT_DIR/CMakeLists.txt" && -d "$SCRIPT_DIR/source/WorldServer" ]]; then
-    EQ2_SOURCE_DIR="$SCRIPT_DIR"
-else
-    EQ2_SOURCE_DIR="$(pwd)/eq2emu"
+if [[ ! -d "$EQ2_SOURCE_DIR/source/WorldServer" ]]; then
     clone_if_missing "$EQ2SOURCE_GIT" "$EQ2_SOURCE_DIR"
 fi
-clone_if_missing "$FMT_GIT" fmt
-clone_if_missing "$RECAST_GIT" recastnavigation
+[[ -d "$EQ2_SOURCE_DIR/source/WorldServer" && -d "$EQ2_SOURCE_DIR/source/LoginServer" ]] ||
+    handle_error "Invalid server checkout: $EQ2_SOURCE_DIR"
+clone_if_missing "$FMT_GIT" "$EQ2EMU_FMT_SOURCE_DIR"
+clone_if_missing "$RECAST_GIT" "$EQ2EMU_RECAST_SOURCE_DIR"
 
 log "Building Login and WorldServer with CMake..."
 BUILD_DIR="$EQ2_SOURCE_DIR/build/installer"
-SERVER_DIR="$EQ2_SOURCE_DIR/server"
 cmake -S "$EQ2_SOURCE_DIR" -B "$BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DEQ2EMU_FMT_SOURCE_DIR="$(pwd)/fmt" \
-    -DEQ2EMU_RECAST_SOURCE_DIR="$(pwd)/recastnavigation" || handle_error "CMake configuration failed."
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_POLICY_DEFAULT_CMP0077=NEW \
+    -DEQ2EMU_FMT_SOURCE_DIR="$EQ2EMU_FMT_SOURCE_DIR" \
+    -DEQ2EMU_RECAST_SOURCE_DIR="$EQ2EMU_RECAST_SOURCE_DIR" || handle_error "CMake configuration failed."
 cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}" \
     || handle_error "Failed to build EQ2EMU."
 cmake --install "$BUILD_DIR" --prefix "$SERVER_DIR" || handle_error "Failed to install EQ2EMU binaries."
 
 # Clone EQ2 content and maps
 log "Cloning EQ2 content and maps..."
-clone_if_missing "$EQ2CONTENT_GIT" eq2emu-content
-clone_if_missing "$EQ2MAPS_GIT" eq2emu-maps
+clone_if_missing "$EQ2CONTENT_GIT" "$EQ2_CONTENT_DIR"
+clone_if_missing "$EQ2MAPS_GIT" "$EQ2_MAPS_DIR"
 
 # Copy content and maps to server
 log "Copying content and maps to server..."
-cd "${EQ2EMU_HOME_DIR}/eq2emu-content" || handle_error "Failed to navigate to eq2emu-content directory."
+cd "$EQ2_CONTENT_DIR" || handle_error "Failed to navigate to eq2emu-content directory."
 cp -r ItemScripts Quests RegionScripts SpawnScripts Spells ZoneScripts PlayerScripts "$SERVER_DIR/" || handle_error "Failed to copy content scripts."
 
-cd "${EQ2EMU_HOME_DIR}/eq2emu-maps" || handle_error "Failed to navigate to eq2emu-maps directory."
+cd "$EQ2_MAPS_DIR" || handle_error "Failed to navigate to eq2emu-maps directory."
 cp -r Maps Regions "$SERVER_DIR/" || handle_error "Failed to copy maps."
 
 log "EQ2EMU installation completed successfully."

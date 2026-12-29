@@ -17,8 +17,8 @@ This guide walks you through compiling, installing, and running an **EverQuest I
 Clone your fork and enter its root. On Windows, run these commands inside Ubuntu WSL2.
 
 ```bash
-git clone --branch develop https://github.com/niluskh/eq2emu.git
-cd eq2emu
+git clone --branch develop https://github.com/niluskh/eq2emu.git my-server
+cd my-server
 ```
 
 Follow the [build guide](docs/build-dependencies.md), then run the [offline tests](tests/README.md) and [static analysis](docs/static-analysis.md). Building and testing require no server installation. Stop before staging binaries unless you intend to prepare a runtime directory. See [AGENTS.md](AGENTS.md) for repository conventions.
@@ -54,7 +54,41 @@ Discord chat bridging is disabled by default. To enable it, install DPP with its
 
 ### Linux installation script
 
-Run `bash linux_compile_cmake.sh` from the checkout to install build dependencies, build both servers, and copy content and maps into `server/`. The script stores dependency and content checkouts in `EQ2EMU_HOME_DIR` (default `/home/eq2emu`). Set it to a writable directory if needed. Set `CMAKE_BUILD_PARALLEL_LEVEL` to limit parallel compiler jobs. The Makefiles and `linux_compile.sh` are available for legacy builds.
+Both Linux installers use the checkout containing the script. Check the
+resolved locations without installing packages, cloning or writing files.
+
+```bash
+bash linux_compile_cmake.sh --print-paths
+```
+
+Running without that flag installs packages, builds both servers and
+copies content and maps into the selected checkout's `server/` directory.
+The legacy Make installer is `linux_compile.sh`. The CMake installer
+accepts `CMAKE_BUILD_PARALLEL_LEVEL` to limit compiler jobs.
+
+| Optional environment variable | Default |
+| --- | --- |
+| `EQ2_SOURCE_DIR` | Checkout containing the installer |
+| `EQ2EMU_HOME_DIR` | Parent of the checkout |
+| `EQ2EMU_FMT_SOURCE_DIR`, `EQ2EMU_RECAST_SOURCE_DIR` | `fmt`, `recastnavigation` under that parent |
+| `EQ2_CONTENT_DIR`, `EQ2_MAPS_DIR` | `eq2emu-content`, `eq2emu-maps` under that parent |
+
+Relative overrides start at the caller's working directory. When run
+standalone outside a checkout, the installer uses the current directory
+for dependencies and derives the clone name from `EQ2SOURCE_GIT` unless
+`EQ2_SOURCE_DIR` is set. For direct CMake builds, pass dependency paths
+as [CMake cache options](docs/build-dependencies.md).
+
+### Moving or copying a checkout
+
+CMake caches contain absolute paths. Keep generated build directories
+out of copies. If already copied, preserve any needed binaries and logs,
+then configure a clean build directory. With CMake 3.24 or newer,
+`cmake --fresh --preset debug` regenerates a copied Debug cache. Repeat
+for Release and reset the CMake cache for any copied CLion profiles.
+Reapply any custom dependency options when configuring afresh. A running
+server can continue using its existing binaries while you build in a
+separate directory.
 
 ---
 

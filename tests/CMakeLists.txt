@@ -43,3 +43,7 @@ target_compile_options(packet_tests PRIVATE -ffunction-sections -fdata-sections)
 target_link_options(packet_tests PRIVATE -Wl,--gc-sections)
 target_link_libraries(packet_tests PRIVATE Catch2::Catch2WithMain Threads::Threads fmt::fmt PkgConfig::MariaDB OpenSSL::Crypto)
 catch_discover_tests(packet_tests)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME installer_paths COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/installer_paths.sh")
+endif()
