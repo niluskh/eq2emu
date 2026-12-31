@@ -10,6 +10,10 @@ This documentation provides a structured overview of the EQ2Emu server code base
 - [Offline workload measurements](Workloads.md)
 - [Threads and object lifetimes](Lifetimes.md)
 
+## Technical decisions
+
+- [Return the World database checkout on every exit](DatabaseCheckout.md)
+
 ## Modules
 
 - [LoginServer](LoginServer_Index.md)
